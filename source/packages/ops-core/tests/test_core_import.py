@@ -54,10 +54,10 @@ def test_installed_from_wheel():
     """The tests run against the installed wheel, not the source tree."""
     path = Path(ops_core.__file__).resolve()
     assert "site-packages" in path.parts
-    assert ops_core.__version__ == "0.3.0"
+    assert ops_core.__version__ == "0.4.0"
     from importlib.metadata import version
 
-    assert version("ops-core") == "0.3.0"
+    assert version("ops-core") == "0.4.0"
 
 
 def test_schemas_ship_in_the_wheel():
@@ -66,7 +66,7 @@ def test_schemas_ship_in_the_wheel():
     names = sorted(p.name for p in files("ops_core.schemas").iterdir() if p.name.endswith(".json"))
     assert names == ["ops-app-1.json", "ops-app-2.json", "ops-health-1.json", "ops-hostmap-1.json",
                      "ops-machine-1.json", "ops-models-1.json", "ops-reloc-event-1.json", "ops-reloc-plan-1.json",
-                     "ops-role-1.json", "ops-shared-1.json"]
+                     "ops-replica-plan-1.json", "ops-role-1.json", "ops-shared-1.json"]
     for n in names:
         doc = json.loads(files("ops_core.schemas").joinpath(n).read_text(encoding="utf-8"))
         assert doc["$schema"] == "https://json-schema.org/draft/2020-12/schema"

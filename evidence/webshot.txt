@@ -1,0 +1,6 @@
+ops-web-drill-round-trip-huddy-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s14-relocate-live-0.4.0/evidence/ops-web-drill-round-trip-huddy-1440x900.png 1440x900
+ops-web-drill-round-trip-github-dark-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s14-relocate-live-0.4.0/evidence/ops-web-drill-round-trip-github-dark-1440x900.png 1440x900
+ops-web-drill-forward-huddy-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s14-relocate-live-0.4.0/evidence/ops-web-drill-forward-huddy-1440x900.png 1440x900
+ops-web-drill-forward-github-dark-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s14-relocate-live-0.4.0/evidence/ops-web-drill-forward-github-dark-1440x900.png 1440x900
+ops-web-replica-status-huddy-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s14-relocate-live-0.4.0/evidence/ops-web-replica-status-huddy-1440x900.png 1440x900
+ops-web-replica-status-github-dark-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s14-relocate-live-0.4.0/evidence/ops-web-replica-status-github-dark-1440x900.png 1440x900

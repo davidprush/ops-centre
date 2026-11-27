@@ -1,0 +1,8 @@
+/Users/Shared/GrokProjects/ops-centre/work/ops-s14-relocate-live/build/Ops.app: valid on disk
+/Users/Shared/GrokProjects/ops-centre/work/ops-s14-relocate-live/build/Ops.app: satisfies its Designated Requirement
+codesign_verify_rc=0
+Identifier=net.secondbrain.ops-app
+Format=app bundle with Mach-O thin (arm64)
+Signature=adhoc
+TeamIdentifier=not set
+CFBundleShortVersionString=0.4.0

@@ -1,0 +1,17 @@
+measured 2026-11-27 18:03:17 ET against the live S14 demo (127.0.0.1:8090)
+GET / -> 200 22827 bytes 0.007032s
+GET /partial -> 200 22202 bytes 0.007032s
+GET /partial?move=mb-0880fa5557 -> 200 22202 bytes 0.007025s
+GET /partial?move=mv-… -> 200 21976 bytes 0.007073s
+GET /api/state -> 200 9315 bytes 0.006863s
+GET /static/ops.css -> 200 26498 bytes 0.000588s
+GET /partial If-None-Match -> 304 0 bytes
+HEAD /partial -> 200
+POST /?move=… -> 405
+PUT /?move=… -> 405
+DELETE /?move=… -> 405
+PATCH /?move=… -> 405
+OPTIONS /?move=… -> 405
+bind: 127.0.0.1:8090 
+#ffffff in page/partials/css/js: 0
+planted secret values in page/api: 0

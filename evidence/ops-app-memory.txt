@@ -1,0 +1,8 @@
+measured 2026-11-27 18:03:44 ET after ~25 s on the live S14 demo (Relocation Pipeline card, live drill round trip)
+  PID    RSS COMMAND
+35132 100544 /Users/Shared/GrokProjects/ops-centre/work/ops-s14-relocate-live/build/Ops.app/Contents/MacOS/Ops --url http://127.0.0.1:8090/?move=mb-08
+35134  38256 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU
+35136  42256 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebCon
+35137  15248 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networ
+main_rss_kb=100544
+all_rss_kb=196304

@@ -1,0 +1,54 @@
+{
+ "injected_failure": {
+  "status": "rolled-back",
+  "failed_step": 5,
+  "source_state": "up",
+  "placement": "fake-airhub",
+  "target_reachable": true,
+  "target_data_present": false,
+  "recovery": [],
+  "lock_free": true
+ },
+ "link_drop": {
+  "status": "needs-attention",
+  "failed_step": 5,
+  "source_state": "up",
+  "placement": "fake-airhub",
+  "target_reachable": false,
+  "target_data_present": false,
+  "recovery": [
+   "Source fake-airhub is running ops-collector with its data unchanged; clients still point at it.",
+   "On fake-alphapro: stop the ops-collector service and confirm it is down"
+  ],
+  "lock_free": true,
+  "target_reachable_after_restart": true
+ },
+ "journal": {
+  "name": "relocate.jsonl",
+  "mode": "600",
+  "events": 36,
+  "kinds": [
+   "approve",
+   "backup",
+   "outcome",
+   "plan",
+   "rollback",
+   "step"
+  ],
+  "has_all": true,
+  "secret_fragments": 0,
+  "all_schema": true
+ },
+ "ok": true,
+ "cleanup": {
+  "kept": false,
+  "stopped_sshd": [
+   "fake-airhub",
+   "fake-alphapro"
+  ],
+  "stopped_services": [
+   "ops-collector"
+  ],
+  "closed_ports": 2
+ }
+}

@@ -19,6 +19,7 @@ SCHEMA_FILES: dict[str, str] = {
     "ops-models/1": "ops-models-1.json",
     "ops-reloc-plan/1": "ops-reloc-plan-1.json",
     "ops-reloc-event/1": "ops-reloc-event-1.json",
+    "ops-replica-plan/1": "ops-replica-plan-1.json",
 }
 HEALTH_MAX_BYTES = 8 * 1024
 HEALTH_TIMEOUT_S = 2.0

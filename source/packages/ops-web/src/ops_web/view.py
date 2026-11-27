@@ -17,7 +17,7 @@ from ops_core.scrub import scrub_obj
 from . import __version__
 from .layout import Layout, Machine
 from .models_card import models_view
-from .relocation_card import relocation_view
+from .relocation_card import relocation_view, replica_rows
 from .state import Snapshot, parse_time
 
 ET = ZoneInfo("America/New_York")
@@ -294,6 +294,16 @@ def tiles_view(tiles: dict[str, Any], names: dict[str, str]) -> dict[str, list[d
     return out
 
 
+def with_replicas(tiles: dict[str, list[dict[str, str]]], reloc: dict[str, Any],
+                  names: dict[str, str]) -> dict[str, list[dict[str, str]]]:
+    """S14: the Library tile also lists replica status from ``relocation.json`` (added / removed, set aside)."""
+    extra = replica_rows(reloc, names) if isinstance(reloc, dict) else []
+    if extra:
+        lib = [r for r in tiles.get("library", []) if r.get("v") != "no data yet"]
+        tiles["library"] = (lib + extra)[:5]
+    return tiles
+
+
 def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str = "all",
                plan: dict[str, str] | None = None, move: str = "") -> dict[str, Any]:
     """The whole page as data, scrubbed (inputs are scrubbed before any truncation, and the result again)."""
@@ -362,7 +372,7 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
                       "fleet_uptime": f"{online} of {total} online",
                       "cadence": f"{snap.cadence_s:g} s" if snap.cadence_s else "\u2014",
                       "mode": "Read-only"},
-        "tiles": tiles_view(snap.tiles, names),
+        "tiles": with_replicas(tiles_view(snap.tiles, names), snap.relocation, names),
         "models": models_view(snap.models, names, snap.status == "offline", plan or {}),
         "relocation": relocation_view(snap.relocation, move, snap.status == "offline"),
     }

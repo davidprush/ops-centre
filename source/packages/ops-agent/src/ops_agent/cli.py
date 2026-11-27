@@ -16,6 +16,11 @@ printed, not run). The ``ops-read`` key still runs only ``sample`` and ``health`
 
 0.3.0 (S13): ``relocate {demo-fleet,plan,run,move-back,finalise,merge,status,export}`` runs the relocation engine on a
 **dry-run loopback fake fleet only** (real Macs are refused; see ``relocate_cli``). ``act`` still refuses.
+
+0.4.0 (S14): the live ssh / rsync driver (``relocssh.LiveSshDriver``: BatchMode, IdentitiesOnly, ConnectTimeout 3,
+pinned known_hosts; pre-move backup + checksum) for ``ops-collector`` only, ``nuzehub-server`` locked until S23,
+replica add / remove (``relocate replica-plan`` / ``replica-run``) and the loopback drills ``relocate drill-collector``,
+``drill-replica``, ``drill-all`` and ``drill-rollback`` (scratch sshd on 127.0.0.1, fake HOMEs, all removed afterwards).
 """
 
 from __future__ import annotations

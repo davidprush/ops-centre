@@ -151,6 +151,21 @@ class _SteppedClock:
         time.sleep(s)
 
 
+class _VirtualClock:
+    """A pure virtual step clock (S14): ``monotonic()`` only advances through ``sleep()``; nothing waits."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+        self.naps: list[float] = []
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def sleep(self, s: float) -> None:
+        self.naps.append(s)
+        self.now += s
+
+
 @pytest.mark.parametrize("step", [2, 4, 7])
 def test_step_timeout_is_a_failure_and_rolls_back(fleet: FakeFleet, step: int, monkeypatch: pytest.MonkeyPatch) -> None:
     """Deterministic (S13.1): a generous 60 s limit that real rsync never reaches, and an instant 1 h virtual clock
@@ -174,13 +189,16 @@ def test_step_timeout_is_a_failure_and_rolls_back(fleet: FakeFleet, step: int, m
 
 
 def test_health_check_ready_timeout_rolls_back(tmp_path: Path) -> None:
+    """Deterministic (S14): the ready loop runs on a virtual clock that only moves when the engine naps."""
     fl = make_fleet(tmp_path / "f", ready_timeout_s=0.3)
-    r = Relocator(fl, fl.journal_dir)
+    vc = _VirtualClock()
+    r = Relocator(fl, fl.journal_dir, monotonic=vc.monotonic, sleep=vc.sleep)
     tree = r.current_tree("notes-server", SRC)
     fl.inject(6, "not-ready")
     _, res = go(r)
     assert res.status == "rolled-back" and res.failed_step == 6 and res.steps[-1]["status"] == "timeout"
     assert "ready_timeout_s" in res.reason
+    assert vc.naps and set(vc.naps) == {r.ready_poll_s} and 0.3 < vc.now - 1000.0 < 0.5  # all virtual, no waits
     assert_rolled_back(fl, r, "notes-server", tree)
 
 

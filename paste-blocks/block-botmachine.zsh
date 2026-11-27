@@ -1,5 +1,5 @@
-# Ops Centre S13 0.3.0 - BotMachine block (live-tested on BotMachine with throwaway HOMEs).
-# Installs ops-web 0.3.0 (with huddy-theme 0.1.0 and ops-core 0.3.0) from the S13 release zip into ~/.local/share/ops-centre/venv-s13,
+# Ops Centre S14 0.4.0 - BotMachine block (live-tested on BotMachine with throwaway HOMEs).
+# Installs ops-web 0.4.0 (with huddy-theme 0.1.0 and ops-core 0.4.0) from the S14 release zip into ~/.local/share/ops-centre/venv-s14,
 # links ~/.local/bin/ops-web and copies the ad-hoc signed Ops.app to ~/Applications. Starts nothing unless OPS_LAUNCHAGENTS=1.
 ( set -e -o pipefail
   cd ~
@@ -29,31 +29,31 @@
   fi
   print -r -- "python: $PY ($($PY -c 'import platform; print(platform.python_version())'))"
   print -r -- "== stage =="
-  ZIP=${OPS_ZIP:-/Users/Shared/GrokProjects/ops-centre/releases/ops-centre-s13-0.3.0.zip}
+  ZIP=${OPS_ZIP:-/Users/Shared/GrokProjects/ops-centre/releases/ops-centre-s14-0.4.0.zip}
   if [[ ! -f $ZIP || ! -f $ZIP.sha256 ]]; then
-    print -r -- "Missing release zip ops-centre-s13-0.3.0.zip (or its .sha256); nothing was installed."
-    print -r -- "Expected at $ZIP. Copy the S13 release there, then paste this block again."
+    print -r -- "Missing release zip ops-centre-s14-0.4.0.zip (or its .sha256); nothing was installed."
+    print -r -- "Expected at $ZIP. Copy the S14 release there, then paste this block again."
     exit 1
   fi
-  STAGE=$(mktemp -d "${TMPDIR:-/tmp}/ops-s13-install.XXXXXX")
-  /bin/cp "$ZIP" "$STAGE/ops-centre-s13-0.3.0.zip"
-  /bin/cp "$ZIP.sha256" "$STAGE/ops-centre-s13-0.3.0.zip.sha256"
-  if ! (cd "$STAGE" && /usr/bin/shasum -a 256 -c ops-centre-s13-0.3.0.zip.sha256); then
+  STAGE=$(mktemp -d "${TMPDIR:-/tmp}/ops-s14-install.XXXXXX")
+  /bin/cp "$ZIP" "$STAGE/ops-centre-s14-0.4.0.zip"
+  /bin/cp "$ZIP.sha256" "$STAGE/ops-centre-s14-0.4.0.zip.sha256"
+  if ! (cd "$STAGE" && /usr/bin/shasum -a 256 -c ops-centre-s14-0.4.0.zip.sha256); then
     print -r -- "The release zip does not match its .sha256; nothing was installed."
     rm -rf "$STAGE"
     exit 1
   fi
-  /usr/bin/ditto -x -k "$STAGE/ops-centre-s13-0.3.0.zip" "$STAGE/x"
-  R=$STAGE/x/ops-centre-s13-0.3.0
+  /usr/bin/ditto -x -k "$STAGE/ops-centre-s14-0.4.0.zip" "$STAGE/x"
+  R=$STAGE/x/ops-centre-s14-0.4.0
   (cd "$R" && /usr/bin/shasum -a 256 -c MANIFEST.sha256 >/dev/null)
   print -r -- "MANIFEST.sha256: all files OK"
   /usr/bin/codesign --verify --deep --strict "$R/app/Ops.app"
   print -r -- "Ops.app: signature valid (ad-hoc)"
   print -r -- "== install =="
-  VENV=$HOME/.local/share/ops-centre/venv-s13
+  VENV=$HOME/.local/share/ops-centre/venv-s14
   rm -rf "$VENV"
   $PY -m venv "$VENV"
-  "$VENV/bin/python" -m pip install -q "$R"/dist/huddy_theme-0.1.0-py3-none-any.whl "$R"/dist/ops_core-0.3.0-py3-none-any.whl "$R"/dist/ops_web-0.3.0-py3-none-any.whl
+  "$VENV/bin/python" -m pip install -q "$R"/dist/huddy_theme-0.1.0-py3-none-any.whl "$R"/dist/ops_core-0.4.0-py3-none-any.whl "$R"/dist/ops_web-0.4.0-py3-none-any.whl
   mkdir -p "$HOME/.local/bin" "$HOME/Applications"
   ln -sf "$VENV/bin/ops-web" "$HOME/.local/bin/ops-web"
   rm -rf "$HOME/Applications/Ops.app"

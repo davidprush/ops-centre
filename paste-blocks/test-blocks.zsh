@@ -1,13 +1,15 @@
 #!/bin/zsh
-# Harness for the Ops Centre S13 paste blocks. Runs on BotMachine only and never contacts another host.
-# Every block gets the structural checks. block-botmachine.zsh and block-disable.zsh are run live in throwaway HOMEs under
-# ${TMPDIR:-/tmp} against the FINAL release zip; block-airhub.zsh is structural only and never run.
-# Usage: test-blocks.zsh <python with ops-core installed> <ops-centre-s13-0.3.0.zip>
+# Harness for the Ops Centre S14 paste blocks. Runs on BotMachine only and never contacts another host.
+# Every block gets the structural checks. block-botmachine.zsh, block-disable.zsh and the three drill blocks
+# (block-drill-collector.zsh, block-drill-replica.zsh, block-drill-rollback.zsh) are run live in throwaway HOMEs under
+# ${TMPDIR:-/tmp} against the FINAL release zip (the drills only ever start scratch sshd on 127.0.0.1);
+# block-airhub.zsh is structural only and never run.
+# Usage: test-blocks.zsh <python with ops-core installed> <ops-centre-s14-0.4.0.zip>
 set -u
 PY=$1 ZIP=$2
 here=${0:A:h}
 pass=0 fail=0
-SAND=$(mktemp -d "${TMPDIR:-/tmp}/ops-s13-blocks.XXXXXX")
+SAND=$(mktemp -d "${TMPDIR:-/tmp}/ops-s14-blocks.XXXXXX")
 mkdir -p "$SAND/empty"
 
 ok()  { print -r -- "PASS  $1"; (( pass++ )) }
@@ -49,30 +51,32 @@ nothing_installed() { [[ ! -e "$1/.local/share/ops-centre" && ! -e "$1/.local/bi
 first_line_precheck() { [[ ${${(f)OUT}[1]} == "== pre-check"* ]] }
 installed_ok() {
   [[ $RC -eq 0 ]] && [[ $OUT == *"MANIFEST.sha256: all files OK"* && $OUT == *"Ops.app: signature valid (ad-hoc)"* \
-     && $OUT == *"ops-web 0.3.0"* && $OUT == *"huddy-theme 0.1.0 | ops-core 0.3.0"* \
+     && $OUT == *"ops-web 0.4.0"* && $OUT == *"huddy-theme 0.1.0 | ops-core 0.4.0"* \
      && $OUT == *"selftest: 16 passed, 0 failed"* && $OUT == *"not loaded (paste again with OPS_LAUNCHAGENTS=1"* ]] \
      && [[ -x "$1/.local/bin/ops-web" && -d "$1/Applications/Ops.app" ]] \
      && /usr/bin/codesign --verify --deep --strict "$1/Applications/Ops.app" 2>/dev/null \
-     && [[ $(/usr/bin/defaults read "$1/Applications/Ops.app/Contents/Info" CFBundleShortVersionString) == 0.3.0 ]] \
+     && [[ $(/usr/bin/defaults read "$1/Applications/Ops.app/Contents/Info" CFBundleShortVersionString) == 0.4.0 ]] \
      && [[ ! -e "$1/Library/LaunchAgents" ]]
 }
 
-stages=( "${TMPDIR:-/tmp}"/ops-s13-install.*(N) "${TMPDIR:-/tmp}"/ops-s13-disable.*(N) ); stages_before=${#stages}
+stages=( "${TMPDIR:-/tmp}"/ops-s14-install.*(N) "${TMPDIR:-/tmp}"/ops-s14-disable.*(N) "${TMPDIR:-/tmp}"/ops-s14-drillstage.*(N) "${TMPDIR:-/tmp}"/ops-s14-drill.*(N) ); stages_before=${#stages}
 
 print -r -- "== release zip =="
 [[ -f $ZIP && -f $ZIP.sha256 ]] && (cd "${ZIP:h}" && /usr/bin/shasum -a 256 -c "${ZIP:t}.sha256" >/dev/null)
 verdict "release zip matches its .sha256" $?
 X=$SAND/unzipped
 mkdir -p "$X" && /usr/bin/ditto -x -k "$ZIP" "$X"
-R=$X/ops-centre-s13-0.3.0
-[[ -d $R ]]; verdict "zip unpacks to ops-centre-s13-0.3.0/" $?
+R=$X/ops-centre-s14-0.4.0
+[[ -d $R ]]; verdict "zip unpacks to ops-centre-s14-0.4.0/" $?
 (cd "$R" && /usr/bin/shasum -a 256 -c MANIFEST.sha256 >/dev/null); verdict "MANIFEST.sha256 verifies every file" $?
 n=$(/usr/bin/find "$R/dist" -name '*.whl' | wc -l | tr -d ' '); m=$(/usr/bin/find "$R/dist" -name '*.tar.gz' | wc -l | tr -d ' ')
 (( n == 6 && m == 6 )); verdict "dist/ has 6 wheels and 6 sdists (huddy-theme, ops-core, ops-agent, ops-collector, ops-tui, ops-web)" $?
 (cd "$R/dist" && /usr/bin/shasum -a 256 -c ./*.sha256 >/dev/null); verdict "every dist .sha256 verifies" $?
 /usr/bin/codesign --verify --deep --strict "$R/app/Ops.app" 2>/dev/null; verdict "app/Ops.app ad-hoc signature verifies after unzip" $?
-[[ -f $R/paste-blocks/PASTE-BLOCKS.md && -f $R/paste-blocks/test-blocks.zsh && -f $R/CHANGES.md && -f $R/README.md ]]
-verdict "PASTE-BLOCKS.md, test-blocks.zsh, CHANGES.md, README.md present" $?
+[[ -f $R/paste-blocks/PASTE-BLOCKS.md && -f $R/paste-blocks/test-blocks.zsh && -f $R/CHANGES.md && -f $R/README.md \
+   && -f $R/paste-blocks/block-drill-collector.zsh && -f $R/paste-blocks/block-drill-replica.zsh \
+   && -f $R/paste-blocks/block-drill-rollback.zsh ]]
+verdict "PASTE-BLOCKS.md, test-blocks.zsh, the three drill blocks, CHANGES.md, README.md present" $?
 [[ -z $(/usr/bin/find "$R" \( -name tests -o -name evidence -o -name .git -o -name __pycache__ -o -name .mypy_cache -o -name .ruff_cache \) -print) ]]
 verdict "no tests/, evidence/, .git/ or caches in the zip" $?
 ! /usr/bin/grep -rIl '/Volumes/W[o]rk' "$R" >/dev/null; verdict "zero Work-SSD paths in the zip" $?
@@ -91,7 +95,7 @@ sys.exit(1 if bad else 0)
 PYEOF
 verdict "no private addresses in any text file of the zip" $?
 
-for b in botmachine airhub disable; do
+for b in botmachine airhub disable drill-collector drill-replica drill-rollback; do
   f=$here/block-$b.zsh
   print -r -- "== $b =="
   static_checks $b "$f"
@@ -106,26 +110,80 @@ run_block missing-python "$f" "$SAND/home-2" OPS_PYTHONS="$SAND/no-such-python3"
 [[ $RC -ne 0 && $OUT == *"brew install python@3.13"* && $OUT == *"uv python install"* ]] && first_line_precheck \
   && nothing_installed "$SAND/home-2"
 verdict "botmachine: missing Python 3.11+ aborts with a brew/uv hint before anything is installed" $?
-mkdir -p "$SAND/tamper" && /bin/cp "$ZIP" "$SAND/tamper/ops-centre-s13-0.3.0.zip" && /bin/cp "$ZIP.sha256" "$SAND/tamper/ops-centre-s13-0.3.0.zip.sha256" \
-  && print -rn -- "x" >> "$SAND/tamper/ops-centre-s13-0.3.0.zip"
-run_block tampered "$f" "$SAND/home-3" OPS_ZIP="$SAND/tamper/ops-centre-s13-0.3.0.zip"
+mkdir -p "$SAND/tamper" && /bin/cp "$ZIP" "$SAND/tamper/ops-centre-s14-0.4.0.zip" && /bin/cp "$ZIP.sha256" "$SAND/tamper/ops-centre-s14-0.4.0.zip.sha256" \
+  && print -rn -- "x" >> "$SAND/tamper/ops-centre-s14-0.4.0.zip"
+run_block tampered "$f" "$SAND/home-3" OPS_ZIP="$SAND/tamper/ops-centre-s14-0.4.0.zip"
 [[ $RC -ne 0 && $OUT == *"does not match its .sha256"* ]] && first_line_precheck && nothing_installed "$SAND/home-3"
 verdict "botmachine: a zip that fails its sha256 aborts before anything is installed" $?
 run_block install "$f" "$SAND/home-4" OPS_ZIP="$ZIP"
 installed_ok "$SAND/home-4" && first_line_precheck
-verdict "botmachine: full run reports MANIFEST ok, Ops.app signed, ops-web 0.3.0, huddy-theme 0.1.0 | ops-core 0.3.0, selftest 16/0, no LaunchAgent" $?
+verdict "botmachine: full run reports MANIFEST ok, Ops.app signed, ops-web 0.4.0, huddy-theme 0.1.0 | ops-core 0.4.0, selftest 16/0, no LaunchAgent" $?
 run_block reinstall "$f" "$SAND/home-4" OPS_ZIP="$ZIP"
 installed_ok "$SAND/home-4"; verdict "botmachine: pasting again over an existing install succeeds" $?
+print -r -- "== drill blocks (live, throwaway HOMEs, final zip, scratch sshd on 127.0.0.1 only) =="
+drill_sshd() { /bin/ps -axo command | /usr/bin/grep -c '[o]ps-s14-drill\.' }
+no_drill_left() { [[ $(drill_sshd) -eq 0 ]] && nothing_installed "$1" && [[ ! -e "$1/.ops-relocate" ]] }
+run_typed() {  # run_typed <label> <file> <home> <answer|exact>: types the printed phrase (exact) or a wrong one
+  local label=$1 f=$2 home=$3 mode=$4 line
+  mkdir -p "$home"
+  OUT=""
+  coproc /usr/bin/env HOME="$home" OPS_ZIP="$ZIP" /bin/zsh "$f" 2>&1
+  while IFS= read -r -p line; do
+    OUT+="$line"$'\n'
+    if [[ $line == *"Type exactly to approve:  "* ]]; then
+      if [[ $mode == exact ]]; then print -p -- "${line#*Type exactly to approve:  }"; else print -p -- "APPROVE NOTHING"; fi
+    fi
+  done
+  wait $! 2>/dev/null; RC=$?
+  print -r -- "$OUT" > "$SAND/$label.log"
+}
+f=$here/block-drill-collector.zsh
+run_block drill-missing-zip "$f" "$SAND/home-d1" OPS_ZIP="$SAND/empty/none.zip"
+[[ $RC -ne 0 && $OUT == *"Missing release zip"* ]] && first_line_precheck && no_drill_left "$SAND/home-d1"
+verdict "drill-collector: a missing zip aborts before anything is staged or started (pre-check ran first)" $?
+run_block drill-missing-python "$f" "$SAND/home-d2" OPS_PYTHONS="$SAND/no-such-python3" OPS_ZIP="$ZIP"
+[[ $RC -ne 0 && $OUT == *"brew install python@3.13"* ]] && first_line_precheck && no_drill_left "$SAND/home-d2"
+verdict "drill-collector: missing Python 3.11+ aborts with a brew/uv hint before anything runs" $?
+run_block drill-missing-tool "$f" "$SAND/home-d2" OPS_DRILL_TOOLS="$SAND/no-such-sshd" OPS_ZIP="$ZIP"
+[[ $RC -ne 0 && $OUT == *"Missing $SAND/no-such-sshd"* ]] && no_drill_left "$SAND/home-d2"
+verdict "drill-collector: a missing sshd / rsync aborts before anything runs" $?
+run_block drill-tampered "$f" "$SAND/home-d3" OPS_ZIP="$SAND/tamper/ops-centre-s14-0.4.0.zip"
+[[ $RC -ne 0 && $OUT == *"does not match its .sha256"* ]] && no_drill_left "$SAND/home-d3"
+verdict "drill-collector: a zip that fails its sha256 aborts before the drill starts" $?
+run_typed drill-wrong-phrase "$f" "$SAND/home-d4" wrong
+[[ $RC -eq 3 && $OUT == *"refused: approval phrase does not match"* ]] && no_drill_left "$SAND/home-d4"
+verdict "drill-collector: a wrong typed phrase is refused (exit 3), the scratch fleet and venv are removed" $?
+run_typed drill-collector "$f" "$SAND/home-d5" exact
+[[ $RC -eq 0 && $OUT == *"drill-collector: PASS"* && $OUT == *"forward fake-airhub -> fake-alphapro: moved, downtime "* \
+   && $OUT == *"checksum True"* && $OUT == *"matches plan True"* \
+   && $OUT == *"move back fake-alphapro -> fake-airhub: moved-back"* && $OUT == *"journal: mode 600"* \
+   && $OUT == *"secret fragments 0"* && $OUT == *"ops-agent 0.4.0"* ]] && first_line_precheck && no_drill_left "$SAND/home-d5"
+verdict "drill-collector: typed approval, round trip moved + moved-back, backup matches plan, journal 0600 scrubbed, all removed" $?
+print -r -- "   $(print -r -- "$OUT" | /usr/bin/grep -E 'downtime' | /usr/bin/tr -s ' ' | /usr/bin/paste -sd '|' -)"
+run_typed drill-replica "$here/block-drill-replica.zsh" "$SAND/home-d6" exact
+[[ $RC -eq 0 && $OUT == *"drill-replica: PASS"* && $OUT == *"add on fake-alphapro: replica-added, checksum True"* \
+   && $OUT == *"remove: replica-removed (set aside, not deleted), primary untouched True"* \
+   && $(print -r -- "$OUT" | /usr/bin/grep -c 'Type exactly to approve:  APPROVE ') -eq 2 ]] \
+   && first_line_precheck && no_drill_left "$SAND/home-d6"
+verdict "drill-replica: two typed approvals, add (checksum, secrets excluded) + remove, primary untouched, all removed" $?
+run_typed drill-rollback "$here/block-drill-rollback.zsh" "$SAND/home-d7" exact
+[[ $RC -eq 0 && $OUT == *"drill-rollback: PASS"* && $OUT == *"injected failure at step 5: rolled-back, source up"* \
+   && $OUT == *"link drop at step 5 (target sshd stopped): needs-attention, source up"* && $OUT == *"sshd back True"* ]] \
+   && first_line_precheck && no_drill_left "$SAND/home-d7"
+verdict "drill-rollback: injected failure rolls back, real sshd drop needs attention with the source protected, all removed" $?
+run_block drill-yes "$f" "$SAND/home-d8" OPS_ZIP="$ZIP" OPS_DRILL_YES=1
+[[ $RC -eq 0 && $OUT == *"drill-collector: PASS"* ]] && no_drill_left "$SAND/home-d8"
+verdict "drill-collector: OPS_DRILL_YES=1 accepts the printed phrase and passes" $?
 print -r -- "== disable (live, same throwaway HOME) =="
 run_block disable "$here/block-disable.zsh" "$SAND/home-4"
-[[ $RC -eq 0 && ! -e "$SAND/home-4/.local/share/ops-centre/venv-s13" && ! -e "$SAND/home-4/.local/bin/ops-web" \
+[[ $RC -eq 0 && ! -e "$SAND/home-4/.local/share/ops-centre/venv-s14" && ! -e "$SAND/home-4/.local/bin/ops-web" \
    && ! -e "$SAND/home-4/Applications/Ops.app" ]] && first_line_precheck
-verdict "disable: removes venv-s13, the ops-web link and Ops.app" $?
+verdict "disable: removes venv-s14, the ops-web link and Ops.app" $?
 run_block disable-again "$here/block-disable.zsh" "$SAND/home-4"
 [[ $RC -eq 0 ]]; verdict "disable: safe to paste twice" $?
 ! /bin/launchctl print "gui/$(id -u)/net.secondbrain.ops-web" >/dev/null 2>&1; verdict "launchd has no net.secondbrain.ops-web loaded" $?
 
-stages=( "${TMPDIR:-/tmp}"/ops-s13-install.*(N) "${TMPDIR:-/tmp}"/ops-s13-disable.*(N) ); stages_after=${#stages}
+stages=( "${TMPDIR:-/tmp}"/ops-s14-install.*(N) "${TMPDIR:-/tmp}"/ops-s14-disable.*(N) "${TMPDIR:-/tmp}"/ops-s14-drillstage.*(N) "${TMPDIR:-/tmp}"/ops-s14-drill.*(N) ); stages_after=${#stages}
 (( stages_after == stages_before )); verdict "every run removed its \${TMPDIR:-/tmp} staging folder" $?
 
 rm -rf "$SAND"

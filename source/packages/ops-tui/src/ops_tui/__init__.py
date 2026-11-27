@@ -6,6 +6,6 @@ are onboarded. HUDdy Soft Contrast by default, GitHub Dark on ``t``. No machine 
 
 from __future__ import annotations
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 __all__ = ["__version__"]

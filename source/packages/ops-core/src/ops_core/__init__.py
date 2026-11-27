@@ -1,9 +1,10 @@
 """ops-core: plain library for the Ops Centre contracts.
 
 Schemas and loaders (``ops-app/2`` and ``/1``, ``ops-health/1``, ``ops-role/1``, ``ops-machine/1``, ``ops-hostmap/1``,
-``ops-shared/1``, ``ops-models/1``, ``ops-reloc-plan/1``, ``ops-reloc-event/1``), ``pick_backend()`` (0.2.0:
-model-broker routes and swap-safe placement), the S13 relocation engine (0.3.0: plan, typed approval, fleet lock,
-scrubbed 0600 journal and the 8-step state machine with rollback; dry-run / fake fleet only), the secrets scrubber, the
+``ops-shared/1``, ``ops-models/1``, ``ops-reloc-plan/1``, ``ops-reloc-event/1``, ``ops-replica-plan/1``),
+``pick_backend()`` (0.2.0: model-broker routes and swap-safe placement), the relocation engine (0.3.0: plan, typed
+approval, fleet lock, scrubbed 0600 journal and the 8-step state machine with rollback; 0.4.0: live-driver hooks with a
+pre-move backup, the nuzehub-server live lock and replica add / remove), the secrets scrubber, the
 Cite formatter, config loading and a scrubbing logger. Importing it starts nothing: no threads, no listeners, no
 network, no files written.
 """
@@ -38,7 +39,7 @@ from .scrub import Findings, SecretFound, scan, scan_obj, scrub, scrub_obj
 from .shared import load_shared
 from .validate import ValidationFailed
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "HOSTS", "SECRET_PATTERNS", "AppManifest", "Approval", "ApprovalExpired", "Backend", "Cite", "CiteRecord",
