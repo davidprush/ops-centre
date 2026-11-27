@@ -1,0 +1,22 @@
+/* huddy-theme 0.1.0 - GitHub Dark (github-dark) Textual variables */
+$background: #0d1117;
+$surface: #161b22;
+$panel: #30363d;
+$foreground: #e6edf3;
+$primary: #4493f8;
+$secondary: #bc8cff;
+$accent: #39c5cf;
+$success: #3fb950;
+$warning: #d29922;
+$error: #f85149;
+$text-muted: #8b949e;
+$footer-key-foreground: #39c5cf;
+$ink-high: #e6edf3;
+$hairline: #30363d;
+$pane-border: #234571;
+$selected-tint: #1c293c;
+$on-accent: #0d1117;
+$block-cursor-blurred-foreground: #e6edf3;
+$block-cursor-blurred-background: #1c293c;
+$block-cursor-foreground: #0d1117;
+$block-cursor-background: #4493f8;

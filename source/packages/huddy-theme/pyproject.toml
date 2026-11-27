@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "huddy-theme"
+version = "0.1.0"
+description = "HUDdy Soft Contrast and GitHub Dark tokens: CSS variables, Textual TCSS, terminal palettes, glyphs and checks."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "David Rush" }]
+keywords = ["theme", "textual", "terminal", "huddy", "design-tokens"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: MacOS",
+    "Environment :: Console",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+tui = ["textual>=8.2,<9", "rich>=14,<15"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6", "mypy>=1.10", "textual>=8.2,<9", "rich>=14,<15"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+huddy_theme = ["py.typed", "data/*.css", "data/*.tcss", "data/*.json"]

@@ -1,0 +1,137 @@
+"""``ops-web`` command line.
+
+    ops-web [serve] [--host 127.0.0.1] [--port 8090] [--state-dir DIR] [--hostmap FILE] [--layout FILE]
+    ops-web selftest [--state-dir DIR]      # ephemeral loopback port: GET/HEAD 200 (also /models/plan), others 405
+    ops-web render [--theme huddy|github-dark] [--state-dir DIR]   # the page HTML on stdout
+    ops-web plist                           # LaunchAgent text for net.secondbrain.ops-web (printed, not installed)
+    ops-web --version
+"""
+
+from __future__ import annotations
+
+import argparse
+import http.client
+import os
+import plistlib
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from . import DEFAULT_HOST, DEFAULT_PORT, SOURCE, __version__, render
+from .layout import load_layout
+from .server import App, NotLoopback, check_host, make_server, serve_in_thread
+from .state import DEFAULT_HOSTMAP, StateReader, state_dir
+
+LABEL = "net.secondbrain.ops-web"
+MUTATING = ("POST", "PUT", "DELETE", "PATCH", "OPTIONS", "TRACE")
+
+
+def _common(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--state-dir", default=None, help="collector cache folder (default $OPS_STATE_DIR or "
+                   "~/Library/Application Support/ops-centre)")
+    p.add_argument("--hostmap", default=None, help="ops-hostmap/1 file for card addresses (default "
+                   "~/.config/ops-centre/hostmap.json when present)")
+    p.add_argument("--layout", default=None, help="ops-web-layout/1 file (default: the shipped layout)")
+    p.add_argument("--stale-after", type=float, default=180.0, help="seconds before the cache counts as stale")
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="ops-web", description="Read-only Ops Centre fleet page (GET/HEAD only).")
+    p.add_argument("--version", action="version", version=SOURCE)
+    sub = p.add_subparsers(dest="cmd")
+    s = sub.add_parser("serve", help="serve the page (default)")
+    s.add_argument("--host", default=os.environ.get("OPS_WEB_HOST", DEFAULT_HOST))
+    s.add_argument("--port", type=int, default=int(os.environ.get("OPS_WEB_PORT", DEFAULT_PORT)))
+    s.add_argument("--verbose", action="store_true", help="log each request to stderr")
+    _common(s)
+    t = sub.add_parser("selftest", help="check read-only behaviour on an ephemeral loopback port")
+    _common(t)
+    r = sub.add_parser("render", help="print the page HTML")
+    r.add_argument("--theme", choices=render.THEME_IDS, default="huddy")
+    _common(r)
+    sub.add_parser("plist", help="print a LaunchAgent plist for ops-web (not installed)")
+    return p
+
+
+def build_app(ns: argparse.Namespace) -> App:
+    hostmap = Path(ns.hostmap).expanduser() if ns.hostmap else Path(DEFAULT_HOSTMAP).expanduser()
+    reader = StateReader(state_dir(ns.state_dir), hostmap if hostmap.is_file() else None, ns.stale_after)
+    return App(reader, load_layout(ns.layout))
+
+
+def selftest(app: App) -> int:
+    srv, _ = serve_in_thread(app, DEFAULT_HOST, 0)
+    port = int(srv.server_address[1])
+    passed = failed = 0
+
+    def check(name: str, ok: bool) -> None:
+        nonlocal passed, failed
+        print(("PASS  " if ok else "FAIL  ") + name)
+        passed, failed = passed + ok, failed + (not ok)
+
+    try:
+        for method, path, want in [("GET", "/", 200), ("HEAD", "/", 200), ("GET", "/partial", 200),
+                                   ("GET", "/api/state", 200), ("GET", "/static/ops.css", 200),
+                                   ("GET", "/healthz", 200), ("GET", "/models/plan?plan=pull", 200)] + [
+                                   (m, "/", 405) for m in MUTATING] + [("POST", "/api/state", 405),
+                                   ("DELETE", "/partial", 405), ("POST", "/models/plan", 405)]:
+            conn = http.client.HTTPConnection(DEFAULT_HOST, port, timeout=5)
+            conn.request(method, path, body=b"x" if method in ("POST", "PUT", "PATCH") else None)
+            resp = conn.getresponse()
+            body = resp.read()
+            ok = resp.status == want
+            if want == 405:
+                ok = ok and resp.getheader("Allow") == "GET, HEAD"
+            if method == "HEAD":
+                ok = ok and body == b""
+            check(f"{method} {path} -> {resp.status} (want {want})", ok)
+            conn.close()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    print(f"selftest: {passed} passed, {failed} failed ({SOURCE}, loopback port closed)")
+    return 0 if failed == 0 else 1
+
+
+def plist_text() -> str:
+    logs = str(Path("~/Library/Logs/ops-centre/ops-web.log").expanduser())
+    data = {"Label": LABEL, "ProgramArguments": [sys.executable, "-m", "ops_web", "serve"], "RunAtLoad": True,
+            "KeepAlive": True, "ProcessType": "Background", "StandardOutPath": logs, "StandardErrorPath": logs,
+            "EnvironmentVariables": {"OPS_WEB_HOST": DEFAULT_HOST, "OPS_WEB_PORT": str(DEFAULT_PORT)}}
+    return plistlib.dumps(data).decode("utf-8")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if not args or args[0] not in ("serve", "selftest", "render", "plist", "--version", "-h", "--help"):
+        args = ["serve", *args]
+    ns = parser().parse_args(args)
+    cmd = str(ns.cmd)
+    if cmd == "plist":
+        sys.stdout.write(plist_text())
+        return 0
+    app = build_app(ns)
+    if cmd == "selftest":
+        return selftest(app)
+    if cmd == "render":
+        sys.stdout.write(render.page(app.view(), ns.theme))
+        return 0
+    try:
+        check_host(ns.host)
+        srv = make_server(app, ns.host, ns.port, quiet=not ns.verbose)
+    except NotLoopback as exc:
+        print(f"ops-web: {exc}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"ops-web: cannot listen on {ns.host}:{ns.port}: {exc.strerror or exc}", file=sys.stderr)
+        return 1
+    host, port = str(srv.server_address[0]), int(srv.server_address[1])
+    print(f"ops-web {__version__}: read-only, listening on http://{host}:{port}/ (GET/HEAD only; Ctrl-C stops)",
+          flush=True)
+    try:
+        srv.serve_forever(poll_interval=0.5)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()
+    return 0

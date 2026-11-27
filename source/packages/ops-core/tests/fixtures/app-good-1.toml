@@ -1,0 +1,14 @@
+schema = "ops-app/1"
+id = "older-app"
+name = "Older App"
+version = "0.9.0"
+audience = "david"
+hosts = ["airhub"]
+uses_models = false
+
+[launch]
+airhub = "older-app"
+
+[health]
+command = ["older-app", "health", "--json"]
+timeout_s = 1.5

@@ -1,0 +1,73 @@
+"""Collector settings: ``~/.config/ops-centre/collector.toml`` (optional; every key has a default).
+
+```toml
+hostmap = "~/.config/ops-centre/hostmap.json"   # ops-hostmap/1; missing -> names-only defaults (nothing to poll)
+ssh_config = ""                                 # optional ssh_config passed with -F
+state_dir = "~/Library/Application Support/ops-centre"
+loopback_only = true          # 0.1.0: refuse any endpoint that does not resolve (via ssh -G) to 127.0.0.1 / ::1
+connect_timeout_s = 3
+command_timeout_s = 5
+status_file = ""              # optional grokbot-status.json fixture path; missing file -> unknown
+usage_file = ""               # optional {"weekly_pct": n} file for the usage alert
+usage_warn_pct = 87
+usage_hard_pct = 90
+notify = true                 # macOS notification for red alerts
+```
+"""
+
+from __future__ import annotations
+
+import os
+import tomllib
+from dataclasses import dataclass, field, fields
+from pathlib import Path
+from typing import Any
+
+DEFAULT_PATH = "~/.config/ops-centre/collector.toml"
+DEFAULT_STATE = "~/Library/Application Support/ops-centre"
+
+
+@dataclass
+class CollectorConfig:
+    hostmap: str = "~/.config/ops-centre/hostmap.json"
+    ssh_config: str = ""
+    state_dir: str = DEFAULT_STATE
+    loopback_only: bool = True
+    connect_timeout_s: float = 3.0
+    command_timeout_s: float = 5.0
+    status_file: str = ""
+    usage_file: str = ""
+    usage_warn_pct: float = 87.0
+    usage_hard_pct: float = 90.0
+    notify: bool = True
+    swap_warn_mb: int = 512
+    swap_stop_mb: int = 1024
+    sources: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def state_path(self) -> Path:
+        return Path(self.state_dir).expanduser()
+
+
+def load_config(path: str | Path | None = None) -> CollectorConfig:
+    """Settings from ``path`` (default ``$OPS_COLLECTOR_CONFIG`` or ``~/.config/ops-centre/collector.toml``).
+    ``sources`` records where each value came from (``default`` or the file)."""
+    cfg = CollectorConfig()
+    names = [f.name for f in fields(cfg) if f.name != "sources"]
+    cfg.sources = {n: "default" for n in names}
+    p = Path(path or os.environ.get("OPS_COLLECTOR_CONFIG") or DEFAULT_PATH).expanduser()
+    if p.is_file():
+        data: dict[str, Any] = tomllib.loads(p.read_text(encoding="utf-8"))
+        for key, value in data.items():
+            if key not in names:
+                raise ValueError(f"collector.toml: unknown key {key!r}")
+            want = type(getattr(cfg, key))
+            if want is float and isinstance(value, int):
+                value = float(value)
+            if not isinstance(value, want):
+                raise ValueError(f"collector.toml: {key} must be {want.__name__}")
+            setattr(cfg, key, value)
+            cfg.sources[key] = p.name
+    if not cfg.usage_warn_pct < cfg.usage_hard_pct <= 100:
+        raise ValueError("collector.toml: need usage_warn_pct < usage_hard_pct <= 100")
+    return cfg

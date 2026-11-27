@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ops-role/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "app",
+    "class",
+    "allowed_hosts"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ops-role/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "app": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "class": {
+      "enum": [
+        "service",
+        "pinned-hardware",
+        "pinned-policy",
+        "client",
+        "capability",
+        "label"
+      ]
+    },
+    "allowed_hosts": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "airhub",
+          "alphapro",
+          "airclient",
+          "botmachine",
+          "mediaserver"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "app_installed": {
+          "type": "boolean"
+        },
+        "ollama": {
+          "type": "boolean"
+        },
+        "library": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "maxLength": 40
+        },
+        "disk_free_gb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ram_free_gb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "manual_permissions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9:._-]+$"
+          }
+        },
+        "secrets_present": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]+$"
+          }
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(~/)?[A-Za-z0-9._ /-]+$",
+            "maxLength": 200
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "max_gb": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stop": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^[^\\n\\r\\x00]+$"
+          }
+        },
+        "start": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^[^\\n\\r\\x00]+$"
+          }
+        },
+        "ready": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^[^\\n\\r\\x00]+$"
+          }
+        },
+        "ready_timeout_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 600
+        }
+      }
+    },
+    "clients": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "switch": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z-]+:[A-Za-z0-9._:-]+$"
+          }
+        }
+      }
+    }
+  }
+}

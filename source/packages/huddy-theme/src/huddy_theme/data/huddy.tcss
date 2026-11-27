@@ -1,0 +1,22 @@
+/* huddy-theme 0.1.0 - HUDdy (huddy) Textual variables */
+$background: #080e19;
+$surface: #0d192c;
+$panel: #112138;
+$foreground: #c2cfdc;
+$primary: #5ee1ff;
+$secondary: #93a8bf;
+$accent: #5ee1ff;
+$success: #3dffa8;
+$warning: #ffb547;
+$error: #ff5470;
+$text-muted: #7d93ad;
+$footer-key-foreground: #5ee1ff;
+$ink-high: #d6e4f2;
+$hairline: #1b2e41;
+$pane-border: #275e6d;
+$selected-tint: #142c3d;
+$on-accent: #080e19;
+$block-cursor-blurred-foreground: #c2cfdc;
+$block-cursor-blurred-background: #142c3d;
+$block-cursor-foreground: #080e19;
+$block-cursor-background: #5ee1ff;

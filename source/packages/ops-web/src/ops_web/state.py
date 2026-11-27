@@ -1,0 +1,127 @@
+"""Reading the collector cache (read-only). ``ops-web`` never writes to the state folder.
+
+``fleet.json``, ``health.json`` and ``alerts.json`` are the ``ops-collector`` 0.1.0 files. ``tiles.json`` (optional)
+carries the Library / Backups / Minecraft / Dirlume summaries; a missing file shows calm "no data yet" tiles.
+``models.json`` (optional, S12) is the ``ops-models-fleet/1`` model inventory behind the Models card.
+``relocation.json`` (optional, S13) is the ``ops-relocation-view/1`` dry-run summary behind the Relocation Pipeline
+card.
+The cache is **offline** when ``fleet.json`` is missing, unreadable or not a fleet document, and **stale** when its
+``updated_at`` is older than ``stale_after_s`` (or three collector cadences, whichever is longer).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import threading
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+DEFAULT_STATE = "~/Library/Application Support/ops-centre"
+DEFAULT_HOSTMAP = "~/.config/ops-centre/hostmap.json"
+STALE_AFTER_S = 180.0
+MAX_FILE_BYTES = 4 * 1024 * 1024
+
+
+def state_dir(explicit: str | None = None) -> Path:
+    return Path(explicit or os.environ.get("OPS_STATE_DIR") or DEFAULT_STATE).expanduser()
+
+
+def read_json(path: Path) -> Any:
+    """Parsed JSON at ``path``, or ``None`` when it is missing, too big, unreadable or not JSON."""
+    try:
+        if path.stat().st_size > MAX_FILE_BYTES:
+            return None
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def parse_time(text: Any) -> datetime | None:
+    if not isinstance(text, str) or not text.endswith("Z"):
+        return None
+    try:
+        return datetime.fromisoformat(text[:-1] + "+00:00").astimezone(UTC)
+    except ValueError:
+        return None
+
+
+@dataclass
+class Snapshot:
+    status: str  # live | stale | offline
+    reason: str = ""
+    updated_at: datetime | None = None
+    last_known: datetime | None = None
+    cadence_s: float | None = None
+    hosts: list[dict[str, Any]] = field(default_factory=list)
+    health: dict[str, Any] = field(default_factory=dict)
+    alerts: list[dict[str, Any]] = field(default_factory=list)
+    tiles: dict[str, Any] = field(default_factory=dict)
+    addresses: dict[str, dict[str, Any]] = field(default_factory=dict)
+    models: dict[str, Any] = field(default_factory=dict)
+    relocation: dict[str, Any] = field(default_factory=dict)
+
+
+class StateReader:
+    """Reads the cache on every request (the files are small). Remembers the last good ``updated_at`` in memory so
+    an offline view can still say when the fleet was last seen."""
+
+    def __init__(self, state: Path, hostmap: Path | None = None, stale_after_s: float = STALE_AFTER_S) -> None:
+        self.state = state
+        self.hostmap = hostmap
+        self.stale_after_s = stale_after_s
+        self._last_good: datetime | None = None
+        self._lock = threading.Lock()
+
+    def addresses(self) -> dict[str, dict[str, Any]]:
+        data = read_json(self.hostmap) if self.hostmap else None
+        out: dict[str, dict[str, Any]] = {}
+        if isinstance(data, dict) and isinstance(data.get("machines"), list):
+            for m in data["machines"]:
+                if isinstance(m, dict) and isinstance(m.get("name"), str):
+                    out[m["name"]] = {k: m.get(k) for k in ("lan_address", "thunderbolt_address", "local_name", "link")}
+        return out
+
+    def _remember(self, when: datetime | None) -> datetime | None:
+        with self._lock:
+            if when is not None and (self._last_good is None or when > self._last_good):
+                self._last_good = when
+            return self._last_good
+
+    def read(self, now: datetime) -> Snapshot:
+        addresses = self.addresses()
+        tiles = read_json(self.state / "tiles.json")
+        tiles = tiles if isinstance(tiles, dict) else {}
+        models = read_json(self.state / "models.json")
+        models = models if isinstance(models, dict) and models.get("schema") == "ops-models-fleet/1" else {}
+        reloc = read_json(self.state / "relocation.json")
+        reloc = reloc if isinstance(reloc, dict) and reloc.get("schema") == "ops-relocation-view/1" else {}
+        fleet = read_json(self.state / "fleet.json")
+        if not isinstance(fleet, dict) or not isinstance(fleet.get("hosts"), list):
+            seen = read_json(self.state / "last-seen.json")
+            prev = parse_time(seen.get("updated_at")) if isinstance(seen, dict) else None
+            last = self._remember(prev)
+            why = "no collector cache" if not (self.state / "fleet.json").exists() else "collector cache unreadable"
+            return Snapshot(status="offline", reason=why, last_known=last, tiles=tiles, addresses=addresses,
+                            models=models, relocation=reloc)
+        updated = parse_time(fleet.get("updated_at"))
+        last = self._remember(updated)
+        cadence = fleet.get("cadence_s")
+        cadence_s = float(cadence) if isinstance(cadence, (int, float)) else None
+        limit = max(self.stale_after_s, 3 * (cadence_s or 0.0))
+        status, reason = "live", ""
+        if updated is None:
+            status, reason = "stale", "collector cache has no update time"
+        elif (now - updated).total_seconds() > limit:
+            status, reason = "stale", "collector has not updated its cache"
+        health = read_json(self.state / "health.json")
+        alerts = read_json(self.state / "alerts.json")
+        hosts = [h for h in fleet["hosts"] if isinstance(h, dict)]
+        return Snapshot(
+            status=status, reason=reason, updated_at=updated, last_known=last, cadence_s=cadence_s, hosts=hosts,
+            health=health["hosts"] if isinstance(health, dict) and isinstance(health.get("hosts"), dict) else {},
+            alerts=[a for a in alerts.get("alerts", []) if isinstance(a, dict)]
+            if isinstance(alerts, dict) and isinstance(alerts.get("alerts"), list) else [],
+            tiles=tiles, addresses=addresses, models=models, relocation=reloc)

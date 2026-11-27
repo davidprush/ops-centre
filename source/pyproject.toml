@@ -1,0 +1,32 @@
+# Monorepo tool configuration only. Each package under packages/ has its own pyproject.toml and is built and
+# installed on its own; tests run against the installed wheels (``--import-mode=importlib``), never the src trees.
+
+[tool.pytest.ini_options]
+testpaths = ["packages/huddy-theme/tests", "packages/ops-core/tests", "packages/ops-agent/tests",
+             "packages/ops-collector/tests", "packages/ops-tui/tests", "packages/ops-web/tests"]
+addopts = "--import-mode=importlib -p no:cacheprovider -ra"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["**/__snapshots__"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "N"]
+ignore = ["N818"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["huddy_theme", "ops_core", "ops_agent", "ops_collector", "ops_tui", "ops_web", "fakefleet", "fleetfixtures", "modelsfixtures"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*" = ["B011", "N802", "N806", "N812", "E501"]
+"tools/*" = ["E501"]
+"visual-check/*" = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+disallow_any_generics = false

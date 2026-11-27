@@ -1,0 +1,31 @@
+{
+  "_source": "Template 1.1 §2.1 / §2.1.1 and NuzeHub TUI 0.2.3 themes.py, typed by hand from the S2 brief §1.1 table",
+  "huddy": {
+    "id": "huddy", "name": "HUDdy", "dark": true,
+    "background": "#080e19", "surface": "#0d192c", "panel": "#112138", "foreground": "#c2cfdc",
+    "muted": "#7d93ad", "primary": "#5ee1ff", "secondary": "#93a8bf", "accent": "#5ee1ff",
+    "success": "#3dffa8", "warning": "#ffb547", "error": "#ff5470",
+    "branches": ["#5ee1ff", "#3dffa8", "#ffb547", "#ff5470", "#93a8bf", "#7d93ad", "#3ef0ff", "#64d2ff"],
+    "ink_high": "#d6e4f2", "hairline": "#1b2e41", "pane_border": "#275e6d", "selected_tint": "#142c3d",
+    "on_accent": "#080e19"
+  },
+  "github-dark": {
+    "id": "github-dark", "name": "GitHub Dark", "dark": true,
+    "background": "#0d1117", "surface": "#161b22", "panel": "#30363d", "foreground": "#e6edf3",
+    "muted": "#8b949e", "primary": "#4493f8", "secondary": "#bc8cff", "accent": "#39c5cf",
+    "success": "#3fb950", "warning": "#d29922", "error": "#f85149",
+    "branches": ["#58a6ff", "#bc8cff", "#39c5cf", "#3fb950", "#d29922", "#db6d28", "#f85149", "#ff7b72"],
+    "ink_high": "#e6edf3", "hairline": "#30363d", "pane_border": "#234571", "selected_tint": "#1c293c",
+    "on_accent": "#0d1117"
+  },
+  "huddy_ansi": ["#2e3744", "#ff5470", "#3dffa8", "#ffb547", "#64d2ff", "#c792ff", "#5ee1ff", "#93a8bf",
+                 "#7d93ad", "#ff879b", "#77ffc2", "#ffcb7e", "#92e0ff", "#d8b3ff", "#3ef0ff", "#d6e4f2"],
+  "fallback_256": {
+    "huddy": {"bg": 16, "surface": 234, "panel": 236, "pane": 24, "focus": 81, "text": 189, "muted": 103, "up": 85, "warn": 215, "down": 203},
+    "github-dark": {"bg": 16, "surface": 234, "panel": 236, "pane": 25, "focus": 69, "text": 195, "muted": 246, "up": 71, "warn": 172, "down": 203}
+  },
+  "fallback_16": {"bg": "black", "surface": "blue", "panel": "bright_black", "pane": "cyan", "focus": "bright_cyan",
+                  "text": "bright_white", "muted": "white", "up": "bright_green", "warn": "bright_yellow", "down": "bright_red"},
+  "fallback_256_hex": {"16": "#000000", "234": "#1c1c1c", "236": "#303030", "24": "#005f87", "25": "#005faf",
+                       "81": "#5fd7ff", "69": "#5f87ff", "189": "#d7d7ff", "195": "#d7ffff", "103": "#8787af", "246": "#949494"}
+}

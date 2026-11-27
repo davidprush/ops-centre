@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ops-hostmap/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "machines"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ops-hostmap/1"
+    },
+    "machines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "enum": [
+              "airhub",
+              "alphapro",
+              "airclient",
+              "botmachine",
+              "mediaserver"
+            ]
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[A-Za-z0-9 ._-]+$"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60,
+            "pattern": "^[A-Za-z0-9 ._()-]+$"
+          },
+          "lan_address": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "format": "ipv4"
+              },
+              {
+                "type": "string",
+                "format": "ipv6"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$"
+              }
+            ]
+          },
+          "local_name": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.(local|test|example|invalid)$"
+              }
+            ]
+          },
+          "thunderbolt_address": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "format": "ipv4"
+              },
+              {
+                "type": "string",
+                "format": "ipv6"
+              },
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$"
+              }
+            ]
+          },
+          "link": {
+            "enum": [
+              "thunderbolt",
+              "lan",
+              "wifi",
+              "tailnet",
+              "unknown"
+            ]
+          },
+          "ssh_alias": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "maxLength": 64
+          },
+          "status": {
+            "enum": [
+              "active",
+              "observe-only",
+              "removed"
+            ]
+          }
+        }
+      },
+      "maxItems": 16
+    }
+  }
+}

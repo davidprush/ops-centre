@@ -1,0 +1,46 @@
+{
+  "schema": "ops-web-layout/1",
+  "note": "Read-only placement shown on the cards (Spec 2.1 section 5.7 catalogue). Addresses come from the host map, never from this file.",
+  "machines": [
+    {"id": "airhub", "name": "AirHub", "glyph": "AH", "model": "MacBook Air M5 24GB", "link": "thunderbolt",
+     "observe_only": false,
+     "roles": [
+       {"name": "NuzeHub server", "class": "service"},
+       {"name": "Second Brain Wikipedia library", "class": "pinned-policy"},
+       {"name": "Ollama", "class": "capability"},
+       {"name": "ops collector", "class": "service"},
+       {"name": "remote-access hub", "class": "pinned-policy"}
+     ],
+     "drives": [{"name": "Work", "volume": "work"}, {"name": "Models", "volume": "models"}]},
+    {"id": "alphapro", "name": "AlphaPro", "glyph": "AP", "model": "MacBook Pro M5 Pro 24GB", "link": "thunderbolt",
+     "observe_only": false,
+     "roles": [
+       {"name": "Dirlume apply", "class": "pinned-policy"},
+       {"name": "heavy compute", "class": "label"},
+       {"name": "Ollama", "class": "capability"},
+       {"name": "media production", "class": "label"}
+     ],
+     "drives": []},
+    {"id": "airclient", "name": "AirClient", "glyph": "AC", "model": "MacBook Air M5 24GB", "link": "thunderbolt",
+     "observe_only": false,
+     "roles": [
+       {"name": "NuzeHub TUI client", "class": "client"},
+       {"name": "media", "class": "label"}
+     ],
+     "drives": []},
+    {"id": "botmachine", "name": "BotMachine", "glyph": "BM", "model": "M1 Air 16GB", "link": "ethernet",
+     "observe_only": false,
+     "roles": [
+       {"name": "Minecraft server", "class": "pinned-policy"},
+       {"name": "bot builds and verification", "class": "pinned-policy"},
+       {"name": "GrokProjects archive", "class": "pinned-policy"}
+     ],
+     "drives": []},
+    {"id": "mediaserver", "name": "MediaServer", "glyph": "MS", "model": "On the LAN", "link": "ethernet",
+     "observe_only": true,
+     "roles": [{"name": "media serving", "class": "label"}],
+     "drives": []}
+  ],
+  "thunderbolt": [["alphapro", "airhub"], ["alphapro", "airclient"]],
+  "lan": ["botmachine", "mediaserver"]
+}

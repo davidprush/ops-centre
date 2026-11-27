@@ -1,0 +1,18 @@
+{
+  "schema": "ops-machine/1",
+  "host": "botmachine",
+  "sampled_at": "2026-11-26T01:43:00Z",
+  "cpu_pct": 12.5,
+  "load": [1.38, 1.55, 1.64],
+  "ram": {"used_mb": 9120, "total_mb": 16384},
+  "swap_used_mb": 0,
+  "temperature": {"state": "unknown"},
+  "disks": [{"volume": "Macintosh HD", "free_gb": 762}],
+  "volumes": {"work": "absent", "models": "absent"},
+  "uptime_s": 965000,
+  "power": {"source": "ac", "battery_pct": 80},
+  "network": {"lan": {"address": "192.0.2.10", "link": "up"}, "thunderbolt": {"address": null, "link": "down"}},
+  "models": {"ollama": "not-answering", "lmstudio": "not-installed"},
+  "apps": {"ops-demo": "0.1.0"},
+  "theme_hashes": {"huddy-theme.css": "0000000000000000000000000000000000000000000000000000000000000000"}
+}

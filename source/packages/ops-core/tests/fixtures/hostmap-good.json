@@ -1,0 +1,12 @@
+{
+  "schema": "ops-hostmap/1",
+  "machines": [
+    {"name": "airhub", "display_name": "AirHub", "model": "Mac mini", "lan_address": "192.0.2.10",
+     "local_name": "host-a.example.test", "thunderbolt_address": "198.51.100.10", "link": "thunderbolt",
+     "ssh_alias": "airhub", "status": "active"},
+    {"name": "alphapro", "display_name": "AlphaPro", "model": null, "lan_address": "2001:db8::20",
+     "local_name": null, "thunderbolt_address": null, "link": "lan", "ssh_alias": "alphapro", "status": "active"},
+    {"name": "mediaserver", "display_name": "MediaServer", "model": null, "lan_address": null, "local_name": null,
+     "thunderbolt_address": null, "link": "unknown", "ssh_alias": null, "status": "observe-only"}
+  ]
+}

@@ -1,0 +1,133 @@
+#!/bin/zsh
+# Harness for the Ops Centre S13 paste blocks. Runs on BotMachine only and never contacts another host.
+# Every block gets the structural checks. block-botmachine.zsh and block-disable.zsh are run live in throwaway HOMEs under
+# ${TMPDIR:-/tmp} against the FINAL release zip; block-airhub.zsh is structural only and never run.
+# Usage: test-blocks.zsh <python with ops-core installed> <ops-centre-s13-0.3.0.zip>
+set -u
+PY=$1 ZIP=$2
+here=${0:A:h}
+pass=0 fail=0
+SAND=$(mktemp -d "${TMPDIR:-/tmp}/ops-s13-blocks.XXXXXX")
+mkdir -p "$SAND/empty"
+
+ok()  { print -r -- "PASS  $1"; (( pass++ )) }
+bad() { print -r -- "FAIL  $1"; (( fail++ )) }
+verdict() { if (( $2 == 0 )); then ok "$1"; else bad "$1"; fi }   # verdict <name> <status>
+
+static_checks() {
+  local b=$1 f=$2 body pre act
+  /bin/zsh -n "$f"; verdict "$b: zsh syntax" $?
+  body=("${(@f)$(/usr/bin/grep -v '^#' "$f")}")
+  [[ ${body[1]} == '( set -e -o pipefail' && ${body[-1]} == ')' ]]; verdict "$b: wrapped in ( set -e -o pipefail ... )" $?
+  [[ ${body[2]// /} == 'cd~' ]]; verdict "$b: first command is cd ~" $?
+  pre=$(/usr/bin/grep -n 'vm.swapusage' "$f" | head -1 | cut -d: -f1)
+  act=$(/usr/bin/grep -nE 'mktemp|scp |pip install|-m venv|launchctl|rm -|ditto' "$f" | head -1 | cut -d: -f1)
+  /usr/bin/grep -q 'bridge0' "$f" && /usr/bin/grep -q '/api/version' "$f" && (( pre < act ))
+  verdict "$b: pre-check (Thunderbolt Bridge, Ollama /api/version, swap) comes before any staging, install or removal" $?
+  /usr/bin/grep -qF '${TMPDIR:-/tmp}' "$f"; verdict "$b: stages in \${TMPDIR:-/tmp}" $?
+  ! /usr/bin/grep -q '/Volumes/W[o]rk' "$f"; verdict "$b: no Work-SSD path" $?
+  ! /usr/bin/grep -qi 'deskt[o]p' "$f"; verdict "$b: no Desktop path" $?
+  ! /usr/bin/grep -nE '(^|[^-.A-Za-z0-9_/])(/usr/bin/)?(ssh|scp) ' "$f" | /usr/bin/grep -vE '/usr/bin/(ssh|scp) (-q )?"?botmachine'
+  verdict "$b: ssh/scp only as /usr/bin/ssh or /usr/bin/scp to the host name botmachine" $?
+  ! /usr/bin/grep -nE 'authorized_keys' "$f"
+  verdict "$b: never touches authorized_keys" $?
+  ! /usr/bin/grep -nE 'launchctl (bootout|bootstrap|load|unload)' "$f" | /usr/bin/grep -vE 'net\.secondbrain\.ops-web|\$label'
+  verdict "$b: launchctl only for net.secondbrain.ops-web" $?
+  ! /usr/bin/grep -nE '0\.0\.0\.0|sudo ' "$f"; verdict "$b: no 0.0.0.0 bind, no sudo" $?
+  "$PY" -c 'import sys, ops_core; t = open(sys.argv[1], encoding="utf-8").read(); f = ops_core.scan(t); p = ops_core.private_addresses([t]); print("   scan:", f.summary(), "| private addresses:", len(p)); sys.exit(1 if f or p or ".local\"" in t or ("airhub" + ".local") in t else 0)' "$f"
+  verdict "$b: no secrets, no private addresses, no .local names in the block text" $?
+}
+
+run_block() {  # run_block <label> <file> <home> [env assignments...]; sets OUT and RC
+  local label=$1 f=$2 home=$3; shift 3
+  mkdir -p "$home"
+  OUT=$(/usr/bin/env HOME="$home" "$@" /bin/zsh "$f" 2>&1); RC=$?
+  print -r -- "$OUT" > "$SAND/$label.log"
+}
+
+nothing_installed() { [[ ! -e "$1/.local/share/ops-centre" && ! -e "$1/.local/bin/ops-web" && ! -e "$1/Applications/Ops.app" && ! -e "$1/Library/LaunchAgents" ]] }
+first_line_precheck() { [[ ${${(f)OUT}[1]} == "== pre-check"* ]] }
+installed_ok() {
+  [[ $RC -eq 0 ]] && [[ $OUT == *"MANIFEST.sha256: all files OK"* && $OUT == *"Ops.app: signature valid (ad-hoc)"* \
+     && $OUT == *"ops-web 0.3.0"* && $OUT == *"huddy-theme 0.1.0 | ops-core 0.3.0"* \
+     && $OUT == *"selftest: 16 passed, 0 failed"* && $OUT == *"not loaded (paste again with OPS_LAUNCHAGENTS=1"* ]] \
+     && [[ -x "$1/.local/bin/ops-web" && -d "$1/Applications/Ops.app" ]] \
+     && /usr/bin/codesign --verify --deep --strict "$1/Applications/Ops.app" 2>/dev/null \
+     && [[ $(/usr/bin/defaults read "$1/Applications/Ops.app/Contents/Info" CFBundleShortVersionString) == 0.3.0 ]] \
+     && [[ ! -e "$1/Library/LaunchAgents" ]]
+}
+
+stages=( "${TMPDIR:-/tmp}"/ops-s13-install.*(N) "${TMPDIR:-/tmp}"/ops-s13-disable.*(N) ); stages_before=${#stages}
+
+print -r -- "== release zip =="
+[[ -f $ZIP && -f $ZIP.sha256 ]] && (cd "${ZIP:h}" && /usr/bin/shasum -a 256 -c "${ZIP:t}.sha256" >/dev/null)
+verdict "release zip matches its .sha256" $?
+X=$SAND/unzipped
+mkdir -p "$X" && /usr/bin/ditto -x -k "$ZIP" "$X"
+R=$X/ops-centre-s13-0.3.0
+[[ -d $R ]]; verdict "zip unpacks to ops-centre-s13-0.3.0/" $?
+(cd "$R" && /usr/bin/shasum -a 256 -c MANIFEST.sha256 >/dev/null); verdict "MANIFEST.sha256 verifies every file" $?
+n=$(/usr/bin/find "$R/dist" -name '*.whl' | wc -l | tr -d ' '); m=$(/usr/bin/find "$R/dist" -name '*.tar.gz' | wc -l | tr -d ' ')
+(( n == 6 && m == 6 )); verdict "dist/ has 6 wheels and 6 sdists (huddy-theme, ops-core, ops-agent, ops-collector, ops-tui, ops-web)" $?
+(cd "$R/dist" && /usr/bin/shasum -a 256 -c ./*.sha256 >/dev/null); verdict "every dist .sha256 verifies" $?
+/usr/bin/codesign --verify --deep --strict "$R/app/Ops.app" 2>/dev/null; verdict "app/Ops.app ad-hoc signature verifies after unzip" $?
+[[ -f $R/paste-blocks/PASTE-BLOCKS.md && -f $R/paste-blocks/test-blocks.zsh && -f $R/CHANGES.md && -f $R/README.md ]]
+verdict "PASTE-BLOCKS.md, test-blocks.zsh, CHANGES.md, README.md present" $?
+[[ -z $(/usr/bin/find "$R" \( -name tests -o -name evidence -o -name .git -o -name __pycache__ -o -name .mypy_cache -o -name .ruff_cache \) -print) ]]
+verdict "no tests/, evidence/, .git/ or caches in the zip" $?
+! /usr/bin/grep -rIl '/Volumes/W[o]rk' "$R" >/dev/null; verdict "zero Work-SSD paths in the zip" $?
+! /usr/bin/grep -rIil --exclude=test-blocks.zsh 'deskt[o]p' "$R/paste-blocks" >/dev/null; verdict "zero Desktop paths in the paste blocks" $?
+"$PY" - "$R" <<'PYEOF'
+import pathlib, sys, ops_core
+root = pathlib.Path(sys.argv[1])
+bad = []
+for p in root.rglob("*"):
+    if p.is_file() and p.suffix in {".py", ".md", ".zsh", ".toml", ".json", ".css", ".js", ".swift", ".plist", ".txt", ".sha256", ".in"}:
+        t = p.read_text(encoding="utf-8", errors="replace")
+        if ops_core.private_addresses([t]):
+            bad.append(str(p.relative_to(root)))
+print("   files with private addresses:", bad or "none")
+sys.exit(1 if bad else 0)
+PYEOF
+verdict "no private addresses in any text file of the zip" $?
+
+for b in botmachine airhub disable; do
+  f=$here/block-$b.zsh
+  print -r -- "== $b =="
+  static_checks $b "$f"
+done
+
+print -r -- "== botmachine (live, throwaway HOMEs, final zip) =="
+f=$here/block-botmachine.zsh
+run_block missing-zip "$f" "$SAND/home-1" OPS_ZIP="$SAND/empty/none.zip"
+[[ $RC -ne 0 && $OUT == *"Missing release zip"* ]] && first_line_precheck && nothing_installed "$SAND/home-1"
+verdict "botmachine: a missing zip aborts before anything is installed (pre-check ran first)" $?
+run_block missing-python "$f" "$SAND/home-2" OPS_PYTHONS="$SAND/no-such-python3" OPS_ZIP="$ZIP"
+[[ $RC -ne 0 && $OUT == *"brew install python@3.13"* && $OUT == *"uv python install"* ]] && first_line_precheck \
+  && nothing_installed "$SAND/home-2"
+verdict "botmachine: missing Python 3.11+ aborts with a brew/uv hint before anything is installed" $?
+mkdir -p "$SAND/tamper" && /bin/cp "$ZIP" "$SAND/tamper/ops-centre-s13-0.3.0.zip" && /bin/cp "$ZIP.sha256" "$SAND/tamper/ops-centre-s13-0.3.0.zip.sha256" \
+  && print -rn -- "x" >> "$SAND/tamper/ops-centre-s13-0.3.0.zip"
+run_block tampered "$f" "$SAND/home-3" OPS_ZIP="$SAND/tamper/ops-centre-s13-0.3.0.zip"
+[[ $RC -ne 0 && $OUT == *"does not match its .sha256"* ]] && first_line_precheck && nothing_installed "$SAND/home-3"
+verdict "botmachine: a zip that fails its sha256 aborts before anything is installed" $?
+run_block install "$f" "$SAND/home-4" OPS_ZIP="$ZIP"
+installed_ok "$SAND/home-4" && first_line_precheck
+verdict "botmachine: full run reports MANIFEST ok, Ops.app signed, ops-web 0.3.0, huddy-theme 0.1.0 | ops-core 0.3.0, selftest 16/0, no LaunchAgent" $?
+run_block reinstall "$f" "$SAND/home-4" OPS_ZIP="$ZIP"
+installed_ok "$SAND/home-4"; verdict "botmachine: pasting again over an existing install succeeds" $?
+print -r -- "== disable (live, same throwaway HOME) =="
+run_block disable "$here/block-disable.zsh" "$SAND/home-4"
+[[ $RC -eq 0 && ! -e "$SAND/home-4/.local/share/ops-centre/venv-s13" && ! -e "$SAND/home-4/.local/bin/ops-web" \
+   && ! -e "$SAND/home-4/Applications/Ops.app" ]] && first_line_precheck
+verdict "disable: removes venv-s13, the ops-web link and Ops.app" $?
+run_block disable-again "$here/block-disable.zsh" "$SAND/home-4"
+[[ $RC -eq 0 ]]; verdict "disable: safe to paste twice" $?
+! /bin/launchctl print "gui/$(id -u)/net.secondbrain.ops-web" >/dev/null 2>&1; verdict "launchd has no net.secondbrain.ops-web loaded" $?
+
+stages=( "${TMPDIR:-/tmp}"/ops-s13-install.*(N) "${TMPDIR:-/tmp}"/ops-s13-disable.*(N) ); stages_after=${#stages}
+(( stages_after == stages_before )); verdict "every run removed its \${TMPDIR:-/tmp} staging folder" $?
+
+rm -rf "$SAND"
+print -r -- "test-blocks: $pass passed, $fail failed"
+(( fail == 0 ))

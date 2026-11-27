@@ -1,0 +1,219 @@
+"""Small, read-only probes of this Mac. Each one has a short timeout, never raises, and never invents a value:
+anything it cannot read comes back as ``None`` (or ``unknown``)."""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+from . import native
+
+PROBE_TIMEOUT_S = 0.25
+CMD_TIMEOUT_S = 1.0
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
+THEME_SUFFIXES = (".css", ".tcss", ".json", ".conf", ".toml")
+
+
+def run(argv: list[str], timeout: float = CMD_TIMEOUT_S) -> str | None:
+    """stdout of a fixed argv (never a shell), or ``None``."""
+    if not Path(argv[0]).exists():
+        return None
+    try:
+        out = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
+def http_ok(url: str, path: str, timeout: float = PROBE_TIMEOUT_S) -> bool:
+    """True when a loopback HTTP server answers ``GET path`` with 200; refuses anything that is not loopback."""
+    parts = urlsplit(url)
+    if parts.scheme != "http" or parts.hostname not in LOOPBACK:
+        return False
+    import http.client  # lazy: only the models probe needs it
+
+    conn = http.client.HTTPConnection(parts.hostname, parts.port or 80, timeout=timeout)
+    try:
+        conn.request("GET", path)
+        resp = conn.getresponse()
+        resp.read(4096)
+        return resp.status == 200
+    except (OSError, http.client.HTTPException):
+        return False
+    finally:
+        conn.close()
+
+
+def model_states(models: Mapping[str, Any]) -> dict[str, str]:
+    """Ollama first; LM Studio is a quiet fallback (absent is ``not-installed``, never an error)."""
+    if models.get("policy") == "rules-only":
+        return {"ollama": "disabled", "lmstudio": "disabled"}
+    if http_ok(str(models.get("ollama_url")), "/api/version"):
+        ollama = "answering"
+    else:
+        ollama = "not-answering" if (shutil.which("ollama") or Path("/Applications/Ollama.app").exists()) \
+            else "not-installed"
+    if not models.get("lmstudio_fallback", True):
+        lmstudio = "disabled"
+    elif http_ok(str(models.get("lmstudio_url")), "/v1/models"):
+        lmstudio = "answering"
+    else:
+        installed = shutil.which("lms") or Path("/Applications/LM Studio.app").exists()
+        lmstudio = "not-answering" if installed else "not-installed"
+    return {"ollama": ollama, "lmstudio": lmstudio}
+
+
+_SWAP = re.compile(r"used\s*=\s*([0-9.]+)([KMGT])")
+_UNIT = {"K": 1 / 1024, "M": 1.0, "G": 1024.0, "T": 1024.0 * 1024}
+
+
+def parse_swapusage(text: str) -> float | None:
+    m = _SWAP.search(text or "")
+    return round(float(m.group(1)) * _UNIT[m.group(2)], 2) if m else None
+
+
+def sysctl(name: str) -> str | None:
+    out = run(["/usr/sbin/sysctl", "-n", name])
+    return out.strip() if out else None
+
+
+def swap_used_mb() -> float | None:
+    v = native.swap_used_mb()
+    return v if v is not None else swap_used_mb_sysctl()
+
+
+def swap_used_mb_sysctl() -> float | None:
+    return parse_swapusage(sysctl("vm.swapusage") or "")
+
+
+def ram_mb() -> tuple[float, float] | None:
+    v = native.ram_mb()
+    return v if v is not None else ram_mb_vmstat()
+
+
+def ram_mb_vmstat() -> tuple[float, float] | None:
+    """(used, total) MB from ``hw.memsize`` and ``vm_stat`` (active + wired + compressed pages)."""
+    total = sysctl("hw.memsize")
+    stat = run(["/usr/bin/vm_stat"])
+    if not total or not stat:
+        return None
+    m = re.search(r"page size of (\d+) bytes", stat)
+    page = int(m.group(1)) if m else 4096
+    pages = 0
+    for key in ("Pages active", "Pages wired down", "Pages occupied by compressor"):
+        k = re.search(rf"{key}:\s+(\d+)", stat)
+        pages += int(k.group(1)) if k else 0
+    total_mb = int(total) / 1048576
+    return round(min(pages * page / 1048576, total_mb), 1), round(total_mb, 1)
+
+
+_CPU_LAST: dict[str, Any] = {}
+CPU_MEMO_MAX_AGE_S = 60.0
+
+
+def cpu_pct() -> float | None:
+    """One-shot CPU % (``ops-agent sample``): a single non-sleeping ``ps`` read."""
+    return cpu_pct_ps()
+
+
+def cpu_pct_sampler() -> float | None:
+    """Background-sampler CPU %: libSystem tick deltas since the previous cycle (no sleep, no subprocess). The first
+    cycle, a stale memo or unavailable counters fall back to the one-shot ``ps`` read."""
+    now = native.cpu_ticks()
+    if now is None:
+        return cpu_pct_ps()
+    prev, at = _CPU_LAST.get("ticks"), float(_CPU_LAST.get("at", 0.0))
+    fresh = prev is not None and 0 < time.monotonic() - at <= CPU_MEMO_MAX_AGE_S
+    _CPU_LAST.update(ticks=now, at=time.monotonic())
+    pct = native.cpu_pct_between(prev, now) if fresh else None
+    return pct if pct is not None else cpu_pct_ps()
+
+
+def cpu_pct_ps() -> float | None:
+    """Sum of per-process %CPU over the core count, clamped to 0..100."""
+    out = run(["/bin/ps", "-A", "-o", "%cpu="])
+    if out is None:
+        return None
+    total = 0.0
+    for line in out.split():
+        try:
+            total += float(line.replace(",", "."))
+        except ValueError:
+            continue
+    return round(max(0.0, min(100.0, total / (os.cpu_count() or 1))), 1)
+
+
+def uptime_s(now: float) -> int | None:
+    boot = native.boot_time()
+    return max(0, int(now - boot)) if boot is not None else uptime_s_sysctl(now)
+
+
+def uptime_s_sysctl(now: float) -> int | None:
+    m = re.search(r"sec = (\d+)", sysctl("kern.boottime") or "")
+    return max(0, int(now - int(m.group(1)))) if m else None
+
+
+def power() -> dict[str, Any]:
+    out = run(["/usr/bin/pmset", "-g", "batt"])
+    if not out:
+        return {"source": "unknown", "battery_pct": None}
+    source = "ac" if "AC Power" in out else "battery" if "Battery Power" in out else "unknown"
+    m = re.search(r"(\d{1,3})%", out)
+    return {"source": source, "battery_pct": int(m.group(1)) if m else None}
+
+
+def interfaces() -> set[str]:
+    try:
+        return {name for _, name in socket.if_nameindex()}
+    except OSError:
+        return set()
+
+
+def volume_state(path: str | None) -> str:
+    """``mounted-writable`` / ``mounted-readonly`` / ``absent``. Never lists the contents."""
+    if not path or not os.path.ismount(path):
+        return "absent"
+    return "mounted-writable" if os.access(path, os.W_OK) else "mounted-readonly"
+
+
+def disk_label(mount: str) -> str:
+    name = "root" if mount == "/" else Path(mount).name
+    label = re.sub(r"[^A-Za-z0-9 ._-]", "-", name)[:40]
+    return label or "volume"
+
+
+def disks(mounts: list[str]) -> list[dict[str, Any]]:
+    out = []
+    for m in mounts[:16]:
+        try:
+            free = shutil.disk_usage(m).free
+        except OSError:
+            continue
+        out.append({"volume": disk_label(m), "free_gb": round(free / 1e9, 1)})
+    return out
+
+
+def theme_hashes(folder: str | None) -> dict[str, str]:
+    if not folder or not Path(folder).expanduser().is_dir():
+        return {}
+    import hashlib
+
+    out: dict[str, str] = {}
+    for p in sorted(Path(folder).expanduser().iterdir()):
+        name = p.name.lower()
+        if p.is_file() and p.suffix in THEME_SUFFIXES and re.fullmatch(r"[a-z0-9._-]+", name) and len(out) < 32:
+            out[name] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return out
+
+
+def is_darwin() -> bool:
+    return sys.platform == "darwin"

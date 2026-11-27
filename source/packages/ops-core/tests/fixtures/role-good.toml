@@ -1,0 +1,28 @@
+schema = "ops-role/1"
+id = "sample-server"
+app = "sample-app"
+class = "service"
+allowed_hosts = ["airhub", "alphapro", "airclient"]
+
+[requires]
+app_installed = true
+ollama = true
+library = "primary-or-replica"
+disk_free_gb = 5
+ram_free_gb = 2
+manual_permissions = ["full-disk-access:node"]
+secrets_present = ["sample-api-keys"]
+
+[data]
+paths = ["~/Sites/sample-app"]
+exclude = [".env", ".env.*", "*.key", "*.pem", ".ssh/"]
+max_gb = 20
+
+[service]
+stop = ["launchctl", "bootout", "gui/$UID/<label>"]
+start = ["launchctl", "bootstrap", "gui/$UID", "~/Library/LaunchAgents/<label>.plist"]
+ready = ["sample-app", "health", "--json"]
+ready_timeout_s = 90
+
+[clients]
+switch = ["launcher:sample-app-airhub", "tailscale-serve:8080", "tui-setting:server_host"]

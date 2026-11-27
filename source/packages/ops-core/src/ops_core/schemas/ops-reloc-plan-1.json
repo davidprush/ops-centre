@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ops-reloc-plan/1",
+  "description": "S13 relocation plan (Spec 2.1 section 5.8 step 0). Dry-run / fake-fleet only in ops-core 0.3.0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "dry_run", "role", "app", "class", "source", "target", "data", "itemize_sha256",
+               "itemize_lines", "source_tree_sha256", "checks", "ok", "client_switches", "port",
+               "estimated_downtime_s", "ready_timeout_s", "freeze_days", "steps", "sha256", "approval_phrase",
+               "created_at"],
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+$", "minLength": 1, "maxLength": 64},
+    "fake": {"type": "string", "pattern": "^fake-[a-z0-9-]{1,40}$"}
+  },
+  "properties": {
+    "schema": {"const": "ops-reloc-plan/1"},
+    "dry_run": {"const": true},
+    "role": {"$ref": "#/$defs/id"},
+    "app": {"$ref": "#/$defs/id"},
+    "class": {"const": "service"},
+    "source": {"$ref": "#/$defs/fake"},
+    "target": {"$ref": "#/$defs/fake"},
+    "data": {
+      "type": "object", "additionalProperties": false,
+      "required": ["paths", "files", "bytes", "excluded_secret_files", "skipped_links"],
+      "properties": {
+        "paths": {"type": "array", "maxItems": 32, "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["index", "path", "files", "bytes", "target_free"],
+          "properties": {"index": {"type": "integer", "minimum": 0}, "path": {"type": "string", "maxLength": 200,
+                         "pattern": "^[A-Za-z0-9._ /-]+$"},
+                         "files": {"type": "integer", "minimum": 0}, "bytes": {"type": "integer", "minimum": 0},
+                         "target_free": {"type": "boolean"}}}},
+        "files": {"type": "integer", "minimum": 0},
+        "bytes": {"type": "integer", "minimum": 0},
+        "excluded_secret_files": {"type": "integer", "minimum": 0},
+        "skipped_links": {"type": "integer", "minimum": 0}
+      }
+    },
+    "itemize_sha256": {"$ref": "#/$defs/sha"},
+    "itemize_lines": {"type": "integer", "minimum": 0},
+    "source_tree_sha256": {"$ref": "#/$defs/sha"},
+    "checks": {"type": "array", "maxItems": 32, "items": {
+      "type": "object", "additionalProperties": false, "required": ["id", "ok", "detail"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "ok": {"type": "boolean"},
+                     "detail": {"type": "string", "maxLength": 120}}}},
+    "ok": {"type": "boolean"},
+    "client_switches": {"type": "array", "maxItems": 32,
+                        "items": {"type": "string", "pattern": "^[a-z-]+:[A-Za-z0-9._:-]+$"}},
+    "port": {"type": ["integer", "null"], "minimum": 1, "maximum": 65535},
+    "estimated_downtime_s": {"type": "number", "minimum": 0},
+    "ready_timeout_s": {"type": "number", "exclusiveMinimum": 0, "maximum": 600},
+    "freeze_days": {"const": 7},
+    "steps": {"type": "array", "minItems": 8, "maxItems": 8, "items": {
+      "type": "object", "additionalProperties": false, "required": ["n", "name", "title"],
+      "properties": {"n": {"type": "integer", "minimum": 1, "maximum": 8}, "name": {"$ref": "#/$defs/id"},
+                     "title": {"type": "string", "maxLength": 40}}}},
+    "sha256": {"$ref": "#/$defs/sha"},
+    "approval_phrase": {"type": "string", "pattern": "^APPROVE MOVE [a-z0-9-]+ fake-[a-z0-9-]+ [0-9a-f]{8}$"},
+    "created_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"}
+  }
+}

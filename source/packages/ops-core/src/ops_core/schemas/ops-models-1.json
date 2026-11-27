@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ops-models/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "host", "generated_at", "ollama", "lmstudio", "ram", "swap_used_mb"],
+  "$defs": {
+    "gb": {"type": ["number", "null"], "minimum": 0},
+    "name": {"type": "string", "pattern": "^[A-Za-z0-9._:/-]+$", "minLength": 1, "maxLength": 96}
+  },
+  "properties": {
+    "schema": {"const": "ops-models/1"},
+    "host": {"enum": ["airhub", "alphapro", "airclient", "botmachine", "mediaserver"]},
+    "generated_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "ollama": {
+      "type": "object", "additionalProperties": false, "required": ["state", "models"],
+      "properties": {
+        "state": {"enum": ["up", "down", "disabled"]},
+        "models": {"type": "array", "maxItems": 64, "items": {
+          "type": "object", "additionalProperties": false, "required": ["name", "size_gb", "loaded"],
+          "properties": {"name": {"$ref": "#/$defs/name"}, "size_gb": {"$ref": "#/$defs/gb"},
+                         "loaded": {"type": "boolean"}}}}
+      }
+    },
+    "lmstudio": {
+      "type": "object", "additionalProperties": false, "required": ["state", "models"],
+      "properties": {
+        "state": {"enum": ["up", "down", "absent", "disabled"]},
+        "models": {"type": "array", "maxItems": 64, "items": {
+          "type": "object", "additionalProperties": false, "required": ["name", "size_gb"],
+          "properties": {"name": {"$ref": "#/$defs/name"}, "size_gb": {"$ref": "#/$defs/gb"}}}}
+      }
+    },
+    "ram": {
+      "type": "object", "additionalProperties": false, "required": ["free_gb", "total_gb"],
+      "properties": {"free_gb": {"$ref": "#/$defs/gb"}, "total_gb": {"$ref": "#/$defs/gb"}}
+    },
+    "swap_used_mb": {"type": ["number", "null"], "minimum": 0}
+  }
+}

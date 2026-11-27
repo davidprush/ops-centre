@@ -1,0 +1,20 @@
+schema = "ops-app/2"
+id = "sample-app"
+name = "Sample App"
+version = "1.2.3"
+kind = "app"
+audience = "david"
+hosts = ["airhub", "alphapro", "airclient", "botmachine"]
+uses_work_ssd = false
+uses_models = true
+
+[launch]
+botmachine = "sample-app"
+airhub = "sample-app-airhub"
+
+[health]
+command = ["sample-app", "health", "--json"]
+timeout_s = 2
+
+[roles]
+provides = ["sample-server"]

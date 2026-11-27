@@ -1,0 +1,52 @@
+"""ops-core: plain library for the Ops Centre contracts.
+
+Schemas and loaders (``ops-app/2`` and ``/1``, ``ops-health/1``, ``ops-role/1``, ``ops-machine/1``, ``ops-hostmap/1``,
+``ops-shared/1``, ``ops-models/1``, ``ops-reloc-plan/1``, ``ops-reloc-event/1``), ``pick_backend()`` (0.2.0:
+model-broker routes and swap-safe placement), the S13 relocation engine (0.3.0: plan, typed approval, fleet lock,
+scrubbed 0600 journal and the 8-step state machine with rollback; dry-run / fake fleet only), the secrets scrubber, the
+Cite formatter, config loading and a scrubbing logger. Importing it starts nothing: no threads, no listeners, no
+network, no files written.
+"""
+
+from __future__ import annotations
+
+from .backend import Backend, Decision, HostInventory, ModelSettings, Placement, pick_backend, placement, route_label
+from .cite import Cite, CiteRecord, CiteRefused, format_cite
+from .constants import HOSTS
+from .health import build_health, ensure_health, health_errors, mark_invalid
+from .hostmap import default_hostmap, load_hostmap, private_addresses
+from .log import get_logger
+from .machine import load_machine, machine_errors
+from .manifest import AppManifest, load_manifest, loads_manifest, manifest_errors
+from .models import build_models, host_inventory, models_errors, pull_check
+from .relocate import (
+    SECRET_PATTERNS,
+    Approval,
+    ApprovalExpired,
+    FleetLock,
+    Journal,
+    LockHeld,
+    MoveResult,
+    RelocationRefused,
+    Relocator,
+    approval_phrase,
+    build_plan,
+    is_secret_path,
+)
+from .role import load_role, loads_role, role_errors
+from .scrub import Findings, SecretFound, scan, scan_obj, scrub, scrub_obj
+from .shared import load_shared
+from .validate import ValidationFailed
+
+__version__ = "0.3.0"
+
+__all__ = [
+    "HOSTS", "SECRET_PATTERNS", "AppManifest", "Approval", "ApprovalExpired", "Backend", "Cite", "CiteRecord",
+    "CiteRefused", "Decision", "Findings", "FleetLock", "HostInventory", "Journal", "LockHeld", "ModelSettings",
+    "MoveResult", "Placement", "RelocationRefused", "Relocator", "SecretFound", "ValidationFailed", "__version__",
+    "approval_phrase", "build_health", "build_models", "build_plan", "default_hostmap", "ensure_health", "format_cite",
+    "get_logger", "health_errors", "host_inventory", "is_secret_path", "load_hostmap", "load_machine", "load_manifest",
+    "load_role", "load_shared", "loads_manifest", "loads_role", "machine_errors", "manifest_errors", "mark_invalid",
+    "models_errors", "pick_backend", "placement", "private_addresses", "pull_check", "role_errors", "route_label",
+    "scan", "scan_obj", "scrub", "scrub_obj",
+]

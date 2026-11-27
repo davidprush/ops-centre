@@ -1,0 +1,371 @@
+"""The view model: one plain, JSON-ready dict built from the layout and a cache snapshot, then scrubbed.
+
+Everything a person sees (and everything ``/api/state`` returns) comes from :func:`build_view`, and the whole dict
+goes through ``ops_core.scrub.scrub_obj`` before it is rendered, so no secret-like value can reach HTML or JSON.
+Times shown are ET. Minecraft shows a player **count** only; names are never read into the view.
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from datetime import datetime
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from ops_core.scrub import scrub_obj
+
+from . import __version__
+from .layout import Layout, Machine
+from .models_card import models_view
+from .relocation_card import relocation_view
+from .state import Snapshot, parse_time
+
+ET = ZoneInfo("America/New_York")
+ONLINE_STATES = ("ok", "undocked")
+ALERT_FILTERS = ("all", "red", "warn")
+DASH = "\u2014"
+MAX_ALERTS = 12
+MAX_APPS = 6
+
+
+def et_time(when: datetime | None) -> str:
+    """``2:14 PM ET``."""
+    if when is None:
+        return "never"
+    return when.astimezone(ET).strftime("%I:%M %p ET").lstrip("0")
+
+
+def et_stamp(when: datetime | None) -> str:
+    """``Nov 27, 2:14 PM ET``."""
+    if when is None:
+        return "never"
+    w = when.astimezone(ET)
+    return f"{w.strftime('%b')} {w.day}, {et_time(w)}"
+
+
+def uptime(seconds: Any) -> str:
+    if not isinstance(seconds, (int, float)) or seconds < 0:
+        return "\u2014"
+    s = int(seconds)
+    d, h, m = s // 86400, (s % 86400) // 3600, (s % 3600) // 60
+    if d:
+        return f"up {d}d {h}h"
+    return f"up {h}h {m}m" if h else f"up {m}m"
+
+
+def age(seconds: Any) -> str:
+    if not isinstance(seconds, (int, float)) or seconds < 0:
+        return "\u2014"
+    s = int(seconds)
+    if s < 120:
+        return f"{s}s ago"
+    if s < 7200:
+        return f"{s // 60}m ago"
+    if s < 172800:
+        return f"{s // 3600}h ago"
+    return f"{s // 86400}d ago"
+
+
+def swap_label(mb: float) -> str:
+    return f"{mb / 1024:.2f}G" if mb >= 1024 else f"{mb:.2f}M"
+
+
+def _dict(v: Any) -> dict[str, Any]:
+    return v if isinstance(v, dict) else {}
+
+
+def _num(v: Any) -> float | None:
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def _pct_tone(pct: float) -> str:
+    return "down" if pct >= 90 else "warn" if pct >= 70 else "mid"
+
+
+def metrics(sample: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """CPU / RAM / swap / temp rows: label, bar width (0-100), value text and tone."""
+    dash: dict[str, Any] = {"width": 0, "value": DASH, "tone": "none"}
+    if not isinstance(sample, dict):
+        return [{"label": k, **dash} for k in ("CPU", "RAM", "Swap", "Temp")]
+    rows: list[dict[str, Any]] = []
+    cpu = _num(sample.get("cpu_pct"))
+    rows.append({"label": "CPU", **(dash if cpu is None else {
+        "width": round(min(100.0, max(0.0, cpu))), "value": f"{cpu:.0f}%", "tone": _pct_tone(cpu)})})
+    ram = _dict(sample.get("ram"))
+    used, total = _num(ram.get("used_mb")), _num(ram.get("total_mb"))
+    if used is None or not total:
+        rows.append({"label": "RAM", **dash})
+    else:
+        pct = 100.0 * used / total
+        rows.append({"label": "RAM", "width": round(min(100.0, pct)), "value": f"{pct:.0f}%", "tone": _pct_tone(pct)})
+    swap = _num(sample.get("swap_used_mb"))
+    if swap is None:
+        rows.append({"label": "Swap", **dash})
+    else:
+        tone = "down" if swap > 1024 else "warn" if swap > 0 else "ok"
+        rows.append({"label": "Swap", "width": round(min(100.0, swap / 10.24)), "value": swap_label(swap),
+                     "tone": tone})
+    temp = _dict(sample.get("temperature"))
+    c = _num(temp.get("celsius", temp.get("c")))
+    if c is None:
+        rows.append({"label": "Temp", **dash, "value": "\u2014" if temp.get("state") in (None, "unknown") else
+                     str(temp.get("state"))[:12]})
+    else:
+        rows.append({"label": "Temp", "width": round(min(100.0, max(0.0, c))), "value": f"{c:.0f}\u00b0C",
+                     "tone": "down" if c >= 90 else "warn" if c >= 75 else "mid"})
+    return rows
+
+
+def badge(host: dict[str, Any] | None, snap: Snapshot) -> tuple[str, str]:
+    """(label, tone) of a machine's health badge."""
+    if snap.status == "offline" or host is None:
+        return ("No data", "muted")
+    state = str(host.get("state") or "unknown")
+    apps = _dict(host.get("apps"))
+    if state == "ok":
+        if apps.get("down"):
+            return ("App down", "down")
+        if apps.get("warn") or apps.get("unknown"):
+            return ("Warning", "warn")
+        return ("Healthy", "ok")
+    if state == "undocked":
+        return ("Undocked", "warn")
+    if state == "timeout":
+        return ("Timeout", "down")
+    if state in ("silent", "unreachable"):
+        return ("Down", "down")
+    if host.get("reason") == "invalid-health":
+        return ("Invalid reply", "warn")
+    return ("Unknown", "warn")
+
+
+def link_chip(m: Machine, host: dict[str, Any] | None, snap: Snapshot) -> tuple[str, str]:
+    """(label, tone): ``ETHERNET`` for Ethernet machines, else the path the collector actually used."""
+    if m.link == "ethernet":
+        return ("Ethernet", "lan")
+    endpoint = host.get("endpoint") if host and snap.status != "offline" else None
+    if endpoint == "thunderbolt":
+        return ("Via TB", "tb")
+    if endpoint == "wifi":
+        return ("Via Wi-Fi", "wifi")
+    return ("No path", "muted")
+
+
+def addresses(m: Machine, addr: dict[str, Any]) -> list[dict[str, str]]:
+    lan = addr.get("lan_address") or addr.get("local_name")
+    rows = [{"label": "ETH" if m.link == "ethernet" else "LAN", "value": str(lan) if lan else "\u2014"}]
+    if m.link == "thunderbolt":
+        tb = addr.get("thunderbolt_address")
+        rows.append({"label": "TB", "value": str(tb) if tb else "\u2014"})
+    else:
+        rows.append({"label": "LINK", "value": "Ethernet"})
+    return rows
+
+
+def tb_state(sample: dict[str, Any] | None) -> str:
+    if not isinstance(sample, dict):
+        return "unknown"
+    net = _dict(sample.get("network"))
+    tb = _dict(net.get("thunderbolt"))
+    link = tb.get("link")
+    return str(link) if link in ("up", "down") else "unknown"
+
+
+def app_rows(health: dict[str, Any], host_id: str) -> list[dict[str, str]]:
+    h = _dict(health.get(host_id))
+    out: list[dict[str, str]] = []
+    for p in h.get("apps", []) if isinstance(h.get("apps"), list) else []:
+        if not isinstance(p, dict):
+            continue
+        status = p.get("status") if p.get("status") in ("ok", "warn", "down") else "unknown"
+        out.append({"app": str(p.get("app", "unknown"))[:40], "version": str(p.get("version") or "")[:20],
+                    "status": str(status), "summary": str(p.get("summary") or "")[:60]})
+    return out[:MAX_APPS]
+
+
+def drive_rows(m: Machine, sample: dict[str, Any] | None) -> list[dict[str, str]]:
+    vols = _dict(sample.get("volumes")) if isinstance(sample, dict) else {}
+    return [{"name": d.name, "state": str(vols.get(d.volume, "unknown"))[:12]} for d in m.drives]
+
+
+def link_segments(layout: Layout, samples: dict[str, dict[str, Any] | None], snap: Snapshot) -> list[dict[str, Any]]:
+    """The real cabling as positioned segments (column centres in % of the card row)."""
+    n = len(layout.machines)
+
+    def centre(mid: str) -> float:
+        return round((layout.index(mid) + 0.5) * 100.0 / n, 3)
+
+    names = {m.id: m.name for m in layout.machines}
+    segs: list[dict[str, Any]] = []
+    for a, b in layout.thunderbolt:
+        ends = [tb_state(samples.get(a)), tb_state(samples.get(b))]
+        state = "unknown" if snap.status == "offline" or "unknown" in ends else "up" if ends == ["up", "up"] else "down"
+        x1, x2 = sorted((centre(a), centre(b)))
+        left, right = sorted((a, b), key=layout.index)
+        segs.append({"kind": "tb", "from": left, "to": right, "x1": x1, "x2": x2, "state": state,
+                     "label": f"TB \u00b7 {names[left]} \u2014 {names[right]}"})
+    if layout.lan:
+        xs = sorted(centre(x) for x in layout.lan)
+        segs.append({"kind": "lan", "from": layout.lan[0], "to": layout.lan[-1], "x1": xs[0], "x2": xs[-1],
+                     "state": "lan", "label": "Ethernet / LAN"})
+    return segs
+
+
+def alert_rows(snap: Snapshot, segs: list[dict[str, Any]], names: dict[str, str]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for a in snap.alerts:
+        level = "red" if a.get("level") == "red" else "warn"
+        last = parse_time(a.get("last_seen"))
+        first = parse_time(a.get("first_seen"))
+        host = str(a.get("host") or "")
+        rows.append({"level": level, "tag": "Red" if level == "red" else "Warn", "text": str(a.get("text") or "")[:160],
+                     "host": names.get(host, host)[:32], "when": f"{et_time(first)} \u00b7 last {et_time(last)}",
+                     "acked": bool(a.get("acked"))})
+    if snap.status != "offline":
+        tb = [s for s in segs if s["kind"] == "tb"]
+        up = [s for s in tb if s["state"] == "up"]
+        if tb and len(up) == len(tb):
+            rows.append({"level": "info", "tag": "OK", "text": "Thunderbolt Bridge links are up: "
+                         + ", ".join(s["label"].removeprefix("TB \u00b7 ") for s in tb), "host": "fleet",
+                         "when": f"Checked {et_time(snap.updated_at)}", "acked": False})
+        elif tb:
+            down = [s["label"].removeprefix("TB \u00b7 ") for s in tb if s["state"] != "up"]
+            rows.append({"level": "info-warn", "tag": "Link", "text": "Thunderbolt Bridge not confirmed: "
+                         + ", ".join(down) + " (traffic falls back to Wi-Fi)", "host": "fleet",
+                         "when": f"Checked {et_time(snap.updated_at)}", "acked": False})
+    return rows
+
+
+def tiles_view(tiles: dict[str, Any], names: dict[str, str]) -> dict[str, list[dict[str, str]]]:
+    """Library, Backups, Minecraft (count only) and Dirlume rows. Missing data -> one calm "no data yet" row."""
+    none = [{"k": "Status", "v": "no data yet", "tone": "muted"}]
+
+    def sect(key: str) -> dict[str, Any]:
+        v = tiles.get(key)
+        return v if isinstance(v, dict) else {}
+
+    out: dict[str, list[dict[str, str]]] = {}
+    lib = sect("library")
+    rows: list[dict[str, str]] = []
+    prim = lib.get("primary") if isinstance(lib.get("primary"), dict) else None
+    if prim:
+        rows.append({"k": f"Primary \u00b7 {names.get(str(prim.get('host')), str(prim.get('host', '?')))}",
+                     "v": f"{age(prim.get('age_s'))} \u00b7 {str(prim.get('checksum') or DASH)[:12]}", "tone": ""})
+    for r in lib.get("replicas", []) if isinstance(lib.get("replicas"), list) else []:
+        if isinstance(r, dict):
+            rows.append({"k": f"Replica \u00b7 {names.get(str(r.get('host')), str(r.get('host', '?')))}",
+                         "v": f"{age(r.get('age_s'))} \u00b7 {str(r.get('checksum') or DASH)[:12]}",
+                         "tone": "warn" if r.get("match") is False else ""})
+    out["library"] = rows[:5] or none
+    bk = sect("backups")
+    out["backups"] = [
+        {"k": "Last snapshot", "v": age(bk.get("last_snapshot_age_s")), "tone": ""},
+        {"k": "Check", "v": str(bk.get("check") or "\u2014")[:16],
+         "tone": "ok" if bk.get("check") == "ok" else "warn" if bk.get("check") else ""},
+        {"k": "Tool", "v": str(bk.get("tool") or "restic")[:16], "tone": ""},
+    ] if bk else none
+    mc = sect("minecraft")
+    if mc:
+        players = mc.get("players")
+        count = len(players) if isinstance(players, list) else int(players) if isinstance(players, int) else None
+        state = str(mc.get("state") or "unknown")[:12]
+        out["minecraft"] = [
+            {"k": "Server", "v": state, "tone": "ok" if state == "up" else "down" if state == "down" else "warn"},
+            {"k": "Version", "v": str(mc.get("version") or "\u2014")[:16], "tone": ""},
+            {"k": "Players", "v": "\u2014" if count is None else str(count), "tone": ""},
+        ]
+    else:
+        out["minecraft"] = none
+    dl = sect("dirlume")
+    if dl:
+        approved = dl.get("plan_approved")
+        out["dirlume"] = [
+            {"k": "State", "v": str(dl.get("state") or "unknown")[:16], "tone": "warn" if dl.get("state") == "paused"
+             else ""},
+            {"k": "Index", "v": age(dl.get("index_age_s")), "tone": ""},
+            {"k": "Pending plan items", "v": str(dl.get("pending", "\u2014"))[:8], "tone": ""},
+            {"k": "Plan hash approved", "v": "yes" if approved is True else "no" if approved is False else "\u2014",
+             "tone": ""},
+            {"k": "Undo journals", "v": str(dl.get("undo_journals", "\u2014"))[:8], "tone": ""},
+            {"k": "Work SSD", "v": str(dl.get("work_ssd") or "\u2014")[:16], "tone": ""},
+        ]
+    else:
+        out["dirlume"] = none
+    return out
+
+
+def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str = "all",
+               plan: dict[str, str] | None = None, move: str = "") -> dict[str, Any]:
+    """The whole page as data, scrubbed (inputs are scrubbed before any truncation, and the result again)."""
+    clean_in, _ = scrub_obj({"hosts": snap.hosts, "health": snap.health, "alerts": snap.alerts, "tiles": snap.tiles,
+                             "addresses": snap.addresses, "models": snap.models,
+                             "relocation": snap.relocation})
+    snap = replace(snap, hosts=clean_in["hosts"], health=clean_in["health"], alerts=clean_in["alerts"],
+                   tiles=clean_in["tiles"], addresses=clean_in["addresses"], models=clean_in["models"],
+                   relocation=clean_in["relocation"])
+    hosts = {str(h.get("id")): h for h in snap.hosts}
+    names = {m.id: m.name for m in layout.machines}
+    samples: dict[str, dict[str, Any] | None] = {}
+    cards: list[dict[str, Any]] = []
+    live: list[dict[str, Any]] = []
+    online = 0
+    for m in layout.machines:
+        host = hosts.get(m.id) if snap.status != "offline" else None
+        state = str(host.get("state") or "unknown") if host else "offline"
+        raw = host.get("sample") if host and state in ONLINE_STATES else None
+        sample = raw if isinstance(raw, dict) else None
+        samples[m.id] = sample
+        observe = m.observe_only or bool(host and host.get("status") == "observe-only")
+        if state in ONLINE_STATES:
+            online += 1
+        label, tone = badge(host, snap)
+        chip, chip_tone = link_chip(m, host, snap)
+        up = uptime(sample.get("uptime_s")) if sample else "\u2014"
+        role_tone = "muted" if tone == "muted" else tone if tone in ("warn", "down") else "ok"
+        cards.append({
+            "id": m.id, "name": m.name, "glyph": m.glyph, "model": m.model, "badge": label, "tone": tone,
+            "observe_only": observe, "link": chip, "link_tone": chip_tone, "state": state,
+            "reason": str(host.get("reason") or "")[:80] if host else "",
+            "addresses": addresses(m, snap.addresses.get(m.id, {})), "metrics": metrics(sample), "uptime": up,
+            "roles": [{"name": r.name, "class": r.cls, "glyph": r.glyph, "pinned": r.pinned, "tone": role_tone}
+                      for r in m.roles],
+            "drives": drive_rows(m, sample), "apps": app_rows(snap.health, m.id) if snap.status != "offline" else [],
+            "tb_peers": [names[p] for p in layout.tb_peers(m.id)],
+        })
+        live.append({"id": m.id, "name": m.name, "tone": tone, "state": label if host else "offline", "uptime": up})
+    segs = link_segments(layout, samples, snap)
+    alerts = alert_rows(snap, segs, names)
+    counts = {"all": len(alerts), "red": sum(a["level"] == "red" for a in alerts),
+              "warn": sum(a["level"] == "warn" for a in alerts)}
+    filt = alerts_filter if alerts_filter in ALERT_FILTERS else "all"
+    shown = [a for a in alerts if filt == "all" or a["level"] == filt][:MAX_ALERTS]
+    banner = None
+    if snap.status == "offline":
+        banner = {"kind": "offline", "title": "Collector offline",
+                  "text": f"Last known {et_stamp(snap.last_known)} \u00b7 {snap.reason} \u00b7 showing the layout "
+                          "only; nothing is lost, and this page keeps checking."}
+    elif snap.status == "stale":
+        banner = {"kind": "stale", "title": "Collector stale",
+                  "text": f"Last update {et_stamp(snap.updated_at)} \u00b7 {snap.reason} \u00b7 showing last-known "
+                          "values; this page keeps checking."}
+    total = len(layout.machines)
+    view: dict[str, Any] = {
+        "schema": "ops-web-view/1", "version": __version__, "read_only": True, "status": snap.status,
+        "generated_et": et_stamp(now), "banner": banner,
+        "header": {"kicker": "Operations Centre \u00b7 Live", "title": "Operations Centre",
+                   "subtitle": "Fleet overview \u00b7 read-only", "fleet": f"Fleet \u00b7 {total} computers",
+                   "online": f"{online} of {total} online" if snap.status != "offline" else f"\u2014 of {total} online",
+                   "last_check": et_time(snap.updated_at) if snap.updated_at else "never"},
+        "cards": cards, "links": segs, "live": live,
+        "alerts": {"filter": filt, "counts": counts, "items": shown},
+        "oversight": {"last_check": et_time(snap.updated_at) if snap.updated_at else "never",
+                      "fleet_uptime": f"{online} of {total} online",
+                      "cadence": f"{snap.cadence_s:g} s" if snap.cadence_s else "\u2014",
+                      "mode": "Read-only"},
+        "tiles": tiles_view(snap.tiles, names),
+        "models": models_view(snap.models, names, snap.status == "offline", plan or {}),
+        "relocation": relocation_view(snap.relocation, move, snap.status == "offline"),
+    }
+    clean, _ = scrub_obj(view)
+    result: dict[str, Any] = clean
+    return result

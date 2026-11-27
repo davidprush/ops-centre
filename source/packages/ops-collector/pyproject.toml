@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ops-collector"
+version = "0.1.2"
+description = "Ops Centre collector: polls agents over ssh (ControlMaster), keeps fleet state, health, history and alerts; no inbound port."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "David Rush" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: MacOS",
+    "Environment :: Console",
+    "Typing :: Typed",
+]
+dependencies = ["ops-core>=0.1.1,<0.4"]
+
+[project.optional-dependencies]
+dev = ["ops-agent>=0.1.0", "pytest>=8", "ruff>=0.6", "mypy>=1.10", "types-jsonschema"]
+
+[project.scripts]
+ops-collector = "ops_collector.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ops_collector = ["py.typed", "data/*.plist"]

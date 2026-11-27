@@ -1,0 +1,6 @@
+{
+  "schema": "ops-shared/1",
+  "theme": "github-dark",
+  "models": {"lmstudio_fallback": false},
+  "host": {"id": "botmachine", "lan_address": null}
+}

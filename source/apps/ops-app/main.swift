@@ -1,0 +1,223 @@
+// Ops.app 0.3.0 - a thin native window around ops-web (read-only). AppKit + WKWebView, ad-hoc signed on BotMachine.
+// URL: --url <url> or OPS_WEB_URL, default http://127.0.0.1:8090/. Dark #080e19 from the first frame (no white flash),
+// a dark HUDdy retry page while ops-web is not answering, Cmd+R reload, Cmd+Q quit, window frame remembered.
+// --measure-out <file> writes one JSON line of paint / load timings after the first page load, and --snapshot-out <png>
+// saves the web view's own rendering of that page (verification only; nothing is written without these flags).
+import AppKit
+import WebKit
+
+let opsBackground = NSColor(srgbRed: 8.0 / 255.0, green: 14.0 / 255.0, blue: 25.0 / 255.0, alpha: 1.0)
+let defaultURL = "http://127.0.0.1:8090/"
+
+struct Options {
+    var url: URL
+    var measureOut: String?
+    var snapshotOut: String?
+}
+
+func parseOptions() -> Options {
+    var text = ProcessInfo.processInfo.environment["OPS_WEB_URL"] ?? defaultURL
+    var measure: String? = nil
+    var snapshot: String? = nil
+    let args = Array(CommandLine.arguments.dropFirst())
+    var i = 0
+    while i < args.count {
+        let a = args[i]
+        if a == "--url", i + 1 < args.count { text = args[i + 1]; i += 2; continue }
+        if a.hasPrefix("--url=") { text = String(a.dropFirst(6)); i += 1; continue }
+        if a == "--measure-out", i + 1 < args.count { measure = args[i + 1]; i += 2; continue }
+        if a == "--snapshot-out", i + 1 < args.count { snapshot = args[i + 1]; i += 2; continue }
+        i += 1  // ignore anything else (for example -NS* defaults or -psn_ from Launch Services)
+    }
+    var url = URL(string: text) ?? URL(string: defaultURL)!
+    if url.scheme != "http" && url.scheme != "https" { url = URL(string: defaultURL)! }
+    return Options(url: url, measureOut: measure, snapshotOut: snapshot)
+}
+
+func htmlEscape(_ s: String) -> String {
+    return s.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+        .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
+}
+
+func retryPage(_ url: String, _ reason: String) -> String {
+    return """
+    <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="dark">
+    <title>Ops Centre</title><style>
+    html,body{margin:0;height:100%;background:#080e19;color:#c2cfdc;font:14px -apple-system,"SF Pro Text",sans-serif}
+    .wrap{display:flex;align-items:center;justify-content:center;height:100%}
+    .panel{max-width:560px;padding:26px 30px;border:1px solid #275e6d;border-radius:14px;background:#0d192c}
+    .k{font:12px "SF Mono",Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#5ee1ff;margin-bottom:10px}
+    h1{margin:0 0 8px;font-size:22px;color:#d6e4f2;font-weight:600}
+    p{margin:6px 0;color:#93a8bf;line-height:1.5}
+    code{font:12px "SF Mono",Menlo,monospace;color:#c2cfdc}
+    .tag{display:inline-block;margin-top:12px;padding:3px 9px;border-radius:6px;background:#5ee1ff;color:#080e19;
+    font:600 11px "SF Mono",Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+    </style></head><body><div class="wrap"><div class="panel">
+    <div class="k">Operations Centre &middot; Offline</div>
+    <h1>ops-web is not answering</h1>
+    <p>Nothing is wrong with your Macs; this window just cannot reach <code>\(htmlEscape(url))</code>.</p>
+    <p>Retrying every 5 seconds. Press Cmd+R to retry now.</p>
+    <p><code>\(htmlEscape(reason))</code></p>
+    <span class="tag">Read-only</span>
+    </div></div></body></html>
+    """
+}
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
+    let options: Options
+    var window: NSWindow!
+    var web: WKWebView!
+    var retryTimer: Timer?
+    var showingRetry = false
+    var measured = false
+
+    init(options: Options) {
+        self.options = options
+        super.init()
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        buildMenu()
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = WKWebsiteDataStore.nonPersistent()
+        web = WKWebView(frame: NSRect(x: 0, y: 0, width: 1440, height: 900), configuration: config)
+        web.setValue(false, forKey: "drawsBackground")
+        web.underPageBackgroundColor = opsBackground
+        web.navigationDelegate = self
+        web.allowsBackForwardNavigationGestures = false
+        web.autoresizingMask = [.width, .height]
+
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900),
+                          styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+        window.title = "Ops Centre"
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.backgroundColor = opsBackground
+        window.titlebarAppearsTransparent = true
+        window.isReleasedWhenClosed = false
+        window.minSize = NSSize(width: 720, height: 480)
+        let host = NSView(frame: window.contentRect(forFrameRect: window.frame))
+        host.wantsLayer = true
+        host.layer?.backgroundColor = opsBackground.cgColor
+        web.frame = host.bounds
+        host.addSubview(web)
+        window.contentView = host
+        window.center()
+        window.setFrameAutosaveName("OpsCentreMainWindow")
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        load()
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { return true }
+
+    func buildMenu() {
+        let main = NSMenu()
+        let appItem = NSMenuItem()
+        main.addItem(appItem)
+        let appMenu = NSMenu(title: "Ops Centre")
+        appMenu.addItem(withTitle: "About Ops Centre",
+                        action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(NSMenuItem.separator())
+        appMenu.addItem(withTitle: "Hide Ops Centre", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: "Quit Ops Centre", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appItem.submenu = appMenu
+
+        let editItem = NSMenuItem()
+        main.addItem(editItem)
+        let editMenu = NSMenu(title: "Edit")
+        editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editItem.submenu = editMenu
+
+        let viewItem = NSMenuItem()
+        main.addItem(viewItem)
+        let viewMenu = NSMenu(title: "View")
+        let reload = NSMenuItem(title: "Reload", action: #selector(reloadPage(_:)), keyEquivalent: "r")
+        reload.target = self
+        viewMenu.addItem(reload)
+        viewItem.submenu = viewMenu
+
+        let winItem = NSMenuItem()
+        main.addItem(winItem)
+        let winMenu = NSMenu(title: "Window")
+        winMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        winMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        winItem.submenu = winMenu
+        NSApp.windowsMenu = winMenu
+        NSApp.mainMenu = main
+    }
+
+    func load() {
+        retryTimer?.invalidate()
+        retryTimer = nil
+        showingRetry = false
+        web.load(URLRequest(url: options.url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5))
+    }
+
+    @objc func reloadPage(_ sender: Any?) { load() }
+
+    func showRetry(_ error: Error) {
+        if showingRetry { return }
+        showingRetry = true
+        web.loadHTMLString(retryPage(options.url.absoluteString, error.localizedDescription), baseURL: nil)
+        retryTimer?.invalidate()
+        retryTimer = Timer.scheduledTimer(timeInterval: 5.0, target: self, selector: #selector(retryTick(_:)),
+                                          userInfo: nil, repeats: false)
+    }
+
+    @objc func retryTick(_ timer: Timer) { load() }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        showRetry(error)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        showRetry(error)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if (options.measureOut != nil || options.snapshotOut != nil) && !measured {
+            measured = true
+            perform(#selector(measureNow(_:)), with: showingRetry ? "retry" : "page", afterDelay: 2.0)
+        }
+    }
+
+    @objc func measureNow(_ what: Any?) {
+        if let path = options.measureOut, (what as? String) == "page" { measure(path) }
+        if let path = options.snapshotOut { snapshot(path) }
+    }
+
+    func snapshot(_ out: String) {
+        web.takeSnapshot(with: nil) { image, _ in
+            guard let image, let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+                  let png = rep.representation(using: .png, properties: [:]) else { return }
+            try? png.write(to: URL(fileURLWithPath: out))
+        }
+    }
+
+    func measure(_ out: String) {
+        let js = """
+        (function(){var p=function(n){var e=performance.getEntriesByName(n)[0];return e?Math.round(e.startTime):null;};
+        var nav=performance.getEntriesByType('navigation')[0]||{};
+        return JSON.stringify({fcp_ms:p('first-contentful-paint'),fp_ms:p('first-paint'),
+        response_end_ms:nav.responseEnd?Math.round(nav.responseEnd):null,
+        dcl_ms:nav.domContentLoadedEventEnd?Math.round(nav.domContentLoadedEventEnd):null,
+        load_ms:nav.loadEventEnd?Math.round(nav.loadEventEnd):null,
+        cards:document.querySelectorAll('article.card').length,theme:document.documentElement.getAttribute('data-theme'),
+        title:document.title,url:location.href});})()
+        """
+        web.evaluateJavaScript(js) { result, error in
+            let line = (result as? String) ?? "{\"error\":\"\(error.map { String(describing: $0) } ?? "no result")\"}"
+            try? (line + "\n").write(toFile: out, atomically: true, encoding: .utf8)
+        }
+    }
+}
+
+MainActor.assumeIsolated {
+    let app = NSApplication.shared
+    app.setActivationPolicy(.regular)
+    let delegate = AppDelegate(options: parseOptions())
+    app.delegate = delegate
+    withExtendedLifetime(delegate) { app.run() }
+}

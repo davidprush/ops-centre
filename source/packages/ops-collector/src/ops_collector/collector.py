@@ -1,0 +1,220 @@
+"""One collector cycle: poll what is due, validate and scrub every reply, update state files and alerts.
+
+A reply that is not valid JSON, fails its schema, or carries secret-like text is never stored: the machine is recorded
+as ``unknown`` with reason ``invalid-health`` (and the health list as ``ops_core.mark_invalid`` payloads). Observe-only
+machines are sampled like the others, and every action request is refused (0.1.0 ships no machine actions).
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any
+
+from ops_core.health import ensure_health, mark_invalid
+from ops_core.hostmap import load_hostmap
+from ops_core.machine import machine_errors
+from ops_core.scrub import scan_obj
+from ops_core.timefmt import iso_z
+
+from . import __version__
+from .alerts import AlertBook
+from .cadence import UI_FRESH_S, Cadence, machine_interval
+from .config import CollectorConfig
+from .notify import Notifier, NullNotifier
+from .store import HISTORY_CAP, JOURNAL_CAP, append_capped, read_json, write_json
+from .transport import Reply, SshTransport, Transport, control_dir_for
+
+FLEET_SCHEMA = "ops-fleet/0"  # collector cache format (internal to Ops Centre, not a published contract)
+UI_HEARTBEAT = "ui-open"
+ACKS = "acks.json"
+
+
+class Refused(Exception):
+    """An action request was refused; the message says why."""
+
+
+def _iso(now: float) -> str:
+    return iso_z(datetime.fromtimestamp(now, UTC))
+
+
+def parse_json(raw: bytes) -> Any:
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None
+
+
+class Collector:
+    def __init__(self, cfg: CollectorConfig, transport: Transport | None = None,
+                 clock: Callable[[], float] = time.time, notifier: Notifier | None = None) -> None:
+        self.cfg = cfg
+        self.state = cfg.state_path
+        self.clock = clock
+        self.transport: Transport = transport or SshTransport(
+            cfg.ssh_config, control_dir_for(self.state), cfg.connect_timeout_s, cfg.command_timeout_s,
+            cfg.loopback_only)
+        if isinstance(self.transport, SshTransport) and self.transport.control_dir is not None:
+            self.transport.control_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.notifier: Notifier = notifier or NullNotifier()
+        self.cadence = Cadence(status_enabled=bool(cfg.status_file))
+        self.book = AlertBook()
+        self.book.load(read_json(self.state / "alerts.json"))
+        hm = load_hostmap(cfg.hostmap) if cfg.hostmap else {"machines": []}
+        self.machines = [m for m in hm["machines"] if m.get("status") != "removed"]
+        prev = read_json(self.state / "fleet.json") or {}
+        self.hosts: dict[str, dict[str, Any]] = {h["id"]: h for h in prev.get("hosts", []) if "id" in h}
+        self.health: dict[str, Any] = (read_json(self.state / "health.json") or {}).get("hosts", {})
+        self.grokbot: dict[str, Any] = prev.get("grokbot") or {"state": "unknown", "checked_at": None}
+
+    # ---- inputs ------------------------------------------------------------------------------------------------
+    def ui_open(self, now: float) -> bool:
+        p = self.state / UI_HEARTBEAT
+        try:
+            return now - p.stat().st_mtime <= UI_FRESH_S
+        except OSError:
+            return False
+
+    def usage_pct(self) -> float | None:
+        if not self.cfg.usage_file:
+            return None
+        from pathlib import Path
+
+        data = read_json(Path(self.cfg.usage_file).expanduser())
+        v = data.get("weekly_pct") if isinstance(data, dict) else None
+        return float(v) if isinstance(v, (int, float)) else None
+
+    # ---- polling -----------------------------------------------------------------------------------------------
+    def poll_machine(self, m: dict[str, Any], now: float) -> None:
+        hid = m["name"]
+        prev = self.hosts.get(hid, {})
+        reply: Reply = self.transport.call(m, "sample --json")
+        entry: dict[str, Any] = {
+            "id": hid, "display_name": m.get("display_name", hid), "status": m.get("status", "active"),
+            "endpoint": reply.endpoint, "checked_at": _iso(now), "last_seen": prev.get("last_seen"),
+            "sample": prev.get("sample"), "failures": int(prev.get("failures", 0)), "reason": None,
+        }
+        sample = parse_json(reply.stdout) if reply.status == "ok" else None
+        if reply.status == "ok" and isinstance(sample, dict) and not machine_errors(sample, False) \
+                and sample.get("host") == hid:
+            tb = sample["network"]["thunderbolt"]["link"]
+            entry.update(state="undocked" if tb == "down" else "ok", sample=sample, last_seen=_iso(now), failures=0)
+        elif reply.status == "ok":
+            reason = "secret-like content" if scan_obj(reply.stdout.decode("utf-8", "replace")) else "invalid-health"
+            entry.update(state="unknown", reason="invalid-health", sample=None, failures=0)
+            self.journal(now, hid, "invalid-reply", reason)
+        else:
+            entry["failures"] += 1
+            entry.update(state="timeout" if reply.status == "timeout" else "unreachable", reason=reply.detail)
+            if entry["failures"] >= 2:
+                entry["state"] = "silent" if reply.status != "timeout" else "timeout"
+        self.hosts[hid] = entry
+        self.book.machine(hid, entry["sample"] if entry["state"] in ("ok", "undocked") else None,
+                          entry["failures"], now, self.cfg.swap_warn_mb, self.cfg.swap_stop_mb)
+        if entry["state"] in ("ok", "undocked"):
+            s = entry["sample"]
+            append_capped(self.state / "history.jsonl", {
+                "t": s["sampled_at"], "host": hid, "cpu": s["cpu_pct"], "ram": s["ram"]["used_mb"],
+                "swap": s["swap_used_mb"], "tb": s["network"]["thunderbolt"]["link"]}, HISTORY_CAP)
+        if entry["state"] != prev.get("state"):
+            self.journal(now, hid, "state", f"{prev.get('state', 'new')} -> {entry['state']}")
+
+    def poll_health(self, m: dict[str, Any], now: float) -> None:
+        hid = m["name"]
+        reply = self.transport.call(m, "health --json")
+        data = parse_json(reply.stdout) if reply.status == "ok" else None
+        if reply.status == "timeout":
+            state, apps = "timeout", [mark_invalid("timed out", host=hid)]
+        elif not isinstance(data, dict) or not isinstance(data.get("apps"), list):
+            state, apps = "unknown", [mark_invalid("not json" if reply.status == "ok" else "unreachable", host=hid)]
+        else:
+            state = "ok"
+            apps = [ensure_health(json.dumps(p) if isinstance(p, dict) else "", app=str(
+                p.get("app", "unknown")) if isinstance(p, dict) else "unknown", host=hid) for p in data["apps"][:32]]
+        self.health[hid] = {"checked_at": _iso(now), "state": state, "apps": apps}
+        self.book.health(hid, state, apps, now)
+
+    def poll_status(self, now: float) -> None:
+        from pathlib import Path
+
+        data = read_json(Path(self.cfg.status_file).expanduser()) if self.cfg.status_file else None
+        if not isinstance(data, dict) or scan_obj(data):
+            self.grokbot = {"state": "unknown", "checked_at": _iso(now)}
+        else:
+            state = str(data["state"]) if isinstance(data.get("state"), str) else "ok"
+            self.grokbot = {"state": state[:20], "checked_at": _iso(now)}
+
+    # ---- cycle -------------------------------------------------------------------------------------------------
+    def cycle(self, now: float | None = None) -> list[str]:
+        t = self.clock() if now is None else now
+        ui = self.ui_open(t)
+        due = self.cadence.due(t, ui)
+        acks = read_json(self.state / ACKS)
+        if isinstance(acks, list):
+            self.book.ack({str(k) for k in acks})
+        for m in self.machines:
+            if "machine" in due:
+                self.poll_machine(m, t)
+            if "health" in due:
+                self.poll_health(m, t)
+        if "status" in due:
+            self.poll_status(t)
+        self.book.usage(self.usage_pct(), self.cfg.usage_warn_pct, self.cfg.usage_hard_pct, t)
+        for task in due:
+            self.cadence.mark(task, t)
+        self.write(t, ui)
+        for a in self.book.new:
+            if a.level == "red" and self.cfg.notify:
+                self.notifier.notify("Ops Centre", f"{a.text} · {a.first_seen_et}")
+        self.book.new = []
+        return due
+
+    def write(self, now: float, ui: bool) -> None:
+        apps_summary: dict[str, dict[str, int]] = {}
+        for hid, h in self.health.items():
+            c = {"ok": 0, "warn": 0, "down": 0, "unknown": 0}
+            for p in h.get("apps", []):
+                c[p.get("status") if p.get("status") in c else "unknown"] += 1
+            apps_summary[hid] = c
+        hosts = []
+        for m in self.machines:
+            e = dict(self.hosts.get(m["name"], {"id": m["name"], "display_name": m.get("display_name", m["name"]),
+                                                "status": m.get("status", "active"), "state": "unknown",
+                                                "reason": "not polled yet", "sample": None, "failures": 0,
+                                                "last_seen": None, "endpoint": None, "checked_at": None}))
+            e["apps"] = apps_summary.get(m["name"], {"ok": 0, "warn": 0, "down": 0, "unknown": 0})
+            e["health_state"] = self.health.get(m["name"], {}).get("state", "unknown")
+            hosts.append(e)
+        write_json(self.state / "fleet.json", {
+            "schema": FLEET_SCHEMA, "collector": __version__, "updated_at": _iso(now),
+            "cadence_s": machine_interval(ui), "ui_open": ui, "hosts": hosts, "grokbot": self.grokbot})
+        write_json(self.state / "health.json", {"updated_at": _iso(now), "hosts": self.health})
+        write_json(self.state / "alerts.json", self.book.to_json(now))
+
+    def journal(self, now: float, host: str, kind: str, text: str) -> None:
+        append_capped(self.state / "journal" / "events.jsonl",
+                      {"t": _iso(now), "host": host, "kind": kind, "text": text[:120]}, JOURNAL_CAP)
+
+    # ---- actions -----------------------------------------------------------------------------------------------
+    def request_action(self, host: str, action: str) -> None:
+        """Always refuses in 0.1.0; observe-only machines say so explicitly."""
+        status = next((m.get("status") for m in self.machines if m["name"] == host), None)
+        if status == "observe-only":
+            raise Refused(f"{host} is observe-only: '{action}' and every other change are refused")
+        raise Refused(f"'{action}' refused: ops-collector 0.1.0 is read-only (machine actions arrive in a later stage)")
+
+    def run(self, cycles: int = 0, sleep: Callable[[float], None] = time.sleep) -> int:
+        n = 0
+        try:
+            while True:
+                self.cycle()
+                n += 1
+                if cycles and n >= cycles:
+                    return 0
+                t = self.clock()
+                sleep(max(1.0, self.cadence.next_wake(t, self.ui_open(t))))
+        finally:
+            if isinstance(self.transport, SshTransport):
+                self.transport.close()

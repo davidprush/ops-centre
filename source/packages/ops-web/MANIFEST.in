@@ -1,0 +1,5 @@
+include LICENSE README.md
+recursive-include src/ops_web/data *.json
+recursive-include src/ops_web/static *.css *.js
+include src/ops_web/py.typed
+recursive-include tests *.py
