@@ -35,6 +35,7 @@
 | round 1 (dev venv) | ruff 8 errors, mypy 5 errors, pytest 525 passed / 0 failed |
 | round 2 (fix round 1) | ruff 0, mypy --strict 0 (68 files), pytest 525 passed / 0 failed |
 | final suite (fresh Python 3.13 wheel venv) | ruff 0, mypy --strict 0, pytest 525 passed / 0 failed (huddy-theme 59, ops-agent 114, ops-collector 20, ops-core 211, ops-tui 29, ops-web 92), 16 snapshots |
+| paste blocks (final zip) | run 1: 100 passed / 1 failed (harness wording: version line unlabeled); fix round 2 labels it; run 2 against this final zip is recorded in `work/ops-s14-relocate-live/PROGRESS.md` (`test-blocks-final.log`) |
 | ops-web | GET / 22827 B, /partial 22202 B (< 30 KB), FCP 54 ms, 304 on If-None-Match, POST/PUT/DELETE/PATCH/OPTIONS 405, bound 127.0.0.1:8090 only, `0.0.0.0` refused, #ffffff 0, planted secrets 0 |
 | screenshots | 6 ops-web 1440x900 (round trip, forward leg, replica status; HUDdy Soft Contrast + GitHub Dark) + Ops.app, all pixel checks PASS, #ffffff 0 px |
 | Ops.app | `codesign --verify --deep --strict` ok, ad-hoc, arm64, 0.4.0; main RSS 100544 KB (< 150 MB) |

@@ -59,7 +59,7 @@
   print -r -- "== temporary drill venv (removed at the end) =="
   $PY -m venv "$STAGE/venv"
   "$STAGE/venv/bin/python" -m pip install -q "$R"/dist/ops_core-0.4.0-py3-none-any.whl "$R"/dist/ops_agent-0.4.0-py3-none-any.whl "$R"/dist/ops_collector-0.1.3-py3-none-any.whl
-  "$STAGE/venv/bin/ops-agent" --version
+  print -r -- "ops-agent $("$STAGE/venv/bin/ops-agent" --version)"
   args=()
   if [[ ${OPS_DRILL_YES:-0} == 1 ]]; then args+=(--yes-phrase); fi
   if [[ -n ${OPS_DRILL_EXPORT:-} ]]; then args+=(--export "$OPS_DRILL_EXPORT"); fi
