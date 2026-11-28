@@ -26,13 +26,13 @@
   LOCAL=${NEW:l}
   print -r -- "now: $(/usr/sbin/scutil --get ComputerName 2>/dev/null || print '?') -> $NEW (Bonjour $LOCAL.local)" | tee -a "$NOTE"
   if [[ ${OPS_DRY_RUN:-0} == 1 ]]; then
-    print -r -- "DRY-RUN: sudo /usr/sbin/scutil --set ComputerName $NEW && sudo /usr/sbin/scutil --set LocalHostName $LOCAL && sudo /usr/sbin/scutil --set HostName $LOCAL.local"
+    print -r -- "DRY-RUN: sudo /usr/sbin/scutil --set ComputerName $NEW && sudo /usr/sbin/scutil --set LocalHostName $LOCAL && sudo /usr/sbin/scutil --set HostName $LOCAL".local
     rm -f "$NOTE"
     exit 0
   fi
   sudo /usr/sbin/scutil --set ComputerName "$NEW"
   sudo /usr/sbin/scutil --set LocalHostName "$LOCAL"
-  sudo /usr/sbin/scutil --set HostName "$LOCAL.local"
+  sudo /usr/sbin/scutil --set HostName "$LOCAL".local
   print -r -- "ComputerName: $(/usr/sbin/scutil --get ComputerName)  LocalHostName: $(/usr/sbin/scutil --get LocalHostName)"
   rm -f "$NOTE"
   print -r -- "Done. Ops Centre picks up the new name on the next sample; the old name stays an alias for 7 days."
