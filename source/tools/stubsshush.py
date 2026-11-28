@@ -1,6 +1,7 @@
-"""S16 test / evidence stub of the SSHush 1.1.0 CLI surface the Keys card hands off to (scratch state only).
+"""S16 / S16.1 test and evidence stub of the SSHush 1.1.2 CLI surface the Keys card hands off to (scratch state only).
 
-It answers ``keys --json`` (``sshush-keys/1``, no ``n_keys``, like SSHush 1.1.0) and the verbs ``mesh keys``,
+It answers ``keys --json`` (``sshush-keys/1`` with ``n_keys``, like SSHush 1.1.2), ``keys retire FP`` and ``keys
+copy-public FP`` (the stand-in public line goes only to whatever ``pbcopy`` is first on PATH) and the verbs ``mesh keys``,
 ``mesh ops-keys``, ``mesh rekey --purpose P`` / ``--undo RK`` and ``mesh authkeys install|remove --to H --via V`` the
 way SSHush does: without ``--confirm`` it prints a preview and ``Preview only. To apply: --confirm "APPROVE ..."`` and
 exits 3; with the exact phrase it changes its scratch ``stub.json``; with a wrong phrase it exits 1 and changes nothing.
@@ -82,6 +83,12 @@ def calls(state: Path) -> list[str]:
 
 
 def _phrase(words: list[str]) -> tuple[str, list[str]]:
+    if words[:2] == ["keys", "retire"] and len(words) == 3:
+        return f"APPROVE RETIRE {words[2]}", [f"Retire key {words[2]}", "  the key file is kept and never deleted",
+                                              "  Undo: sshush undo apply <change_id> (APPROVE UNDO <id>) un-retires it."]
+    if words[:2] == ["keys", "copy-public"] and len(words) == 3:
+        return f"APPROVE COPY PUBLIC {words[2]}", [f"Copy the public key for {words[2]} to the clipboard.",
+                                                   "  one line, public only; the private key is never read."]
     if words[:2] == ["mesh", "keys"]:
         return "APPROVE NEW KEYS mesh-admin,mesh-sync,mesh-tasks", [
             "Create ed25519 keys in the SSHush state directory (0600):", "  mesh-admin", "  mesh-sync", "  mesh-tasks"]
@@ -111,6 +118,20 @@ def _apply(doc: dict[str, Any], words: list[str]) -> str:
     doc["n"] = int(doc.get("n", 0)) + 1
     n = doc["n"]
     when = f"2026-11-28T10:{n:02d}:00-05:00"
+    if words[:2] == ["keys", "retire"]:
+        for k in keys:
+            if k["fingerprint"] == words[2]:
+                k["retired"] = True
+        return f"retired {words[2]}. Undo: sshush undo apply ch_stub{n:04d}"
+    if words[:2] == ["keys", "copy-public"]:
+        import shutil
+        import subprocess
+
+        pb = shutil.which("pbcopy")
+        if not pb:
+            raise RuntimeError("clipboard: could not copy to the clipboard (no pbcopy and no tty for OSC 52)")
+        subprocess.run([pb], input=FAKE_PUB, text=True, check=True)
+        return f"copied public key for {words[2]}"
     if words[:2] in (["mesh", "keys"], ["mesh", "ops-keys"]):
         names = ("mesh-admin", "mesh-sync", "mesh-tasks") if words[1] == "keys" else ("ops-read", "ops-act",
                                                                                         "ops-models")
@@ -152,8 +173,8 @@ def main(argv: list[str]) -> int:
         if "raw" in doc:
             sys.stdout.write(doc["raw"])
             return 0
-        out = {"schema": "sshush-keys/1", "app": "sshush", "version": "1.1.0",
-               "checked_at": "2026-11-28T15:00:00Z", "keys": doc["keys"]}
+        out = {"schema": "sshush-keys/1", "app": "sshush", "version": "1.1.2",
+               "checked_at": "2026-11-28T15:00:00Z", "n_keys": len(doc["keys"]), "keys": doc["keys"]}
         sys.stdout.write(json.dumps(out, indent=2) + "\n")
         return 0
     typed = None
@@ -161,6 +182,14 @@ def main(argv: list[str]) -> int:
         i = words.index("--confirm")
         typed = words[i + 1] if i + 1 < len(words) else ""
         words = words[:i] + words[i + 2:]
+    if words[:1] == ["keys"] and len(words) == 3 and words[1] in ("retire", "copy-public"):
+        row = next((k for k in doc["keys"] if k["fingerprint"] == words[2]), None)
+        if row is None:
+            print(f"refused: no key with fingerprint {words[2]}; nothing was changed", file=sys.stderr)
+            return 1
+        if words[1] == "retire" and row["retired"]:
+            print(f"refused: {words[2]} is already retired; nothing was changed", file=sys.stderr)
+            return 1
     phrase, preview = _phrase(words)
     if not phrase:
         print("stub sshush: unknown command", file=sys.stderr)
@@ -172,7 +201,11 @@ def main(argv: list[str]) -> int:
     if typed != phrase:
         print("typed confirmation does not match the preview; nothing was changed", file=sys.stderr)
         return 1
-    msg = _apply(doc, words)
+    try:
+        msg = _apply(doc, words)
+    except RuntimeError as exc:
+        print(f"refused: {exc}; nothing was printed", file=sys.stderr)
+        return 1
     (state / "stub.json").write_text(json.dumps(doc), encoding="utf-8")
     print(msg)
     return 0

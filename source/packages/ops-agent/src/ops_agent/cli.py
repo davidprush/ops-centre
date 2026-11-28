@@ -70,7 +70,7 @@ from pathlib import Path  # noqa: E402
 
 from . import LABEL, __version__  # noqa: E402
 
-REFUSE_ACT = "ops-agent act: refused. ops-agent 0.1.x is read-only and holds no approval records (Spec 2.1 §14.3)."
+REFUSE_ACT = "ops-agent act-gate: refused. This key runs nothing (Spec 2.1 §14.3); approved steps use 'ops-agent act'."
 ALLOWED = {("sample",), ("sample", "--json"), ("health",), ("health", "--json")}
 EXIT_REFUSED = 3
 
@@ -79,12 +79,14 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="ops-agent", description="Ops Centre agent (read-only, no listening port).")
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--config", default=None, help="agent.toml path (default ~/.config/ops-centre/agent.toml)")
-    sub = p.add_subparsers(dest="command", metavar="{sample,health,models,keys,relocate,act,run,plist,disable}")
+    sub = p.add_subparsers(dest="command",
+                           metavar="{sample,health,models,keys,relocate,act,run,plist,disable,launchd,local-view,"
+                                   "opsact-check}")
     s = sub.add_parser("sample", help="one ops-machine/1 sample")
     s.add_argument("--json", action="store_true")
     h = sub.add_parser("health", help="installed apps' health (2 s limit each)")
     h.add_argument("--json", action="store_true")
-    a = sub.add_parser("act", help="always refuses in 0.1.x")
+    a = sub.add_parser("act", help="ops-act forced command: one step of a typed-approved plan (stdin envelope)")
     a.add_argument("--plan", default=None)
     a.add_argument("--step", default=None)
     r = sub.add_parser("run", help="foreground sampler (memory-only ring); for the LaunchAgent")
@@ -120,6 +122,21 @@ def parser() -> argparse.ArgumentParser:
     k.add_argument("--sshush-state", required=True, help="scratch SSHush state folder (the real one is refused)")
     k.add_argument("--sshush-home", default=None, help="scratch HOME for sshush (default: the state's parent)")
     k.add_argument("--out", default=None, help="write the ops-keys/1 record here (atomic, 0600), e.g. keys.json")
+    lv = sub.add_parser("local-view", help="S16.1: offline local view page (own sample, OFFLINE banner, no actions)")
+    lv.add_argument("--html", action="store_true", required=True)
+    lv.add_argument("--last-seen", default=None, help="ISO time ops-web last answered (Ops.app passes it)")
+    lv.add_argument("--theme", choices=("huddy", "github-dark"), default="huddy")
+    oc = sub.add_parser("opsact-check",
+                        help="S16.1: read `sshush mesh ops-act --json` from stdin (noop / approve / done)")
+    oc.add_argument("--mac", required=True, choices=("airhub", "alphapro", "airclient"))
+    oc.add_argument("--command", dest="want", choices=("act", "act-gate"), default="act")
+    ld = sub.add_parser("launchd", help="S16.1: the two LaunchAgents (write, load, unload, kill switch, uninstall)")
+    ld.add_argument("verb", choices=("write", "load", "unload", "kill", "uninstall", "status"))
+    ld.add_argument("--which", choices=("agent", "collector", "both"), default="agent")
+    ld.add_argument("--from", dest="from_file", default=None, help="write: plist file to install (collector)")
+    ld.add_argument("--dry-run", action="store_true", help="print what would run; change nothing")
+    ld.add_argument("--plist-dir", default=None, help=argparse.SUPPRESS)
+    ld.add_argument("--label-suffix", default="", help=argparse.SUPPRESS)  # tests: scratch .s161test-xxxx labels
     sub.add_parser("read-only", help=argparse.SUPPRESS)
     sub.add_parser("act-gate", help=argparse.SUPPRESS)
     return p
@@ -276,7 +293,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         doc = collect(cli, Path(args.out).expanduser() if args.out else None)
         print(json.dumps(doc, separators=(",", ":")))
         return 0 if doc.get("state") == "ok" else 1
-    if cmd in ("act", "act-gate"):
+    if cmd == "local-view":
+        from .localview import local_view
+
+        print(local_view(args.config, args.last_seen, args.theme))
+        return 0
+    if cmd == "launchd":
+        return launchd_cmd(args)
+    if cmd == "opsact-check":
+        from .opsactcheck import interpret
+
+        code, line = interpret(sys.stdin.read(1024 * 1024), args.mac, args.want)
+        print(line, file=sys.stdout if code in (0, 10) else sys.stderr)
+        return code
+    if cmd == "act":
+        from .act import main_act  # S16.1: one typed-approved plan step, nothing else
+
+        return main_act(args.config)
+    if cmd == "act-gate":
         print(REFUSE_ACT, file=sys.stderr)
         return EXIT_REFUSED
     if cmd == "read-only":
@@ -294,6 +328,50 @@ def main(argv: Sequence[str] | None = None) -> int:
         return code
     parser().print_help()
     return 0
+
+
+def launchd_cmd(args: argparse.Namespace) -> int:
+    from .launchd import AGENT_LABEL, COLLECTOR_LABEL, Launchctl, agent_plist
+
+    lc = Launchctl(args.plist_dir, dry_run=args.dry_run)
+    names = {"agent": (AGENT_LABEL,), "collector": (COLLECTOR_LABEL,), "both": (AGENT_LABEL, COLLECTOR_LABEL)}
+    labels = tuple(lb + args.label_suffix for lb in names[args.which])
+    try:
+        if args.verb == "write":
+            for lb in labels:
+                if lb.startswith(COLLECTOR_LABEL):
+                    if not args.from_file:
+                        raise ValueError("collector: pass --from <plist> (from 'ops-collector plist --real-fleet')")
+                    text = Path(args.from_file).read_text(encoding="utf-8")
+                else:
+                    text = Path(args.from_file).read_text(encoding="utf-8") if args.from_file else agent_plist(
+                        str(Path(sys.argv[0]).resolve()))
+                if args.dry_run:
+                    print(f"--- {lc.plist_path(lb).name} (dry run, not written) ---")
+                    print(text)
+                else:
+                    print(f"wrote {lc.write_plist(lb, text).name} (plutil -lint OK)")
+            return 0
+        if args.verb == "status":
+            for lb in labels:
+                print(f"{lb}: {'loaded' if lc.loaded(lb) else 'not loaded'}")
+            return 0
+        if args.verb == "load":
+            res = [lc.load(lb) for lb in labels]
+        elif args.verb == "unload":
+            res = [lc.unload(lb) for lb in labels]
+        elif args.verb == "kill":
+            res = lc.kill(labels)
+        else:
+            res = lc.uninstall(labels)
+    except ValueError as exc:
+        print(f"ops-agent launchd: refused: {exc}", file=sys.stderr)
+        return EXIT_REFUSED
+    for line in lc.log if args.dry_run else []:
+        print(f"would run: {line}")
+    for d in res:
+        print(f"{d.label}: {d.action} {'ok' if d.ok else 'FAILED'} ({d.detail})")
+    return 0 if all(d.ok for d in res) else 1
 
 
 def _summary(text: str) -> str:

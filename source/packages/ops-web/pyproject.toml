@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ops-web"
-version = "0.6.0"
+version = "0.7.0"
 description = "ops-web: the read-only Ops Centre fleet page with the Models card and the Relocation Pipeline card (GET/HEAD only, loopback by default, HUDdy by default)."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -19,7 +19,7 @@ classifiers = [
 ]
 dependencies = [
     "huddy-theme==0.1.0",
-    "ops-core>=0.6,<0.7",
+    "ops-core>=0.7,<0.8",
 ]
 
 [project.optional-dependencies]

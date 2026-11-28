@@ -44,7 +44,7 @@ from .scrub import Findings, SecretFound, scan, scan_obj, scrub, scrub_obj
 from .shared import load_shared
 from .validate import ValidationFailed
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 __all__ = [
     "HOSTS", "SECRET_PATTERNS", "AppManifest", "Approval", "ApprovalExpired", "Backend", "Cite", "CiteRecord",

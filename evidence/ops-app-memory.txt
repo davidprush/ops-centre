@@ -1,0 +1,9 @@
+measured 2026-11-28 18:22:00 ET after ~20 s on the live S16.1 demo (Keys card, selected row, Retire plan open)
+  PID    RSS COMMAND
+48268 100960 /Users/Shared/GrokProjects/ops-centre/work/ops-s16.1-real-mac/build/Ops.app/Contents/MacOS/Ops --url http://127.0.0.1:8090/?theme=huddy&k
+48271  36464 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU
+48273  43888 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebCon
+48274  15184 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networ
+main_rss_kb=100960
+all_rss_kb=196496
+github-dark window: main_rss_kb=102464 all_rss_kb=188320

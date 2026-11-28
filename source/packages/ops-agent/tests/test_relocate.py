@@ -492,4 +492,4 @@ def test_cli_relocate_dry_run_flow(tmp_path: Path, capsys: pytest.CaptureFixture
     v = json.loads(out.read_text())
     assert v["schema"] == "ops-relocation-view/1" and v["dry_run"] is True and v["journal"]["mode"] == "600"
     assert [m["status"] for m in v["moves"]] == ["moved", "rolled-back"] and v["frozen"][0]["role"] == "notes-server"
-    assert cli.main(["act", "--plan", sha, "--step", "1"]) == 3  # act still refuses
+    assert cli.main(["act", "--plan", sha, "--step", "1"]) == 3  # no forced command / envelope: refused

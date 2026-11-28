@@ -24,10 +24,10 @@ WORK = "/Volumes/" + "Work"
 
 
 def test_versions_and_installed_wheel(agent_bin):
-    assert ops_agent.__version__ == "0.6.0" == version("ops-agent")
+    assert ops_agent.__version__ == "0.7.0" == version("ops-agent")
     assert "site-packages" in ops_agent.__file__
     out = subprocess.run([agent_bin, "--version"], capture_output=True, text=True, check=True).stdout.strip()
-    assert out == "0.6.0"
+    assert out == "0.7.0"
 
 
 def test_sample_validates_and_never_invents(cfg_file):
@@ -85,9 +85,15 @@ def test_health_fixtures_limit_and_scrub(cfg_file):
     assert "Ab3Ab3" not in json.dumps(out)
 
 
-def test_act_always_refuses(capsys):
+def test_act_refuses_without_the_exact_forced_command(capsys, monkeypatch, tmp_path):
+    # S16.1: `act` is real now, but only for SSH_ORIGINAL_COMMAND = the exact act argv plus a valid envelope
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("SSH_ORIGINAL_COMMAND", raising=False)
     assert cli.main(["act", "--plan", "0" * 64, "--step", "1"]) == cli.EXIT_REFUSED
     assert "refused" in capsys.readouterr().err
+    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", "/bin/sh -c id")
+    assert cli.main(["act"]) == cli.EXIT_REFUSED
+    assert not (tmp_path / ".ops-relocate").exists()  # nothing is created on a Mac without an install
     assert cli.main(["act-gate"]) == cli.EXIT_REFUSED
 
 

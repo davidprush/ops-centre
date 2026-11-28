@@ -1,8 +1,12 @@
-// Ops.app 0.6.0 - a thin native window around ops-web (read-only). AppKit + WKWebView, ad-hoc signed on BotMachine.
+// Ops.app 0.7.0 - a thin native window around ops-web (read-only; offline local view). AppKit + WKWebView, ad-hoc signed on BotMachine.
 // URL: --url <url> or OPS_WEB_URL, default http://127.0.0.1:8090/. Dark #080e19 from the first frame (no white flash),
 // a dark HUDdy retry page while ops-web is not answering, Cmd+R reload, Cmd+Q quit, window frame remembered.
 // --measure-out <file> writes one JSON line of paint / load timings after the first page load, and --snapshot-out <png>
 // saves the web view's own rendering of that page (verification only; nothing is written without these flags).
+// 0.7.0 (S16.1): when ops-web cannot be reached, the window shows this Mac's offline local view instead of the bare
+// retry page: `~/.local/bin/ops-agent local-view --html --last-seen <ISO>` (or --agent <path>) renders the Mac's own
+// agent sample with an "OFFLINE · last seen ..." banner and no actions. The last successful load time is kept in the
+// app's defaults (key lastSeen). Without an agent the retry page stays.
 import AppKit
 import WebKit
 
@@ -13,12 +17,14 @@ struct Options {
     var url: URL
     var measureOut: String?
     var snapshotOut: String?
+    var agentPath: String
 }
 
 func parseOptions() -> Options {
     var text = ProcessInfo.processInfo.environment["OPS_WEB_URL"] ?? defaultURL
     var measure: String? = nil
     var snapshot: String? = nil
+    var agent = NSHomeDirectory() + "/.local/bin/ops-agent"
     let args = Array(CommandLine.arguments.dropFirst())
     var i = 0
     while i < args.count {
@@ -27,11 +33,12 @@ func parseOptions() -> Options {
         if a.hasPrefix("--url=") { text = String(a.dropFirst(6)); i += 1; continue }
         if a == "--measure-out", i + 1 < args.count { measure = args[i + 1]; i += 2; continue }
         if a == "--snapshot-out", i + 1 < args.count { snapshot = args[i + 1]; i += 2; continue }
+        if a == "--agent", i + 1 < args.count { agent = args[i + 1]; i += 2; continue }
         i += 1  // ignore anything else (for example -NS* defaults or -psn_ from Launch Services)
     }
     var url = URL(string: text) ?? URL(string: defaultURL)!
     if url.scheme != "http" && url.scheme != "https" { url = URL(string: defaultURL)! }
-    return Options(url: url, measureOut: measure, snapshotOut: snapshot)
+    return Options(url: url, measureOut: measure, snapshotOut: snapshot, agentPath: agent)
 }
 
 func htmlEscape(_ s: String) -> String {
@@ -160,7 +167,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     func showRetry(_ error: Error) {
         if showingRetry { return }
         showingRetry = true
-        web.loadHTMLString(retryPage(options.url.absoluteString, error.localizedDescription), baseURL: nil)
+        let fallback = retryPage(options.url.absoluteString, error.localizedDescription)
+        let agent = options.agentPath
+        let seen = UserDefaults.standard.string(forKey: "lastSeen") ?? ""
+        if FileManager.default.isExecutableFile(atPath: agent) {
+            let proc = Process()
+            proc.executableURL = URL(fileURLWithPath: agent)
+            let dark = URLComponents(url: options.url, resolvingAgainstBaseURL: false)?.queryItems?
+                .contains { $0.name == "theme" && $0.value == "github-dark" } ?? false
+            proc.arguments = ["local-view", "--html"] + (seen.isEmpty ? [] : ["--last-seen", seen])
+                + (dark ? ["--theme", "github-dark"] : [])
+            proc.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": NSHomeDirectory(), "LANG": "C.UTF-8"]
+            let pipe = Pipe()
+            proc.standardOutput = pipe
+            proc.standardError = FileHandle.nullDevice
+            proc.standardInput = FileHandle.nullDevice
+            proc.terminationHandler = { p in
+                let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                let html = String(data: data, encoding: .utf8) ?? ""
+                let ok = p.terminationStatus == 0 && html.contains("OFFLINE")
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, self.showingRetry else { return }
+                    self.web.loadHTMLString(ok ? html : fallback, baseURL: nil)
+                }
+            }
+            if (try? proc.run()) == nil { web.loadHTMLString(fallback, baseURL: nil) }
+        } else {
+            web.loadHTMLString(fallback, baseURL: nil)
+        }
         retryTimer?.invalidate()
         retryTimer = Timer.scheduledTimer(timeInterval: 5.0, target: self, selector: #selector(retryTick(_:)),
                                           userInfo: nil, repeats: false)
@@ -177,6 +211,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if !showingRetry {
+            let fmt = ISO8601DateFormatter()
+            UserDefaults.standard.set(fmt.string(from: Date()), forKey: "lastSeen")
+        }
         if (options.measureOut != nil || options.snapshotOut != nil) && !measured {
             measured = true
             perform(#selector(measureNow(_:)), with: showingRetry ? "retry" : "page", afterDelay: 2.0)

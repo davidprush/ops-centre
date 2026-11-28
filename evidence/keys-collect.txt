@@ -1,0 +1,9 @@
+ops-agent keys -> demo/state/keys.json mode 600
+state ok n_keys 7 n_keys_reported True source None
+  mesh-admin SHA256:D9WEfETUVIoyLLF8KZLj3ElaPbVMMjvvBQa4vRZH8jM  
+  mesh-sync SHA256:9TKpSFYgJ/DGXnWUHi/hFxj2o1fbNWUUlQwD524OdSQ retired 
+  mesh-sync SHA256:/Emn0MJRGaIshYpNwbqqtLSvi+OeYxywkgMbeKlyb44  rk_0a1b2c3d4e5f
+  mesh-tasks SHA256:RtPKE9rncy6EmX6+1zqwERgmXKHGiE+rU+nTAqDMzYk  
+  ops-read SHA256:ePbfwH8EinqlSulRakjqfB0L0rNs6vlrvsvUlm+Qy6I  
+  ops-act SHA256:yrwjirJPvRBk932F/9KTRPGsjza1rUav8HS5kE0r1K0  
+  ops-models SHA256:1TF9lVJ1TakTaMDjRV6Mc0y3z0hSon9xXFc0IeRLZUc  

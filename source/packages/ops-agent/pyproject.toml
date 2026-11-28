@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ops-agent"
-version = "0.6.0"
+version = "0.7.0"
 description = "Ops Centre per-Mac agent: read-only machine samples, app health and the S12 model broker (loopback Ollama / LM Studio inventory, restricted ops-models tunnels) and the S13 dry-run relocation runner on a loopback fake fleet, no listening port."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -17,7 +17,7 @@ classifiers = [
     "Environment :: Console",
     "Typing :: Typed",
 ]
-dependencies = ["ops-core>=0.6,<0.7"]
+dependencies = ["ops-core>=0.7,<0.8"]
 
 [project.optional-dependencies]
 test = ["pytest>=8", "pytest-asyncio>=0.23", "pytest-textual-snapshot>=1.0", "types-jsonschema", "ruff>=0.6", "mypy>=1.10"]
@@ -30,4 +30,4 @@ ops-agent = "ops_agent.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ops_agent = ["data/*.sh", "py.typed", "data/*.plist"]
+ops_agent = ["data/*.sh", "py.typed", "data/*.plist", "data/*.toml", "data/roles/*.toml"]

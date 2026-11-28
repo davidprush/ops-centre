@@ -469,6 +469,8 @@ def build_plan(drv: Driver, role_id: str, target: str, now: datetime | None = No
             raise RelocationRefused(why)
     if source == target:
         raise RelocationRefused(f"role {role_id} already runs on {target}")
+    if real_fleet and "botmachine" in (source, target):
+        raise RelocationRefused("BotMachine is never a source or target of a work role")
     t = hosts[target]
     if t.status == "observe-only":
         raise RelocationRefused(f"{target} is observe-only: nothing is ever placed there")
@@ -818,16 +820,29 @@ class Relocator:
             if fb.get("sha256") != approval.binding_sha256:
                 self.journal.write("expired", mid, role_id, "expired", detail="plan changed since approval")
                 raise ApprovalExpired("approval expired: the plan changed since it was approved")
-            return self._run(plan, mid)
+            return self._run(plan, mid, approval)
         if fresh["source_tree_sha256"] != approval.source_tree_sha256:
             self.journal.write("expired", mid, role_id, "expired", detail="source data changed since the plan")
             raise ApprovalExpired("approval expired: the source data tree changed since the plan")
         if fresh["sha256"] != approval.plan_sha256:
             self.journal.write("expired", mid, role_id, "expired", detail="plan changed since approval")
             raise ApprovalExpired("approval expired: the plan changed since it was approved")
-        return self._run(plan, mid)
+        return self._run(plan, mid, approval)
 
-    def _run(self, plan: Mapping[str, Any], mid: str) -> MoveResult:
+    def _run(self, plan: Mapping[str, Any], mid: str, approval: Approval | None = None) -> MoveResult:
+        """Run steps 1-8. An act-gated driver (S16.1) is bound to the approved plan for the whole run, so every
+        remote session carries the plan, its typed approval and the step."""
+        bind = getattr(self.drv, "bind", None)
+        if bind is None or approval is None:
+            return self._run_steps(plan, mid)
+        bind(plan, "move", approval.approved_at, approval.ttl_s)
+        try:
+            return self._run_steps(plan, mid)
+        finally:
+            act_drv: Any = self.drv
+            act_drv.unbind()
+
+    def _run_steps(self, plan: Mapping[str, Any], mid: str) -> MoveResult:
         role_id, source, target = str(plan["role"]), str(plan["source"]), str(plan["target"])
         hosts = self.drv.hosts()
         res = MoveResult(mid, role_id, source, target, str(plan["sha256"]), "running", started_at=_iso(self.clock()),
@@ -1132,9 +1147,23 @@ class Relocator:
         return tree_sha256(files)
 
     # -- after a move: move back / finalise --
-    def move_back(self, role_id: str) -> MoveResult:
+    def move_back_plan(self, role_id: str) -> dict[str, Any]:
+        """S16.1: the body a real-fleet Move back is approved against, with its phrase
+        (``APPROVE MOVE BACK <role> <to> <sha8>``)."""
+        from .actgate import moveback_phrase, moveback_plan, moveback_sha
+
+        hosts = self.drv.hosts()
+        target = self.drv.placement(role_id)
+        src, text = self._frozen(hosts, role_id, skip=target)
+        if src is None or target is None or text is None:
+            raise RelocationRefused(f"role {role_id} has no frozen source to move back to")
+        rec: dict[str, Any] = json.loads(text)
+        body = moveback_plan(role_id, target, src.name, str(rec["plan_sha256"]), str(rec.get("frozen_until") or ""))
+        return dict(body, sha256=moveback_sha(body), approval_phrase=moveback_phrase(body))
+
+    def move_back(self, role_id: str, typed: str | None = None) -> MoveResult:
         """Restore the frozen source and revert placement. The target copy is set aside, never deleted; the source is
-        never touched except to start it."""
+        never touched except to start it. An act-gated driver (S16.1 real fleet) needs its own typed approval."""
         hosts = self.drv.hosts()
         target = self.drv.placement(role_id)
         mid = "mb-" + uuid.uuid4().hex[:10]
@@ -1144,6 +1173,25 @@ class Relocator:
         rec: dict[str, Any] = json.loads(text)
         if rec.get("finalised"):
             raise RelocationRefused(f"role {role_id} was finalised; move back is closed")
+        bind = getattr(self.drv, "bind", None)
+        if bind is None:
+            return self._move_back(role_id, hosts, target, src, rec, mid)
+        mb = self.move_back_plan(role_id)
+        if typed != mb["approval_phrase"]:
+            self.journal.write("refused", mid, role_id, "refused", detail="move back phrase does not match")
+            raise RelocationRefused("move back phrase does not match: type exactly " + mb["approval_phrase"])
+        self.journal.write("approve", mid, role_id, "ok", detail=f"move back {mb['sha256'][:8]} approved",
+                           plan_sha256=mb["sha256"])
+        body = {k: v for k, v in mb.items() if k not in ("sha256", "approval_phrase")}
+        bind(body, "move-back", self.clock(), APPROVAL_TTL_S)
+        try:
+            return self._move_back(role_id, hosts, target, src, rec, mid)
+        finally:
+            act_drv: Any = self.drv
+            act_drv.unbind()
+
+    def _move_back(self, role_id: str, hosts: Mapping[str, HostView], target: str, src: HostView,
+                   rec: dict[str, Any], mid: str) -> MoveResult:
         with self.lock.hold(mid, role_id):
             plan = {"role": role_id, "source": src.name, "target": target, "sha256": rec["plan_sha256"],
                     "source_tree_sha256": rec["source_tree_sha256"], "data": {"bytes": 0}, "ready_timeout_s": 60}

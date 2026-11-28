@@ -1,4 +1,4 @@
-/* ops-web 0.6.0: theme toggle, a quiet refresh of the page body every 10 s and the S15 GUI actions.
+/* ops-web 0.7.0: theme toggle, a quiet refresh of the page body every 10 s and the S15 GUI actions.
    GET /partial for the refresh. The only POSTs go to /api/actions/* with the page's CSRF token (X-Ops-CSRF) and the
    same-origin session cookie: they create a plan, record a typed approval or ask the engine to execute / cancel.
    A drop (Pointer Events: mouse or touch) or the keyboard path (m, then Enter) only opens a plan.
@@ -15,6 +15,9 @@
       if (links[i].getAttribute('data-theme-set') === t) { links[i].setAttribute('aria-current', 'true'); }
       else { links[i].removeAttribute('aria-current'); }
     }
+    // text inputs: no autofill, no spellcheck (set here so the markup stays small)
+    var ins = document.querySelectorAll('input');
+    for (var j = 0; j < ins.length; j++) { ins[j].autocomplete = 'off'; ins[j].spellcheck = false; }
   }
   function setTheme(t) {
     if (t !== 'huddy' && t !== 'github-dark') { return; }
@@ -47,7 +50,7 @@
   function planMove(chip, card, via) {
     if (!csrf()) { status('Actions are off on this ops-web.'); return; }
     post('plan', { kind: 'move', via: via, role: chip.getAttribute('data-role'),
-      role_class: chip.getAttribute('data-class'), target: card.getAttribute('data-host') })
+      role_class: chip.classList[1], target: card.getAttribute('data-host') })
       .then(function (r) {
         if (r.ok) { go({ action: r.json.id }); } else { status('Refused: ' + (r.json.error || r.json.why || r.status)); }
       }).catch(function () { status('ops-web did not answer.'); });
@@ -133,9 +136,9 @@
   document.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest('[data-theme-set]') : null;
     if (a) { ev.preventDefault(); setTheme(a.getAttribute('data-theme-set')); return; }
-    var btn = ev.target.closest ? ev.target.closest('button[data-op], button[data-act]') : null;
+    var btn = ev.target.closest ? ev.target.closest('button[data-op], button[data-act], button[data-kact]') : null;
     if (btn) {
-      var op = btn.getAttribute('data-op');
+      var op = btn.getAttribute('data-op') || (btn.getAttribute('data-kact') ? 'plan' : null);
       if (!op) {
         var f = document.querySelectorAll('.fields');
         for (var i = 0; i < f.length; i++) { f[i].hidden = f[i].getAttribute('data-for') !== btn.getAttribute('data-act'); }

@@ -16,7 +16,6 @@ import pytest
 
 import ops_core
 from ops_core.keys import (
-    COMING,
     DISABLED_KEY_ACTIONS,
     FIELDS,
     INVALID,
@@ -59,7 +58,7 @@ def planted() -> dict[str, str]:
 
 
 def test_version_and_exports() -> None:
-    assert ops_core.__version__ == "0.6.0"
+    assert ops_core.__version__ == "0.7.0"
     assert ops_core.validate_keys is validate_keys and ops_core.HandoffJournal is HandoffJournal
 
 
@@ -85,6 +84,8 @@ def test_forbidden_fields_make_the_document_invalid(field: str) -> None:
     d["keys"][0][field] = "/x/y" if field == "private_path" else "value"
     out = validate_keys(d, NOW)
     assert out["state"] == INVALID and out["keys"] == [] and "/x/y" not in json.dumps(out)
+    # S16.1 carry-over fix 2: the reason is generic and never names the forbidden field
+    assert field not in out["reason"] and "not allowed" in out["reason"]
 
 
 @pytest.mark.parametrize("kind", ["private-key", "api-key", "key-url", "token"])
@@ -159,12 +160,20 @@ def test_handoff_argv_for_each_action_and_disabled_ones() -> None:
         handoff_argv("keys-rekey", {"purpose": "root"})
     with pytest.raises(KeysRefused):
         handoff_argv("keys-undo-rekey", {"rekey_id": "../x"})
-    assert set(DISABLED_KEY_ACTIONS) == {"keys-copy-public", "keys-retire"}
-    assert set(DISABLED_KEY_ACTIONS.values()) == {COMING} and COMING == "coming with SSHush 1.1.1"
-    assert "keys-retire" not in KEY_ACTIONS and "keys-copy-public" not in KEY_ACTIONS
-    for action in DISABLED_KEY_ACTIONS:
-        with pytest.raises(KeysRefused, match="coming with SSHush 1.1.1"):
-            handoff_argv(action, {"fingerprint": stubsshush.fp("x")})
+    # S16.1 (SSHush 1.1.2): Retire and Copy public key are real handoffs by fingerprint
+    assert DISABLED_KEY_ACTIONS == {}
+    fp = stubsshush.fp("x")
+    assert handoff_argv("keys-retire", {"fingerprint": fp}) == ["keys", "retire", fp]
+    assert handoff_argv("keys-copy-public", {"fingerprint": fp}) == ["keys", "copy-public", fp]
+    assert KEY_ACTIONS["keys-retire"] == "APPROVE RETIRE " and KEY_ACTIONS["keys-copy-public"] == "APPROVE COPY PUBLIC "
+    for bad in ("", "SHA256:short", "md5:aa", fp + " ; id"):
+        for action in ("keys-retire", "keys-copy-public"):
+            with pytest.raises(KeysRefused):
+                handoff_argv(action, {"fingerprint": bad})
+    out = f'Retire key {fp}\nPreview only. To apply: --confirm "APPROVE RETIRE {fp}"\n'
+    assert parse_phrase("keys-retire", out) == f"APPROVE RETIRE {fp}"
+    with pytest.raises(KeysRefused):
+        parse_phrase("keys-retire", 'Preview only. To apply: --confirm "APPROVE RETIRE everything"')
 
 
 def test_phrase_parsing_checks_the_sshush_form() -> None:
@@ -197,7 +206,7 @@ def test_handoff_is_bound_to_its_hash_and_the_typed_phrase() -> None:
                          NOW)
     assert inst["scope"] == "this Mac's whole mesh key block on the target host"
     with pytest.raises(KeysRefused):
-        build_handoff("keys-retire", {}, [], [], "APPROVE RETIRE x", [], NOW)
+        build_handoff("keys-delete", {}, [], [], "APPROVE DELETE x", [], NOW)
 
 
 def test_journal_is_0600_scrubbed_and_refuses_key_text(tmp_path: Path) -> None:

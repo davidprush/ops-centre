@@ -1,7 +1,7 @@
-"""ops-web 0.6.0 (S16): the SSHush Keys card. Rows match a fixture ``sshush keys --json`` field for field; no key text
-anywhere; Create / Rekey / Undo rekey / Install / Remove each open SSHush's own preview and need its exact typed phrase
-(stub SSHush, scratch state, deterministic clock); Copy public key and Retire are disabled (``coming with SSHush
-1.1.1``) with no handler or endpoint; CSRF and loopback gating as in S15."""
+"""ops-web 0.7.0 (S16 / S16.1): the SSHush Keys card. Rows match a fixture ``sshush keys --json`` field for field; no
+key text anywhere; Create / Rekey / Undo rekey / Install / Remove / Retire / Copy public key each open SSHush's own
+preview and need its exact typed phrase (stub SSHush 1.1.2, scratch state, a scratch clipboard stand-in,
+deterministic clock); ``POST /api/keys/{retire,copy-public}`` behind the S15 CSRF and loopback gating."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from webhelpers import LIVE_NOW, secret_values
 import ops_web
 from ops_web import assets
 from ops_web.actions import ActionError
-from ops_web.keys_card import COMING, SCOPE, KeysBackend, keys_view
+from ops_web.keys_card import COLUMNS, SCOPE, KeysBackend, keys_view
 from ops_web.server import app_for, serve_in_thread
 
 TOOLS = Path(__file__).resolve().parents[3] / "tools"
@@ -58,7 +58,11 @@ def stub(tmp_path: Path) -> tuple[Path, Path]:
 def kweb(fleet: tuple[Path, Path], stub: tuple[Path, Path], tmp_path: Path):
     state, hm = fleet
     exe, sstate = stub
-    kb = KeysBackend(exe, sstate, journal_dir=tmp_path / "kjournal", clock=lambda: CLOCK)
+    clip = tmp_path / "clip"
+    clip.mkdir(mode=0o700)
+    (clip / "pbcopy").write_text('#!/bin/sh\n/bin/cat > /dev/null\necho copied >> "$(dirname "$0")/calls"\n')
+    (clip / "pbcopy").chmod(0o700)
+    kb = KeysBackend(exe, sstate, journal_dir=tmp_path / "kjournal", clock=lambda: CLOCK, clipboard_dir=clip)
     kb.refresh()
     srv, _ = serve_in_thread(app_for(state, hm, clock=lambda: LIVE_NOW, keys=kb), "127.0.0.1", 0)
     s = Sess(int(srv.server_address[1]))
@@ -102,7 +106,13 @@ def test_retired_and_pending_rows_are_distinct(kweb) -> None:
     assert re.search(r'<tr class="krow warn" data-krow="key_sync2"', page)
     assert re.search(r'<tr class="krow ok" data-krow="key_admin1"', page)
     css = assets.stylesheet().decode()
-    assert ".krow.muted td" in css and ".krow.warn td.kpend" in css and "#ffffff" not in css.lower()
+    assert ".krow.muted td" in css and ".krow.warn td:nth-child(10)" in css and "#ffffff" not in css.lower()
+    # S16.1 carry-over fix 1: a selected retired row's "Retired: yes" cell is dark-on-accent, not muted italic
+    rule = css.split('.kx .krow[aria-selected="true"] td:nth-child(10)', 1)[1].split("}", 1)[0]
+    for want in ('.kx .krow[aria-selected="true"] td:nth-child(7)', '.kx .krow.muted[aria-selected="true"] td',
+                 "color: var(--on-accent)", "font-style: normal"):
+        assert want in rule
+    assert COLUMNS[6] == "Retired" and COLUMNS[9] == "Pending rekey" and COLUMNS[2] == "Fingerprint"
     sel = '.krow[aria-selected="true"] td, .krow:focus-visible td { background: var(--accent); color: var(--on-accent)'
     assert sel in css
 
@@ -174,30 +184,86 @@ def test_cache_keys_json_shows_without_a_backend(fleet: tuple[Path, Path], stub:
         srv.server_close()
 
 
-# ---- disabled: copy-public and retire --------------------------------------------------------------------------------
-def test_copy_public_and_retire_are_disabled_with_the_exact_label(kweb) -> None:
+# ---- S16.1: Retire and Copy public key (SSHush 1.1.2) -----------------------------------------------------------
+def _keys_post(s: Sess, op: str, body: dict[str, Any], **hdr: str) -> tuple[int, dict[str, Any]]:
+    h = {"Content-Type": "application/json", "Cookie": s.cookie, "X-Ops-CSRF": s.csrf,
+         "Origin": f"http://127.0.0.1:{s.port}"}
+    h.update(hdr)
+    st, _, b = s.req("POST", "/api/keys/" + op, body, {k: v for k, v in h.items() if v is not None})
+    return st, json.loads(b or b"{}")
+
+
+def test_retire_and_copy_public_buttons_are_enabled_for_the_selected_key(kweb) -> None:
     s, kb, sstate = kweb
+    fp = stubsshush.fp("key_admin1")
     page = s.open("/?krow=key_admin1")
-    for label in ("Copy public key", "Retire"):
-        assert (f'<span class="kact off" aria-disabled="true">{label} <i class="coming">coming with SSHush 1.1.1</i>'
-                '</span>') in page
-    assert COMING == "coming with SSHush 1.1.1"
-    assert "keys-retire" not in page and "keys-copy-public" not in page
-    js = assets.script("ops.js").decode()
-    for word in ("clipboard", "retire", "copy-public", "execCommand"):
-        assert word not in js.lower()
+    assert "coming with SSHush" not in page and 'class="coming"' not in page
+    for kact in ("keys-copy-public", "keys-retire"):
+        btn = re.search(rf'<button[^>]*data-kact="{kact}"[^>]*>', page)
+        assert btn and f'data-kp-fingerprint="{fp}"' in btn.group(0) and "disabled" not in btn.group(0)
+    retired = s.open("/?krow=key_sync1")  # a retired row: Retire off, Copy public key still on
+    assert re.search(r'<button[^>]*data-kact="keys-retire"[^>]*disabled>', retired)
+    assert not re.search(r'<button[^>]*data-kact="keys-copy-public"[^>]*disabled>', retired)
+
+
+def test_retire_runs_through_preview_typed_approval_and_shows_the_undo(kweb) -> None:
+    s, kb, sstate = kweb
+    fp = stubsshush.fp("key_admin1")
+    s.open("/?krow=key_admin1")
+    code, plan = _keys_post(s, "retire", {"fingerprint": fp})
+    assert code == 200 and plan["kind"] == "keys-retire" and plan["phrase"] == f"APPROVE RETIRE {fp}"
+    assert stubsshush.calls(sstate)[-1] == f"keys retire {fp}"
+    code, body = s.post("approve", {"id": plan["id"], "typed": f"APPROVE RETIRE {stubsshush.fp('key_tasks1')}"})
+    assert code == 409 and not any("--confirm" in c for c in stubsshush.calls(sstate))
+    code, body = s.post("execute", {"id": plan["id"]})
+    assert code == 409  # no approval yet: SSHush is not run
+    code, body = s.post("approve", {"id": plan["id"], "typed": plan["phrase"]})
+    assert code == 200 and body["state"] == "approved"
+    code, body = s.post("execute", {"id": plan["id"]})
+    assert code == 200 and body["state"] == "done" and body["result"]["undo"] == "sshush undo apply ch_stub0001"
+    assert f"keys retire {fp} --confirm APPROVE RETIRE {fp}" in stubsshush.calls(sstate)
+    assert next(k for k in kb.doc()["keys"] if k["fingerprint"] == fp)["retired"] is True
+    page = s.open(f"/?krow=key_admin1&action={plan['id']}")
+    assert "Undo with SSHush: <code>sshush undo apply ch_stub0001</code>" in page
+    _no_key_text(page)
+    events = [e["event"] for e in kb.journal.entries() if e.get("action") == "keys-retire"]
+    assert events == ["plan", "refused", "approve", "execute"]
+    _no_key_text(kb.journal.path.read_text())
+    code, body = _keys_post(s, "retire", {"fingerprint": fp})  # already retired: SSHush refuses, no plan
+    assert code == 409
+
+
+def test_copy_public_copies_through_sshush_and_never_shows_key_text(kweb, tmp_path: Path) -> None:
+    s, kb, sstate = kweb
+    fp = stubsshush.fp("key_opsread1")
+    s.open("/?krow=key_opsread1")
+    code, plan = _keys_post(s, "copy-public", {"fingerprint": fp})
+    assert code == 200 and plan["phrase"] == f"APPROVE COPY PUBLIC {fp}" and plan["scope"] == "one key, by fingerprint"
+    assert s.post("approve", {"id": plan["id"], "typed": plan["phrase"]})[0] == 200
+    code, body = s.post("execute", {"id": plan["id"]})
+    assert code == 200 and body["state"] == "done" and "undo" not in (body["result"] or {})
+    assert (tmp_path / "clip" / "calls").read_text() == "copied\n"  # the stand-in got it; nothing was printed
+    for path in ("/", f"/?krow=key_opsread1&action={plan['id']}", f"/partial?action={plan['id']}", "/api/state"):
+        _no_key_text(s.req("GET", path)[2].decode())
+    _no_key_text(json.dumps(body))
+    _no_key_text(kb.journal.path.read_text())
+
+
+def test_keys_retire_and_copy_public_endpoints_are_csrf_and_origin_guarded(kweb) -> None:
+    s, kb, sstate = kweb
+    fp = stubsshush.fp("key_admin1")
+    s.open()
     before = stubsshush.calls(sstate)
-    for kind in ("keys-retire", "keys-copy-public"):
-        code, body = s.post("plan", {"kind": kind, "params": {"fingerprint": stubsshush.fp("key_admin1")}})
-        assert code == 409 and "coming with SSHush 1.1.1" in body["error"]
-    for path in ("retire", "copy-public", "keys-retire"):
-        code, _ = s.post(path, {"fingerprint": stubsshush.fp("key_admin1")})
-        assert code == 404
-    status, _, _ = s.req("POST", "/api/keys/retire", {"x": 1}, {"Content-Type": "application/json"})
-    assert status == 405
+    for op in ("retire", "copy-public"):
+        assert _keys_post(s, op, {"fingerprint": fp}, **{"X-Ops-CSRF": "0" * 64})[0] == 403
+        assert _keys_post(s, op, {"fingerprint": fp}, Origin="http://evil.example")[0] == 403
+        assert _keys_post(s, op, {"fingerprint": fp}, Cookie="")[0] == 403
+        st, _, _ = s.req("POST", f"/api/keys/{op}", {"fingerprint": fp}, {"Content-Type": "application/json"})
+        assert st == 403
     assert stubsshush.calls(sstate) == before  # SSHush was never invoked
-    assert not [e for e in kb.journal.entries() if e.get("action") in ("keys-retire", "keys-copy-public")
-                and e["event"] != "refused"]
+    assert _keys_post(s, "delete", {"fingerprint": fp})[0] == 404
+    assert _keys_post(s, "retire", {"fingerprint": "SHA256:nope"})[0] == 409
+    assert s.req("GET", "/api/keys/retire")[0] in (404, 405)
 
 
 def test_no_ops_local_clipboard_helper_in_the_packages() -> None:
@@ -321,7 +387,7 @@ def test_keys_endpoints_need_csrf_and_loopback(kweb) -> None:
     for verb in ("GET", "HEAD"):
         assert s.req(verb, "/api/actions/plan")[0] == 405
     hz = json.loads(s.req("GET", "/healthz")[2])
-    assert hz["keys"] == "csrf-loopback" and hz["actions"] == "off" and hz["version"] == "0.6.0"
+    assert hz["keys"] == "csrf-loopback" and hz["actions"] == "off" and hz["version"] == "0.7.0"
 
 
 def test_keys_off_answers_503_and_actions_routes_stay_separate(fleet: tuple[Path, Path]) -> None:
@@ -339,9 +405,18 @@ def test_keys_off_answers_503_and_actions_routes_stay_separate(fleet: tuple[Path
 def test_partial_with_the_keys_card_stays_under_30_kb(kweb) -> None:
     s, _, _ = kweb
     code, plan = s.post("plan", {"kind": "keys-install", "params": {"host": "airclient"}})
-    for path in ("/partial", "/partial?krow=key_sync2", f"/partial?action={plan['id']}"):
+    _, rplan = _keys_post(s, "retire", {"fingerprint": stubsshush.fp("key_admin1")})
+    sizes = {}
+    for path in ("/partial", "/partial?krow=key_sync2", f"/partial?action={plan['id']}",
+                 f"/partial?krow=key_sync2&action={plan['id']}", f"/partial?krow=key_admin1&action={rplan['id']}"):
         status, _, body = s.req("GET", path)
+        sizes[path] = len(body)
         assert status == 200 and len(body) < 30 * 1024, (path, len(body))
+    # S16.1 carry-over fix 3: with a plan open, at least 2 KB of headroom under 30,720 B
+    for path, n in sizes.items():
+        if "action=" in path:
+            assert n <= 30 * 1024 - 2048, (path, n)
+    print("S16.1-partial-sizes", json.dumps(sizes))
 
 
 def test_get_never_runs_a_key_change(kweb) -> None:

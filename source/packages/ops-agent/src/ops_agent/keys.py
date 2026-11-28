@@ -45,14 +45,18 @@ class SshushCli:
     """Runs the SSHush 1.1.0 CLI against a scratch state folder (and scratch HOME when given)."""
 
     def __init__(self, sshush: str | Path, state: str | Path, home: str | Path | None = None,
-                 allow_real: bool = False, timeout_s: float = TIMEOUT_S) -> None:
+                 allow_real: bool = False, timeout_s: float = TIMEOUT_S,
+                 clipboard_dir: str | Path | None = None) -> None:
         self.sshush = str(sshush)
         self.state = refuse_real_state(state, real_home(), allow_real)
         self.home = refuse_real_state(home, real_home(), allow_real) if home else None
         self.timeout_s = timeout_s
+        # tests / evidence: a scratch folder holding a clipboard stand-in, put first on PATH
+        self.clipboard_dir = str(refuse_real_state(clipboard_dir, real_home(), allow_real)) if clipboard_dir else None
 
     def _env(self) -> dict[str, str]:
-        env = {"PATH": os.pathsep.join([str(Path(self.sshush).parent), SAFE_PATH]), "LANG": "C.UTF-8",
+        dirs = ([self.clipboard_dir] if self.clipboard_dir else []) + [str(Path(self.sshush).parent), SAFE_PATH]
+        env = {"PATH": os.pathsep.join(dirs), "LANG": "C.UTF-8",
                "NO_COLOR": "1", "TERM": "dumb"}
         env["HOME"] = str(self.home or self.state.parent)
         return env

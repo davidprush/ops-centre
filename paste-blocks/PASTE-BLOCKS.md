@@ -1,60 +1,36 @@
-# Ops Centre S16 0.6.0: paste blocks
+# Ops Centre S16.1 0.7.0 - paste blocks
 
-| block | where | what it does | tested |
-|---|---|---|---|
-| `block-botmachine.zsh` | BotMachine | checks the S16 release zip (`releases/ops-centre-s16-0.6.0.zip`) against its `.sha256` and `MANIFEST.sha256`, verifies the Ops.app signature, installs ops-web 0.6.0 + huddy-theme 0.1.0 + ops-core 0.6.0 into `~/.local/share/ops-centre/venv-s16`, links `~/.local/bin/ops-web`, copies `Ops.app` to `~/Applications`, runs `ops-web selftest` | live, in throwaway HOMEs, against the final zip |
-| `block-airhub.zsh` | AirHub | the same, after copying the zip and its `.sha256` from BotMachine with `/usr/bin/scp botmachine:…` | structural only, never run |
-| `block-drill-collector.zsh` | any Mac with the zip | **Drill 1**: on THIS Mac only, two scratch `sshd` on 127.0.0.1 with fake HOMEs stand in for AirHub and AlphaPro; ops-collector moves fake-airhub → fake-alphapro → back over real ssh + rsync (pre-move backup, measured downtime, 0600 scrubbed journal). You type the approval phrase it prints | live, in throwaway HOMEs, against the final zip (typed phrase, wrong phrase, `OPS_DRILL_YES=1`) |
-| `block-drill-replica.zsh` | any Mac with the zip | **Drill 2**: adds a wikipedia-replica copy on fake-alphapro (checksum verified, secret files excluded), then removes it with its own typed approval (set aside, never deleted); the primary is fingerprinted before and after | live, in a throwaway HOME, against the final zip |
-| `block-drill-rollback.zsh` | any Mac with the zip | **Kill-switch drill**: an injected failure at step 5 must roll the move back; a real link drop (the fake target's `sshd` is stopped mid-move) must leave the source running and placed, with a recovery card | live, in a throwaway HOME, against the final zip |
-| `block-disable.zsh` | any Mac | boots out and removes only `net.secondbrain.ops-web`, the `venv-s16` folder, the `ops-web` link and `~/Applications/Ops.app` (only if it is the `net.secondbrain.ops-app` bundle) | live, in a throwaway HOME |
-| `block-action-rename.zsh` | the Mac being renamed | **Rename** admin step after the ops-web Rename action is approved: `sudo /usr/sbin/scutil --set ComputerName / LocalHostName / HostName` from `OPS_NEW_NAME` (macOS asks for the password itself; nothing stores it) | structural; missing / unsafe name stops; `OPS_DRY_RUN=1` prints the exact line |
-| `block-action-tb-ip.zsh` | the Mac whose bridge address changes | **Change IP** (Thunderbolt Bridge only): `sudo /usr/sbin/networksetup -setmanual "Thunderbolt Bridge" <OPS_TB_ADDRESS> <OPS_TB_MASK>`; LAN addresses stay a router step (DHCP reservation) | structural; missing / malformed address stops; `OPS_DRY_RUN=1` prints the line without the address |
-| `block-action-add-computer.zsh` | the new Mac | **Add computer** after SSHush onboarding: installs ops-core 0.6.0 + ops-agent 0.6.0 from the zip into `~/.local/share/ops-centre/venv-s16-agent` and takes the first sample (the Mac stays observe-only until then) | live, in throwaway HOMEs, against the final zip (missing zip, missing Python, altered zip, dry run, install) |
-| `block-action-remove-authkeys.zsh` | BotMachine | **Remove computer** key clean-up: hands it to `sshush authkeys remove <OPS_MACHINE> --approve` (SSHush shows its own plan and typed phrase) | structural; missing name stops; `OPS_DRY_RUN=1` prints the line |
+Each block is one `( set -e -o pipefail ... )` subshell: paste it whole into zsh on the Mac its name says. Every block
+starts with `cd ~` and the same pre-check (Thunderbolt Bridge: an undocked Mac stops unless you paste with
+`OPS_UNDOCKED_OK=1` to go over Wi-Fi, except the kill and uninstall blocks, which never wait; Ollama `/api/version`, which
+no step needs; swap: 512 MB or more warns, 1024 MB or more stops), then refuses to run on the wrong Mac (`STOP: this block is for AirHub but this Mac is ...`).
+Nothing is written to the Work SSD; staging is a `${TMPDIR:-/tmp}/ops-s161-block.*` folder that
+is removed when the block ends. A block that stops has changed nothing. Order and checkboxes: `CHECKLIST.md`.
 
-Each block is a single `( set -e -o pipefail … )` subshell, so an error stops the block without closing your terminal.
-Each one:
+The release is `ops-centre-s16.1-0.7.0.zip` (+ `.sha256`): put both in `~` (or set `OPS_ZIP=<path>`); if neither is
+there the install block copies them from BotMachine by host name (`/usr/bin/scp botmachine:...releases/`).
 
-1. Runs `cd ~`, then the **pre-check**: the Thunderbolt Bridge (`bridge0`), Ollama `127.0.0.1:11434/api/version` and
-   the current swap.
-2. Finds Python 3.11 to 3.13; if it is missing, stops before anything is installed and says what to type:
-   `brew install python@3.13` (or `uv python install 3.13`).
-3. Stages in a new folder under `${TMPDIR:-/tmp}`, checks the zip's sha256 and every file in `MANIFEST.sha256`, and
-   removes the staging folder afterwards. A missing or altered zip stops the block before anything is installed or run.
-4. Starts nothing that stays. ops-web runs as a LaunchAgent (`net.secondbrain.ops-web`, `127.0.0.1:8090`) **only** when
-   pasted with `OPS_LAUNCHAGENTS=1`; otherwise start it by hand with `~/.local/bin/ops-web`.
+| Block | Paste on | What it does |
+|---|---|---|
+| `block-<mac>-install.zsh` | that Mac | Checks the zip sha256 and MANIFEST, Python 3.11-3.13, the Ops.app signature and any existing `~/.config/ops-centre/agent.toml` (stops if it names another host); installs into `~/.local/share/ops-centre/venv-s161` and links `~/.local/bin/ops-agent` (the path SSHush 1.1.2's forced command runs), copies the collector role and `opsvc`, copies Ops.app to `~/Applications`, then proves `~/.local/bin/ops-agent --version` = 0.7.0 in a clean `zsh -f` with `PATH=/usr/bin:/bin:/usr/sbin:/sbin`. AirHub: core + agent + collector + web (+ huddy-theme); AlphaPro: core + agent + collector (installed, not loaded; the drill can move it there); AirClient: core + agent. Starts nothing. `OPS_DRY_RUN=1` checks and installs nothing. Pasting again upgrades in place (the previous venv comes back if pip fails). |
+| `block-<mac>-launchd.zsh` | that Mac | First paste: dry run that prints the plist(s) and the exact `launchctl` lines. `OPS_LOAD=1`: writes (`plutil -lint`) and bootstraps `net.secondbrain.ops-agent` (every Mac) and, on AirHub, `net.secondbrain.ops-collector` running `ops-collector run --real-fleet`. Only those labels are ever touched. |
+| `block-<mac>-hostmap.zsh` | that Mac | First paste writes `~/.config/ops-centre/hostmap.json` (and on AirHub `real-fleet.toml`) as 0600 templates with `<PLACEHOLDERS>` and stops. Fill them from your network notes (Thunderbolt addresses and Wi-Fi names live only in these files; they are never printed or copied), paste again: validates the map and, on AirHub, builds the 0700 act-gated fleet folder `~/.config/ops-centre/fleet-act` (AlphaPro: Thunderbolt then Wi-Fi; AirClient: Wi-Fi only, it has no direct Thunderbolt path to AirHub; BotMachine and MediaServer are never fleet members). |
+| `block-airhub-opsact.zsh` | AirHub | AirHub runs the engine in-process: only re-checks the forced-command path. |
+| `block-alphapro-opsact.zsh`, `block-airclient-opsact.zsh` | AirHub | `sshush mesh ops-act --to <mac> --command act --json` preview, read by `ops-agent opsact-check`: no-op (already applied) stops with nothing to approve; `agent_present: false` stops (install on that Mac first); a new line or a 1.1.1 bare-name migration prints `APPROVE OPS-ACT <mac> <16 hex>`: type it exactly (or `OPS_TYPED=...`) and SSHush applies it and prints `sshush undo apply <change>`. A wrong phrase changes nothing. Pasting again reports the no-op. |
+| `block-<mac>-smoke.zsh` | that Mac | Forced-command path, `ops-agent sample --json` and `health --json`, the offline local view Ops.app falls back to, LaunchAgent status; AirHub also ops-web `/healthz` (or the exact line to start it on the collector cache: `~/.local/bin/ops-web serve --state-dir "$HOME/Library/Application Support/ops-centre/collector"`), the collector's first sample per Mac (`ops-collector status`) and the act fleet status. Changes nothing. |
+| `block-fleet-drill.zsh` | AirHub | Collector drill over ops-act: plan AirHub -> AlphaPro, typed `APPROVE MOVE ops-collector alphapro <sha8>`, pre-move backup, move, 7-day freeze of the AirHub copy; then the separate typed `APPROVE MOVE BACK ops-collector airhub <sha8>` brings it back. Wrong phrase: exit 3, nothing moves. `OPS_DRILL_YES=1` types the printed phrases for you. Needs install + launchd + hostmap on all three, and `block-alphapro-opsact.zsh`, first. |
+| `block-<mac>-kill.zsh` | that Mac | Kill switch (`ops-agent launchd kill`, the S16.1 form of `ops-agent disable` that also covers the collector on AirHub): boots out and disables only the Ops Centre LaunchAgent(s); they stay off across logins until `block-<mac>-launchd.zsh` with `OPS_LOAD=1`. Apps and every other job are untouched. |
+| `block-<mac>-uninstall.zsh` | that Mac | Rollback: boots out and removes the Ops Centre LaunchAgent(s) and plists, `venv-s161`, its links and Ops.app; puts back the previous `~/.local/bin/ops-agent` link if the install replaced one. Keeps `~/.config/ops-centre`, `~/.ops-relocate` and all collector data. Safe to paste twice. |
 
-The three drill blocks install nothing: they build a temporary venv inside their staging folder (ops-core 0.6.0,
-ops-agent 0.6.0, ops-collector 0.1.5 from the zip), start two scratch `sshd` on 127.0.0.1 with their own host keys, one
-throwaway ops-act-style client key and pinned `known_hosts` (BatchMode, IdentitiesOnly, ConnectTimeout 3), run the
-drill, then stop every scratch `sshd` and collector and delete the fleet, keys, fake HOMEs and venv. They never contact
-another Mac, and no real AirHub / AlphaPro move is possible from them. Each typed approval is
-`APPROVE MOVE ops-collector fake-alphapro <sha8>` (or `APPROVE ADD|REMOVE REPLICA wikipedia-replica fake-alphapro
-<sha8>`); a wrong phrase is refused (exit 3) and everything is still removed. `OPS_DRILL_YES=1` accepts the printed
-phrase for you; `OPS_DRILL_EXPORT=<file>` writes the Relocation card view (`ops-relocation-view/1`) there first.
+The S16 0.6.0 blocks (BotMachine install, scratch drills, S15 actions) stay in `ops-centre-s16-0.6.0.zip`; they are not
+repeated here.
 
-Live relocation of `nuzehub-server` stays locked until S23 (needs David's explicit go); dry-run plans stay available.
-For a finished move the real undo is `ops-agent relocate move-back --fleet <fleet> --role <role>` within the 7-day
-frozen window (the kill-switch drill shows the automatic rollback paths).
+## Tested on BotMachine
 
-ops-web 0.6.0 binds to loopback only; reaching it from another Mac (Tailscale Serve) is S9. Pages stay GET / HEAD.
-GUI actions (drag a role chip to another machine card, or Rename / Change IP / Merge / Remove / Add from the actions
-toolbar) use six CSRF-protected loopback-only `POST /api/actions/...` endpoints and always go Plan -> typed approval
-(`APPROVE MOVE|RENAME|CHANGE-IP|MERGE|REMOVE|ADD ... <sha8>`, bound to the plan hash, 15 minutes) -> execute through the
-relocation engine's 0600 scrubbed journal. They run against the fake fleet given with `ops-web --actions-fleet <dir>`;
-real fleet ids are refused. Admin steps that need a password or another Mac are the four `block-action-*.zsh` blocks
-above, pasted by David when ready.
-
-To undo the ops-web install: paste `block-disable.zsh`.
-
-The harness is `test-blocks.zsh <python with ops-core> <ops-centre-s16-0.6.0.zip>`. It checks the release zip (sha256,
-MANIFEST, 6 wheels + 6 sdists, Ops.app signature after unzip, no tests / evidence / .git, no Work-SSD paths, no
-private addresses), the structure of all ten blocks (shape, pre-check first, `${TMPDIR:-/tmp}` staging, no Work-SSD
-or home-folder paths, ssh/scp only by host name to botmachine, launchctl only for `net.secondbrain.ops-web`, no secrets,
-private addresses or `.local` names), runs `block-botmachine.zsh` (missing zip, missing Python, altered zip, full
-install, reinstall), the drill blocks (missing zip, missing Python, missing sshd, altered zip, wrong typed phrase,
-typed collector round trip, typed replica add + remove, kill-switch drill, `OPS_DRILL_YES=1`), the four action blocks
-(missing-input stops, `OPS_DRY_RUN=1` lines, add-computer missing zip / Python, altered zip, dry run and live install)
-and `block-disable.zsh` (twice) in throwaway HOMEs, then confirms launchd has no `net.secondbrain.ops-web` loaded, no scratch `sshd` is left
-and that every staging folder was removed.
+`test-blocks.zsh <python with ops-core> ops-centre-s16.1-0.7.0.zip` runs every block's structural checks and then runs
+the blocks live in throwaway HOMEs on BotMachine only (never another host): the wrong-Mac, swap, missing-zip,
+missing-Python, altered-zip, dry-run and wrong-host stops; all three installs (and an upgrade paste); the launchd dry
+runs; host maps filled with documentation-range values; the ops-act blocks against a fake `sshush`; the smokes; the
+fleet drill against the real-names loopback fixture (scratch sshd on 127.0.0.1 only); and the kill switch and
+uninstall on scratch `.s161test-xxxx` labels. Live bootstrap / bootout / disable of the LaunchAgents is proven by the
+ops-agent test suite with scratch labels.

@@ -1,0 +1,27 @@
+# ops-role/1 for the collector (S16.1). Installed per Mac as ~/.config/ops-centre/roles/ops-collector.toml;
+# ops-agent act runs only these verbs (argv lists; $UID and a leading ~/ expanded by the agent).
+schema = "ops-role/1"
+id = "ops-collector"
+app = "ops-collector"
+class = "service"
+allowed_hosts = ["airhub", "alphapro", "airclient"]
+
+[requires]
+app_installed = true
+ollama = false
+disk_free_gb = 1
+ram_free_gb = 0.25
+
+[data]
+paths = ["~/Library/Application Support/ops-centre/collector"]
+exclude = [".env", ".env.*", "*.key", "*.pem", ".ssh/"]
+max_gb = 1
+
+[service]
+stop = ["opsvc", "stop", "ops-collector"]
+start = ["opsvc", "start", "ops-collector"]
+ready = ["opsvc", "ready", "ops-collector"]
+ready_timeout_s = 60
+
+[clients]
+switch = ["placement:ops-collector"]

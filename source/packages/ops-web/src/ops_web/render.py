@@ -26,10 +26,13 @@ REFRESH_MS = 10000
 CURRENT = ' aria-current="true"'
 OBSERVE = ' data-observe-only="true"'
 DOT = " \u00b7 "
-LOCK = ('<svg class="lock" viewBox="0 0 12 12" aria-label="pinned" role="img"><rect x="2.5" y="5.5" width="7" '
-        'height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>')
-EYE = ('<svg class="eye" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5s2.3-4 6-4 6 4 6 4-2.3 4-6 4-6-4-6-4z"/>'
-       '<circle cx="7" cy="5" r="1.6"/></svg>')
+# S16.1 (fix 3): the icons are defined once in the page shell (outside #ops-root, so a refresh keeps them) and each
+# use is a short <use> reference: same SVG, same CSS (fill/stroke inherit into <use>), fewer bytes in /partial.
+ICONS = ('<svg class="icons" aria-hidden="true"><symbol id="i-lk" viewBox="0 0 12 12"><rect x="2.5" y="5.5" width="7" '
+         'height="5" rx="1"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></symbol><symbol id="i-ey" viewBox="0 0 14 10">'
+         '<path d="M1 5s2.3-4 6-4 6 4 6 4-2.3 4-6 4-6-4-6-4z"/><circle cx="7" cy="5" r="1.6"/></symbol></svg>')
+LOCK = '<svg class="lock" aria-label="pinned" role="img"><use href="#i-lk"/></svg>'
+EYE = '<svg class="eye" aria-hidden="true"><use href="#i-ey"/></svg>'
 PLANNED_ACTIONS = ("Rename", "Change IP", "Merge roles into\u2026", "Remove computer", "Add computer")
 ACTION_IDS = ("rename", "change-ip", "merge", "remove", "add")
 SELECTED = ' aria-selected="true"'
@@ -83,12 +86,12 @@ def _chip_attrs(r: dict[str, Any], drag: dict[str, str], live: bool = True) -> s
     if not live:  # actions off: no drag / keyboard affordances
         return ""
     if r["pinned"]:
-        return (f' data-role="{e(rid)}" data-class="{e(r["class"])}" data-pinned="true" tabindex="0" '
+        return (f' data-role="{e(rid)}" data-pinned="true" tabindex="0" '
                 'aria-disabled="true" aria-label="pinned"')
     if r["class"] == "service":
-        return (f' data-role="{e(rid)}" data-class="service" data-movable="true" tabindex="0" role="button" '
+        return (f' data-role="{e(rid)}" data-movable="true" tabindex="0" role="button" '
                 f'aria-label="move {e(r["name"])} (m)"')
-    return f' data-role="{e(rid)}" data-class="{e(r["class"])}"'
+    return f' data-role="{e(rid)}"'
 
 
 def _role(r: dict[str, Any], drag: dict[str, str], live: bool = True) -> str:
@@ -115,8 +118,8 @@ def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = 
                    f'<span class="ip-val">{e(a["value"])}</span></div>' for a in c["addresses"])
     mets = "".join(
         f'<div class="metric"><span class="mlab">{e(m["label"])}</span><div class="bar {e(m["tone"])}">'
-        f'<span style="width:{int(m["width"])}%"></span></div><span class="mval {e(m["tone"])}">{e(m["value"])}</span>'
-        '</div>' for m in c["metrics"])
+        + (f'<span style="width:{int(m["width"])}%"></span>' if int(m["width"]) else "<span></span>")
+        + f'</div><span class="mval {e(m["tone"])}">{e(m["value"])}</span></div>' for m in c["metrics"])
     roles = "".join(_role(r, drag if drag.get("source") == c["id"] else {}, live) for r in c["roles"])
     if drag.get("source") == c["id"] and not any(slug(str(r["name"])) == drag.get("role") for r in c["roles"]):
         roles += (f'<div class="role service ghost" data-role="{e(drag["role"])}">'
@@ -186,17 +189,17 @@ def approval_card(p: dict[str, Any]) -> str:
     head = f'{e(p["kind"])} \u00b7 {e(p["machine"] or p["role"])} \u00b7 via {e(p["via"])}'
     if state == "planned":
         ctl = (f'<label class="typed-label" for="approve-typed">Type exactly: <code>{e(p["phrase"])}</code></label>'
-               '<input id="approve-typed" class="typed" autocomplete="off" spellcheck="false" '
+               '<input id="approve-typed" class="typed" '
                'aria-label="Type the approval phrase">'
-               '<div class="act-row"><button type="button" class="act primary" '
+               '<div class="act-row"><button class="act primary" '
                f'data-op="approve" data-id="{e(p["id"])}">'
-               f'Approve</button><button type="button" class="act" data-op="cancel" data-id="{e(p["id"])}">Cancel'
+               f'Approve</button><button class="act" data-op="cancel" data-id="{e(p["id"])}">Cancel'
                '</button></div>')
     elif state == "approved":
         ctl = ('<div class="approved">Approval recorded for this plan only.</div>'
-               '<div class="act-row"><button type="button" class="act primary" '
+               '<div class="act-row"><button class="act primary" '
                f'data-op="execute" data-id="{e(p["id"])}">'
-               f'Execute via engine</button><button type="button" class="act" data-op="cancel" data-id="{e(p["id"])}">'
+               f'Execute via engine</button><button class="act" data-op="cancel" data-id="{e(p["id"])}">'
                'Cancel</button></div>')
     else:
         r = p.get("result") or {}
@@ -205,7 +208,9 @@ def approval_card(p: dict[str, Any]) -> str:
                         for s in r.get("steps") or [])
         ctl = (f'<div class="result {e(state)}"><span class="tag">{e(state)}</span> {e(detail)}</div>'
                + (f'<div class="steps">{steps}</div>' if steps else "")
-               + "".join(f'<div class="chg">{e(x)}</div>' for x in r.get("changes") or []))
+               + "".join(f'<div class="chg">{e(x)}</div>' for x in r.get("changes") or [])
+               + (f'<div class="chg undo">Undo with SSHush: <code>{e(r["undo"])}</code></div>'
+                  if r.get("undo") else ""))
     return (f'<section class="approval" id="approval" data-state="{e(state)}" aria-label="Approval card">'
             f'<h3>{"Approval needed" if state == "planned" else "Plan " + e(state)}</h3><div class="ahead">{head}</div>'
             f'<div class="sha">plan {e(p["plan_sha256"][:12])}</div><ul class="preview">{rows}</ul>'
@@ -230,14 +235,13 @@ def actions_panel(a: dict[str, Any] | None = None) -> str:
         f'{SELECTED if sel and sel in (m["id"], m["stands_in_for"]) else ""}>'
         f'<span class="mname">{e(m["name"])}</span><span class="mst">{e(m["status"])}</span></div>'
         for m in a["machines"])
-    btns = "".join(f'<button type="button" class="act tool" data-act="{aid}"{"" if sel else " disabled"}>'
+    btns = "".join(f'<button class="act tool" data-act="{aid}"{"" if sel else " disabled"}>'
                    f'<span class="ico">\u2022</span>{e(name)}</button>'
                    for aid, name in zip(ACTION_IDS, PLANNED_ACTIONS, strict=True))
     fields = "".join(
         f'<div class="fields" data-for="{aid}" hidden>'
-        + "".join(f'<input class="fld" data-key="{k}" aria-label="{e(lab)}" placeholder="{e(lab)}" autocomplete="off"'
-                  ' spellcheck="false">' for k, lab in FIELDS[aid])
-        + f'<button type="button" class="act primary" data-op="plan" data-act="{aid}">Preview plan</button></div>'
+        + "".join(f'<input class="fld" data-key="{k}" placeholder="{e(lab)}">' for k, lab in FIELDS[aid])
+        + f'<button class="act primary" data-op="plan" data-act="{aid}">Preview plan</button></div>'
         for aid in ACTION_IDS)
     pend = approval_card(a["pending"]) if a["pending"] else ""
     return ('<aside class="actions" aria-label="Computer actions"><h2>Computer actions</h2>'
@@ -284,7 +288,8 @@ def tiles(v: dict[str, Any]) -> str:
     out = []
     for key, title in (("library", "Library"), ("backups", "Backups"), ("minecraft", "Minecraft"),
                        ("dirlume", "Dirlume")):
-        rows = "".join(f'<div class="kv"><span class="k">{e(r["k"])}</span><span class="v {e(r["tone"])}">'
+        rows = "".join(f'<div class="kv"><span class="k">{e(r["k"])}</span>'
+                       f'<span class="{e(("v " + r["tone"]) if r["tone"] else "v")}">'
                        f'{e(r["v"])}</span></div>' for r in v["tiles"][key])
         out.append(f'<section class="tile" id="tile-{key}"><h2>{title}<span class="ro">read-only</span></h2>{rows}'
                    '</section>')
@@ -343,7 +348,7 @@ def page(v: dict[str, Any], theme: str = "huddy", csrf: str = "") -> str:
         '<meta name="color-scheme" content="dark"><title>Ops Centre</title>'
         '<link rel="stylesheet" href="/static/ops.css"><script src="/static/boot.js"></script>'
         '<script src="/static/ops.js" defer></script></head>'
-        '<body><div class="canvas">'
+        f'<body>{ICONS}<div class="canvas">'
         '<div class="unreachable" role="status"><span class="tag">ops-web not answering</span>'
         '<span>Showing the last view. Retrying every 10 s.</span></div>'
         f'<div class="frame" id="ops-root">{body(v, theme)}</div></div></body></html>\n')

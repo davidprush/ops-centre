@@ -1,0 +1,37 @@
+# Ops Centre S16.1 0.7.0 - real-Mac install checklist
+
+One Mac at a time. A block that prints `STOP` changed nothing: fix what it says and paste the same block again.
+Blocks are in `paste-blocks/` (details: `PASTE-BLOCKS.md`).
+
+## 0. Before you start
+- [ ] SSHush 1.1.2 is installed on AirHub (`sshush --version`).
+- [ ] `ops-centre-s16.1-0.7.0.zip` and `.sha256` are in `~` on each Mac (or BotMachine answers as `botmachine`).
+- [ ] Swap is under 512 MB on the Mac you are on (the pre-check shows it).
+
+## 1. AirHub
+- [ ] `block-airhub-install.zsh` -> `Done: ops-collector and ops-web are installed here`
+- [ ] `block-airhub-hostmap.zsh` -> fill the placeholders in `hostmap.json` and `real-fleet.toml` -> paste again -> `act-gated fleet folder written`
+- [ ] `block-airhub-launchd.zsh` (dry run, read it) -> again with `OPS_LOAD=1` -> both labels `load ok`
+- [ ] `block-airhub-smoke.zsh` -> `smoke: PASS (AirHub)`; open `~/Applications/Ops.app`
+
+## 2. AlphaPro
+- [ ] `block-alphapro-install.zsh` -> `Done: the ops-collector package is installed but not loaded`
+- [ ] `block-alphapro-hostmap.zsh` -> fill -> paste again
+- [ ] `block-alphapro-launchd.zsh` -> again with `OPS_LOAD=1` -> `net.secondbrain.ops-agent: load ok`
+- [ ] `block-alphapro-smoke.zsh` -> `smoke: PASS (AlphaPro)`
+- [ ] on AirHub: `block-alphapro-opsact.zsh` -> type the `APPROVE OPS-ACT alphapro ...` phrase -> `Undo: sshush undo apply ...` (paste again: no-op)
+
+## 3. AirClient
+- [ ] `block-airclient-install.zsh` -> `Done: agent only`
+- [ ] `block-airclient-hostmap.zsh` -> fill -> paste again
+- [ ] `block-airclient-launchd.zsh` -> again with `OPS_LOAD=1`
+- [ ] `block-airclient-smoke.zsh` -> `smoke: PASS (AirClient)`
+- [ ] on AirHub: `block-airclient-opsact.zsh` -> type the phrase -> undo printed (paste again: no-op)
+
+## 4. Fleet drill (AirHub, optional, when you have 5 minutes)
+- [ ] `block-fleet-drill.zsh` -> two typed approvals -> `fleet-drill: PASS (collector back on AirHub)`
+
+## If something goes wrong
+- Stop the Ops Centre jobs on one Mac: `block-<mac>-kill.zsh` (apps untouched; `launchd` block with `OPS_LOAD=1` turns them back on).
+- Undo an ops-act line: the `sshush undo apply <change>` the opsact block printed.
+- Remove 0.7.0 from one Mac: `block-<mac>-uninstall.zsh` (settings and data kept; previous `ops-agent` link restored).

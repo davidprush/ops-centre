@@ -1,8 +1,10 @@
 """The HTTP server. Every page route answers ``GET`` / ``HEAD`` only and every other verb there gets ``405``.
 
 **S16 (0.6.0):** the SSHush Keys card's handoffs use the same endpoints: ``plan`` with a ``keys-*`` kind and
-``approve`` / ``execute`` / ``cancel`` with a ``gk-`` id go to ``KeysBackend`` (``--keys-sshush``); Copy public key and
-Retire have no endpoint (``coming with SSHush 1.1.1``). ``?krow=<key id>`` selects a Keys-card row.
+``approve`` / ``execute`` / ``cancel`` with a ``gk-`` id go to ``KeysBackend`` (``--keys-sshush``). ``?krow=<key id>``
+selects a Keys-card row. **S16.1 (0.7.0):** ``POST /api/keys/retire`` and ``POST /api/keys/copy-public`` with
+``{"fingerprint": ...}`` open the same SSHush preview (a ``keys-retire`` / ``keys-copy-public`` plan) behind the same
+loopback + CSRF guards; approve and execute go through the ``gk-`` endpoints.
 
 **S15 (0.5.0):** the only mutating endpoints are ``POST /api/actions/{plan,approve,execute,cancel,move-back,finalise}``.
 They are loopback only and CSRF-protected: the request must carry the ``ops_s`` session cookie ops-web set on the page
@@ -44,6 +46,8 @@ from .view import ALERT_FILTERS, build_view
 
 ALLOW = "GET, HEAD"
 ACTION_PREFIX = "/api/actions/"
+KEYS_PREFIX = "/api/keys/"  # S16.1: POST /api/keys/{retire,copy-public} {"fingerprint"} -> a keys plan (CSRF-guarded)
+KEYS_OPS = ("retire", "copy-public")
 ACTION_OPS: tuple[str, ...] = ("plan", "approve", "execute", "cancel", "move-back", "finalise")
 MAX_ACTION_BODY = 16384
 COOKIE = "ops_s"
@@ -147,7 +151,7 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- S15 action endpoints (POST only, loopback, CSRF) ---------------------------------------------------------
     def do_POST(self) -> None:  # noqa: N802 - http.server naming
-        if not urlsplit(self.path).path.startswith(ACTION_PREFIX):
+        if not urlsplit(self.path).path.startswith((ACTION_PREFIX, KEYS_PREFIX)):
             self.refuse()
             return
         self._action()
@@ -201,7 +205,15 @@ class Handler(BaseHTTPRequestHandler):
             return 400, {"error": "invalid JSON"}
         if not isinstance(req, dict):
             return 400, {"error": "JSON object expected"}
-        op = urlsplit(self.path).path[len(ACTION_PREFIX):]
+        path = urlsplit(self.path).path
+        if path.startswith(KEYS_PREFIX):
+            kop = path[len(KEYS_PREFIX):]
+            if kop not in KEYS_OPS:
+                return 404, {"error": "no such keys endpoint"}
+            req = {"kind": f"keys-{kop}", "params": {"fingerprint": str(req.get("fingerprint") or "")[:80]}}
+            op = "plan"
+        else:
+            op = path[len(ACTION_PREFIX):]
         if op not in ACTION_OPS:
             return 404, {"error": "no such action endpoint"}
         rid, kind = str(req.get("id") or ""), str(req.get("kind") or "")

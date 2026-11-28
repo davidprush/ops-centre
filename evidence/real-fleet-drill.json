@@ -1,0 +1,157 @@
+{
+ "fixture": "real names on loopback: airhub / alphapro / airclient, Thunderbolt + Wi-Fi scratch sshd each",
+ "fixture_start_s": 0.81,
+ "plan": {
+  "rc": 0,
+  "s": 0.7,
+  "ok": true,
+  "phrase": "APPROVE MOVE ops-collector alphapro 979b235c",
+  "checks": [
+   [
+    "app-version",
+    true
+   ],
+   [
+    "ollama",
+    true
+   ],
+   [
+    "lmstudio",
+    true
+   ],
+   [
+    "disk",
+    true
+   ],
+   [
+    "ram",
+    true
+   ],
+   [
+    "swap",
+    true
+   ],
+   [
+    "permissions",
+    true
+   ],
+   [
+    "secrets-present",
+    true
+   ],
+   [
+    "work-ssd",
+    true
+   ],
+   [
+    "port",
+    true
+   ],
+   [
+    "source-data",
+    true
+   ],
+   [
+    "target-path-free",
+    true
+   ]
+  ]
+ },
+ "wrong_phrase": {
+  "rc": 3,
+  "text": "ops-agent relocate run: refused: approval phrase does not match: type exactly APPROVE MOVE ops-collector alphapro 979b235c"
+ },
+ "move_tb": {
+  "rc": 0,
+  "wall_s": 5.55,
+  "status": "moved",
+  "downtime_s": 3.138,
+  "frozen_until": "2026-12-05T23:21:02Z",
+  "backup": {
+   "matches_plan": true,
+   "files": 13
+  },
+  "sessions": {
+   "airclient:tb": 0,
+   "airclient:wifi": 0,
+   "airhub:tb": 0,
+   "airhub:wifi": 0,
+   "alphapro:tb": 23,
+   "alphapro:wifi": 0
+  }
+ },
+ "move_back_without_phrase": {
+  "rc": 3,
+  "phrase": "APPROVE MOVE BACK ops-collector airhub 5cb7e6cc"
+ },
+ "move_back": {
+  "rc": 0,
+  "wall_s": 2.5,
+  "status": "moved-back",
+  "downtime_s": 1.465,
+  "sessions": {
+   "airclient:tb": 0,
+   "airclient:wifi": 0,
+   "airhub:tb": 0,
+   "airhub:wifi": 0,
+   "alphapro:tb": 32,
+   "alphapro:wifi": 0
+  }
+ },
+ "move_wifi_fallback": {
+  "rc": 0,
+  "wall_s": 5.75,
+  "status": "moved",
+  "downtime_s": 3.471,
+  "sessions_after_tb_stopped": {
+   "airclient:tb": 0,
+   "airclient:wifi": 0,
+   "airhub:tb": 0,
+   "airhub:wifi": 0,
+   "alphapro:tb": 32,
+   "alphapro:wifi": 23
+  }
+ },
+ "finalise_wrong_phrase": {
+  "rc": 3,
+  "text": "ops-agent relocate finalise: refused: finalise phrase does not match: type exactly APPROVE FINALISE ops-collector alphapro 002739f3"
+ },
+ "export": {
+  "rc": 0,
+  "text": "wrote relocation.json: 3 moves, 1 frozen sources"
+ },
+ "journal": {
+  "files": [
+   "relocate.jsonl"
+  ],
+  "modes": [
+   "0o600"
+  ],
+  "events": 48,
+  "kinds": [
+   "approve",
+   "backup",
+   "downtime",
+   "move-back",
+   "outcome",
+   "plan",
+   "refused",
+   "step"
+  ],
+  "act_journals": {
+   "alphapro": 51
+  },
+  "act_modes": [
+   "0o600"
+  ],
+  "planted_secret_fragments": 0,
+  "private_addresses": 0
+ },
+ "placement_after": "alphapro",
+ "stopped": {
+  "services": [
+   "alphapro:ops-collector"
+  ],
+  "sshd": 5
+ }
+}

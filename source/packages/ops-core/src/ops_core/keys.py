@@ -11,8 +11,10 @@ that disagrees with the array is invalid).
 
 Key *changes* are never made here. ``handoff_argv()`` names the SSHush 1.1.0 CLI verb for a Keys-card action,
 ``parse_phrase()`` reads the typed approval SSHush's own preview asks for, ``build_handoff()`` records the plan (bound
-to its sha256) and ``HandoffJournal`` keeps the mode-``0600`` scrubbed journal (fingerprints only). Copy-public and
-Retire are not SSHush 1.1.0 CLI verbs: they stay disabled (``coming with SSHush 1.1.1``) and have no handoff.
+to its sha256) and ``HandoffJournal`` keeps the mode-``0600`` scrubbed journal (fingerprints only). 0.7.0 (S16.1,
+SSHush 1.1.2): Retire (``sshush keys retire <fp>``, ``APPROVE RETIRE <fp>``) and Copy public key (``sshush keys
+copy-public <fp>``, ``APPROVE COPY PUBLIC <fp>``) are real handoffs; SSHush copies to the clipboard and never prints
+key text. A forbidden field is reported generically (its name is never echoed).
 """
 
 from __future__ import annotations
@@ -52,9 +54,13 @@ PURPOSES: tuple[str, ...] = ("mesh-admin", "mesh-sync", "mesh-tasks", "ops-read"
 # Keys-card actions that hand off to a SSHush 1.1.0 CLI verb, with the typed-approval form SSHush prints.
 KEY_ACTIONS: dict[str, str] = {
     "keys-create": "APPROVE NEW KEYS ", "keys-rekey": "APPROVE REKEY ", "keys-undo-rekey": "APPROVE UNDO REKEY ",
-    "keys-install": "APPROVE KEYS ", "keys-remove": "APPROVE KEYS "}
-# Shown, never wired: no handler, no SSHush verb, no phrase (SSHush 1.1.0 has no CLI path for either).
-DISABLED_KEY_ACTIONS: dict[str, str] = {"keys-copy-public": COMING, "keys-retire": COMING}
+    "keys-install": "APPROVE KEYS ", "keys-remove": "APPROVE KEYS ",
+    "keys-retire": "APPROVE RETIRE ", "keys-copy-public": "APPROVE COPY PUBLIC "}
+# S16.1: nothing is disabled any more (SSHush 1.1.2 has CLI verbs for Retire and Copy public key).
+DISABLED_KEY_ACTIONS: dict[str, str] = {}
+FINGERPRINT_ACTIONS: dict[str, tuple[str, ...]] = {"keys-retire": ("keys", "retire"),
+                                                   "keys-copy-public": ("keys", "copy-public")}
+UNDO = re.compile(r"sshush undo apply ([A-Za-z0-9_-]{1,64})")
 JOURNAL_NAME = "keys-handoff.jsonl"
 
 
@@ -97,7 +103,7 @@ def _key_errors(i: int, k: Any) -> str:
         return f"keys[{i}] is not an object"
     bad = sorted(set(map(str, k)) & FORBIDDEN_FIELDS)
     if bad:
-        return f"keys[{i}] carries a forbidden field ({bad[0]})"
+        return f"keys[{i}] carries a field that is not allowed (key material is never accepted)"
     missing = [f for f in FIELDS if f not in k]
     if missing:
         return f"keys[{i}] is missing {missing[0]}"
@@ -152,7 +158,7 @@ def keys_errors(doc: Any) -> str:
         return "n_keys does not match the keys array"
     bad = sorted(set(map(str, doc)) & FORBIDDEN_FIELDS)
     if bad:
-        return f"document carries a forbidden field ({bad[0]})"
+        return "document carries a field that is not allowed (key material is never accepted)"
     for i, k in enumerate(keys):
         why = _key_errors(i, k)
         if why:
@@ -242,6 +248,11 @@ def handoff_argv(action: str, params: Mapping[str, Any]) -> list[str]:
         if not REKEY_ID.match(rid):
             raise KeysRefused("undo rekey: not a rekey id (rk_...)")
         return ["mesh", "rekey", "--undo", rid]
+    if action in FINGERPRINT_ACTIONS:
+        fp = str(params.get("fingerprint") or "")
+        if not FINGERPRINT.match(fp):
+            raise KeysRefused(f"{action.removeprefix('keys-')}: a SHA-256 fingerprint is required")
+        return [*FINGERPRINT_ACTIONS[action], fp]
     if action in ("keys-install", "keys-remove"):
         host = str(params.get("host") or "")
         via = str(params.get("via") or "lan")
@@ -259,6 +270,8 @@ def parse_phrase(action: str, output: str) -> str:
     if not m:
         raise KeysRefused("SSHush printed no typed-approval line for this preview")
     phrase = m.group(1)
+    if action in FINGERPRINT_ACTIONS and not FINGERPRINT.match(phrase.removeprefix(KEY_ACTIONS[action])):
+        raise KeysRefused("SSHush asked for an unexpected approval form for this action")
     if not phrase.startswith(KEY_ACTIONS[action]) or has_key_text(phrase) or scan_obj(phrase):
         raise KeysRefused("SSHush asked for an unexpected approval form for this action")
     return phrase
@@ -282,7 +295,7 @@ def build_handoff(action: str, params: Mapping[str, Any], argv: Sequence[str], p
             "params": {k: v for k, v in params.items() if isinstance(v, str | bool | int)},
             "argv": list(argv), "preview": list(preview), "phrase": phrase, "fingerprints": fps,
             "scope": ("this Mac's whole mesh key block on the target host" if action in ("keys-install", "keys-remove")
-                      else ""),
+                      else "one key, by fingerprint" if action in FINGERPRINT_ACTIONS else ""),
             "created_at": (now or datetime.now(UTC)).astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")}
     clean, _ = scrub_obj(body)
     if has_key_text(clean):

@@ -1,0 +1,18 @@
+measured 2026-11-28 18:21:25 ET against the live S16.1 demo (127.0.0.1:8090, actions + keys + relocation view)
+GET / -> 200 28310 bytes 0.014536s
+GET /partial -> 200 27301 bytes 0.009903s
+GET /partial?krow=key_tasks1 -> 200 27470 bytes 0.008551s
+GET /partial?krow=key_tasks1&action=gk-… -> 200 28479 bytes 0.008627s
+GET /api/state -> 200 12452 bytes 0.008476s
+GET /static/ops.css -> 200 34332 bytes 0.000668s
+GET /static/ops.js -> 200 11627 bytes 0.000617s
+/partial with the Retire plan open: 28479 B; limit 30,720 B; headroom 2241 B (target >= 2,048 B)
+HEAD /partial -> 200
+PUT / -> 405
+DELETE / -> 405
+PATCH / -> 405
+bind: 127.0.0.1:8090 
+#ffffff in page/partials/css/js: 0
+key text (scrubber patterns: key paths, key bodies, PEM headers) in page/partial/api: 0
+private addresses / .local names in page/partial/api: 0
+fingerprints shown on the page: 7

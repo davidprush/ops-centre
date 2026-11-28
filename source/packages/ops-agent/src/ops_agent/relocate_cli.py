@@ -44,6 +44,9 @@ def add_parser(sub: Any) -> None:
         p.add_argument("--approve", default=None, help="typed approval (default: prompt on the terminal)")
         p.add_argument("--yes-phrase", action="store_true", help="tests only: use the printed phrase as approval")
         p.add_argument("--json", action="store_true")
+    ri = rs.add_parser("real-fleet-init", help="S16.1: write the act-gated fleet folder from David's local config")
+    ri.add_argument("--config", dest="fleet_config", required=True, help="real-fleet.toml (David-local, gitignored)")
+    ri.add_argument("--out", required=True, help="new fleet folder (mode 0700)")
     for name in ("demo-fleet", "plan", "run", "move-back", "finalise", "merge", "status", "export", "replica-plan",
                  "replica-run"):
         p = rs.add_parser(name)
@@ -61,7 +64,7 @@ def add_parser(sub: Any) -> None:
             p.add_argument("--role", required=True)
         if name == "plan":
             p.add_argument("--target", required=True)
-        if name in ("run", "finalise", "merge"):
+        if name in ("run", "finalise", "merge", "move-back"):
             p.add_argument("--approve", action="append", default=[], help="the exact typed approval phrase")
         if name == "run":
             p.add_argument("--plan", required=True, help="plan sha256 (or its first 8 characters)")
@@ -119,6 +122,7 @@ def build_view(fleet_dir: Path, real_fleet: bool = False) -> dict[str, Any]:
 
     fl = open_fleet(fleet_dir, real_fleet=real_fleet)
     live = is_live(fl)
+    act_fleet = getattr(fl, "transport", "") == "ops-act"
     fs = fs_of(fl)
     j = Journal(fl.journal_dir)
     events = j.read()
@@ -126,6 +130,8 @@ def build_view(fleet_dir: Path, real_fleet: bool = False) -> dict[str, Any]:
     for h in fl.hosts().values():
         if live and h.status != "active":
             continue
+        if act_fleet and h.name != getattr(fl, "this", ""):
+            continue  # S16.1: frozen records live on the engine Mac; other Macs are read only under an approval
         folder = h.home / ".ops-relocate" / "frozen"
         for name in fs.files(h.name, folder):
             if not name.endswith(".json") or "/" in name:
@@ -141,8 +147,9 @@ def build_view(fleet_dir: Path, real_fleet: bool = False) -> dict[str, Any]:
              "checksum": str(rec.get("tree_sha256") or "")[:12]}
             for role, by in (data.get("replicas") or {}).items() for host, rec in by.items()]
     view = {"schema": VIEW_SCHEMA, "generated_at": _now().strftime("%Y-%m-%dT%H:%M:%SZ"), "dry_run": not live,
-            "live": live, "transport": "ssh" if live else "local",
+            "live": live, "transport": str(getattr(fl, "transport", "ssh")) if live else "local",
             "fleet": "live loopback fleet over ssh (scratch sshd, fake HOMEs)" if live and not real_fleet
+            else "live fleet over ops-act (typed-approved steps only)" if live and act_fleet
             else "live fleet over ssh" if live else "fake fleet on loopback (dry-run)",
             "replicas": reps[:6], "replica_history": [h for h in data.get("replica_history") or []][-6:],
             "replica_results": results(fl.journal_dir, "replica-results")[:4],
@@ -165,6 +172,15 @@ def run(args: argparse.Namespace) -> tuple[int, str]:
     cmd = args.rcmd
     if cmd in ("drill-collector", "drill-replica", "drill-all", "drill-rollback"):
         return drill(args)
+    if cmd == "real-fleet-init":
+        from .relocact import write_real_fleet
+
+        try:
+            out = write_real_fleet(Path(args.fleet_config).expanduser(), Path(args.out).expanduser())
+        except (RelocationRefused, ValueError, OSError) as exc:
+            return EXIT_REFUSED, f"ops-agent relocate real-fleet-init: refused: {exc}"
+        this = json.loads((out / "fleet.json").read_text())["this"]
+        return 0, f"act-gated fleet folder written: {out.name}/ (this Mac: {this})"
     fleet_dir = Path(args.fleet).expanduser()
     real = bool(getattr(args, "real_fleet", False))
     try:
@@ -191,7 +207,7 @@ def run(args: argparse.Namespace) -> tuple[int, str]:
             _write_private(fl.journal_dir / "results" / f"{res['move_id']}.json", res)
             return (0 if res["status"] == "moved" else 1), json.dumps(res, indent=1)
         if cmd == "move-back":
-            res = rel.move_back(args.role).as_dict()
+            res = rel.move_back(args.role, (args.approve or [None])[-1]).as_dict()
             _write_private(fl.journal_dir / "results" / f"{res['move_id']}.json", res)
             return (0 if res["status"] == "moved-back" else 1), json.dumps(res, indent=1)
         if cmd == "finalise":

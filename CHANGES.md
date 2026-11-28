@@ -1,82 +1,90 @@
-# Ops Centre S16 0.6.0: SSHush Keys card. CHANGES
+# Ops Centre S16.1 0.7.0: Real-Mac Install. CHANGES
 
-- **Brief:** `Ops-Brief-S16-SSHush-Keys-Card.md`, sha256 `8b42746f4d4d062303d37e7db522967a7b827fe536ab1853f46bc68cea6a7abd` (verified).
-- **Base:** S15 `v0.5.0` (`5195de8`), copied read-only to `s16-sshush-keys-0.6.0/` (git history carried over, S15 evidence
-  removed). `s15-gui-actions-0.5.0/`, `s4-sshush-1.1.0/`, the earlier work trees and the 26 existing release files were not
-  modified (checked against sha256 lists taken before the work).
-- **Decisions (David, option A, 10:23 ET):** Retire ships disabled; `n_keys` optional; Install / Remove state their whole-block
-  scope. Copy public key stays disabled; no Ops-local clipboard helper; key text is never displayed.
-- **Progress log:** `work/ops-s16-sshush-keys/PROGRESS.md`. Everything ran on BotMachine only (stub SSHush, real SSHush 1.1.0 in
-  a scratch HOME, fake fleet); no other Mac was contacted and no real-Mac key operation was executed.
+- **Brief:** Ops Centre S16.1 Real-Mac Install, sha256 `f1e3376f…402a` (verified at Phase A start, 5:00 PM ET Nov 28).
+- **Base:** S16 `v0.6.0` (`d80fe86`), copied read-only to `s16.1-real-mac-0.7.0/` (base commit `62df04f`; git history
+  carried over, S16 evidence removed). SSHush base: 1.1.2 (zip, tag `v1.1.2` `b1cb2d8b` and wheel verified).
+- **Go:** preflight STOP at 1:41 PM ET (SSHush 1.1.1 wrote a bare-name forced command); GO at 4:56 PM ET on SSHush 1.1.2,
+  same single attempt. The run was interrupted once (5:46 PM ET) and resumed from saved state; the interruption was not a
+  fix round.
+- **Progress log:** `work/ops-s16.1-real-mac/PROGRESS.md`. Everything ran on BotMachine only: stub SSHush, real SSHush 1.1.2
+  in a scratch HOME, a real-names loopback fixture (scratch sshd on 127.0.0.1 only) and throwaway HOMEs for the paste
+  blocks. No other Mac was contacted, no LaunchAgent was loaded on BotMachine's real HOME (scratch labels only) and no
+  real-Mac key or relocation operation was executed. The paste blocks are for David to run on AirHub, AlphaPro and
+  AirClient.
+- **Untouched:** huddy-theme 0.1.0 (wheel and sdist byte-identical to S8), the 22 earlier trees (S16 0.6.0 tree checked
+  file by file against its sha256 list), the SSHush trees, the 32 earlier release files and the GrokProjects archive.
 
 | package | version | change |
 |---|---|---|
-| huddy-theme | 0.1.0 | unchanged, wheel and sdist byte-identical to S8 (`ce859a8d…`, `b6ea4062…`) |
-| ops-core | 0.6.0 | `ops_core.keys`: `sshush-keys/1` validation (key text refused before anything else, scrubber, schema, field allowlist, addresses refused in `installed_on`), `ops-keys/1` cache, SSHush handoff plans (`gk-…`, sha256-bound, typed phrase taken from SSHush's own preview, preview lines with key text withheld), 0600 scrubbed `keys-handoff.jsonl` journal (fingerprints only), real-state refusal; `keys.json` is a routine collector write (never expires a pending approval) |
-| ops-agent | 0.6.0 | `ops-agent keys --sshush --sshush-state [--sshush-home] [--out]`: read-only collection of `sshush keys --json` into `keys.json` (atomic, 0600); David's real SSHush state / HOME refused (no opt-in flag set in this stage) |
-| ops-collector | 0.1.5 | dependency range only (`ops-core<0.7`) |
-| ops-tui | 0.1.5 | dependency range only (`<0.7`); snapshots changed for the version text only |
-| ops-web | 0.6.0 | Keys card (purpose, type, fingerprint, created ET, age, passphrase, retired, rekey pending, installed on; retired rows muted, pending rows warn; keyboard row selection, `?krow=`); actions Create mesh / Create Ops, Rekey, Undo rekey, Install, Remove, each handed to SSHush through the S15 plan → typed approval → execute endpoints (CSRF, loopback); `--keys-sshush/--keys-state/--keys-home`; GET never runs SSHush |
-| Ops.app | 0.6.0 | version only (same window, same signing) |
+| huddy-theme | 0.1.0 | unchanged, byte-identical to S8 |
+| ops-core | 0.7.0 | `ops_core.actgate`: the `ops-act` contract (only argv `ops-agent act --plan <sha256> --step <n>`; `ops-act-envelope/1` with the approved plan, its typed approval record and the operations; plan hash recomputed, phrase and approval age checked on the receiving Mac's clock; `move` and `move-back` plan kinds); the relocation engine binds an act-gated driver to the approved plan so every remote session carries the plan, its typed approval and the step; real-fleet plans refuse BotMachine as source or target; `move_back_plan` gives a real-fleet move-back its own body and phrase (`APPROVE MOVE BACK <role> <to> <sha8>`); keys: SSHush 1.1.2 `retire` and `copy-public` handoffs (phrases `APPROVE RETIRE <fp>`, `APPROVE COPY PUBLIC <fp>` taken from SSHush's own preview) |
+| ops-agent | 0.7.0 | `ops-agent act` (the `ops-act` forced command `<HOME>/.local/bin/ops-agent act`: role files in `~/.config/ops-centre/roles/`, argv-only service verbs, paths confined to role data and `~/.ops-relocate`, tar stream inside the envelope, secret-pattern names refused on both ends, 0600 act journal); `ActSshDriver` (every remote change is one `ops-agent act` session, no shell script, no rsync); `relocate real-fleet-init` and `relocate move-back` with its own typed phrase; `opsact-check --mac` (reads `sshush mesh ops-act --json`: exit 0 ok / no-op, 10 needs approval, 4 no agent on that Mac, 3 refused); `launchd {write,load,unload,kill,uninstall,status} --which {agent,collector,both}` (only `net.secondbrain.ops-agent` / `net.secondbrain.ops-collector` are ever touched; `kill` boots out and disables them, the S16.1 form of `ops-agent disable`); `local-view --html [--last-seen] [--theme huddy|github-dark]` (the offline page Ops.app falls back to); ops-collector role file shipped |
+| ops-collector | 0.7.0 | `run --real-fleet` / `plist --real-fleet`: the explicit opt-in for David's Macs; without it every endpoint must be loopback whatever the config says; Thunderbolt first, then Wi-Fi |
+| ops-tui | 0.1.6 | dependency range only (`<0.8`); snapshots changed for the version text only |
+| ops-web | 0.7.0 | Keys card: **Retire** and **Copy public key** enabled through SSHush 1.1.2's own preview and typed phrase (Copy public key puts one public line on the clipboard via SSHush; key text never shown); Relocation card reads the act fixture / real-fleet `relocation.json` ("live · ssh", backup, freeze, move history, anchor `#reloc`); markup trimmed to keep `/partial` under budget (role `data-class` dropped, input autofill/spellcheck set by the page script, duplicate input labels removed) |
+| Ops.app | 0.7.0 | offline fallback: when ops-web does not answer, shows `ops-agent local-view --html` (OFFLINE banner, last seen in ET, nothing actionable) in the window's theme (`?theme=github-dark` passes `--theme github-dark`) |
 
-All five ops packages declare a `test` extra (`pytest>=8`, `pytest-asyncio>=0.23`, `pytest-textual-snapshot>=1.0`,
-`types-jsonschema`, `ruff>=0.6`, `mypy>=1.10`); the final suite venv installs the wheels as `ops-x[test] @ file://…whl`.
+## Paste blocks (`paste-blocks/`, 22 blocks + `PASTE-BLOCKS.md`, `CHECKLIST.md`, `test-blocks.zsh`)
 
-## Deviations (SSHush 1.1.0 vs the brief)
+Per Mac (AirHub, AlphaPro, AirClient): install, launchd, hostmap, opsact, smoke, kill, uninstall; plus `block-fleet-drill.zsh`
+on AirHub. Each block is one `( set -e -o pipefail … )` subshell with the same pre-check (Thunderbolt Bridge, Ollama, swap
+warn 512 MB / stop 1024 MB, right-Mac check), stages in a temp folder removed at exit and changes nothing when it stops.
+The install checks the zip sha256, MANIFEST, Python 3.11-3.13, the Ops.app signature and any existing agent.toml, keeps
+the previous `ops-agent` link for rollback and proves the forced-command path in a clean `zsh -f`. launchd is a dry run
+unless `OPS_LOAD=1`. Host maps are written as 0600 templates and validated after David fills them (addresses never
+printed). Kill and uninstall touch only the Ops Centre labels. The S16 blocks stay in `ops-centre-s16-0.6.0.zip`.
 
-- **Retire:** SSHush 1.1.0 has no retire verb (keys are only retired by `mesh rekey`). Retire ships **disabled** with the muted
-  label `coming with SSHush 1.1.1`, like Copy public key: no handler, no command, no phrase. Tests prove it renders disabled
-  with that exact label, `plan` for `keys-retire` answers 409, and there is no endpoint (`/api/actions/retire` 404,
-  `/api/keys/retire` 405). Missing in SSHush: a `keys retire` verb with its own preview / phrase.
-- **n_keys:** `sshush keys --json` (1.1.0) has no `n_keys`. It is optional in `ops_core.keys`; Ops counts `keys` itself and,
-  when SSHush does send it, refuses a document whose `n_keys` disagrees.
-- **Install / Remove scope:** SSHush `mesh authkeys install|remove --to H --via lan|tb` acts on this Mac's whole mesh key block
-  on the target host, not on one key chosen by fingerprint. The card says so next to the actions and in every Install /
-  Remove plan (`scope`). Missing in SSHush: per-key install / remove.
-- **Undo rekey on the card:** SSHush reports a rekey id (`rekey_pending`) only while the new key is still missing on a host
-  where the old key was installed, so Undo is offered on those rows only. Real SSHush evidence ran the undo with the id from
-  SSHush's own rekey record.
-- **Install / Remove evidence is stub-only:** real SSHush would SSH to the target host; the scratch fleet uses TEST-NET
-  addresses and this stage contacts no other host. The real SSHush preview / phrase format they use (`APPROVE KEYS <host>
-  <sha12>`) was confirmed from SSHush 1.1.0's source and the stub matches it.
+## Deviations
 
-## Keys card handoffs (evidence `evidence/keys-handoffs.json`, `evidence/keys-api.json`, `evidence/sshush-real.txt`)
-
-Stub SSHush: Create Ops (`APPROVE NEW KEYS ops-read,ops-act,ops-models`), Rekey (`APPROVE REKEY mesh-tasks`), Undo rekey
-(`APPROVE UNDO REKEY rk_0a1b2c3d4e5f`), Install (`APPROVE KEYS airclient <sha12>`), Remove (`APPROVE KEYS airhub <sha12>`): each
-plan came from SSHush's own preview (no `--confirm` before approval), wrong phrase 409 (nothing changed), execute before
-approval 409, approve 200, execute `done`. Journal 0600 in a 0700 folder, 23 events, fingerprints only, key text 0.
-
-Real SSHush 1.1.0 (scratch 0700 HOME, seeded scratch mesh): Create Ops, Create mesh, Rekey mesh-sync and Undo rekey all `done`
-through ops-web's KeysBackend with SSHush's own phrases; wrong phrase refused each time; card shows 7 validated rows; journal
-0600, 16 events; key text in journal / plans / results / card 0; `ops-agent keys` collection ok (7 keys, 0600). SSHush's own
-modularity tests: 3 passed with Ops absent and 3 passed again after the Ops venv, journal and cache were removed.
-
-## ops-web guards
-
-No CSRF token / wrong token / no session cookie / foreign `Origin` / foreign `Host` -> 403; GET on `/api/actions/plan` -> 405;
-keys-retire / keys-copy-public plans -> 409 `coming with SSHush 1.1.1`; key text on `/`, `/partial`, `/api/state`, an open plan
-and a selected row: 0; fingerprints shown: 7.
+- **Live LaunchAgent proof is on scratch labels:** bootstrap / bootout / disable of a real LaunchAgent is proven by the
+  ops-agent suite with a scratch label (`.s161test-…`) and a scratch plist folder; the blocks are harness-tested in dry run,
+  and kill / uninstall run live on scratch labels. Nothing was loaded on BotMachine's real HOME (hard rule).
+- **No ops-web LaunchAgent:** the brief's two labels are the agent (every Mac) and the collector (AirHub). The AirHub smoke
+  block prints the exact ops-web start line on the collector cache (`ops-web serve --state-dir "$HOME/Library/Application
+  Support/ops-centre/collector"`).
+- **"Live-fleet plan card":** ops-web GUI actions stay fake-fleet only (S15 lock). The live-fleet card is evidenced by the
+  `relocation.json` exported from the real-names act fixture plus a pending typed-approval card
+  (`ops-web-live-fleet-relocation-plan-*.png`); the card reads "live · ssh".
+- **S16 blocks removed from the 0.7.0 zip** (they remain in the S16 zip).
+- **pip from PyPI:** the install block resolves third-party dependencies from PyPI (no `--no-index`); the Ops wheels come
+  from the verified zip.
 
 ## Verification
 
-| check | result |
-|---|---|
-| round 1 (attempt, dev venv) | ruff 1 (E501), mypy --strict 1 (union-attr), pytest 651 passed / 3 failed (docstring wording hit the ops-core source scan; the word for #ffffff in a CSS comment hit two zero-white tests) |
-| round 2 (fix round 1) | ruff 0, mypy --strict 0 (74 files), pytest 654 passed / 0 failed, 16 snapshots |
-| final suite (fresh Python 3.13 wheel venv, `[test]` extras) | ruff 0, mypy --strict 0 (74 files), pytest 654 passed / 0 failed (huddy-theme 59, ops-agent 143, ops-collector 20, ops-core 257, ops-tui 29, ops-web 146), 16 snapshots; pytest-asyncio 1.5.0, pytest-textual-snapshot 1.1.0, types-jsonschema installed through the extras |
-| fix round 2 (doc only) | the first release zip failed one harness check (162 / 1) because this file quoted the forbidden Work-SSD path text in its own verification row; wording changed, no package code changed, dist sha256s identical |
-| paste blocks (final zip) | 163 passed / 0 failed (harness and blocks taken from inside the final zip; `work/ops-s16-sshush-keys/test-blocks-final.log`); no Work-SSD or home-folder paths in any paste block |
-| ops-web | GET / 30114 B, /partial 29416 B (< 30 KB; 30320 B with a keys plan open), FCP 72 ms (Ops.app), bound 127.0.0.1:8090 only, `0.0.0.0` refused (`ops-web 0.6.0 binds to loopback only`), #ffffff 0, planted secrets 0 |
-| screenshots | 6 ops-web 1440x900 (rest, selected row + SSHush preview, retired / pending rows; HUDdy Soft Contrast + GitHub Dark) + Ops.app Keys card, all pixel checks PASS, #ffffff 0 px; selected row dark text on accent, 0 px lighter than the accent |
-| Ops.app | 0.6.0, ad-hoc signature valid (arm64), main RSS 100624 KB (all processes 195776 KB) |
-
-## Notes
-
-- Keys actions run only against a stub or scratch SSHush state; David's real SSHush state and HOME are refused, and no flag to
-  allow them exists in this stage. Copy public key and Retire wait for SSHush 1.1.1.
-- SSHush stays 1.1.0 (untouched); ops-web talks to it only through its CLI.
-- Ops leaves a bytecode cache folder under `~/Library/Caches/ops-centre` (existing ops-agent behaviour); SSHush's
-  modularity tests pass with it present.
+- **Rounds:** one attempt (checks 1: 746 passed / 4 failed), fix round 1 (750 / 0), fix round 2 for two Phase C evidence
+  findings (offline page background not the exact HUDdy token; `/partial` headroom 1,366 B with the Retire plan and the
+  relocation view open): 751 / 0. Both fix rounds are used.
+- **Final suite** (fresh Python 3.13 venv from the `dist/` wheels with their `[test]` extra): ruff 0, mypy --strict 0
+  (81 files), 16 TUI snapshots, **pytest 751 passed / 0 failed** (huddy-theme 59, ops-agent 201, ops-collector 23,
+  ops-core 290, ops-tui 29, ops-web 149). Wheels: ops-core `e3cf7510…`, ops-agent `e7b6492e…`, ops-collector
+  `798055df…`, ops-web `074b1922…`, ops-tui `6872b7b6…`, huddy-theme `ce859a8d…` (S8).
+- **Paste blocks:** 22 blocks, `zsh -n` clean; `test-blocks.zsh` against the candidate zip 371 passed / 0 failed (static
+  checks, live installs in throwaway HOMEs, forced-command path in a clean `zsh -f`, fake-sshush ops-act exits 4 / 3 / 0,
+  fixture fleet drill, kill / uninstall on scratch labels with only those labels changed).
+- **ops-act gate** (pytest + fixture): only the exact argv is accepted; wrong phrase, stale approval, altered plan and
+  steps outside the plan are refused; `opsact-check` exits 0 / 10 / 4 / 3 as documented.
+- **launchd** (pytest, scratch label and plist folder): plist lint, dry-run launchctl words, bootstrap, bootout
+  and kill (disabled across logins) with a sibling scratch job left loaded; uninstall runs live in the blocks harness on
+  scratch labels. Labels outside `net.secondbrain.ops-(agent|collector)` are refused.
+- **`--real-fleet` drill** (`evidence/real-fleet-drill.json`, real-names loopback fixture, scratch sshd on 127.0.0.1):
+  plan ok; wrong phrase rc 3; Thunderbolt move `moved`, downtime 3.138 s, backup matches plan (13 files); move-back
+  without its phrase rc 3; move-back `moved-back`, downtime 1.465 s; Wi-Fi fallback after the Thunderbolt sshd stopped
+  `moved`, downtime 3.471 s (23 Wi-Fi sessions); finalise wrong phrase rc 3; journal 0600, 48 events; act journal on
+  alphapro 51 lines, 0600; planted secrets 0; private addresses 0; scratch sshd left 0.
+- **ops-web guards:** bind 0.0.0.0 refused (rc 2); bind 127.0.0.1; PUT / DELETE / PATCH 405; CSRF / cookie / Origin /
+  Host guards 403 (pytest); `#ffffff` 0; key text 0; private addresses / `.local` names 0; fingerprints shown 7.
+- **Payload:** `/` 28,310 B; `/partial` 27,301 B; `/partial` with the Retire plan and the relocation view open 28,479 B
+  (limit 30,720 B, headroom 2,241 B).
+- **Keys:** stub SSHush 1.1.2 handoffs incl. Retire and Copy public key; real SSHush 1.1.2 (scratch HOME): Create Ops,
+  Create mesh, Rekey, Undo rekey, Copy public key (clipboard stand-in: 1 public line, no private material) and Retire
+  (undo shown `sshush undo apply chg_…`) all `done` with SSHush's own phrases; wrong phrase refused each time; key text 0;
+  SSHush modularity 3 passed with Ops absent and 3 passed after Ops was removed.
+- **Ops.app 0.7.0:** codesign valid (ad-hoc, arm64); FCP 73 ms; main RSS 100,960 KB (HUDdy) / 102,464 KB (GitHub Dark),
+  under 150 MB; offline local view 1,335 B, OFFLINE banner, no forms / buttons / scripts / links.
+- **Screenshots** (`evidence/`, 1440x900, both themes, all pixel checks pass, 0 `#ffffff` pixels): scratch fleet, Keys
+  selected row with Retire plan, live-fleet relocation plan, retired row, Copy public key done, Ops.app scratch fleet,
+  Ops.app offline fallback.
+- **Integrity:** 22 earlier trees match, 32 earlier release files OK, 278 S16 base files OK, huddy-theme wheel and sdist
+  OK. Swap 0.00M at every reading.
 
 GO

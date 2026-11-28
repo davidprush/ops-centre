@@ -1,4 +1,10 @@
-"""``ops-collector`` command line: ``run [--once | --cycles N]`` (foreground), ``status``, ``plist``, ``--version``."""
+"""``ops-collector`` command line: ``run [--once | --cycles N] [--real-fleet]`` (foreground), ``status``,
+``plist [--real-fleet]``, ``--version``.
+
+S16.1 (0.7.0): ``--real-fleet`` is the explicit opt-in for David's Macs. Without it every endpoint must resolve to
+loopback whatever the config says; with it, ``loopback_only = false`` in the David-local ``collector.toml`` (whose host
+map holds the Thunderbolt / Wi-Fi names) is honoured. Endpoints are tried Thunderbolt first, then Wi-Fi.
+"""
 
 from __future__ import annotations
 
@@ -20,8 +26,11 @@ def parser() -> argparse.ArgumentParser:
     r = sub.add_parser("run", help="poll in the foreground (the LaunchAgent runs this)")
     r.add_argument("--once", action="store_true", help="one cycle, then exit")
     r.add_argument("--cycles", type=int, default=0, help="stop after N cycles")
+    r.add_argument("--real-fleet", action="store_true",
+                   help="S16.1: allow non-loopback endpoints from the local host map")
     sub.add_parser("status", help="print the cached fleet picture")
-    sub.add_parser("plist", help="print the LaunchAgent plist for this install")
+    pl = sub.add_parser("plist", help="print the LaunchAgent plist for this install")
+    pl.add_argument("--real-fleet", action="store_true", help="S16.1: the plist runs 'run --real-fleet'")
     return p
 
 
@@ -34,6 +43,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         from .notify import NullNotifier, OsascriptNotifier
 
         cfg = load_config(args.config)
+        if not args.real_fleet:
+            cfg.loopback_only = True  # S16.1: only the explicit --real-fleet opt-in leaves loopback
         Collector(cfg, notifier=OsascriptNotifier() if cfg.notify else NullNotifier()).run(
             cycles=1 if args.once else args.cycles)
         return 0
@@ -49,8 +60,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "plist":
         exe = str(Path(sys.argv[0]).resolve())
-        print(files("ops_collector").joinpath("data", f"{LABEL}.plist").read_text(encoding="utf-8").replace(
-            "__OPS_COLLECTOR__", exe))
+        text = files("ops_collector").joinpath("data", f"{LABEL}.plist").read_text(encoding="utf-8").replace(
+            "__OPS_COLLECTOR__", exe)
+        if args.real_fleet:
+            text = text.replace("<string>run</string></array>",
+                                "<string>run</string><string>--real-fleet</string></array>")
+        print(text)
         return 0
     parser().print_help()
     return 0

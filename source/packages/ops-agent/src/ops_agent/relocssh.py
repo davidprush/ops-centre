@@ -444,6 +444,10 @@ class LiveSshDriver(FakeFleet):
 def open_fleet(root: str | Path, real_fleet: bool = False) -> FakeFleet:
     """The driver for a fleet folder: ``LiveSshDriver`` for a live fleet, the dry-run ``FakeFleet`` otherwise."""
     data = json.loads((Path(root) / "fleet.json").read_text(encoding="utf-8"))
+    if isinstance(data, dict) and data.get("live") is True and data.get("transport") == "ops-act":
+        from .relocact import ActSshDriver  # S16.1: the act-gated real-fleet driver
+
+        return ActSshDriver(root, real_fleet=real_fleet)
     if isinstance(data, dict) and data.get("live") is True:
         return LiveSshDriver(root, real_fleet=real_fleet)
     return FakeFleet(root)

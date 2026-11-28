@@ -45,6 +45,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--verbose", action="store_true", help="log each request to stderr")
     s.add_argument("--actions-fleet", default=None, help="S15: fake / scratch fleet folder (ops-reloc-fleet/1) the "
                    "GUI actions plan and execute on (Plan -> Approve -> execute, CSRF, loopback); off when not given")
+    s.add_argument("--keys-clipboard-dir", default=None, help=argparse.SUPPRESS)  # tests: a scratch clipboard stand-in
     s.add_argument("--keys-sshush", default=None, help="S16: the sshush executable the Keys card hands key changes to "
                    "(its own preview and typed approval); key actions are off when not given")
     s.add_argument("--keys-state", default=None, help="S16: scratch SSHush state folder (the real one is refused)")
@@ -76,7 +77,8 @@ def build_app(ns: argparse.Namespace) -> App:
         from .actions import ActionError
 
         try:
-            keys = KeysBackend(ns.keys_sshush, ns.keys_state, ns.keys_home)
+            keys = KeysBackend(ns.keys_sshush, ns.keys_state, ns.keys_home,
+                               clipboard_dir=getattr(ns, "keys_clipboard_dir", None))
         except ActionError as exc:
             raise SystemExit(f"ops-web: {exc}") from exc
         keys.refresh()
