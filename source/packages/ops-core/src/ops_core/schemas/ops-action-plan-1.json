@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ops-action-plan/1",
+  "description": "Machine-action plan (Spec 2.1 section 5.9, S15): rename, change-ip, merge, remove or add, with a preview, checks, admin paste blocks and the fleet-slice binding the typed approval is bound to.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "kind",
+    "machine",
+    "payload",
+    "preview",
+    "checks",
+    "paste_blocks",
+    "extra_hosts",
+    "real_fleet",
+    "binding_sha256",
+    "ok",
+    "sha256",
+    "approval_phrase",
+    "created_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ops-action-plan/1"
+    },
+    "kind": {
+      "enum": [
+        "rename",
+        "change-ip",
+        "merge",
+        "remove",
+        "add"
+      ]
+    },
+    "machine": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,48}$"
+    },
+    "payload": {
+      "type": "object",
+      "maxProperties": 24
+    },
+    "preview": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "maxItems": 64
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ok",
+          "detail"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    "paste_blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 8000
+          }
+        }
+      }
+    },
+    "extra_hosts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]{1,48}$"
+      }
+    },
+    "real_fleet": {
+      "type": "boolean"
+    },
+    "binding_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "approval_phrase": {
+      "type": "string",
+      "pattern": "^APPROVE (RENAME|CHANGE-IP|MERGE|REMOVE|ADD) [a-z0-9-]+ [0-9a-f]{8}$"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    }
+  }
+}

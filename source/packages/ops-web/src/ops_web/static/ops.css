@@ -348,3 +348,68 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
 .rh.warn { color: var(--warn); }
 .rh.down { color: var(--down); }
 .rh[aria-current="true"] { border-color: var(--accent); }
+
+/* ---- S15 (ops-web 0.5.0): GUI actions. Variables only; selected rows and the focused action button are dark text on
+   the accent. Motion only for the drag ghost and pipeline step progress. ---- */
+.card[data-host] { outline: none; }
+.card[data-host]:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.card[aria-selected="true"] { box-shadow: 0 0 0 2px var(--accent); }
+.card.drop-target { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--hair-accent); border-style: dashed;
+  border-color: var(--accent); }
+.card.drag-source { border-color: var(--accent-dim); }
+.role[data-movable="true"] { cursor: grab; touch-action: none; }
+.role[data-movable="true"]:focus-visible, .role[data-pinned="true"]:focus-visible { outline: 2px solid var(--accent);
+  outline-offset: 1px; }
+.role.ghost { opacity: .45; border-style: dashed; border-color: var(--accent); }
+.role[data-pinned="true"] { cursor: not-allowed; }
+.drag-ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -50%); background: var(--accent);
+  color: var(--on-accent); border-color: var(--accent); box-shadow: 0 6px 18px var(--hair-accent); }
+.drag-ghost .cls, .drag-ghost .rname { color: var(--on-accent); }
+.drag-pill { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 999px; font-family: var(--mono);
+  font-size: 11.5px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.mlist { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.mrow { display: flex; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 6px; font-size: 12.5px;
+  border: 1px solid var(--line); cursor: pointer; color: var(--fg); }
+.mrow .mst { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.mrow[aria-selected="true"], .mrow:focus-visible { background: var(--accent); color: var(--on-accent);
+  border-color: var(--accent); outline: none; font-weight: 600; }
+.mrow[aria-selected="true"] .mst, .mrow:focus-visible .mst { color: var(--on-accent); }
+.act { font: inherit; font-size: 13px; text-align: left; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; cursor: pointer; display: flex; gap: 8px;
+  align-items: center; }
+.act .ico { color: var(--accent); }
+.act:disabled { color: var(--muted); border-style: dashed; cursor: not-allowed; }
+.act:focus-visible, .act.primary:focus-visible { background: var(--accent); color: var(--on-accent); border-color: var(--accent);
+  outline: none; font-weight: 600; }
+.act:focus-visible .ico { color: var(--on-accent); }
+.act.primary { border-color: var(--accent); color: var(--accent); }
+.act-row { display: flex; gap: 8px; margin-top: 8px; }
+.fields { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.fld, .typed { font-family: var(--mono); font-size: 12px; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 8px; width: 100%; }
+.fld:focus-visible, .typed:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.drag-status { min-height: 16px; margin-top: 8px; font-size: 12px; color: var(--soft); }
+.approval { margin-top: 10px; background: var(--surface); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px;
+  font-size: 12.5px; }
+.approval h3 { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 4px; }
+.approval .ahead { color: var(--ink); font-weight: 600; }
+.approval .sha { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.approval ul { list-style: none; display: flex; flex-direction: column; gap: 3px; margin: 4px 0 6px; }
+.approval .preview li::before { content: "\2192  "; color: var(--accent); }
+.approval .checks li.ok::before { content: "\2713  "; color: var(--ok); }
+.approval .checks li.down::before { content: "\2717  "; color: var(--down); }
+.approval .blocks li { font-family: var(--mono); font-size: 11px; color: var(--soft); }
+.approval code { font-family: var(--mono); font-size: 11.5px; color: var(--accent); }
+.typed-label { display: block; margin: 6px 0 4px; color: var(--soft); }
+.approved { color: var(--ok); margin-top: 6px; }
+.result .tag { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--accent);
+  color: var(--on-accent); font-weight: 600; }
+.result.rolled-back .tag, .result.paused .tag, .result.failed .tag, .result.refused .tag { background: var(--warn); }
+.result.needs-attention .tag { background: var(--down); }
+.steps { display: flex; gap: 4px; margin: 6px 0; }
+.stp { font-family: var(--mono); font-size: 10.5px; width: 20px; height: 20px; display: inline-flex; align-items: center;
+  justify-content: center; border-radius: 4px; border: 1px solid var(--line); }
+.stp.ok { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.stp.down { background: var(--down); color: var(--on-accent); border-color: var(--down); }
+.chg { font-family: var(--mono); font-size: 11px; color: var(--soft); }

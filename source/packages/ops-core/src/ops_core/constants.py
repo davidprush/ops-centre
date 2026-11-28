@@ -18,6 +18,7 @@ SCHEMA_FILES: dict[str, str] = {
     "ops-shared/1": "ops-shared-1.json",
     "ops-models/1": "ops-models-1.json",
     "ops-reloc-plan/1": "ops-reloc-plan-1.json",
+    "ops-action-plan/1": "ops-action-plan-1.json",
     "ops-reloc-event/1": "ops-reloc-event-1.json",
     "ops-replica-plan/1": "ops-replica-plan-1.json",
 }

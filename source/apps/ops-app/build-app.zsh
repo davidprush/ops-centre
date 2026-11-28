@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Build Ops.app 0.4.0 on BotMachine: swiftc (Xcode toolchain), then ad-hoc sign and verify.
+# Build Ops.app 0.5.0 on BotMachine: swiftc (Xcode toolchain), then ad-hoc sign and verify.
 # Usage: build-app.zsh <out dir>   -> <out dir>/Ops.app
 set -e -o pipefail
 here=${0:A:h}

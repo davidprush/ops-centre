@@ -1,4 +1,11 @@
-"""The read-only HTTP server. ``GET`` and ``HEAD`` only; every other verb is answered ``405`` with ``Allow: GET, HEAD``.
+"""The HTTP server. Every page route answers ``GET`` / ``HEAD`` only and every other verb there gets ``405``.
+
+**S15 (0.5.0):** the only mutating endpoints are ``POST /api/actions/{plan,approve,execute,cancel,move-back,finalise}``.
+They are loopback only and CSRF-protected: the request must carry the ``ops_s`` session cookie ops-web set on the page
+and the matching ``X-Ops-CSRF`` token from that page, a loopback ``Host`` and (when sent) a loopback ``Origin``;
+anything else is ``403``. They only create a plan, record a typed approval or ask the engine (``ActionsBackend``) to
+execute / cancel / move back / finalise. GET / HEAD never mutate; there is no network API for bots and no remote
+approval.
 
 Routes: ``/`` (the page; ``?plan=use|pull|unload&m=<model>&h=<host>`` opens a Models card plan, also at
 ``/models/plan``; ``?move=<move id>`` picks the recorded dry-run move the Relocation Pipeline card shows), ``/partial``
@@ -9,16 +16,21 @@ Routes: ``/`` (the page; ``?plan=use|pull|unload&m=<model>&h=<host>`` opens a Mo
 from __future__ import annotations
 
 import hashlib
+import hmac
 import ipaddress
 import json
+import os
 import threading
 from collections.abc import Callable
 from datetime import UTC, datetime
 from http import HTTPStatus
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
+
+from ops_core.scrub import scrub_obj
 
 from . import DEFAULT_HOST, DEFAULT_PORT, __version__, assets, render
 from .layout import Layout, default_layout
@@ -26,6 +38,10 @@ from .state import StateReader
 from .view import ALERT_FILTERS, build_view
 
 ALLOW = "GET, HEAD"
+ACTION_PREFIX = "/api/actions/"
+ACTION_OPS: tuple[str, ...] = ("plan", "approve", "execute", "cancel", "move-back", "finalise")
+MAX_ACTION_BODY = 16384
+COOKIE = "ops_s"
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
        "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 COMMON_HEADERS = (("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
@@ -33,7 +49,7 @@ COMMON_HEADERS = (("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no
 
 
 class NotLoopback(ValueError):
-    """ops-web 0.1.0 binds to loopback only."""
+    """ops-web binds to loopback only (the message names the running version)."""
 
 
 def check_host(host: str) -> str:
@@ -42,9 +58,9 @@ def check_host(host: str) -> str:
     try:
         ip = ipaddress.ip_address(host)
     except ValueError as exc:
-        raise NotLoopback(f"refusing to bind {host!r}: ops-web 0.1.0 binds to loopback only") from exc
+        raise NotLoopback(f"refusing to bind {host!r}: ops-web {__version__} binds to loopback only") from exc
     if not ip.is_loopback:
-        raise NotLoopback(f"refusing to bind {host}: ops-web 0.1.0 binds to loopback only (127.0.0.1 or ::1)")
+        raise NotLoopback(f"refusing to bind {host}: ops-web {__version__} binds to loopback only (127.0.0.1 or ::1)")
     return host
 
 
@@ -52,14 +68,25 @@ class App:
     """Everything the handler needs: the layout, the cache reader and a clock (injectable for tests)."""
 
     def __init__(self, reader: StateReader, layout: Layout | None = None,
-                 clock: Callable[[], datetime] | None = None) -> None:
+                 clock: Callable[[], datetime] | None = None, actions: Any = None) -> None:
         self.reader = reader
         self.layout = layout or default_layout()
         self.clock = clock or (lambda: datetime.now(UTC))
+        self.actions = actions  # ActionsBackend or None (actions off)
+        self.secret = os.urandom(32)  # per process: CSRF tokens never outlive the server
 
-    def view(self, alerts_filter: str = "all", plan: dict[str, str] | None = None, move: str = "") -> dict[str, Any]:
+    def csrf_for(self, session: str) -> str:
+        return hmac.new(self.secret, session.encode(), hashlib.sha256).hexdigest()[:40]
+
+    def view(self, alerts_filter: str = "all", plan: dict[str, str] | None = None, move: str = "",
+             action: str = "", select: str = "") -> dict[str, Any]:
         now = self.clock()
-        return build_view(self.layout, self.reader.read(now), now, alerts_filter, plan, move)
+        v = build_view(self.layout, self.reader.read(now), now, alerts_filter, plan, move)
+        a = self.actions
+        pending = a.get(action) if a is not None and action else None
+        v["actions"] = {"enabled": a is not None, "machines": a.machines() if a is not None else [],
+                        "pending": a.public(pending) if pending else None, "selected": select[:48]}
+        return v
 
 
 def _one(qs: dict[str, list[str]], key: str, allowed: tuple[str, ...], default: str) -> str:
@@ -80,18 +107,108 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self) -> None:  # noqa: N802 - http.server naming
         self._serve(head=True)
 
-    def refuse(self) -> None:
-        """Any verb other than GET / HEAD: 405, nothing read, nothing changed."""
+    def _drain(self) -> None:
         try:  # drain a small request body so the connection closes cleanly; it is never parsed or stored
             length = min(int(self.headers.get("Content-Length") or 0), 65536)
         except ValueError:
             length = 0
         if length > 0:
             self.rfile.read(length)
-        body = b"405 Method Not Allowed: ops-web is read-only (GET and HEAD only).\n"
+
+    def refuse(self) -> None:
+        """Any verb other than GET / HEAD on a page route: 405, nothing read, nothing changed."""
+        self._drain()
+        if urlsplit(self.path).path.startswith(ACTION_PREFIX):
+            body = b"405 Method Not Allowed: action endpoints take POST with the page's CSRF token only.\n"
+            allow = "POST"
+        else:
+            body = b"405 Method Not Allowed: ops-web is read-only (GET and HEAD only).\n"
+            allow = ALLOW
         self.send_response(HTTPStatus.METHOD_NOT_ALLOWED)
-        self.send_header("Allow", ALLOW)
+        self.send_header("Allow", allow)
         self._finish(body, "text/plain; charset=utf-8", head=False, cache="no-store")
+
+    # ---- S15 action endpoints (POST only, loopback, CSRF) ---------------------------------------------------------
+    def do_POST(self) -> None:  # noqa: N802 - http.server naming
+        if not urlsplit(self.path).path.startswith(ACTION_PREFIX):
+            self.refuse()
+            return
+        self._action()
+
+    def _session(self) -> str:
+        try:
+            c = SimpleCookie(self.headers.get("Cookie") or "")
+        except CookieError:
+            return ""
+        m = c.get(COOKIE)
+        v = m.value if m is not None else ""
+        return v if len(v) == 32 and all(ch in "0123456789abcdef" for ch in v) else ""
+
+    def _loopback_names(self) -> set[str]:
+        port = int(getattr(self.server, "server_port", 0))
+        return {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
+
+    def _json(self, status: int, doc: dict[str, Any]) -> None:
+        self._send(status, json.dumps(doc, separators=(",", ":")).encode(), "application/json; charset=utf-8", False)
+
+    def _action(self) -> None:
+        status, doc = self._action_result()
+        if status in (403, 415):
+            self._drain()
+        self._json(status, doc)
+
+    def _action_result(self) -> tuple[int, dict[str, Any]]:
+        names = self._loopback_names()
+        if self.headers.get("Host") not in names:
+            return 403, {"error": "forbidden", "why": "Host is not this loopback server"}
+        origin = self.headers.get("Origin")
+        if origin is not None and origin not in {f"http://{n}" for n in names}:
+            return 403, {"error": "forbidden", "why": "Origin is not this loopback server"}
+        if not ipaddress.ip_address(self.client_address[0]).is_loopback:
+            return 403, {"error": "forbidden", "why": "not a loopback client"}
+        session = self._session()
+        token = self.headers.get("X-Ops-CSRF") or ""
+        if not session or not token or not hmac.compare_digest(token, self.app.csrf_for(session)):
+            return 403, {"error": "forbidden", "why": "missing or invalid CSRF token"}
+        if not (self.headers.get("Content-Type") or "").startswith("application/json"):
+            return 415, {"error": "application/json only"}
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0 or length > MAX_ACTION_BODY:
+            return 403, {"error": "forbidden", "why": "request body too large"}
+        try:
+            req = json.loads(self.rfile.read(length) or b"{}")
+        except ValueError:
+            return 400, {"error": "invalid JSON"}
+        if not isinstance(req, dict):
+            return 400, {"error": "JSON object expected"}
+        op = urlsplit(self.path).path[len(ACTION_PREFIX):]
+        if op not in ACTION_OPS:
+            return 404, {"error": "no such action endpoint"}
+        a = self.app.actions
+        if a is None:
+            return 503, {"error": "actions are off (start ops-web with --actions-fleet)"}
+        from .actions import ActionError
+
+        try:
+            if op == "plan":
+                out = a.plan(req)
+            elif op == "approve":
+                out = a.approve(str(req.get("id") or ""), str(req.get("typed") or ""))
+            elif op == "execute":
+                out = a.execute(str(req.get("id") or ""))
+            elif op == "cancel":
+                out = a.cancel(str(req.get("id") or ""))
+            elif op == "move-back":
+                out = a.move_back(str(req.get("role") or ""), str(req.get("typed") or ""))
+            else:
+                out = a.finalise(str(req.get("role") or ""), str(req.get("typed") or ""))
+        except ActionError as exc:
+            return 409, {"error": str(exc)}
+        clean, _ = scrub_obj(out)
+        return 200, clean
 
     def __getattr__(self, name: str) -> Any:
         # http.server looks up ``do_<VERB>``; every verb we do not define (POST, PUT, DELETE, PATCH, OPTIONS, TRACE,
@@ -105,7 +222,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.quiet:
             super().log_message(format, *args)
 
-    def _finish(self, body: bytes, ctype: str, head: bool, cache: str = "no-store", etag: str | None = None) -> None:
+    def _finish(self, body: bytes, ctype: str, head: bool, cache: str = "no-store", etag: str | None = None,
+                cookie: str | None = None) -> None:
+        if cookie:
+            self.send_header("Set-Cookie", f"{COOKIE}={cookie}; Path=/; HttpOnly; SameSite=Strict")
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
@@ -118,9 +238,9 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     def _send(self, status: int, body: bytes, ctype: str, head: bool, cache: str = "no-store",
-              etag: str | None = None) -> None:
+              etag: str | None = None, cookie: str | None = None) -> None:
         self.send_response(status)
-        self._finish(body, ctype, head, cache, etag)
+        self._finish(body, ctype, head, cache, etag, cookie)
 
     def _serve(self, head: bool) -> None:
         parts = urlsplit(self.path)
@@ -130,11 +250,17 @@ class Handler(BaseHTTPRequestHandler):
         filt = _one(qs, "alerts", ALERT_FILTERS, "all")
         plan = {k: (qs.get(k) or [""])[0][:96] for k in ("plan", "m", "h")}
         move = (qs.get("move") or [""])[0][:40]
+        action = (qs.get("action") or [""])[0][:40]
+        select = (qs.get("select") or [""])[0][:48]
         html = "text/html; charset=utf-8"
         if path in ("/", "/index.html", "/models/plan"):
-            self._send(200, render.page(self.app.view(filt, plan, move), theme).encode("utf-8"), html, head)
+            session = self._session()
+            new = "" if session else os.urandom(16).hex()
+            csrf = self.app.csrf_for(session or new) if self.app.actions is not None else ""
+            page = render.page(self.app.view(filt, plan, move, action, select), theme, csrf)
+            self._send(200, page.encode("utf-8"), html, head, cookie=new or None)
         elif path == "/partial":
-            body = render.body(self.app.view(filt, plan, move), theme).encode("utf-8")
+            body = render.body(self.app.view(filt, plan, move, action, select), theme).encode("utf-8")
             etag = '"' + hashlib.sha256(body).hexdigest()[:20] + '"'
             if self.headers.get("If-None-Match") == etag:
                 self.send_response(HTTPStatus.NOT_MODIFIED)
@@ -144,11 +270,12 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self._send(200, body, html, head, etag=etag)
         elif path == "/api/state":
-            doc = self.app.view(filt, plan, move)
+            doc = self.app.view(filt, plan, move, action, select)
             data = json.dumps(doc, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/healthz":
-            data = json.dumps({"app": "ops-web", "version": __version__, "read_only": True, "status": "ok"}).encode()
+            data = json.dumps({"app": "ops-web", "version": __version__, "read_only": True, "status": "ok",
+                               "actions": "csrf-loopback" if self.app.actions is not None else "off"}).encode()
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/static/ops.css":
             self._send(200, assets.stylesheet(), "text/css; charset=utf-8", head, cache="max-age=300")
@@ -191,5 +318,5 @@ def serve_in_thread(app: App, host: str = DEFAULT_HOST, port: int = 0) -> tuple[
 
 
 def app_for(state: Path, hostmap: Path | None = None, layout: Layout | None = None, stale_after_s: float = 180.0,
-            clock: Callable[[], datetime] | None = None) -> App:
-    return App(StateReader(state, hostmap, stale_after_s), layout, clock)
+            clock: Callable[[], datetime] | None = None, actions: Any = None) -> App:
+    return App(StateReader(state, hostmap, stale_after_s), layout, clock, actions)

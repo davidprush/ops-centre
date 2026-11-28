@@ -1,11 +1,15 @@
-"""HTML for the page and its refresh fragment. Every value is escaped; there are no forms, buttons or drag targets.
+"""HTML for the page and its refresh fragment. Every value is escaped; there are no ``<form>`` elements.
 
-The only interactive elements are plain ``GET`` links (theme, alert filter, the Models card's plan links and the
-Relocation Pipeline card's move links) and the client-side theme toggle.
+S15 (0.5.0) adds the GUI actions: service-role chips that can be dragged (Pointer Events, mouse or touch) or moved
+with the keyboard (``m`` then Enter) onto another machine card, the Computer actions toolbar (Rename, Change IP, Merge
+roles into..., Remove computer, Add computer) and the approval card. Every one of them only opens a plan; the engine
+runs only after the exact typed phrase is recorded and Execute is pressed. Pinned chips refuse drags (lock + reason);
+observe-only cards are never drop zones.
 """
 
 from __future__ import annotations
 
+import re
 from html import escape
 from typing import Any
 from urllib.parse import urlencode
@@ -23,6 +27,12 @@ LOCK = ('<svg class="lock" viewBox="0 0 12 12" aria-label="pinned" role="img"><r
 EYE = ('<svg class="eye" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5s2.3-4 6-4 6 4 6 4-2.3 4-6 4-6-4-6-4z"/>'
        '<circle cx="7" cy="5" r="1.6"/></svg>')
 PLANNED_ACTIONS = ("Rename", "Change IP", "Merge roles into\u2026", "Remove computer", "Add computer")
+ACTION_IDS = ("rename", "change-ip", "merge", "remove", "add")
+SELECTED = ' aria-selected="true"'
+
+
+def slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:48]
 
 
 def e(v: Any) -> str:
@@ -64,10 +74,36 @@ def banner(v: dict[str, Any]) -> str:
             f'<span>{e(b["text"])}</span></div>')
 
 
-def card(c: dict[str, Any]) -> str:
+def _chip_attrs(r: dict[str, Any], drag: dict[str, str], live: bool = True) -> str:
+    rid = slug(str(r["name"]))
+    if not live:  # actions off: no drag / keyboard affordances
+        return ""
+    if r["pinned"]:
+        return (f' data-role="{e(rid)}" data-class="{e(r["class"])}" data-pinned="true" tabindex="0" '
+                'aria-disabled="true" aria-label="pinned"')
+    if r["class"] == "service":
+        return (f' data-role="{e(rid)}" data-class="service" data-movable="true" tabindex="0" role="button" '
+                f'aria-label="move {e(r["name"])} (m)"')
+    return f' data-role="{e(rid)}" data-class="{e(r["class"])}"'
+
+
+def _role(r: dict[str, Any], drag: dict[str, str], live: bool = True) -> str:
+    ghost = " ghost" if drag.get("role") == slug(str(r["name"])) else ""
+    return (f'<div class="role {e(r["class"])}{ghost}" title="{e(r["class"])}"{_chip_attrs(r, drag, live)}>'
+            f'<span class="cls">{e(r["glyph"])}</span>'
+            f'<span class="rname">{e(r["name"])}</span>{LOCK if r["pinned"] else ""}'
+            f'<span class="hdot {e(r["tone"])}"></span></div>')
+
+
+def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = "", live: bool = True) -> str:
+    drag = drag or {}
     cls = ["card", f"tone-{c['tone']}"]
     if c["observe_only"]:
         cls.append("observe")
+    if drag.get("target") == c["id"]:
+        cls.append("drop-target")
+    if drag.get("source") == c["id"]:
+        cls.append("drag-source")
     chips = f'<span class="chip {e(c["tone"])}">{e(c["badge"])}</span>'
     if c["observe_only"]:
         chips += f'<span class="chip observe">{EYE}Observe-only</span>'
@@ -77,10 +113,10 @@ def card(c: dict[str, Any]) -> str:
         f'<div class="metric"><span class="mlab">{e(m["label"])}</span><div class="bar {e(m["tone"])}">'
         f'<span style="width:{int(m["width"])}%"></span></div><span class="mval {e(m["tone"])}">{e(m["value"])}</span>'
         '</div>' for m in c["metrics"])
-    roles = "".join(
-        f'<div class="role {e(r["class"])}" title="{e(r["class"])}"><span class="cls">{e(r["glyph"])}</span>'
-        f'<span class="rname">{e(r["name"])}</span>{LOCK if r["pinned"] else ""}'
-        f'<span class="hdot {e(r["tone"])}"></span></div>' for r in c["roles"])
+    roles = "".join(_role(r, drag if drag.get("source") == c["id"] else {}, live) for r in c["roles"])
+    if drag.get("source") == c["id"] and not any(slug(str(r["name"])) == drag.get("role") for r in c["roles"]):
+        roles += (f'<div class="role service ghost" data-role="{e(drag["role"])}">'
+                  f'<span class="rname">{e(drag["role"])}</span></div>')
     drives = ""
     if c["drives"]:
         pills = "".join(f'<span class="drive-pill"><span>SSD</span>{e(d["name"])}{LOCK}'
@@ -96,7 +132,10 @@ def card(c: dict[str, Any]) -> str:
     peers = (f'<span class="peers">TB to {e(", ".join(c["tb_peers"]))}</span>' if c["tb_peers"] else "")
     reason = f'<div class="reason">{e(c["reason"])}</div>' if c["reason"] and c["tone"] != "ok" else ""
     return (
-        f'<article class="{" ".join(cls)}" id="m-{e(c["id"])}" data-state="{e(c["state"])}"'
+        f'<article class="{" ".join(cls)}" id="m-{e(c["id"])}" data-state="{e(c["state"])}" data-host="{e(c["id"])}"'
+        + (f' data-drop="{"false" if c["observe_only"] else "true"}" tabindex="0"' if live else '')
+        + ''
+        f'{SELECTED if selected == c["id"] else ""}'
         f'{OBSERVE if c["observe_only"] else ""}>'
         '<div class="card-head"><div class="ident">'
         f'<div class="glyph">{e(c["glyph"])}</div><div><div class="card-name">{e(c["name"])}</div>'
@@ -126,14 +165,86 @@ def link_strip(v: dict[str, Any]) -> str:
             '</span></div>')
 
 
-def actions_panel() -> str:
-    items = "".join(f'<div class="menu-item" aria-disabled="true"><span class="ico">\u2022</span>{e(a)}'
-                    '<span class="soon">S15</span></div>' for a in PLANNED_ACTIONS)
-    return ('<aside class="actions" aria-label="Computer actions (planned)"><h2>Computer actions</h2>'
-            '<div class="on-machine">Read-only in S8. Rename, re-address, merge, remove and add arrive with typed '
-            'approvals in S15.</div>'
-            f'<div class="menu">{items}</div>'
-            '<div class="hint">Nothing on this page changes a machine. Every route is GET or HEAD only.</div></aside>')
+FIELDS = {"rename": (("new_name", "New name"),),
+          "change-ip": (("address", "New address"), ("iface", "lan or thunderbolt")),
+          "merge": (("into", "Merge into (machine)"),), "remove": (), "add": (("machine", "New machine id"),
+                                                                              ("address", "Address"))}
+
+
+def approval_card(p: dict[str, Any]) -> str:
+    """The approval card: preview, checks, paste blocks, the exact phrase and the typed input. Nothing runs from here
+    until the typed phrase is recorded (Approve) and Execute is pressed."""
+    rows = "".join(f'<li>{e(x)}</li>' for x in p["preview"])
+    checks = "".join(f'<li class="{"ok" if c["ok"] else "down"}">{e(c["id"])}: {e(c["detail"])}</li>'
+                     for c in p["checks"])
+    blocks = "".join(f'<li>{e(b["title"])}</li>' for b in p["paste_blocks"])
+    state = p["state"]
+    head = f'{e(p["kind"])} \u00b7 {e(p["machine"] or p["role"])} \u00b7 via {e(p["via"])}'
+    if state == "planned":
+        ctl = (f'<label class="typed-label" for="approve-typed">Type exactly: <code>{e(p["phrase"])}</code></label>'
+               '<input id="approve-typed" class="typed" autocomplete="off" spellcheck="false" '
+               'aria-label="Type the approval phrase">'
+               '<div class="act-row"><button type="button" class="act primary" '
+               f'data-op="approve" data-id="{e(p["id"])}">'
+               f'Approve</button><button type="button" class="act" data-op="cancel" data-id="{e(p["id"])}">Cancel'
+               '</button></div>')
+    elif state == "approved":
+        ctl = ('<div class="approved">Approval recorded for this plan only.</div>'
+               '<div class="act-row"><button type="button" class="act primary" '
+               f'data-op="execute" data-id="{e(p["id"])}">'
+               f'Execute via engine</button><button type="button" class="act" data-op="cancel" data-id="{e(p["id"])}">'
+               'Cancel</button></div>')
+    else:
+        r = p.get("result") or {}
+        detail = r.get("detail") or r.get("reason") or p.get("error") or ""
+        steps = "".join(f'<span class="stp {"ok" if s.get("status") == "ok" else "down"}">{int(s["n"])}</span>'
+                        for s in r.get("steps") or [])
+        ctl = (f'<div class="result {e(state)}"><span class="tag">{e(state)}</span> {e(detail)}</div>'
+               + (f'<div class="steps">{steps}</div>' if steps else "")
+               + "".join(f'<div class="chg">{e(x)}</div>' for x in r.get("changes") or []))
+    return (f'<section class="approval" id="approval" data-state="{e(state)}" aria-label="Approval card">'
+            f'<h3>{"Approval needed" if state == "planned" else "Plan " + e(state)}</h3><div class="ahead">{head}</div>'
+            f'<div class="sha">plan {e(p["plan_sha256"][:12])}</div><ul class="preview">{rows}</ul>'
+            + (f'<ul class="checks">{checks}</ul>' if checks else "")
+            + (f'<div class="section-label">Admin paste blocks</div><ul class="blocks">{blocks}</ul>' if blocks else "")
+            + f'{ctl}</section>')
+
+
+def actions_panel(a: dict[str, Any] | None = None) -> str:
+    a = a or {"enabled": False, "machines": [], "pending": None, "selected": ""}
+    if not a["enabled"]:
+        items = "".join(f'<div class="menu-item" aria-disabled="true"><span class="ico">\u2022</span>{e(x)}</div>'
+                        for x in PLANNED_ACTIONS)
+        return ('<aside class="actions" aria-label="Computer actions"><h2>Computer actions</h2>'
+                '<div class="on-machine">Actions are off (no --actions-fleet).</div>'
+                f'<div class="menu">{items}</div>'
+                '<div class="hint">Nothing on this page changes a machine without a plan and a typed approval.</div>'
+                '</aside>')
+    sel = a["selected"]
+    rows = "".join(
+        f'<div class="mrow" data-select="{e(m["stands_in_for"] or m["id"])}" tabindex="0"'
+        f'{SELECTED if sel and sel in (m["id"], m["stands_in_for"]) else ""}>'
+        f'<span class="mname">{e(m["name"])}</span><span class="mst">{e(m["status"])}</span></div>'
+        for m in a["machines"])
+    btns = "".join(f'<button type="button" class="act tool" data-act="{aid}"{"" if sel else " disabled"}>'
+                   f'<span class="ico">\u2022</span>{e(name)}</button>'
+                   for aid, name in zip(ACTION_IDS, PLANNED_ACTIONS, strict=True))
+    fields = "".join(
+        f'<div class="fields" data-for="{aid}" hidden>'
+        + "".join(f'<input class="fld" data-key="{k}" aria-label="{e(lab)}" placeholder="{e(lab)}" autocomplete="off"'
+                  ' spellcheck="false">' for k, lab in FIELDS[aid])
+        + f'<button type="button" class="act primary" data-op="plan" data-act="{aid}">Preview plan</button></div>'
+        for aid in ACTION_IDS)
+    pend = approval_card(a["pending"]) if a["pending"] else ""
+    return ('<aside class="actions" aria-label="Computer actions"><h2>Computer actions</h2>'
+            f'<div class="on-machine">{("Selected: " + e(sel)) if sel else "Select a machine card"} \u00b7 drag a '
+            'service role onto a machine (or press m on it) to plan a move.</div>'
+            f'<div class="mlist" aria-label="Actions fleet">{rows}</div>'
+            f'<div class="menu tools">{btns}</div>{fields}'
+            '<div class="drag-status" role="status" aria-live="polite"></div>'
+            f'{pend}'
+            '<div class="hint">Every action is Plan \u2192 Approve \u2192 execute. One move at a time, fleet-wide.'
+            '</div></aside>')
 
 
 def monitor(v: dict[str, Any], theme: str) -> str:
@@ -185,25 +296,45 @@ def legend() -> str:
              ('<span class="swatch dash"></span>Ethernet / LAN'))
     legs = "".join(f'<div class="leg">{i}</div>' for i in items)
     return (f'<footer class="legend"><div class="legend-items">{legs}</div>'
-            f'<div class="footnote">ops-web {e(__version__)} \u00b7 read-only \u00b7 times in ET</div></footer>')
+            f'<div class="footnote">ops-web {e(__version__)} \u00b7 GET is read-only; actions need a plan and a typed '
+            'approval \u00b7 times in ET</div></footer>')
+
+
+def _drag(v: dict[str, Any]) -> dict[str, str]:
+    """A pending move plan shows its drag: the ghost chip on the source card and the drop zone on the target card."""
+    a = v.get("actions") or {}
+    p = a.get("pending")
+    if not p or p["kind"] != "move":
+        return {}
+    stand = {m["id"]: m["stands_in_for"] or m["id"] for m in a.get("machines") or []}
+    return {"role": p["role"], "source": stand.get(p["machine"], p["machine"]),
+            "target": stand.get(p["target"], p["target"])}
 
 
 def body(v: dict[str, Any], theme: str) -> str:
     """The refresh fragment: everything inside ``#ops-root``."""
-    cards = "".join(card(c) for c in v["cards"])
+    drag = _drag(v)
+    sel = str((v.get("actions") or {}).get("selected") or "")
+    live = bool((v.get("actions") or {}).get("enabled"))
+    cards = "".join(card(c, drag, sel, live) for c in v["cards"])
+    status = ""
+    if drag:
+        status = (f'<div class="drag-pill" role="status">{e(drag["role"])} \u00b7 drag in progress \u2192 plan opened'
+                  f' for {e(drag["target"])} (nothing moves until approved)</div>')
     return (header(v, theme) + banner(v)
-            + f'<section class="fleet"><div class="fleet-main"><div class="cards">{cards}</div>{link_strip(v)}'
-            + f'</div>{actions_panel()}</section>'
+            + f'<section class="fleet"><div class="fleet-main">{status}<div class="cards">{cards}</div>{link_strip(v)}'
+            + f'</div>{actions_panel(v.get("actions"))}</section>'
             + models_card.render(v["models"], theme)
             + relocation_card.render(v["relocation"], theme) + monitor(v, theme) + tiles(v) + legend())
 
 
-def page(v: dict[str, Any], theme: str = "huddy") -> str:
+def page(v: dict[str, Any], theme: str = "huddy", csrf: str = "") -> str:
     theme = theme if theme in THEME_IDS else "huddy"
+    meta = f'<meta name="ops-csrf" content="{e(csrf)}">' if csrf else ""
     return (
         '<!DOCTYPE html>\n'
         f'<html lang="en" data-theme="{theme}" data-refresh-ms="{REFRESH_MS}" data-status="{e(v["status"])}">'
-        '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        f'<head><meta charset="utf-8">{meta}<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<meta name="color-scheme" content="dark"><title>Ops Centre</title>'
         '<link rel="stylesheet" href="/static/ops.css"><script src="/static/boot.js"></script>'
         '<script src="/static/ops.js" defer></script></head>'

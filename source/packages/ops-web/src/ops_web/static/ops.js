@@ -1,5 +1,7 @@
-/* ops-web 0.2.0: theme toggle and a quiet refresh of the page body every 10 s.
-   Read-only: the only requests are GET /partial; no forms, no POST, nothing is sent but the query string. */
+/* ops-web 0.5.0: theme toggle, a quiet refresh of the page body every 10 s and the S15 GUI actions.
+   GET /partial for the refresh. The only POSTs go to /api/actions/* with the page's CSRF token (X-Ops-CSRF) and the
+   same-origin session cookie: they create a plan, record a typed approval or ask the engine to execute / cancel.
+   A drop (Pointer Events: mouse or touch) or the keyboard path (m, then Enter) only opens a plan. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -18,9 +20,141 @@
     try { localStorage.setItem(KEY, t); } catch (e) { /* ignore */ }
     mark();
   }
+  function csrf() {
+    var m = document.querySelector('meta[name="ops-csrf"]');
+    return m ? m.getAttribute('content') : '';
+  }
+  function status(text) {
+    var s = document.querySelector('.drag-status');
+    if (s) { s.textContent = text; }
+  }
+  function go(params) {
+    var q = new URLSearchParams(location.search);
+    Object.keys(params).forEach(function (k) { if (params[k]) { q.set(k, params[k]); } else { q.delete(k); } });
+    location.href = '/?' + q.toString() + (params.action ? '#approval' : '');
+  }
+  function post(op, body) {
+    return fetch('/api/actions/' + op, {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', 'X-Ops-CSRF': csrf() }, body: JSON.stringify(body)
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; }); });
+  }
+  function selected() {
+    return new URLSearchParams(location.search).get('select') || '';
+  }
+  function planMove(chip, card, via) {
+    if (!csrf()) { status('Actions are off on this ops-web.'); return; }
+    post('plan', { kind: 'move', via: via, role: chip.getAttribute('data-role'),
+      role_class: chip.getAttribute('data-class'), target: card.getAttribute('data-host') })
+      .then(function (r) {
+        if (r.ok) { go({ action: r.json.id }); } else { status('Refused: ' + (r.json.error || r.json.why || r.status)); }
+      }).catch(function () { status('ops-web did not answer.'); });
+  }
+  /* ---- drag and drop with Pointer Events (mouse and touch) ---- */
+  var drag = null;
+  function dropCard(x, y) {
+    var el = document.elementFromPoint(x, y);
+    var c = el && el.closest ? el.closest('.card[data-host]') : null;
+    return c && c.getAttribute('data-drop') === 'true' && c !== drag.from ? c : null;
+  }
+  document.addEventListener('pointerdown', function (ev) {
+    var chip = ev.target && ev.target.closest ? ev.target.closest('.role[data-role]') : null;
+    if (!chip) { return; }
+    if (chip.getAttribute('data-pinned') === 'true') {
+      status(chip.getAttribute('data-role') + ' is pinned: pinned roles never move.'); return;
+    }
+    if (chip.getAttribute('data-movable') !== 'true') { return; }
+    ev.preventDefault();
+    var ghost = chip.cloneNode(true);
+    ghost.classList.add('drag-ghost');
+    ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+    document.body.appendChild(ghost);
+    chip.classList.add('ghost');
+    drag = { chip: chip, ghost: ghost, from: chip.closest('.card'), type: ev.pointerType || 'mouse', over: null };
+    status(chip.getAttribute('data-role') + ' \u00b7 drag in progress');
+  });
+  document.addEventListener('pointermove', function (ev) {
+    if (!drag) { return; }
+    drag.ghost.style.left = ev.clientX + 'px'; drag.ghost.style.top = ev.clientY + 'px';
+    var c = dropCard(ev.clientX, ev.clientY);
+    if (drag.over && drag.over !== c) { drag.over.classList.remove('drop-target'); }
+    if (c) { c.classList.add('drop-target'); }
+    drag.over = c;
+  });
+  function endDrag(ev, cancelled) {
+    if (!drag) { return; }
+    var d = drag; drag = null;
+    d.ghost.remove(); d.chip.classList.remove('ghost');
+    if (d.over) { d.over.classList.remove('drop-target'); }
+    var c = cancelled ? null : dropCard(ev.clientX, ev.clientY);
+    if (c) { planMove(d.chip, c, d.type === 'touch' ? 'drag-touch' : 'drag-mouse'); }
+    else { status('Drag cancelled: drop on a machine that accepts roles.'); }
+  }
+  document.addEventListener('pointerup', function (ev) { endDrag(ev, false); });
+  document.addEventListener('pointercancel', function (ev) { endDrag(ev, true); });
+  /* ---- keyboard path: focus a role, m = "move to...", arrows / Tab pick the card, Enter plans ---- */
+  var kbd = null;
+  document.addEventListener('keydown', function (ev) {
+    var t = ev.target;
+    if (t && (t.tagName === 'INPUT')) {
+      if (ev.key === 'Enter' && t.id === 'approve-typed') {
+        var b = document.querySelector('[data-op="approve"]'); if (b) { b.click(); }
+      }
+      return;
+    }
+    if (ev.key === 'm' && t && t.matches && t.matches('.role[data-role]')) {
+      if (t.getAttribute('data-pinned') === 'true') { status(t.getAttribute('data-role') + ' is pinned: it never moves.'); return; }
+      if (t.getAttribute('data-movable') !== 'true') { return; }
+      var cards = Array.prototype.filter.call(document.querySelectorAll('.card[data-drop="true"]'),
+        function (c) { return c !== t.closest('.card'); });
+      if (!cards.length) { return; }
+      kbd = { chip: t, cards: cards, i: 0 };
+      cards[0].classList.add('drop-target'); cards[0].focus();
+      status('Move ' + t.getAttribute('data-role') + ' to\u2026 arrows pick a machine, Enter opens the plan, Esc cancels.');
+      ev.preventDefault(); return;
+    }
+    if (kbd && (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' || ev.key === 'ArrowUp')) {
+      kbd.cards[kbd.i].classList.remove('drop-target');
+      kbd.i = (kbd.i + (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : kbd.cards.length - 1)) % kbd.cards.length;
+      kbd.cards[kbd.i].classList.add('drop-target'); kbd.cards[kbd.i].focus(); ev.preventDefault(); return;
+    }
+    if (kbd && ev.key === 'Escape') { kbd.cards[kbd.i].classList.remove('drop-target'); kbd = null; status('Cancelled.'); return; }
+    if (kbd && ev.key === 'Enter') { var k = kbd; kbd = null; planMove(k.chip, k.cards[k.i], 'keyboard'); ev.preventDefault(); return; }
+    if (ev.key === 'Enter' && t && t.matches && t.matches('.card[data-host], .mrow[data-select]')) {
+      go({ select: t.getAttribute('data-host') || t.getAttribute('data-select'), action: '' });
+    }
+  });
+  /* ---- clicks: theme, machine selection, toolbar, approval card ---- */
   document.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest('[data-theme-set]') : null;
-    if (a) { ev.preventDefault(); setTheme(a.getAttribute('data-theme-set')); }
+    if (a) { ev.preventDefault(); setTheme(a.getAttribute('data-theme-set')); return; }
+    var btn = ev.target.closest ? ev.target.closest('button[data-op], button[data-act]') : null;
+    if (btn) {
+      var op = btn.getAttribute('data-op');
+      if (!op) {
+        var f = document.querySelectorAll('.fields');
+        for (var i = 0; i < f.length; i++) { f[i].hidden = f[i].getAttribute('data-for') !== btn.getAttribute('data-act'); }
+        return;
+      }
+      var id = btn.getAttribute('data-id');
+      var body = { id: id };
+      if (op === 'plan') {
+        var act = btn.getAttribute('data-act'); var payload = {}; var machine = selected();
+        btn.parentNode.querySelectorAll('.fld').forEach(function (inp) {
+          if (inp.getAttribute('data-key') === 'machine') { machine = inp.value; } else { payload[inp.getAttribute('data-key')] = inp.value; }
+        });
+        body = { kind: act, via: 'toolbar', machine: machine, payload: payload };
+      }
+      if (op === 'approve') { body.typed = (document.getElementById('approve-typed') || {}).value || ''; }
+      post(op, body).then(function (r) {
+        if (r.ok) { go({ action: r.json.id || id }); } else { status('Refused: ' + (r.json.error || r.json.why || r.status)); }
+      }).catch(function () { status('ops-web did not answer.'); });
+      return;
+    }
+    var pick = ev.target.closest ? ev.target.closest('.card[data-host], .mrow[data-select]') : null;
+    if (pick && !(ev.target.closest('.role[data-role]'))) {
+      go({ select: pick.getAttribute('data-host') || pick.getAttribute('data-select'), action: '' });
+    }
   });
   mark();
   try {
@@ -32,7 +166,15 @@
   } catch (e) { /* paint timing unsupported */ }
   var etag = null;
   var every = Number(root.getAttribute('data-refresh-ms')) || 10000;
+  function busy() {
+    var act = document.activeElement;
+    if (drag || kbd || (act && act.tagName === 'INPUT')) { return true; }
+    var ins = document.querySelectorAll('#ops-root input');
+    for (var i = 0; i < ins.length; i++) { if (ins[i].value) { return true; } }
+    return false;
+  }
   function tick() {
+    if (busy()) { setTimeout(tick, every); return; }
     var q = new URLSearchParams(location.search);
     q.delete('theme');
     var qs = q.toString();
@@ -46,7 +188,7 @@
       })
       .then(function (html) {
         root.removeAttribute('data-unreachable');
-        if (html !== null) {
+        if (html !== null && !busy()) {
           document.getElementById('ops-root').innerHTML = html;
           mark();
         }

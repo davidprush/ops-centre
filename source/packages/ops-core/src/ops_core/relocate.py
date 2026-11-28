@@ -5,6 +5,14 @@ state machine with an exact rollback at every step. ops-core 0.3.0 ran it in dry
 (§14.7) before step 3, and only for the live-movable roles (``LIVE_ROLES``). ``nuzehub-server`` is locked for live moves
 until S23 (``LIVE_LOCKED_ROLES``). Every 0.3.0 caller and dry-run rule is unchanged.
 
+**ops-core 0.5.0 (S15) approval-expiry fix:** a pending typed approval is no longer expired by routine collector
+writes (the 60 s status cadence or the 10 s open-window cadence). Plans of a role whose app is a collector
+(``COLLECTOR_APPS``) carry an unhashed ``binding`` block: the SHA-256 of the plan body without the fields those
+writes move (file counts, bytes, itemize hash, full tree hash, estimated downtime) plus the source tree hash with the
+collector's routine status / sample files (``ROUTINE_WRITE_PATTERNS``) left out. The approval binds to that block,
+so a collector cycle keeps it valid while a real plan change (target, checks, role, paths, switches) or a change to any
+other source file still expires it. Every other role keeps the exact 0.4.0 binding (plan hash + full tree hash).
+
 * **Step 0, plan:** role, source, target, data size, an rsync dry-run itemize hash, requirement checks, client
   switches, estimated downtime and the plan SHA-256. Refused at plan time: ``pinned-*`` (and any non-``service``)
   roles, observe-only targets, every real fleet host id and every non-loopback address, data outside the host's HOME
@@ -84,9 +92,18 @@ SECRET_PATTERNS: tuple[str, ...] = (
 JOURNAL_NAME = "relocate.jsonl"
 LOCK_NAME = "move.lock"
 EVENT_KINDS: tuple[str, ...] = ("plan", "approve", "refused", "expired", "step", "rollback", "downtime", "outcome",
-                                "move-back", "finalise", "batch", "backup", "replica")
+                                "move-back", "finalise", "batch", "backup", "replica", "action")
+# S15: the collector's routine writes (status and samples) never expire a pending approval of a collector role.
+COLLECTOR_APPS: tuple[str, ...] = ("ops-collector",)
+ROUTINE_WRITE_PATTERNS: tuple[str, ...] = (
+    "fleet.json", "health.json", "alerts.json", "history.jsonl", "events.jsonl", "ui-open", "samples", "*.sample.json",
+    ".tmp-*", "*.tmp",
+)
+# Plan fields that a routine collector write moves (dropped from the binding hash of a collector role's plan).
+VOLATILE_PLAN_FIELDS: tuple[str, ...] = ("itemize_sha256", "itemize_lines", "source_tree_sha256",
+                                         "estimated_downtime_s")
 OUTCOMES: tuple[str, ...] = ("moved", "rolled-back", "needs-attention", "refused", "expired", "moved-back",
-                             "finalised", "paused", "replica-added", "replica-removed")
+                             "finalised", "paused", "replica-added", "replica-removed", "done")
 
 
 # ---- errors --------------------------------------------------------------------------------------------------------
@@ -197,6 +214,29 @@ def tree_sha256(files: Iterable[FileEntry]) -> str:
 
 def canonical(obj: Any) -> str:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+
+
+def routine_patterns(role: Mapping[str, Any]) -> tuple[str, ...]:
+    """The routine-write patterns that never expire an approval for ``role`` (empty unless its app is a collector)."""
+    return ROUTINE_WRITE_PATTERNS if str(role.get("app")) in COLLECTOR_APPS else ()
+
+
+def is_routine_path(rel: str, patterns: Iterable[str]) -> bool:
+    pats = tuple(p.lower() for p in patterns)
+    return bool(pats) and any(fnmatch.fnmatchcase(part.lower(), pat) for part in Path(rel).parts for pat in pats)
+
+
+def binding_sha(body: Mapping[str, Any], stable_tree: str) -> str:
+    """S15: the approval binding of a collector role's plan: the body without the fields routine writes move."""
+    b = {k: v for k, v in body.items() if k not in (*VOLATILE_PLAN_FIELDS, "sha256", "approval_phrase", "created_at",
+                                                     "observed", "binding")}
+    data = dict(b.get("data") or {})
+    for k in ("files", "bytes"):
+        data.pop(k, None)
+    data["paths"] = [{k: v for k, v in p.items() if k not in ("files", "bytes")} for p in data.get("paths") or []]
+    b["data"] = data
+    b["stable_tree_sha256"] = stable_tree
+    return hashlib.sha256(canonical(b).encode()).hexdigest()
 
 
 # ---- host rules ----------------------------------------------------------------------------------------------------
@@ -507,11 +547,17 @@ def build_plan(drv: Driver, role_id: str, target: str, now: datetime | None = No
     body["created_at"] = _iso(now)
     if observed is not None:
         body["observed"], _ = scrub_obj(observed)
+    routine = routine_patterns(role)
+    if routine:  # S15: routine collector writes never expire the approval of a collector role
+        stable = tree_sha256([f for f in all_files if not is_routine_path(f.rel.split("/", 1)[-1], routine)])
+        body["binding"] = {"stable_tree_sha256": stable, "sha256": binding_sha(body, stable),
+                           "ignores": "routine collector writes"}
     return body
 
 
 def plan_sha(plan: Mapping[str, Any]) -> str:
-    body = {k: v for k, v in plan.items() if k not in ("sha256", "approval_phrase", "created_at", "observed")}
+    body = {k: v for k, v in plan.items() if k not in ("sha256", "approval_phrase", "created_at", "observed",
+                                                       "binding")}
     return hashlib.sha256(canonical(body).encode()).hexdigest()
 
 
@@ -536,6 +582,8 @@ class Approval:
     target: str
     approved_at: datetime
     ttl_s: float = APPROVAL_TTL_S
+    binding_sha256: str = ""
+    stable_tree_sha256: str = ""
 
     def expired(self, now: datetime) -> bool:
         return (now - self.approved_at).total_seconds() > self.ttl_s
@@ -551,8 +599,12 @@ def approve(
         raise RelocationRefused("plan has failing requirement checks; nothing to approve")
     if typed != approval_phrase(plan):
         raise RelocationRefused("approval phrase does not match: type exactly " + approval_phrase(plan))
+    b = plan.get("binding") if isinstance(plan.get("binding"), Mapping) else None
+    if b is not None and b.get("sha256") != binding_sha(plan, str(b.get("stable_tree_sha256"))):
+        raise RelocationRefused("plan binding does not match its body")
     return Approval(str(plan["sha256"]), str(plan["source_tree_sha256"]), str(plan["role"]), str(plan["target"]),
-                    now or datetime.now(UTC), ttl_s)
+                    now or datetime.now(UTC), ttl_s, str(b["sha256"]) if b else "",
+                    str(b["stable_tree_sha256"]) if b else "")
 
 
 # ---- journal and lock ----------------------------------------------------------------------------------------------
@@ -758,6 +810,15 @@ class Relocator:
         except RelocationRefused as exc:
             self.journal.write("refused", mid, role_id, "refused", detail=str(exc))
             raise
+        fb = fresh.get("binding")
+        if approval.binding_sha256 and isinstance(fb, Mapping):  # S15: routine collector writes are not a change
+            if fb.get("stable_tree_sha256") != approval.stable_tree_sha256:
+                self.journal.write("expired", mid, role_id, "expired", detail="source data changed since the plan")
+                raise ApprovalExpired("approval expired: the source data tree changed since the plan")
+            if fb.get("sha256") != approval.binding_sha256:
+                self.journal.write("expired", mid, role_id, "expired", detail="plan changed since approval")
+                raise ApprovalExpired("approval expired: the plan changed since it was approved")
+            return self._run(plan, mid)
         if fresh["source_tree_sha256"] != approval.source_tree_sha256:
             self.journal.write("expired", mid, role_id, "expired", detail="source data changed since the plan")
             raise ApprovalExpired("approval expired: the source data tree changed since the plan")
@@ -950,6 +1011,9 @@ class Relocator:
                                "finalised": False}
         if ctx.backup:
             rec["backup"] = {"path": ctx.backup["path"], "sha256": ctx.backup["sha256"]}
+        b = ctx.plan.get("binding")
+        if isinstance(b, Mapping) and b.get("stable_tree_sha256"):  # S15: move back checks the bound stable tree
+            rec["stable_tree_sha256"] = str(b["stable_tree_sha256"])
         self.fs.write_private(ctx.source.name, frozen_file(ctx.source, ctx.role_id), json.dumps(rec))
 
     # -- rollback --
@@ -1033,8 +1097,14 @@ class Relocator:
         out: list[str] = []
         if self.drv.service_state(ctx.source.name, ctx.role_id) != "up":
             out.append(f"source {ctx.source.name} service is not up")
-        tree = ctx.source_tree_at_restart or self.current_tree(ctx.role_id, ctx.source.name, ctx)
-        if tree != ctx.plan["source_tree_sha256"]:
+        b = ctx.plan.get("binding")
+        routine = routine_patterns(ctx.role) if isinstance(b, Mapping) else ()
+        if isinstance(b, Mapping) and routine:  # S15: the bound stable tree, without routine collector writes
+            same = self.current_tree(ctx.role_id, ctx.source.name, ctx, routine) == b.get("stable_tree_sha256")
+        else:
+            tree = ctx.source_tree_at_restart or self.current_tree(ctx.role_id, ctx.source.name, ctx)
+            same = tree == ctx.plan["source_tree_sha256"]
+        if not same:
             out.append(f"source {ctx.source.name} data differs from the plan")
         if self.drv.placement(ctx.role_id) != ctx.source.name:
             out.append(f"placement of {ctx.role_id} is not {ctx.source.name}")
@@ -1050,14 +1120,15 @@ class Relocator:
             out.append(f"target {ctx.target.name} unreachable: target state not verified")
         return out
 
-    def current_tree(self, role_id: str, host: str, ctx: _Ctx | None = None) -> str:
+    def current_tree(self, role_id: str, host: str, ctx: _Ctx | None = None, routine: Sequence[str] = ()) -> str:
         role = ctx.role if ctx else self.drv.role(role_id)
         data = role.get("data") or {}
         excl = [str(x) for x in data.get("exclude") or []]
         files: list[FileEntry] = []
         for i, rel in enumerate(data.get("paths") or []):
             sel = self.fs.select(host, self.drv.data_path(role_id, host, _rel_home(str(rel))), excl)
-            files += [FileEntry(f"{i}/{f.rel}", f.size, f.sha256) for f in sel.files]
+            files += [FileEntry(f"{i}/{f.rel}", f.size, f.sha256) for f in sel.files
+                      if not (routine and is_routine_path(f.rel, routine))]
         return tree_sha256(files)
 
     # -- after a move: move back / finalise --
@@ -1076,6 +1147,8 @@ class Relocator:
         with self.lock.hold(mid, role_id):
             plan = {"role": role_id, "source": src.name, "target": target, "sha256": rec["plan_sha256"],
                     "source_tree_sha256": rec["source_tree_sha256"], "data": {"bytes": 0}, "ready_timeout_s": 60}
+            if rec.get("stable_tree_sha256"):
+                plan["binding"] = {"stable_tree_sha256": rec["stable_tree_sha256"]}
             ctx = _Ctx(plan, src, hosts[target], self.drv.role(role_id))
             ctx.promoted = [self.drv.data_path(role_id, target, rel) for _, rel in ctx.paths()]
             ctx.move_id = mid
@@ -1099,8 +1172,12 @@ class Relocator:
             problems = self.verify_rolled_back(ctx)
             res.status = "moved-back" if not problems else "needs-attention"
             res.recovery = problems
-            res.checksum_match = (ctx.source_tree_at_restart or self.current_tree(role_id, src.name, ctx)) \
-                == rec["source_tree_sha256"]
+            if rec.get("stable_tree_sha256"):
+                res.checksum_match = self.current_tree(role_id, src.name, ctx, routine_patterns(ctx.role)) \
+                    == rec["stable_tree_sha256"]
+            else:
+                res.checksum_match = (ctx.source_tree_at_restart or self.current_tree(role_id, src.name, ctx)) \
+                    == rec["source_tree_sha256"]
             res.finished_at = _iso(self.clock())
             self.journal.write("move-back", mid, role_id, res.status, ms=res.downtime_s * 1000,
                                detail="; ".join(problems) or f"{role_id} back on {src.name}; target copy set aside")

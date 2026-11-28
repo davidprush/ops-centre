@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ops-reloc-event/1",
-  "description": "One line of the relocation journal (JSONL, mode 0600, scrubbed): moves, backups and replicas.",
+  "description": "One line of the relocation journal (JSONL, mode 0600, scrubbed): moves, backups, replicas and, since ops-core 0.5.0, machine actions (rename, change-ip, merge, remove, add).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -38,7 +38,8 @@
         "finalise",
         "batch",
         "backup",
-        "replica"
+        "replica",
+        "action"
       ]
     },
     "move_id": {

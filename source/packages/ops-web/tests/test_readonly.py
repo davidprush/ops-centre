@@ -66,11 +66,14 @@ def test_security_headers(client: Client) -> None:
 
 
 def test_page_has_no_actions(client: Client) -> None:
+    """S15: with actions off (no --actions-fleet) the page has no controls; the only mutating requests the script can
+    make are CSRF-carrying POSTs to /api/actions/* (tested in test_actions_web)."""
     html = client.get("/")
-    for bad in ("<form", "<button", "draggable", "<input", "<select", "<textarea", "ondrop", "method="):
+    for bad in ("<form", "<button", "draggable", "<input", "<select", "<textarea", "ondrop", "method=", "ops-csrf"):
         assert bad not in html.lower(), bad
     js = assets.script("ops.js").decode() + assets.script("boot.js").decode()
-    assert not re.search(r"method:\s*'(POST|PUT|DELETE|PATCH)'", js)
+    assert not re.search(r"method:\s*'(PUT|DELETE|PATCH)'", js)
+    assert js.count("method: 'POST'") == 1 and "fetch('/api/actions/' + op" in js
     assert "XMLHttpRequest" not in js and "sendBeacon" not in js
 
 

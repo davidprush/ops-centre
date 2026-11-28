@@ -1,4 +1,4 @@
-# Ops Centre S14 0.4.0 - disable block (any Mac). Boots out and removes only net.secondbrain.ops-web, the venv-s14 folder,
+# Ops Centre S15 0.5.0 - disable block (any Mac). Boots out and removes only net.secondbrain.ops-web, the venv-s15 folder,
 # the ~/.local/bin/ops-web link and ~/Applications/Ops.app (only if it is our net.secondbrain.ops-app bundle).
 # Leaves the collector cache, the S3 agent/collector and every other app alone.
 ( set -e -o pipefail
@@ -16,7 +16,7 @@
   fi
   print -r -- "swap: $(/usr/sbin/sysctl -n vm.swapusage)"
   print -r -- "== remove =="
-  NOTE=$(mktemp "${TMPDIR:-/tmp}/ops-s14-disable.XXXXXX")
+  NOTE=$(mktemp "${TMPDIR:-/tmp}/ops-s15-disable.XXXXXX")
   label=net.secondbrain.ops-web
   if /bin/launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1; then
     /bin/launchctl bootout "gui/$(id -u)/$label"
@@ -24,8 +24,8 @@
   fi
   rm -f "$HOME/Library/LaunchAgents/$label.plist"
   if [[ -L $HOME/.local/bin/ops-web ]]; then rm -f "$HOME/.local/bin/ops-web"; print -r -- "removed ~/.local/bin/ops-web" | tee -a "$NOTE"; fi
-  rm -rf "$HOME/.local/share/ops-centre/venv-s14"
-  print -r -- "removed ~/.local/share/ops-centre/venv-s14" | tee -a "$NOTE"
+  rm -rf "$HOME/.local/share/ops-centre/venv-s15"
+  print -r -- "removed ~/.local/share/ops-centre/venv-s15" | tee -a "$NOTE"
   APP=$HOME/Applications/Ops.app
   if [[ -d $APP ]] && [[ $(/usr/bin/defaults read "$APP/Contents/Info" CFBundleIdentifier 2>/dev/null) == net.secondbrain.ops-app ]]; then
     rm -rf "$APP"

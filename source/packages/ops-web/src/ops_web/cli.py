@@ -43,6 +43,8 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--host", default=os.environ.get("OPS_WEB_HOST", DEFAULT_HOST))
     s.add_argument("--port", type=int, default=int(os.environ.get("OPS_WEB_PORT", DEFAULT_PORT)))
     s.add_argument("--verbose", action="store_true", help="log each request to stderr")
+    s.add_argument("--actions-fleet", default=None, help="S15: fake / scratch fleet folder (ops-reloc-fleet/1) the "
+                   "GUI actions plan and execute on (Plan -> Approve -> execute, CSRF, loopback); off when not given")
     _common(s)
     t = sub.add_parser("selftest", help="check read-only behaviour on an ephemeral loopback port")
     _common(t)
@@ -56,7 +58,12 @@ def parser() -> argparse.ArgumentParser:
 def build_app(ns: argparse.Namespace) -> App:
     hostmap = Path(ns.hostmap).expanduser() if ns.hostmap else Path(DEFAULT_HOSTMAP).expanduser()
     reader = StateReader(state_dir(ns.state_dir), hostmap if hostmap.is_file() else None, ns.stale_after)
-    return App(reader, load_layout(ns.layout))
+    actions = None
+    if getattr(ns, "actions_fleet", None):
+        from .actions import ActionsBackend
+
+        actions = ActionsBackend(Path(ns.actions_fleet).expanduser())
+    return App(reader, load_layout(ns.layout), actions=actions)
 
 
 def selftest(app: App) -> int:
