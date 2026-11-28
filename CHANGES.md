@@ -65,7 +65,8 @@ and a selected row: 0; fingerprints shown: 7.
 | round 1 (attempt, dev venv) | ruff 1 (E501), mypy --strict 1 (union-attr), pytest 651 passed / 3 failed (docstring wording hit the ops-core source scan; the word for #ffffff in a CSS comment hit two zero-white tests) |
 | round 2 (fix round 1) | ruff 0, mypy --strict 0 (74 files), pytest 654 passed / 0 failed, 16 snapshots |
 | final suite (fresh Python 3.13 wheel venv, `[test]` extras) | ruff 0, mypy --strict 0 (74 files), pytest 654 passed / 0 failed (huddy-theme 59, ops-agent 143, ops-collector 20, ops-core 257, ops-tui 29, ops-web 146), 16 snapshots; pytest-asyncio 1.5.0, pytest-textual-snapshot 1.1.0, types-jsonschema installed through the extras |
-| paste blocks (final zip) | 163 passed / 0 failed (harness and blocks taken from inside the final zip; `work/ops-s16-sshush-keys/test-blocks-final.log`); no `/Volumes/Work` or Desktop in any paste block |
+| fix round 2 (doc only) | the first release zip failed one harness check (162 / 1) because this file quoted the forbidden Work-SSD path text in its own verification row; wording changed, no package code changed, dist sha256s identical |
+| paste blocks (final zip) | 163 passed / 0 failed (harness and blocks taken from inside the final zip; `work/ops-s16-sshush-keys/test-blocks-final.log`); no Work-SSD or home-folder paths in any paste block |
 | ops-web | GET / 30114 B, /partial 29416 B (< 30 KB; 30320 B with a keys plan open), FCP 72 ms (Ops.app), bound 127.0.0.1:8090 only, `0.0.0.0` refused (`ops-web 0.6.0 binds to loopback only`), #ffffff 0, planted secrets 0 |
 | screenshots | 6 ops-web 1440x900 (rest, selected row + SSHush preview, retired / pending rows; HUDdy Soft Contrast + GitHub Dark) + Ops.app Keys card, all pixel checks PASS, #ffffff 0 px; selected row dark text on accent, 0 px lighter than the accent |
 | Ops.app | 0.6.0, ad-hoc signature valid (arm64), main RSS 100624 KB (all processes 195776 KB) |
