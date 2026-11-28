@@ -1,6 +1,0 @@
-ops-web-drag-plan-huddy-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s15-gui-actions-0.5.0/evidence/ops-web-drag-plan-huddy-1440x900.png 1440x900
-ops-web-drag-plan-github-dark-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s15-gui-actions-0.5.0/evidence/ops-web-drag-plan-github-dark-1440x900.png 1440x900
-ops-web-approval-card-huddy-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s15-gui-actions-0.5.0/evidence/ops-web-approval-card-huddy-1440x900.png 1440x900
-ops-web-approval-card-github-dark-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s15-gui-actions-0.5.0/evidence/ops-web-approval-card-github-dark-1440x900.png 1440x900
-ops-web-action-done-huddy-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s15-gui-actions-0.5.0/evidence/ops-web-action-done-huddy-1440x900.png 1440x900
-ops-web-action-done-github-dark-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s15-gui-actions-0.5.0/evidence/ops-web-action-done-github-dark-1440x900.png 1440x900
