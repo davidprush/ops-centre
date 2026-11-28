@@ -1,4 +1,4 @@
-# Ops Centre S15 0.5.0 - remove-computer key clean-up block (run on BotMachine after the ops-web Remove action is
+# Ops Centre S16 0.6.0 - remove-computer key clean-up block (run on BotMachine after the ops-web Remove action is
 # APPROVED and done). Hands the key clean-up on the other Macs to SSHush's own "authkeys" approval, which shows its
 # own plan and typed phrase. This block edits no key file itself.
 # Usage: OPS_MACHINE=<machine> then paste. OPS_DRY_RUN=1 prints the exact command without running it.
@@ -22,7 +22,7 @@
     print -r -- "STOP: set OPS_MACHINE to the removed machine's name and paste again. Nothing changed."
     exit 2
   fi
-  NOTE=$(mktemp "${TMPDIR:-/tmp}/ops-s15-action.XXXXXX")
+  NOTE=$(mktemp "${TMPDIR:-/tmp}/ops-s16-action.XXXXXX")
   print -r -- "SSHush authkeys removal for $M (SSHush asks for its own typed approval)" | tee -a "$NOTE"
   if [[ ${OPS_DRY_RUN:-0} == 1 ]]; then
     print -r -- "DRY-RUN: sshush authkeys remove $M --approve"

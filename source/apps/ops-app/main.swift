@@ -1,4 +1,4 @@
-// Ops.app 0.5.0 - a thin native window around ops-web (read-only). AppKit + WKWebView, ad-hoc signed on BotMachine.
+// Ops.app 0.6.0 - a thin native window around ops-web (read-only). AppKit + WKWebView, ad-hoc signed on BotMachine.
 // URL: --url <url> or OPS_WEB_URL, default http://127.0.0.1:8090/. Dark #080e19 from the first frame (no white flash),
 // a dark HUDdy retry page while ops-web is not answering, Cmd+R reload, Cmd+Q quit, window frame remembered.
 // --measure-out <file> writes one JSON line of paint / load timings after the first page load, and --snapshot-out <png>

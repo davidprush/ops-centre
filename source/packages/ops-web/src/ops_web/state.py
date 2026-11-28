@@ -4,7 +4,9 @@
 carries the Library / Backups / Minecraft / Dirlume summaries; a missing file shows calm "no data yet" tiles.
 ``models.json`` (optional, S12) is the ``ops-models-fleet/1`` model inventory behind the Models card.
 ``relocation.json`` (optional, S13) is the ``ops-relocation-view/1`` dry-run summary behind the Relocation Pipeline
-card.
+card. ``keys.json`` (optional, S16) is the ``ops-keys/1`` record ``ops-agent keys`` writes from ``sshush keys --json``;
+it is re-validated and scrubbed (``ops_core.keys.load_cached``) on every read and an ``invalid-keys`` record shows only
+its reason.
 The cache is **offline** when ``fleet.json`` is missing, unreadable or not a fleet document, and **stale** when its
 ``updated_at`` is older than ``stale_after_s`` (or three collector cadences, whichever is longer).
 """
@@ -18,6 +20,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from ops_core.keys import load_cached
 
 DEFAULT_STATE = "~/Library/Application Support/ops-centre"
 DEFAULT_HOSTMAP = "~/.config/ops-centre/hostmap.json"
@@ -62,6 +66,7 @@ class Snapshot:
     addresses: dict[str, dict[str, Any]] = field(default_factory=dict)
     models: dict[str, Any] = field(default_factory=dict)
     relocation: dict[str, Any] = field(default_factory=dict)
+    keys: dict[str, Any] = field(default_factory=dict)
 
 
 class StateReader:
@@ -98,6 +103,7 @@ class StateReader:
         models = models if isinstance(models, dict) and models.get("schema") == "ops-models-fleet/1" else {}
         reloc = read_json(self.state / "relocation.json")
         reloc = reloc if isinstance(reloc, dict) and reloc.get("schema") == "ops-relocation-view/1" else {}
+        keys = load_cached(read_json(self.state / "keys.json"), now) if (self.state / "keys.json").exists() else {}
         fleet = read_json(self.state / "fleet.json")
         if not isinstance(fleet, dict) or not isinstance(fleet.get("hosts"), list):
             seen = read_json(self.state / "last-seen.json")
@@ -105,7 +111,7 @@ class StateReader:
             last = self._remember(prev)
             why = "no collector cache" if not (self.state / "fleet.json").exists() else "collector cache unreadable"
             return Snapshot(status="offline", reason=why, last_known=last, tiles=tiles, addresses=addresses,
-                            models=models, relocation=reloc)
+                            models=models, relocation=reloc, keys=keys)
         updated = parse_time(fleet.get("updated_at"))
         last = self._remember(updated)
         cadence = fleet.get("cadence_s")
@@ -124,4 +130,4 @@ class StateReader:
             health=health["hosts"] if isinstance(health, dict) and isinstance(health.get("hosts"), dict) else {},
             alerts=[a for a in alerts.get("alerts", []) if isinstance(a, dict)]
             if isinstance(alerts, dict) and isinstance(alerts.get("alerts"), list) else [],
-            tiles=tiles, addresses=addresses, models=models, relocation=reloc)
+            tiles=tiles, addresses=addresses, models=models, relocation=reloc, keys=keys)

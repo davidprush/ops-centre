@@ -96,8 +96,8 @@ EVENT_KINDS: tuple[str, ...] = ("plan", "approve", "refused", "expired", "step",
 # S15: the collector's routine writes (status and samples) never expire a pending approval of a collector role.
 COLLECTOR_APPS: tuple[str, ...] = ("ops-collector",)
 ROUTINE_WRITE_PATTERNS: tuple[str, ...] = (
-    "fleet.json", "health.json", "alerts.json", "history.jsonl", "events.jsonl", "ui-open", "samples", "*.sample.json",
-    ".tmp-*", "*.tmp",
+    "fleet.json", "health.json", "alerts.json", "keys.json", "history.jsonl", "events.jsonl", "ui-open", "samples",
+    "*.sample.json", ".tmp-*", "*.tmp",
 )
 # Plan fields that a routine collector write moves (dropped from the binding hash of a collector role's plan).
 VOLATILE_PLAN_FIELDS: tuple[str, ...] = ("itemize_sha256", "itemize_lines", "source_tree_sha256",

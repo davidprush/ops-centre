@@ -1,7 +1,9 @@
-/* ops-web 0.5.0: theme toggle, a quiet refresh of the page body every 10 s and the S15 GUI actions.
+/* ops-web 0.6.0: theme toggle, a quiet refresh of the page body every 10 s and the S15 GUI actions.
    GET /partial for the refresh. The only POSTs go to /api/actions/* with the page's CSRF token (X-Ops-CSRF) and the
    same-origin session cookie: they create a plan, record a typed approval or ask the engine to execute / cancel.
-   A drop (Pointer Events: mouse or touch) or the keyboard path (m, then Enter) only opens a plan. */
+   A drop (Pointer Events: mouse or touch) or the keyboard path (m, then Enter) only opens a plan.
+   S16: Keys-card buttons (data-kact) open SSHush's own preview through the same plan endpoint; rows select with
+   click or Enter (?krow=). The two actions coming with SSHush 1.1.1 are disabled spans: no handler. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -120,6 +122,9 @@
     }
     if (kbd && ev.key === 'Escape') { kbd.cards[kbd.i].classList.remove('drop-target'); kbd = null; status('Cancelled.'); return; }
     if (kbd && ev.key === 'Enter') { var k = kbd; kbd = null; planMove(k.chip, k.cards[k.i], 'keyboard'); ev.preventDefault(); return; }
+    if (ev.key === 'Enter' && t && t.matches && t.matches('tr[data-krow]')) {
+      go({ krow: t.getAttribute('data-krow'), action: '' }); return;
+    }
     if (ev.key === 'Enter' && t && t.matches && t.matches('.card[data-host], .mrow[data-select]')) {
       go({ select: t.getAttribute('data-host') || t.getAttribute('data-select'), action: '' });
     }
@@ -138,7 +143,15 @@
       }
       var id = btn.getAttribute('data-id');
       var body = { id: id };
-      if (op === 'plan') {
+      if (op === 'plan' && btn.getAttribute('data-kact')) {
+        var params = {};
+        Array.prototype.forEach.call(btn.attributes, function (at) {
+          if (at.name.indexOf('data-kp-') === 0) { params[at.name.slice(8)] = at.value; }
+        });
+        var box = btn.closest('.kfields');
+        if (box) { box.querySelectorAll('.kfld').forEach(function (inp) { if (inp.value) { params[inp.getAttribute('data-key')] = inp.value; } }); }
+        body = { kind: btn.getAttribute('data-kact'), via: 'keys-card', params: params };
+      } else if (op === 'plan') {
         var act = btn.getAttribute('data-act'); var payload = {}; var machine = selected();
         btn.parentNode.querySelectorAll('.fld').forEach(function (inp) {
           if (inp.getAttribute('data-key') === 'machine') { machine = inp.value; } else { payload[inp.getAttribute('data-key')] = inp.value; }
@@ -151,6 +164,8 @@
       }).catch(function () { status('ops-web did not answer.'); });
       return;
     }
+    var kr = ev.target.closest ? ev.target.closest('tr[data-krow]') : null;
+    if (kr) { go({ krow: kr.getAttribute('data-krow'), action: '' }); return; }
     var pick = ev.target.closest ? ev.target.closest('.card[data-host], .mrow[data-select]') : null;
     if (pick && !(ev.target.closest('.role[data-role]'))) {
       go({ select: pick.getAttribute('data-host') || pick.getAttribute('data-select'), action: '' });

@@ -6,7 +6,8 @@ Schemas and loaders (``ops-app/2`` and ``/1``, ``ops-health/1``, ``ops-role/1``,
 ``pick_backend()`` (0.2.0: model-broker routes and swap-safe placement), the relocation engine (0.3.0: plan, typed
 approval, fleet lock, scrubbed 0600 journal and the 8-step state machine with rollback; 0.4.0: live-driver hooks with a
 pre-move backup, the nuzehub-server live lock and replica add / remove; 0.5.0: machine-action plans and approvals
-for rename, change-IP, merge, remove and add, and approvals that routine collector writes cannot expire), the secrets
+for rename, change-IP, merge, remove and add, and approvals that routine collector writes cannot expire; 0.6.0:
+``sshush-keys/1`` validation and scrubbing and the Keys-card SSHush handoff records), the secrets
 scrubber, the
 Cite formatter, config loading and a scrubbing logger. Importing it starts nothing: no threads, no listeners, no
 network, no files written.
@@ -19,6 +20,7 @@ from .cite import Cite, CiteRecord, CiteRefused, format_cite
 from .constants import HOSTS
 from .health import build_health, ensure_health, health_errors, mark_invalid
 from .hostmap import default_hostmap, load_hostmap, private_addresses
+from .keys import HandoffJournal, KeysRefused, parse_keys_output, validate_keys
 from .log import get_logger
 from .machine import load_machine, machine_errors
 from .manifest import AppManifest, load_manifest, loads_manifest, manifest_errors
@@ -42,15 +44,17 @@ from .scrub import Findings, SecretFound, scan, scan_obj, scrub, scrub_obj
 from .shared import load_shared
 from .validate import ValidationFailed
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 __all__ = [
     "HOSTS", "SECRET_PATTERNS", "AppManifest", "Approval", "ApprovalExpired", "Backend", "Cite", "CiteRecord",
-    "CiteRefused", "Decision", "Findings", "FleetLock", "HostInventory", "Journal", "LockHeld", "ModelSettings",
+    "CiteRefused", "Decision", "Findings", "FleetLock", "HandoffJournal", "HostInventory", "Journal", "KeysRefused",
+    "LockHeld", "ModelSettings",
     "MoveResult", "Placement", "RelocationRefused", "Relocator", "SecretFound", "ValidationFailed", "__version__",
     "approval_phrase", "build_health", "build_models", "build_plan", "default_hostmap", "ensure_health", "format_cite",
     "get_logger", "health_errors", "host_inventory", "is_secret_path", "load_hostmap", "load_machine", "load_manifest",
     "load_role", "load_shared", "loads_manifest", "loads_role", "machine_errors", "manifest_errors", "mark_invalid",
-    "models_errors", "pick_backend", "placement", "private_addresses", "pull_check", "role_errors", "route_label",
-    "scan", "scan_obj", "scrub", "scrub_obj",
+    "models_errors", "parse_keys_output", "pick_backend", "placement", "private_addresses", "pull_check", "role_errors",
+    "route_label",
+    "scan", "scan_obj", "scrub", "scrub_obj", "validate_keys",
 ]

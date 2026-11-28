@@ -104,3 +104,25 @@ def test_old_age_still_expires_on_a_deterministic_clock(live: LiveSshDriver) -> 
     t[0] = T0 + timedelta(seconds=901)
     with pytest.raises(ApprovalExpired, match="too old"):
         rel.execute(plan, appr)
+
+
+def test_keys_collection_write_does_not_expire_a_pending_live_approval(live: LiveSshDriver, tmp_path: Path) -> None:
+    """S16: the read-only ``keys.json`` collection is a routine collector write (stub SSHush, scratch state)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
+    import stubsshush
+
+    from ops_agent.keys import SshushCli, collect
+
+    t = [T0]
+    rel = Relocator(live, live.journal_dir, clock=_clock(t))
+    plan = rel.plan(ROLE, TGT)
+    appr = rel.approve(plan, approval_phrase(plan))
+    exe, state = stubsshush.install(tmp_path / "sshush")
+    data = live.hosts()[SRC].home / COLLECTOR_DATA
+    doc = collect(SshushCli(exe, state), data / "keys.json", T0)
+    assert doc["state"] == "ok" and (data / "keys.json").exists()
+    assert rel.plan(ROLE, TGT)["binding"]["sha256"] == plan["binding"]["sha256"]
+    t[0] = T0 + timedelta(seconds=70)
+    res = rel.execute(plan, appr)
+    assert res.status == "moved", res.reason
+    assert rel.move_back(ROLE).status == "moved-back"

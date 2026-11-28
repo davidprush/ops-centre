@@ -1,41 +1,48 @@
-# Ops Centre S15 0.5.0: GUI actions
+# Ops Centre S16 0.6.0: SSHush Keys card
 
-Stage S15 of the Ops Centre: `ops-web` 0.5.0 turns the fleet page into a **plan -> approve -> execute** surface.
-Drag a role chip onto another machine card to plan a move, or use the actions toolbar to **Rename**, **Change IP**,
-**Merge**, **Remove** or **Add** a computer. Every action goes through the relocation engine's mode-0600 scrubbed
-journal (`ops-core` / `ops-agent` 0.5.0) after a typed approval bound to the plan hash; `Ops.app` 0.5.0.
-Built and verified on BotMachine only, against the fake fleet and scratch `sshd` instances on 127.0.0.1 with isolated
-fake HOMEs.
+Stage S16 of the Ops Centre: `ops-web` 0.6.0 adds the **SSHush Keys card** after the tiles band. It shows one row per
+key SSHush 1.1.0 reports (`sshush keys --json`, schema `sshush-keys/1`): purpose, type, SHA-256 fingerprint, comment,
+created time (ET), passphrase yes/no, retired yes/no, installed-on member names, age and pending-rekey state.
+**Never key text**: no public or private key, no `private_path` / `public_text`. Retired rows are muted and pending-rekey
+rows warn. `ops-core` 0.6.0 validates and scrubs the document (anything failing either becomes `invalid-keys`, never raw
+text); `ops-agent` 0.6.0 collects it read-only (`ops-agent keys`); `Ops.app` 0.6.0.
+Built and verified on BotMachine only, against a stub / scratch SSHush state and the S15 fake fleet; no other Mac was
+contacted.
 
 | folder | what |
 |---|---|
-| `dist/` | wheels and sdists: ops-core 0.5.0, ops-agent 0.5.0, ops-web 0.5.0, ops-collector 0.1.4, ops-tui 0.1.4, plus huddy-theme 0.1.0 byte-identical to S8; each with a `.sha256` |
-| `app/Ops.app` | ad-hoc signed macOS app 0.5.0 (arm64, macOS 14+) |
+| `dist/` | wheels and sdists: ops-core 0.6.0, ops-agent 0.6.0, ops-web 0.6.0, ops-collector 0.1.5, ops-tui 0.1.5, plus huddy-theme 0.1.0 byte-identical to S8; each with a `.sha256` |
+| `app/Ops.app` | ad-hoc signed macOS app 0.6.0 (arm64, macOS 14+) |
 | `paste-blocks/` | `PASTE-BLOCKS.md`, `block-botmachine.zsh`, `block-airhub.zsh`, the three drill blocks, `block-disable.zsh`, the four S15 admin blocks (`block-action-rename.zsh`, `block-action-tb-ip.zsh`, `block-action-add-computer.zsh`, `block-action-remove-authkeys.zsh`), `test-blocks.zsh` |
-| `docs/` | package READMEs (0.1.x text; S12-S15 additions are in `CHANGES.md`) |
-| `source/` | sources (tests excluded from the release zip) |
+| `docs/` | package READMEs (0.1.x text; S12-S16 additions are in `CHANGES.md`) |
+| `source/` | sources (tests excluded from the release zip); `source/tools/stubsshush.py` is the test stub of the SSHush CLI |
 
-Safety locks in 0.5.0:
+Keys card actions (0.6.0):
 
-- ops-web binds to loopback only. Pages stay GET / HEAD; the six `POST /api/actions/{plan,approve,execute,cancel,
-  move-back,finalise}` endpoints need the page's session cookie + `X-Ops-CSRF` token, a loopback `Host` and (when sent)
-  a loopback `Origin`, and JSON; anything else is 403 / 405 / 415.
-- GUI actions run against the fake fleet given with `ops-web --actions-fleet <dir>`; real fleet ids are refused.
-  Typed approvals (`APPROVE MOVE|RENAME|CHANGE-IP|MERGE|REMOVE|ADD <machine> <sha8>`) bind to the plan hash and a
-  fleet-slice hash and expire after 15 minutes. One action at a time fleet-wide.
-- Admin steps that need a password or another Mac are paste blocks David runs when ready (rename `scutil`,
-  Thunderbolt Bridge `networksetup`, add-computer `ops-agent` install, remove-computer SSHush `authkeys`); LAN DHCP stays
-  a router step. Nothing stores or asks for an admin password.
-- `nuzehub-server` live moves stay **locked until S23**; MediaServer stays observe-only; a new computer stays
-  observe-only until its first good sample.
-- Approval-expiry fix: a collector-app move approval binds to the plan body and the source tree minus routine collector
-  writes, so a live collector writing its cache no longer expires an approval; every other role keeps the S14 binding.
+- **Create** (mesh keys or Ops keys), **Rekey**, **Undo rekey**, **Install on host** and **Remove from host** each open
+  **SSHush's own preview and typed approval** (`APPROVE NEW KEYS ...`, `APPROVE REKEY ...`, `APPROVE UNDO REKEY ...`,
+  `APPROVE KEYS <host> <sha>`): ops-web runs the SSHush verb once without `--confirm` (SSHush prints its preview and
+  the phrase, then stops), the typed phrase must match exactly, and only then the same verb runs with `--confirm`.
+  Ops Centre never generates, installs or rewrites keys itself. Each handoff is journalled (mode 0600, scrubbed,
+  fingerprints and the plan sha256 only) in `keys-handoff.jsonl`.
+- **Install / Remove act on this Mac's whole mesh key block on the target host**, not on one key chosen by fingerprint
+  (that is how `sshush mesh authkeys install|remove` works).
+- **Copy public key** and **Retire** are shown disabled, labelled `coming with SSHush 1.1.1`: SSHush 1.1.0 has no CLI
+  verb for either, so there is no handler, no phrase and no endpoint, and no Ops-local clipboard helper.
+- Key actions are off unless ops-web is started with `--keys-sshush <sshush> --keys-state <scratch state>`; a state
+  folder inside the real HOME (David's keys) is refused, and this stage never sets the opt-in.
 
-Start the GUI against a fake fleet:
+Safety locks carried from 0.5.0: loopback-only bind; pages GET / HEAD; the six `POST /api/actions/*` endpoints need the
+page's session cookie + `X-Ops-CSRF` token, a loopback `Host` / `Origin` and JSON (keys handoffs use the same endpoints:
+`plan` with a `keys-*` kind, `approve` / `execute` / `cancel` with a `gk-` id); GUI machine actions only on the fake fleet
+(`--actions-fleet`), real fleet ids refused; `nuzehub-server` live moves locked until S23; collector writes (now including
+`keys.json`) never expire a pending approval.
+
+Collect the keys record and start the page against a scratch SSHush state:
 
 ```
-python -c 'import sys, pathlib; from ops_agent.relocfleet import make_fleet; make_fleet(pathlib.Path(sys.argv[1]))' "${TMPDIR:-/tmp}/ops-fleet"
-ops-web serve --actions-fleet "${TMPDIR:-/tmp}/ops-fleet"      # http://127.0.0.1:8090/
+ops-agent keys --sshush "$SCRATCH/venv/bin/sshush" --sshush-state "$SCRATCH/state" --out "$OPS_STATE_DIR/keys.json"
+ops-web serve --keys-sshush "$SCRATCH/venv/bin/sshush" --keys-state "$SCRATCH/state"      # http://127.0.0.1:8090/
 ```
 
-See `CHANGES.md` for the S15 changes and verification, and `paste-blocks/PASTE-BLOCKS.md` for the blocks.
+See `CHANGES.md` for the S16 changes, deviations and verification, and `paste-blocks/PASTE-BLOCKS.md` for the blocks.

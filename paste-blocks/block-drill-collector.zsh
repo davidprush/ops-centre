@@ -1,4 +1,4 @@
-# Ops Centre S15 0.5.0 - Drill 1 (collector round trip) block (any Mac with the release zip; live-tested on BotMachine).
+# Ops Centre S16 0.6.0 - Drill 1 (collector round trip) block (any Mac with the release zip; live-tested on BotMachine).
 # Drill 1 on THIS Mac only: two scratch sshd on 127.0.0.1 with fake HOMEs under ${TMPDIR:-/tmp} stand in for AirHub and
 # AlphaPro, and ops-collector moves fake-airhub -> fake-alphapro -> back over real sshd/rsync with a pre-move backup,
 # measured downtime and a 0600 scrubbed journal. Type the approval phrase it prints (OPS_DRILL_YES=1 accepts it for you).
@@ -38,27 +38,27 @@
   done
   print -r -- "tools: sshd, ssh-keygen, rsync, shasum present"
   print -r -- "== stage =="
-  ZIP=${OPS_ZIP:-/Users/Shared/GrokProjects/ops-centre/releases/ops-centre-s15-0.5.0.zip}
+  ZIP=${OPS_ZIP:-/Users/Shared/GrokProjects/ops-centre/releases/ops-centre-s16-0.6.0.zip}
   if [[ ! -f $ZIP || ! -f $ZIP.sha256 ]]; then
-    print -r -- "Missing release zip ops-centre-s15-0.5.0.zip (or its .sha256); nothing was run."
-    print -r -- "Expected at $ZIP. Copy the S15 release there (or set OPS_ZIP), then paste this block again."
+    print -r -- "Missing release zip ops-centre-s16-0.6.0.zip (or its .sha256); nothing was run."
+    print -r -- "Expected at $ZIP. Copy the S16 release there (or set OPS_ZIP), then paste this block again."
     exit 1
   fi
-  STAGE=$(mktemp -d "${TMPDIR:-/tmp}/ops-s15-drillstage.XXXXXX")
+  STAGE=$(mktemp -d "${TMPDIR:-/tmp}/ops-s16-drillstage.XXXXXX")
   trap '/bin/rm -rf "$STAGE"' EXIT
-  /bin/cp "$ZIP" "$STAGE/ops-centre-s15-0.5.0.zip"
-  /bin/cp "$ZIP.sha256" "$STAGE/ops-centre-s15-0.5.0.zip.sha256"
-  if ! (cd "$STAGE" && /usr/bin/shasum -a 256 -c ops-centre-s15-0.5.0.zip.sha256); then
+  /bin/cp "$ZIP" "$STAGE/ops-centre-s16-0.6.0.zip"
+  /bin/cp "$ZIP.sha256" "$STAGE/ops-centre-s16-0.6.0.zip.sha256"
+  if ! (cd "$STAGE" && /usr/bin/shasum -a 256 -c ops-centre-s16-0.6.0.zip.sha256); then
     print -r -- "The release zip does not match its .sha256; nothing was run."
     exit 1
   fi
-  /usr/bin/ditto -x -k "$STAGE/ops-centre-s15-0.5.0.zip" "$STAGE/x"
-  R=$STAGE/x/ops-centre-s15-0.5.0
+  /usr/bin/ditto -x -k "$STAGE/ops-centre-s16-0.6.0.zip" "$STAGE/x"
+  R=$STAGE/x/ops-centre-s16-0.6.0
   (cd "$R" && /usr/bin/shasum -a 256 -c MANIFEST.sha256 >/dev/null)
   print -r -- "MANIFEST.sha256: all files OK"
   print -r -- "== temporary drill venv (removed at the end) =="
   $PY -m venv "$STAGE/venv"
-  "$STAGE/venv/bin/python" -m pip install -q "$R"/dist/ops_core-0.5.0-py3-none-any.whl "$R"/dist/ops_agent-0.5.0-py3-none-any.whl "$R"/dist/ops_collector-0.1.4-py3-none-any.whl
+  "$STAGE/venv/bin/python" -m pip install -q "$R"/dist/ops_core-0.6.0-py3-none-any.whl "$R"/dist/ops_agent-0.6.0-py3-none-any.whl "$R"/dist/ops_collector-0.1.5-py3-none-any.whl
   print -r -- "ops-agent $("$STAGE/venv/bin/ops-agent" --version)"
   args=()
   if [[ ${OPS_DRILL_YES:-0} == 1 ]]; then args+=(--yes-phrase); fi

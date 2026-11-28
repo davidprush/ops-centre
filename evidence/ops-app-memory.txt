@@ -1,0 +1,8 @@
+measured 2026-11-28 10:49:39 ET after ~25 s on the live S16 demo (Keys card, selected row)
+  PID    RSS COMMAND
+86727 100624 /Users/Shared/GrokProjects/ops-centre/work/ops-s16-sshush-keys/build/Ops.app/Contents/MacOS/Ops --url http://127.0.0.1:8090/?krow=key_tas
+86730  36032 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU
+86732  43600 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebCon
+86733  15520 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networ
+main_rss_kb=100624
+all_rss_kb=195776

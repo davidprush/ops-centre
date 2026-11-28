@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ops-tui"
-version = "0.1.4"
+version = "0.1.5"
 description = "The ops TUI: Ops Centre machine fleet, detail and settings in the terminal (HUDdy by default)."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -19,13 +19,14 @@ classifiers = [
 ]
 dependencies = [
     "huddy-theme[tui]==0.1.0",
-    "ops-core>=0.1.1,<0.6",
-    "ops-agent>=0.1.0,<0.6",
+    "ops-core>=0.1.1,<0.7",
+    "ops-agent>=0.1.0,<0.7",
     "textual>=8.2,<9",
     "rich>=14,<15",
 ]
 
 [project.optional-dependencies]
+test = ["pytest>=8", "pytest-asyncio>=0.23", "pytest-textual-snapshot>=1.0", "types-jsonschema", "ruff>=0.6", "mypy>=1.10"]
 dev = ["ops-collector>=0.1.0", "pytest>=8", "pytest-asyncio>=0.23", "pytest-textual-snapshot>=1.0", "ruff>=0.6",
        "mypy>=1.10", "types-jsonschema"]
 

@@ -45,6 +45,10 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--verbose", action="store_true", help="log each request to stderr")
     s.add_argument("--actions-fleet", default=None, help="S15: fake / scratch fleet folder (ops-reloc-fleet/1) the "
                    "GUI actions plan and execute on (Plan -> Approve -> execute, CSRF, loopback); off when not given")
+    s.add_argument("--keys-sshush", default=None, help="S16: the sshush executable the Keys card hands key changes to "
+                   "(its own preview and typed approval); key actions are off when not given")
+    s.add_argument("--keys-state", default=None, help="S16: scratch SSHush state folder (the real one is refused)")
+    s.add_argument("--keys-home", default=None, help="S16: scratch HOME for sshush (default: the state's parent)")
     _common(s)
     t = sub.add_parser("selftest", help="check read-only behaviour on an ephemeral loopback port")
     _common(t)
@@ -63,7 +67,20 @@ def build_app(ns: argparse.Namespace) -> App:
         from .actions import ActionsBackend
 
         actions = ActionsBackend(Path(ns.actions_fleet).expanduser())
-    return App(reader, load_layout(ns.layout), actions=actions)
+    keys = None
+    if getattr(ns, "keys_sshush", None):
+        from .keys_card import KeysBackend
+
+        if not getattr(ns, "keys_state", None):
+            raise SystemExit("ops-web: --keys-sshush needs --keys-state (a scratch SSHush state folder)")
+        from .actions import ActionError
+
+        try:
+            keys = KeysBackend(ns.keys_sshush, ns.keys_state, ns.keys_home)
+        except ActionError as exc:
+            raise SystemExit(f"ops-web: {exc}") from exc
+        keys.refresh()
+    return App(reader, load_layout(ns.layout), actions=actions, keys=keys)
 
 
 def selftest(app: App) -> int:

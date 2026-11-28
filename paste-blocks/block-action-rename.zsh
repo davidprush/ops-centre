@@ -1,4 +1,4 @@
-# Ops Centre S15 0.5.0 - rename block (run on the Mac being renamed, after the ops-web Rename action is APPROVED).
+# Ops Centre S16 0.6.0 - rename block (run on the Mac being renamed, after the ops-web Rename action is APPROVED).
 # Sets the macOS ComputerName, LocalHostName and HostName with scutil. macOS asks for your admin password itself
 # (sudo); this block never stores or asks for it. The old name stays an alias in the Ops Centre host map for 7 days.
 # Usage: OPS_NEW_NAME=<NewName> then paste. OPS_DRY_RUN=1 prints the exact command without running it.
@@ -22,7 +22,7 @@
     print -r -- "STOP: set OPS_NEW_NAME to the approved name (letters, digits, '-', max 31) and paste again. Nothing changed."
     exit 2
   fi
-  NOTE=$(mktemp "${TMPDIR:-/tmp}/ops-s15-action.XXXXXX")
+  NOTE=$(mktemp "${TMPDIR:-/tmp}/ops-s16-action.XXXXXX")
   LOCAL=${NEW:l}
   print -r -- "now: $(/usr/sbin/scutil --get ComputerName 2>/dev/null || print '?') -> $NEW (Bonjour $LOCAL.local)" | tee -a "$NOTE"
   if [[ ${OPS_DRY_RUN:-0} == 1 ]]; then

@@ -1,0 +1,292 @@
+"""S16 (0.6.0): the SSHush Keys card and its handoff backend.
+
+The card shows, per key SSHush 1.1.0 reports (``sshush keys --json``, validated and scrubbed by ``ops_core.keys``):
+purpose, type, SHA-256 fingerprint, comment, created time (ET), passphrase yes/no, retired yes/no, installed-on member
+names, age and pending-rekey state. Never key text: no public or private key, no ``private_path`` / ``public_text``.
+
+Create, Rekey, Undo rekey, Install on host and Remove from host each open **SSHush's own preview and typed approval**
+(``KeysBackend``: the SSHush verb runs once without ``--confirm`` to print its preview, the typed phrase must match,
+then the same verb runs with ``--confirm``). Install / Remove act on this Mac's whole mesh key block on the target
+host, not on one key chosen by fingerprint. Copy public key and Retire are shown disabled (``coming with SSHush
+1.1.1``): no handler, no SSHush verb, no phrase, no endpoint.
+"""
+
+from __future__ import annotations
+
+import threading
+import uuid
+from collections.abc import Callable, Mapping
+from datetime import UTC, datetime
+from html import escape
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from ops_core.keys import (
+    COMING,
+    DISABLED_KEY_ACTIONS,
+    FINGERPRINT,
+    KEY_ACTIONS,
+    HandoffJournal,
+    KeysRefused,
+    build_handoff,
+    check_typed,
+    handoff_argv,
+    has_key_text,
+    parse_phrase,
+    preview_lines,
+)
+
+from .actions import ActionError
+
+ET = ZoneInfo("America/New_York")
+DASH = "\u2014"
+SCOPE = "Install and Remove act on this Mac's whole mesh key block on the target host, not on one key by fingerprint."
+COLUMNS = ("Purpose", "Type", "Fingerprint", "Comment", "Created (ET)", "Passphrase", "Retired", "Installed on",
+           "Age", "Pending rekey")
+MAX_PENDING = 16
+SEL = ' aria-selected="true"'
+
+
+def e(v: Any) -> str:
+    return escape(str(v), quote=True)
+
+
+def created_et(text: str) -> str:
+    """``Nov 20, 2026, 9:15 AM ET`` from SSHush's ISO time."""
+    try:
+        when = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return DASH
+    if when.tzinfo is None:
+        return DASH
+    return when.astimezone(ET).strftime("%b %-d, %Y, %-I:%M %p ET")
+
+
+def age_text(seconds: int) -> str:
+    s = max(0, int(seconds))
+    d, h, m = s // 86400, (s % 86400) // 3600, (s % 3600) // 60
+    if d:
+        return f"{d}d {h}h"
+    if h:
+        return f"{h}h {m}m"
+    return f"{m}m"
+
+
+def pending_text(v: Any) -> str:
+    if isinstance(v, str) and v:
+        return v
+    return "yes" if v is True else "no"
+
+
+def row_view(k: Mapping[str, Any], selected: str) -> dict[str, Any]:
+    pend = pending_text(k["rekey_pending"])
+    tone = "muted" if k["retired"] else "warn" if pend != "no" else "ok"
+    return {"id": k["id"], "purpose": k["purpose"], "type": k["type"], "fingerprint": k["fingerprint"],
+            "comment": k["comment"], "created": created_et(k["created_at"]),
+            "passphrase": "yes" if k["has_passphrase"] else "no", "retired": "yes" if k["retired"] else "no",
+            "installed_on": ", ".join(k["installed_on"]) or DASH, "age": age_text(k["age_s"]), "pending": pend,
+            "rekey_id": pend if pend.startswith("rk_") else "", "tone": tone, "selected": k["id"] == selected}
+
+
+def keys_view(doc: Mapping[str, Any] | None, selected: str = "", enabled: bool = False,
+              pending: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """The Keys card as data: rows from an ``ops-keys/1`` record (``invalid-keys`` shows its reason only)."""
+    d = dict(doc or {})
+    state = str(d.get("state") or "none")
+    raw = d.get("keys")
+    keys = raw if state == "ok" and isinstance(raw, list) else []
+    rows = [row_view(k, selected) for k in keys]
+    sel = next((r for r in rows if r["selected"]), None)
+    src = d.get("source") if isinstance(d.get("source"), dict) else {}
+    return {"state": state, "reason": str(d.get("reason") or "")[:120], "n_keys": len(rows),
+            "checked": created_et(str(d.get("checked_at") or "")) if d.get("checked_at") else DASH,
+            "source_version": str((src or {}).get("version") or ""), "rows": rows,
+            "selected": sel["id"] if sel else "", "enabled": enabled, "pending": dict(pending) if pending else None,
+            "coming": COMING, "scope": SCOPE}
+
+
+# ---- render --------------------------------------------------------------------------------------------------------
+def _off(label: str) -> str:
+    return (f'<span class="kact off" aria-disabled="true">{e(label)} <i class="coming">{e(COMING)}</i></span>')
+
+
+def _btn(label: str, kact: str, on: bool, **params: str) -> str:
+    data = "".join(f' data-kp-{e(k)}="{e(v)}"' for k, v in params.items() if v)
+    return (f'<button type="button" class="act kact" data-op="plan" data-kact="{e(kact)}"{data}'
+            f'{"" if on else " disabled"}>{e(label)}</button>')
+
+
+def actions_bar(kv: Mapping[str, Any]) -> str:
+    sel = next((r for r in kv["rows"] if r["selected"]), None)
+    off = _off("Copy public key") + _off("Retire")
+    if not kv["enabled"]:
+        names = ("Create", "Rekey", "Undo rekey", "Install on host", "Remove from host")
+        items = "".join(f'<span class="kact off" aria-disabled="true">{n}</span>' for n in names)
+        return (f'<div class="kbar">{items}{off}</div><p class="knote">Key actions are off (no --keys-sshush). '
+                f'{e(kv["scope"])}</p>')
+    live = sel is not None and sel["retired"] == "no"
+    btns = (_btn("Create mesh keys", "keys-create", True, set="mesh")
+            + _btn("Create Ops keys", "keys-create", True, set="ops")
+            + _btn("Rekey", "keys-rekey", live, purpose=sel["purpose"] if sel else "")
+            + _btn("Undo rekey", "keys-undo-rekey", bool(sel and sel["rekey_id"]),
+                   rekey_id=sel["rekey_id"] if sel else ""))
+    host = ('<span class="kfields"><input class="kfld" data-key="host" aria-label="Target host (fleet member name)" '
+            'placeholder="host (member name)" autocomplete="off" spellcheck="false">'
+            '<input class="kfld" data-key="via" aria-label="lan or tb" placeholder="lan or tb" autocomplete="off" '
+            'spellcheck="false">'
+            + _btn("Install on host", "keys-install", True) + _btn("Remove from host", "keys-remove", True)
+            + '</span>')
+    return (f'<div class="kbar">{btns}{off}</div><div class="kbar">{host}</div>'
+            f'<p class="knote">{e(kv["scope"])} Every change opens SSHush\'s own preview and typed approval.</p>')
+
+
+def render(kv: Mapping[str, Any], approval: Callable[[dict[str, Any]], str]) -> str:
+    head = ('<section class="keys" id="keys" aria-label="SSHush Keys"><div class="kh"><h2>SSHush Keys</h2>'
+            f'<span class="ro">SSHush {e(kv["source_version"] or "1.1.0")} \u00b7 fingerprints only \u00b7 '
+            f'checked {e(kv["checked"])}</span></div>')
+    if kv["state"] == "invalid-keys":
+        table = (f'<p class="knone warn">Keys record invalid (invalid-keys): {e(kv["reason"])}. Nothing from it is '
+                 'shown.</p>')
+    elif kv["state"] != "ok":
+        table = '<p class="knone">No keys record yet (run ops-agent keys).</p>'
+    elif not kv["rows"]:
+        table = '<p class="knone">0 keys: SSHush reports no keys.</p>'
+    else:
+        th = "".join(f'<th scope="col">{c}</th>' for c in COLUMNS)
+        trs = "".join(
+            f'<tr class="krow {e(r["tone"])}" data-krow="{e(r["id"])}" tabindex="0"'
+            f'{SEL if r["selected"] else ""}>'
+            f'<td>{e(r["purpose"])}</td><td>{e(r["type"])}</td><td class="fp">{e(r["fingerprint"])}</td>'
+            f'<td>{e(r["comment"])}</td><td>{e(r["created"])}</td><td>{e(r["passphrase"])}</td>'
+            f'<td class="kret">{e(r["retired"])}</td><td>{e(r["installed_on"])}</td><td>{e(r["age"])}</td>'
+            f'<td class="kpend">{e(r["pending"])}</td></tr>' for r in kv["rows"])
+        table = (f'<table class="kx"><caption>{int(kv["n_keys"])} keys</caption><thead><tr>{th}</tr></thead>'
+                 f'<tbody>{trs}</tbody></table>')
+    pend = approval(kv["pending"]) if kv.get("pending") else ""
+    return head + table + actions_bar(kv) + pend + '</section>'
+
+
+# ---- backend -------------------------------------------------------------------------------------------------------
+class KeysBackend:
+    """Keys-card handoffs to a scratch / stub SSHush: plan (SSHush preview) -> typed approval -> execute (SSHush)."""
+
+    def __init__(self, sshush: str | Path, state: str | Path, home: str | Path | None = None,
+                 journal_dir: str | Path | None = None, clock: Callable[[], datetime] | None = None) -> None:
+        from ops_agent.keys import SshushCli
+
+        try:
+            self.cli = SshushCli(sshush, state, home)
+        except KeysRefused as exc:
+            raise ActionError(str(exc)) from exc
+        self.clock = clock or (lambda: datetime.now(UTC))
+        self.journal = HandoffJournal(Path(journal_dir) if journal_dir else self.cli.state.parent / "ops-keys-journal")
+        self.pending: dict[str, dict[str, Any]] = {}
+        self.latest: dict[str, Any] | None = None
+        self._lock = threading.Lock()
+
+    def refresh(self) -> dict[str, Any]:
+        self.latest = self.cli.keys_json(self.clock())
+        return self.latest
+
+    def doc(self) -> dict[str, Any]:
+        return self.latest if self.latest is not None else self.refresh()
+
+    def get(self, aid: str) -> dict[str, Any] | None:
+        return self.pending.get(aid)
+
+    def public(self, entry: Mapping[str, Any]) -> dict[str, Any]:
+        p = entry["plan"]
+        return {"id": entry["id"], "kind": entry["kind"], "via": "keys-card", "state": entry["state"],
+                "machine": entry.get("machine", ""), "role": "", "target": entry.get("machine", ""),
+                "phrase": p.get("phrase", ""), "plan_sha256": p.get("sha256", ""), "ok": True,
+                "preview": list(p.get("preview", [])), "checks": [], "paste_blocks": [],
+                "scope": p.get("scope", ""), "result": entry.get("result"), "error": entry.get("error", ""),
+                "approved": entry["approval"] is not None}
+
+    def _fingerprints(self, kind: str, params: Mapping[str, Any]) -> list[str]:
+        keys = [k for k in (self.doc().get("keys") or []) if isinstance(k, dict)]
+        if kind in ("keys-install", "keys-remove"):  # this Mac's whole mesh key block
+            return [str(k["fingerprint"]) for k in keys if not k["retired"] and str(k["purpose"]).startswith("mesh-")]
+        if kind == "keys-rekey":
+            return [str(k["fingerprint"]) for k in keys if k["purpose"] == params.get("purpose") and not k["retired"]]
+        if kind == "keys-undo-rekey":
+            return [str(k["fingerprint"]) for k in keys if k["rekey_pending"] == params.get("rekey_id")]
+        return []
+
+    def plan(self, req: Mapping[str, Any]) -> dict[str, Any]:
+        kind = str(req.get("kind") or "")
+        if kind in DISABLED_KEY_ACTIONS:
+            raise ActionError(f"{kind} is not available: {DISABLED_KEY_ACTIONS[kind]}")
+        if kind not in KEY_ACTIONS:
+            raise ActionError(f"unknown keys action {kind!r}")
+        raw = req.get("params") if isinstance(req.get("params"), dict) else {}
+        params = {str(k)[:24]: v for k, v in (raw or {}).items() if isinstance(v, str | bool) and len(str(v)) < 80}
+        if kind in ("keys-install", "keys-remove") and not params.get("via"):
+            params["via"] = "lan"
+        try:
+            argv = handoff_argv(kind, params)
+            out = self.cli.preview(argv)
+            phrase = parse_phrase(kind, out.out)
+            plan = build_handoff(kind, params, argv, preview_lines(out.out), phrase,
+                                 [f for f in self._fingerprints(kind, params) if FINGERPRINT.match(f)], self.clock())
+        except KeysRefused as exc:
+            self.journal.write("refused", None, self.clock(), action=kind, reason=str(exc)[:120])
+            raise ActionError(str(exc)) from exc
+        self.journal.write("plan", plan, self.clock())
+        aid = "gk-" + uuid.uuid4().hex[:10]
+        target = str(params.get("host") or params.get("purpose") or params.get("rekey_id") or params.get("set") or "")
+        entry = {"id": aid, "kind": kind, "plan": plan, "approval": None, "state": "planned", "machine": target}
+        with self._lock:
+            while len(self.pending) >= MAX_PENDING:
+                self.pending.pop(next(iter(self.pending)))
+            self.pending[aid] = entry
+        return self.public(entry)
+
+    def _entry(self, aid: str) -> dict[str, Any]:
+        e_ = self.pending.get(aid)
+        if e_ is None:
+            raise ActionError("no such pending keys handoff (preview again)")
+        return e_
+
+    def approve(self, aid: str, typed: str) -> dict[str, Any]:
+        en = self._entry(aid)
+        if en["state"] != "planned":
+            raise ActionError(f"handoff is {en['state']}")
+        try:
+            check_typed(en["plan"], typed)
+        except KeysRefused as exc:
+            self.journal.write("refused", en["plan"], self.clock(), reason="typed phrase did not match")
+            raise ActionError(str(exc)) from exc
+        en["approval"] = {"plan_sha256": en["plan"]["sha256"], "at": self.clock().isoformat()}
+        en["state"] = "approved"
+        self.journal.write("approve", en["plan"], self.clock())
+        return self.public(en)
+
+    def execute(self, aid: str) -> dict[str, Any]:
+        en = self._entry(aid)
+        if en["approval"] is None or en["state"] != "approved":
+            raise ActionError("approval card first: type SSHush's exact phrase before SSHush runs")
+        plan = en["plan"]
+        try:
+            check_typed(plan, str(plan["phrase"]))
+        except KeysRefused as exc:
+            en["state"], en["approval"], en["error"] = "refused", None, str(exc)
+            return self.public(en)
+        r = self.cli.apply(plan["argv"], str(plan["phrase"]))
+        lines = preview_lines(r.out, 8)
+        status = "done" if r.code == 0 else "failed"
+        en["state"] = status
+        en["result"] = {"status": status, "detail": (lines[-1] if lines else f"sshush exited {r.code}"),
+                        "changes": [ln for ln in lines[:-1] if not has_key_text(ln)][:6], "code": r.code}
+        self.journal.write("execute", plan, self.clock(), status=status, code=r.code)
+        self.refresh()
+        return self.public(en)
+
+    def cancel(self, aid: str) -> dict[str, Any]:
+        en = self._entry(aid)
+        if en["state"] not in ("planned", "approved"):
+            raise ActionError(f"handoff is {en['state']}; nothing to cancel")
+        en["state"], en["approval"] = "cancelled", None
+        self.journal.write("cancel", en["plan"], self.clock())
+        return self.public(en)

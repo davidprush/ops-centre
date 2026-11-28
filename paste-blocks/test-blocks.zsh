@@ -1,17 +1,17 @@
 #!/bin/zsh
-# Harness for the Ops Centre S15 paste blocks. Runs on BotMachine only and never contacts another host.
+# Harness for the Ops Centre S16 paste blocks. Runs on BotMachine only and never contacts another host.
 # Every block gets the structural checks. block-botmachine.zsh, block-disable.zsh and the three drill blocks
 # (block-drill-collector.zsh, block-drill-replica.zsh, block-drill-rollback.zsh) are run live in throwaway HOMEs under
 # ${TMPDIR:-/tmp} against the FINAL release zip (the drills only ever start scratch sshd on 127.0.0.1);
 # block-airhub.zsh is structural only and never run. The four S15 action blocks (block-action-*.zsh) get the same
 # structural checks; rename, Thunderbolt address and SSHush authkeys run only as OPS_DRY_RUN=1 or missing-input stops
 # (they never call sudo or sshush here), add-computer installs live into a throwaway HOME from the final zip.
-# Usage: test-blocks.zsh <python with ops-core installed> <ops-centre-s15-0.5.0.zip>
+# Usage: test-blocks.zsh <python with ops-core installed> <ops-centre-s16-0.6.0.zip>
 set -u
 PY=$1 ZIP=$2
 here=${0:A:h}
 pass=0 fail=0
-SAND=$(mktemp -d "${TMPDIR:-/tmp}/ops-s15-blocks.XXXXXX")
+SAND=$(mktemp -d "${TMPDIR:-/tmp}/ops-s16-blocks.XXXXXX")
 mkdir -p "$SAND/empty"
 
 ok()  { print -r -- "PASS  $1"; (( pass++ )) }
@@ -58,23 +58,23 @@ nothing_installed() { [[ ! -e "$1/.local/share/ops-centre" && ! -e "$1/.local/bi
 first_line_precheck() { [[ ${${(f)OUT}[1]} == "== pre-check"* ]] }
 installed_ok() {
   [[ $RC -eq 0 ]] && [[ $OUT == *"MANIFEST.sha256: all files OK"* && $OUT == *"Ops.app: signature valid (ad-hoc)"* \
-     && $OUT == *"ops-web 0.5.0"* && $OUT == *"huddy-theme 0.1.0 | ops-core 0.5.0"* \
+     && $OUT == *"ops-web 0.6.0"* && $OUT == *"huddy-theme 0.1.0 | ops-core 0.6.0"* \
      && $OUT == *"selftest: 16 passed, 0 failed"* && $OUT == *"not loaded (paste again with OPS_LAUNCHAGENTS=1"* ]] \
      && [[ -x "$1/.local/bin/ops-web" && -d "$1/Applications/Ops.app" ]] \
      && /usr/bin/codesign --verify --deep --strict "$1/Applications/Ops.app" 2>/dev/null \
-     && [[ $(/usr/bin/defaults read "$1/Applications/Ops.app/Contents/Info" CFBundleShortVersionString) == 0.5.0 ]] \
+     && [[ $(/usr/bin/defaults read "$1/Applications/Ops.app/Contents/Info" CFBundleShortVersionString) == 0.6.0 ]] \
      && [[ ! -e "$1/Library/LaunchAgents" ]]
 }
 
-stages=( "${TMPDIR:-/tmp}"/ops-s15-install.*(N) "${TMPDIR:-/tmp}"/ops-s15-disable.*(N) "${TMPDIR:-/tmp}"/ops-s15-drillstage.*(N) "${TMPDIR:-/tmp}"/ops-s15-drill.*(N) "${TMPDIR:-/tmp}"/ops-s15-action.*(N) "${TMPDIR:-/tmp}"/ops-s15-addagent.*(N) ); stages_before=${#stages}
+stages=( "${TMPDIR:-/tmp}"/ops-s16-install.*(N) "${TMPDIR:-/tmp}"/ops-s16-disable.*(N) "${TMPDIR:-/tmp}"/ops-s16-drillstage.*(N) "${TMPDIR:-/tmp}"/ops-s16-drill.*(N) "${TMPDIR:-/tmp}"/ops-s16-action.*(N) "${TMPDIR:-/tmp}"/ops-s16-addagent.*(N) ); stages_before=${#stages}
 
 print -r -- "== release zip =="
 [[ -f $ZIP && -f $ZIP.sha256 ]] && (cd "${ZIP:h}" && /usr/bin/shasum -a 256 -c "${ZIP:t}.sha256" >/dev/null)
 verdict "release zip matches its .sha256" $?
 X=$SAND/unzipped
 mkdir -p "$X" && /usr/bin/ditto -x -k "$ZIP" "$X"
-R=$X/ops-centre-s15-0.5.0
-[[ -d $R ]]; verdict "zip unpacks to ops-centre-s15-0.5.0/" $?
+R=$X/ops-centre-s16-0.6.0
+[[ -d $R ]]; verdict "zip unpacks to ops-centre-s16-0.6.0/" $?
 (cd "$R" && /usr/bin/shasum -a 256 -c MANIFEST.sha256 >/dev/null); verdict "MANIFEST.sha256 verifies every file" $?
 n=$(/usr/bin/find "$R/dist" -name '*.whl' | wc -l | tr -d ' '); m=$(/usr/bin/find "$R/dist" -name '*.tar.gz' | wc -l | tr -d ' ')
 (( n == 6 && m == 6 )); verdict "dist/ has 6 wheels and 6 sdists (huddy-theme, ops-core, ops-agent, ops-collector, ops-tui, ops-web)" $?
@@ -120,18 +120,18 @@ run_block missing-python "$f" "$SAND/home-2" OPS_PYTHONS="$SAND/no-such-python3"
 [[ $RC -ne 0 && $OUT == *"brew install python@3.13"* && $OUT == *"uv python install"* ]] && first_line_precheck \
   && nothing_installed "$SAND/home-2"
 verdict "botmachine: missing Python 3.11+ aborts with a brew/uv hint before anything is installed" $?
-mkdir -p "$SAND/tamper" && /bin/cp "$ZIP" "$SAND/tamper/ops-centre-s15-0.5.0.zip" && /bin/cp "$ZIP.sha256" "$SAND/tamper/ops-centre-s15-0.5.0.zip.sha256" \
-  && print -rn -- "x" >> "$SAND/tamper/ops-centre-s15-0.5.0.zip"
-run_block tampered "$f" "$SAND/home-3" OPS_ZIP="$SAND/tamper/ops-centre-s15-0.5.0.zip"
+mkdir -p "$SAND/tamper" && /bin/cp "$ZIP" "$SAND/tamper/ops-centre-s16-0.6.0.zip" && /bin/cp "$ZIP.sha256" "$SAND/tamper/ops-centre-s16-0.6.0.zip.sha256" \
+  && print -rn -- "x" >> "$SAND/tamper/ops-centre-s16-0.6.0.zip"
+run_block tampered "$f" "$SAND/home-3" OPS_ZIP="$SAND/tamper/ops-centre-s16-0.6.0.zip"
 [[ $RC -ne 0 && $OUT == *"does not match its .sha256"* ]] && first_line_precheck && nothing_installed "$SAND/home-3"
 verdict "botmachine: a zip that fails its sha256 aborts before anything is installed" $?
 run_block install "$f" "$SAND/home-4" OPS_ZIP="$ZIP"
 installed_ok "$SAND/home-4" && first_line_precheck
-verdict "botmachine: full run reports MANIFEST ok, Ops.app signed, ops-web 0.5.0, huddy-theme 0.1.0 | ops-core 0.5.0, selftest 16/0, no LaunchAgent" $?
+verdict "botmachine: full run reports MANIFEST ok, Ops.app signed, ops-web 0.6.0, huddy-theme 0.1.0 | ops-core 0.6.0, selftest 16/0, no LaunchAgent" $?
 run_block reinstall "$f" "$SAND/home-4" OPS_ZIP="$ZIP"
 installed_ok "$SAND/home-4"; verdict "botmachine: pasting again over an existing install succeeds" $?
 print -r -- "== drill blocks (live, throwaway HOMEs, final zip, scratch sshd on 127.0.0.1 only) =="
-drill_sshd() { /bin/ps -axo command | /usr/bin/grep -c '[o]ps-s15-drill\.' }
+drill_sshd() { /bin/ps -axo command | /usr/bin/grep -c '[o]ps-s16-drill\.' }
 no_drill_left() { [[ $(drill_sshd) -eq 0 ]] && nothing_installed "$1" && [[ ! -e "$1/.ops-relocate" ]] }
 run_typed() {  # run_typed <label> <file> <home> <answer|exact>: types the printed phrase (exact) or a wrong one
   local label=$1 f=$2 home=$3 mode=$4 line
@@ -157,7 +157,7 @@ verdict "drill-collector: missing Python 3.11+ aborts with a brew/uv hint before
 run_block drill-missing-tool "$f" "$SAND/home-d2" OPS_DRILL_TOOLS="$SAND/no-such-sshd" OPS_ZIP="$ZIP"
 [[ $RC -ne 0 && $OUT == *"Missing $SAND/no-such-sshd"* ]] && no_drill_left "$SAND/home-d2"
 verdict "drill-collector: a missing sshd / rsync aborts before anything runs" $?
-run_block drill-tampered "$f" "$SAND/home-d3" OPS_ZIP="$SAND/tamper/ops-centre-s15-0.5.0.zip"
+run_block drill-tampered "$f" "$SAND/home-d3" OPS_ZIP="$SAND/tamper/ops-centre-s16-0.6.0.zip"
 [[ $RC -ne 0 && $OUT == *"does not match its .sha256"* ]] && no_drill_left "$SAND/home-d3"
 verdict "drill-collector: a zip that fails its sha256 aborts before the drill starts" $?
 run_typed drill-wrong-phrase "$f" "$SAND/home-d4" wrong
@@ -167,7 +167,7 @@ run_typed drill-collector "$f" "$SAND/home-d5" exact
 [[ $RC -eq 0 && $OUT == *"drill-collector: PASS"* && $OUT == *"forward fake-airhub -> fake-alphapro: moved, downtime "* \
    && $OUT == *"checksum True"* && $OUT == *"matches plan True"* \
    && $OUT == *"move back fake-alphapro -> fake-airhub: moved-back"* && $OUT == *"journal: mode 600"* \
-   && $OUT == *"secret fragments 0"* && $OUT == *"ops-agent 0.5.0"* ]] && first_line_precheck && no_drill_left "$SAND/home-d5"
+   && $OUT == *"secret fragments 0"* && $OUT == *"ops-agent 0.6.0"* ]] && first_line_precheck && no_drill_left "$SAND/home-d5"
 verdict "drill-collector: typed approval, round trip moved + moved-back, backup matches plan, journal 0600 scrubbed, all removed" $?
 print -r -- "   $(print -r -- "$OUT" | /usr/bin/grep -E 'downtime' | /usr/bin/tr -s ' ' | /usr/bin/paste -sd '|' -)"
 run_typed drill-replica "$here/block-drill-replica.zsh" "$SAND/home-d6" exact
@@ -214,28 +214,28 @@ verdict "action-add-computer: a missing zip stops before anything is installed" 
 run_block action-add-missing-python "$f" "$SAND/home-a-a2" OPS_PYTHONS="$SAND/no-such-python3" OPS_ZIP="$ZIP"
 [[ $RC -ne 0 && $OUT == *"brew install python@3.13"* && ! -e "$SAND/home-a-a2/.local/share/ops-centre" ]]
 verdict "action-add-computer: no Python 3.11-3.13 stops with the install hint" $?
-run_block action-add-tampered "$f" "$SAND/home-a-a3" OPS_ZIP="$SAND/tamper/ops-centre-s15-0.5.0.zip"
+run_block action-add-tampered "$f" "$SAND/home-a-a3" OPS_ZIP="$SAND/tamper/ops-centre-s16-0.6.0.zip"
 [[ $RC -ne 0 && $OUT == *"does not match its .sha256"* && ! -e "$SAND/home-a-a3/.local/share/ops-centre" ]]
 verdict "action-add-computer: an altered zip stops before anything is installed" $?
 run_block action-add-dry "$f" "$SAND/home-a-a4" OPS_ZIP="$ZIP" OPS_DRY_RUN=1
-[[ $RC -eq 0 && $OUT == *"MANIFEST.sha256: all files OK"* && $OUT == *"DRY-RUN: would install ops_core-0.5.0 + ops_agent-0.5.0"* \
+[[ $RC -eq 0 && $OUT == *"MANIFEST.sha256: all files OK"* && $OUT == *"DRY-RUN: would install ops_core-0.6.0 + ops_agent-0.6.0"* \
    && ! -e "$SAND/home-a-a4/.local/share/ops-centre" ]] && first_line_precheck
 verdict "action-add-computer: OPS_DRY_RUN=1 verifies the zip and installs nothing" $?
 run_block action-add "$f" "$SAND/home-a-a5" OPS_ZIP="$ZIP"
-[[ $RC -eq 0 && $OUT == *"ops-core 0.5.0 | ops-agent 0.5.0"* && $OUT == *"observe-only until its first good sample"* \
-   && -x "$SAND/home-a-a5/.local/share/ops-centre/venv-s15-agent/bin/ops-agent" ]] && first_line_precheck
-verdict "action-add-computer: installs ops-agent 0.5.0 + ops-core 0.5.0 into venv-s15-agent in a throwaway HOME" $?
+[[ $RC -eq 0 && $OUT == *"ops-core 0.6.0 | ops-agent 0.6.0"* && $OUT == *"observe-only until its first good sample"* \
+   && -x "$SAND/home-a-a5/.local/share/ops-centre/venv-s16-agent/bin/ops-agent" ]] && first_line_precheck
+verdict "action-add-computer: installs ops-agent 0.6.0 + ops-core 0.6.0 into venv-s16-agent in a throwaway HOME" $?
 rm -rf "$SAND/home-a-a5"
 print -r -- "== disable (live, same throwaway HOME) =="
 run_block disable "$here/block-disable.zsh" "$SAND/home-4"
-[[ $RC -eq 0 && ! -e "$SAND/home-4/.local/share/ops-centre/venv-s15" && ! -e "$SAND/home-4/.local/bin/ops-web" \
+[[ $RC -eq 0 && ! -e "$SAND/home-4/.local/share/ops-centre/venv-s16" && ! -e "$SAND/home-4/.local/bin/ops-web" \
    && ! -e "$SAND/home-4/Applications/Ops.app" ]] && first_line_precheck
-verdict "disable: removes venv-s15, the ops-web link and Ops.app" $?
+verdict "disable: removes venv-s16, the ops-web link and Ops.app" $?
 run_block disable-again "$here/block-disable.zsh" "$SAND/home-4"
 [[ $RC -eq 0 ]]; verdict "disable: safe to paste twice" $?
 ! /bin/launchctl print "gui/$(id -u)/net.secondbrain.ops-web" >/dev/null 2>&1; verdict "launchd has no net.secondbrain.ops-web loaded" $?
 
-stages=( "${TMPDIR:-/tmp}"/ops-s15-install.*(N) "${TMPDIR:-/tmp}"/ops-s15-disable.*(N) "${TMPDIR:-/tmp}"/ops-s15-drillstage.*(N) "${TMPDIR:-/tmp}"/ops-s15-drill.*(N) "${TMPDIR:-/tmp}"/ops-s15-action.*(N) "${TMPDIR:-/tmp}"/ops-s15-addagent.*(N) ); stages_after=${#stages}
+stages=( "${TMPDIR:-/tmp}"/ops-s16-install.*(N) "${TMPDIR:-/tmp}"/ops-s16-disable.*(N) "${TMPDIR:-/tmp}"/ops-s16-drillstage.*(N) "${TMPDIR:-/tmp}"/ops-s16-drill.*(N) "${TMPDIR:-/tmp}"/ops-s16-action.*(N) "${TMPDIR:-/tmp}"/ops-s16-addagent.*(N) ); stages_after=${#stages}
 (( stages_after == stages_before )); verdict "every run removed its \${TMPDIR:-/tmp} staging folder" $?
 
 rm -rf "$SAND"

@@ -21,6 +21,10 @@ printed, not run). The ``ops-read`` key still runs only ``sample`` and ``health`
 pinned known_hosts; pre-move backup + checksum) for ``ops-collector`` only, ``nuzehub-server`` locked until S23,
 replica add / remove (``relocate replica-plan`` / ``replica-run``) and the loopback drills ``relocate drill-collector``,
 ``drill-replica``, ``drill-all`` and ``drill-rollback`` (scratch sshd on 127.0.0.1, fake HOMEs, all removed afterwards).
+
+0.6.0 (S16): ``keys --sshush BIN --sshush-state DIR [--out FILE]`` runs ``sshush keys --json`` read-only (no pty,
+stdin closed) and prints / writes the validated, scrubbed ``ops-keys/1`` metadata (``invalid-keys`` otherwise). The
+``ops-read`` key still runs only ``sample`` and ``health``.
 """
 
 from __future__ import annotations
@@ -75,7 +79,7 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="ops-agent", description="Ops Centre agent (read-only, no listening port).")
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--config", default=None, help="agent.toml path (default ~/.config/ops-centre/agent.toml)")
-    sub = p.add_subparsers(dest="command", metavar="{sample,health,models,relocate,act,run,plist,disable}")
+    sub = p.add_subparsers(dest="command", metavar="{sample,health,models,keys,relocate,act,run,plist,disable}")
     s = sub.add_parser("sample", help="one ops-machine/1 sample")
     s.add_argument("--json", action="store_true")
     h = sub.add_parser("health", help="installed apps' health (2 s limit each)")
@@ -111,6 +115,11 @@ def parser() -> argparse.ArgumentParser:
     from .relocate_cli import add_parser as _relocate_parser
 
     _relocate_parser(sub)
+    k = sub.add_parser("keys", help="S16: read-only `sshush keys --json` metadata from a scratch SSHush state")
+    k.add_argument("--sshush", required=True, help="the sshush executable")
+    k.add_argument("--sshush-state", required=True, help="scratch SSHush state folder (the real one is refused)")
+    k.add_argument("--sshush-home", default=None, help="scratch HOME for sshush (default: the state's parent)")
+    k.add_argument("--out", default=None, help="write the ops-keys/1 record here (atomic, 0600), e.g. keys.json")
     sub.add_parser("read-only", help=argparse.SUPPRESS)
     sub.add_parser("act-gate", help=argparse.SUPPRESS)
     return p
@@ -254,6 +263,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         code, text = relocate_run(args)
         print(text, file=sys.stdout if code in (0, 1) else sys.stderr)  # 1 = rolled back: still a result
         return code
+    if cmd == "keys":
+        from ops_core.keys import KeysRefused
+
+        from .keys import SshushCli, collect
+
+        try:
+            cli = SshushCli(args.sshush, args.sshush_state, args.sshush_home)
+        except KeysRefused as exc:
+            print(f"ops-agent keys: {exc}", file=sys.stderr)
+            return EXIT_REFUSED
+        doc = collect(cli, Path(args.out).expanduser() if args.out else None)
+        print(json.dumps(doc, separators=(",", ":")))
+        return 0 if doc.get("state") == "ok" else 1
     if cmd in ("act", "act-gate"):
         print(REFUSE_ACT, file=sys.stderr)
         return EXIT_REFUSED

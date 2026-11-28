@@ -1,5 +1,9 @@
 """The HTTP server. Every page route answers ``GET`` / ``HEAD`` only and every other verb there gets ``405``.
 
+**S16 (0.6.0):** the SSHush Keys card's handoffs use the same endpoints: ``plan`` with a ``keys-*`` kind and
+``approve`` / ``execute`` / ``cancel`` with a ``gk-`` id go to ``KeysBackend`` (``--keys-sshush``); Copy public key and
+Retire have no endpoint (``coming with SSHush 1.1.1``). ``?krow=<key id>`` selects a Keys-card row.
+
 **S15 (0.5.0):** the only mutating endpoints are ``POST /api/actions/{plan,approve,execute,cancel,move-back,finalise}``.
 They are loopback only and CSRF-protected: the request must carry the ``ops_s`` session cookie ops-web set on the page
 and the matching ``X-Ops-CSRF`` token from that page, a loopback ``Host`` and (when sent) a loopback ``Origin``;
@@ -33,6 +37,7 @@ from urllib.parse import parse_qs, urlsplit
 from ops_core.scrub import scrub_obj
 
 from . import DEFAULT_HOST, DEFAULT_PORT, __version__, assets, render
+from .keys_card import keys_view
 from .layout import Layout, default_layout
 from .state import StateReader
 from .view import ALERT_FILTERS, build_view
@@ -68,8 +73,9 @@ class App:
     """Everything the handler needs: the layout, the cache reader and a clock (injectable for tests)."""
 
     def __init__(self, reader: StateReader, layout: Layout | None = None,
-                 clock: Callable[[], datetime] | None = None, actions: Any = None) -> None:
+                 clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None) -> None:
         self.reader = reader
+        self.keys = keys  # KeysBackend or None (key actions off)
         self.layout = layout or default_layout()
         self.clock = clock or (lambda: datetime.now(UTC))
         self.actions = actions  # ActionsBackend or None (actions off)
@@ -79,13 +85,18 @@ class App:
         return hmac.new(self.secret, session.encode(), hashlib.sha256).hexdigest()[:40]
 
     def view(self, alerts_filter: str = "all", plan: dict[str, str] | None = None, move: str = "",
-             action: str = "", select: str = "") -> dict[str, Any]:
+             action: str = "", select: str = "", krow: str = "") -> dict[str, Any]:
         now = self.clock()
-        v = build_view(self.layout, self.reader.read(now), now, alerts_filter, plan, move)
-        a = self.actions
-        pending = a.get(action) if a is not None and action else None
+        snap = self.reader.read(now)
+        v = build_view(self.layout, snap, now, alerts_filter, plan, move)
+        a, k = self.actions, self.keys
+        pending = a.get(action) if a is not None and action.startswith("ga-") else None
         v["actions"] = {"enabled": a is not None, "machines": a.machines() if a is not None else [],
                         "pending": a.public(pending) if pending else None, "selected": select[:48]}
+        kp = k.get(action) if k is not None and action.startswith("gk-") else None
+        doc = k.doc() if k is not None else snap.keys
+        kv, _ = scrub_obj(keys_view(doc, krow[:64], k is not None, k.public(kp) if kp else None))
+        v["keys"] = kv
         return v
 
 
@@ -193,9 +204,13 @@ class Handler(BaseHTTPRequestHandler):
         op = urlsplit(self.path).path[len(ACTION_PREFIX):]
         if op not in ACTION_OPS:
             return 404, {"error": "no such action endpoint"}
-        a = self.app.actions
+        rid, kind = str(req.get("id") or ""), str(req.get("kind") or "")
+        use_keys = (op == "plan" and kind.startswith("keys-")) or (op in ("approve", "execute", "cancel")
+                                                                   and rid.startswith("gk-"))
+        a = self.app.keys if use_keys else self.app.actions
         if a is None:
-            return 503, {"error": "actions are off (start ops-web with --actions-fleet)"}
+            return 503, {"error": "key actions are off (start ops-web with --keys-sshush and --keys-state)" if use_keys
+                         else "actions are off (start ops-web with --actions-fleet)"}
         from .actions import ActionError
 
         try:
@@ -258,15 +273,17 @@ class Handler(BaseHTTPRequestHandler):
         move = (qs.get("move") or [""])[0][:40]
         action = (qs.get("action") or [""])[0][:40]
         select = (qs.get("select") or [""])[0][:48]
+        krow = (qs.get("krow") or [""])[0][:64]
         html = "text/html; charset=utf-8"
         if path in ("/", "/index.html", "/models/plan"):
             session = self._session()
             new = "" if session else os.urandom(16).hex()
-            csrf = self.app.csrf_for(session or new) if self.app.actions is not None else ""
-            page = render.page(self.app.view(filt, plan, move, action, select), theme, csrf)
+            on = self.app.actions is not None or self.app.keys is not None
+            csrf = self.app.csrf_for(session or new) if on else ""
+            page = render.page(self.app.view(filt, plan, move, action, select, krow), theme, csrf)
             self._send(200, page.encode("utf-8"), html, head, cookie=new or None)
         elif path == "/partial":
-            body = render.body(self.app.view(filt, plan, move, action, select), theme).encode("utf-8")
+            body = render.body(self.app.view(filt, plan, move, action, select, krow), theme).encode("utf-8")
             etag = '"' + hashlib.sha256(body).hexdigest()[:20] + '"'
             if self.headers.get("If-None-Match") == etag:
                 self.send_response(HTTPStatus.NOT_MODIFIED)
@@ -276,12 +293,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self._send(200, body, html, head, etag=etag)
         elif path == "/api/state":
-            doc = self.app.view(filt, plan, move, action, select)
+            doc = self.app.view(filt, plan, move, action, select, krow)
             data = json.dumps(doc, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/healthz":
             data = json.dumps({"app": "ops-web", "version": __version__, "read_only": True, "status": "ok",
-                               "actions": "csrf-loopback" if self.app.actions is not None else "off"}).encode()
+                               "actions": "csrf-loopback" if self.app.actions is not None else "off",
+                               "keys": "csrf-loopback" if self.app.keys is not None else "off"}).encode()
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/static/ops.css":
             self._send(200, assets.stylesheet(), "text/css; charset=utf-8", head, cache="max-age=300")
@@ -324,5 +342,5 @@ def serve_in_thread(app: App, host: str = DEFAULT_HOST, port: int = 0) -> tuple[
 
 
 def app_for(state: Path, hostmap: Path | None = None, layout: Layout | None = None, stale_after_s: float = 180.0,
-            clock: Callable[[], datetime] | None = None, actions: Any = None) -> App:
-    return App(StateReader(state, hostmap, stale_after_s), layout, clock, actions)
+            clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None) -> App:
+    return App(StateReader(state, hostmap, stale_after_s), layout, clock, actions, keys)

@@ -54,10 +54,10 @@ def test_installed_from_wheel():
     """The tests run against the installed wheel, not the source tree."""
     path = Path(ops_core.__file__).resolve()
     assert "site-packages" in path.parts
-    assert ops_core.__version__ == "0.5.0"
+    assert ops_core.__version__ == "0.6.0"
     from importlib.metadata import version
 
-    assert version("ops-core") == "0.5.0"
+    assert version("ops-core") == "0.6.0"
 
 
 def test_schemas_ship_in_the_wheel():

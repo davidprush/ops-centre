@@ -144,7 +144,7 @@ def test_backwards_compatible_with_0_1_callers():
     d = pick_backend(M, {"models": {"policy": "ollama-first", "lmstudio_fallback": True}}, local=h)
     assert (d.backend, d.host, d.local, d.url) == ("ollama", "airhub", True, "http://127.0.0.1:11434")
     assert pick_backend(M).backend == "rules-only"
-    assert ops_core.pick_backend is pick_backend and ops_core.__version__ == "0.5.0"
+    assert ops_core.pick_backend is pick_backend and ops_core.__version__ == "0.6.0"
 
 
 def test_no_xai_or_grok_backend_anywhere():

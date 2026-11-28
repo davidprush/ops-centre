@@ -5,6 +5,10 @@ with the keyboard (``m`` then Enter) onto another machine card, the Computer act
 roles into..., Remove computer, Add computer) and the approval card. Every one of them only opens a plan; the engine
 runs only after the exact typed phrase is recorded and Execute is pressed. Pinned chips refuse drags (lock + reason);
 observe-only cards are never drop zones.
+
+S16 (0.6.0) adds the SSHush Keys card (``keys_card``) after the tiles band: fingerprints and metadata only, every key
+change handed to SSHush's own preview and typed approval; Copy public key and Retire disabled (coming with SSHush
+1.1.1).
 """
 
 from __future__ import annotations
@@ -14,7 +18,7 @@ from html import escape
 from typing import Any
 from urllib.parse import urlencode
 
-from . import __version__, models_card, relocation_card
+from . import __version__, keys_card, models_card, relocation_card
 
 THEMES = (("huddy", "HUDdy"), ("github-dark", "GitHub Dark"))
 THEME_IDS = tuple(t for t, _ in THEMES)
@@ -325,7 +329,8 @@ def body(v: dict[str, Any], theme: str) -> str:
             + f'<section class="fleet"><div class="fleet-main">{status}<div class="cards">{cards}</div>{link_strip(v)}'
             + f'</div>{actions_panel(v.get("actions"))}</section>'
             + models_card.render(v["models"], theme)
-            + relocation_card.render(v["relocation"], theme) + monitor(v, theme) + tiles(v) + legend())
+            + relocation_card.render(v["relocation"], theme) + monitor(v, theme) + tiles(v)
+            + (keys_card.render(v["keys"], approval_card) if v.get("keys") else "") + legend())
 
 
 def page(v: dict[str, Any], theme: str = "huddy", csrf: str = "") -> str:

@@ -1,4 +1,4 @@
-# Ops Centre S15 0.5.0 - Thunderbolt Bridge address block (run on the Mac whose bridge address changes, after the
+# Ops Centre S16 0.6.0 - Thunderbolt Bridge address block (run on the Mac whose bridge address changes, after the
 # ops-web Change IP action is APPROVED and the new address answered ping + ssh). LAN addresses stay on the router
 # (DHCP reservation) - this block only touches the "Thunderbolt Bridge" service. macOS asks for your admin password
 # itself (sudo); the block never stores or asks for it. Usage: OPS_TB_ADDRESS=<address> [OPS_TB_MASK=255.255.255.0]
@@ -28,7 +28,7 @@
     print -r -- "STOP: this Mac has no 'Thunderbolt Bridge' network service. Nothing changed."
     exit 2
   fi
-  NOTE=$(mktemp "${TMPDIR:-/tmp}/ops-s15-action.XXXXXX")
+  NOTE=$(mktemp "${TMPDIR:-/tmp}/ops-s16-action.XXXXXX")
   print -r -- "Thunderbolt Bridge -> manual (new address and mask set; the old address stays a fallback in Ops Centre for 24 h)" | tee -a "$NOTE"
   if [[ ${OPS_DRY_RUN:-0} == 1 ]]; then
     print -r -- "DRY-RUN: sudo /usr/sbin/networksetup -setmanual \"Thunderbolt Bridge\" <OPS_TB_ADDRESS> <OPS_TB_MASK>"

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ops-collector"
-version = "0.1.4"
+version = "0.1.5"
 description = "Ops Centre collector: polls agents over ssh (ControlMaster), keeps fleet state, health, history and alerts; no inbound port."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -17,9 +17,10 @@ classifiers = [
     "Environment :: Console",
     "Typing :: Typed",
 ]
-dependencies = ["ops-core>=0.1.1,<0.6"]
+dependencies = ["ops-core>=0.1.1,<0.7"]
 
 [project.optional-dependencies]
+test = ["pytest>=8", "pytest-asyncio>=0.23", "pytest-textual-snapshot>=1.0", "types-jsonschema", "ruff>=0.6", "mypy>=1.10"]
 dev = ["ops-agent>=0.1.0", "pytest>=8", "ruff>=0.6", "mypy>=1.10", "types-jsonschema"]
 
 [project.scripts]

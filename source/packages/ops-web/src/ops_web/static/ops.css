@@ -413,3 +413,35 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
 .stp.ok { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .stp.down { background: var(--down); color: var(--on-accent); border-color: var(--down); }
 .chg { font-family: var(--mono); font-size: 11px; color: var(--soft); }
+/* ---- S16 (ops-web 0.6.0): SSHush Keys card. Variables only; the selected row and the focused button are dark text
+   on the accent; retired rows are muted and pending-rekey rows warn (theme tokens only). ---- */
+.keys { margin-top: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.keys .kh { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+.keys h2 { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+  margin: 0; font-weight: 600; }
+.keys .ro { font-size: 11px; color: var(--muted); }
+.kx { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.kx caption { text-align: left; font-size: 11px; color: var(--muted); padding-bottom: 4px; }
+.kx th, .kx td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.kx thead th { font-weight: 400; color: var(--soft); font-size: 11px; }
+.kx td.fp { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+.krow { cursor: pointer; }
+.krow.muted td { color: var(--muted); }
+.krow.muted td.kret { color: var(--muted); font-style: italic; }
+.krow.warn td.kpend { color: var(--warn); font-weight: 600; }
+.krow.warn { box-shadow: inset 3px 0 0 var(--warn); }
+.krow[aria-selected="true"] td, .krow:focus-visible td { background: var(--accent); color: var(--on-accent); }
+.krow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.krow[aria-selected="true"] td.kpend, .krow:focus-visible td.kpend, .krow[aria-selected="true"] td.kret {
+  color: var(--on-accent); }
+.knone { color: var(--muted); font-size: 12.5px; margin: 6px 0; }
+.knone.warn { color: var(--warn); }
+.kbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.kfields { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.kfld { font: inherit; font-size: 12.5px; color: var(--fg); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 4px 8px; width: 150px; }
+.kfld:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.kact.off { font-size: 12.5px; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; padding: 4px 8px; }
+.kact .coming { font-style: normal; font-size: 11px; color: var(--muted); }
+.knote { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; }
+.keys .approval { margin-top: 10px; }

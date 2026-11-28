@@ -1,7 +1,7 @@
-# Ops Centre S15 0.5.0 - add-computer block (run on the NEW Mac after SSHush onboarding and the ops-web Add action are
-# APPROVED). Installs ops-agent 0.5.0 + ops-core 0.5.0 from the S15 release zip into ~/.local/share/ops-centre/venv-s15-agent
+# Ops Centre S16 0.6.0 - add-computer block (run on the NEW Mac after SSHush onboarding and the ops-web Add action are
+# APPROVED). Installs ops-agent 0.6.0 + ops-core 0.6.0 from the S16 release zip into ~/.local/share/ops-centre/venv-s16-agent
 # and takes one local sample. The Mac stays observe-only in Ops Centre until its first good sample arrives.
-# Usage: copy ops-centre-s15-0.5.0.zip + .sha256 next to OPS_ZIP (default ~/ops-centre-s15-0.5.0.zip), then paste.
+# Usage: copy ops-centre-s16-0.6.0.zip + .sha256 next to OPS_ZIP (default ~/ops-centre-s16-0.6.0.zip), then paste.
 # OPS_DRY_RUN=1 checks everything and prints what it would install without installing.
 ( set -e -o pipefail
   cd ~
@@ -31,34 +31,34 @@
   fi
   print -r -- "python: $PY ($($PY -c 'import platform; print(platform.python_version())'))"
   print -r -- "== stage =="
-  ZIP=${OPS_ZIP:-$HOME/ops-centre-s15-0.5.0.zip}
+  ZIP=${OPS_ZIP:-$HOME/ops-centre-s16-0.6.0.zip}
   if [[ ! -f $ZIP || ! -f $ZIP.sha256 ]]; then
-    print -r -- "STOP: missing release zip ops-centre-s15-0.5.0.zip (or its .sha256); nothing was installed."
+    print -r -- "STOP: missing release zip ops-centre-s16-0.6.0.zip (or its .sha256); nothing was installed."
     print -r -- "Expected at $ZIP. Copy it there (from BotMachine), then paste this block again."
     exit 1
   fi
-  STAGE=$(mktemp -d "${TMPDIR:-/tmp}/ops-s15-addagent.XXXXXX")
-  /bin/cp "$ZIP" "$STAGE/ops-centre-s15-0.5.0.zip"
-  /bin/cp "$ZIP.sha256" "$STAGE/ops-centre-s15-0.5.0.zip.sha256"
-  if ! (cd "$STAGE" && /usr/bin/shasum -a 256 -c ops-centre-s15-0.5.0.zip.sha256); then
+  STAGE=$(mktemp -d "${TMPDIR:-/tmp}/ops-s16-addagent.XXXXXX")
+  /bin/cp "$ZIP" "$STAGE/ops-centre-s16-0.6.0.zip"
+  /bin/cp "$ZIP.sha256" "$STAGE/ops-centre-s16-0.6.0.zip.sha256"
+  if ! (cd "$STAGE" && /usr/bin/shasum -a 256 -c ops-centre-s16-0.6.0.zip.sha256); then
     print -r -- "STOP: the release zip does not match its .sha256; nothing was installed."
     rm -rf "$STAGE"
     exit 1
   fi
-  /usr/bin/ditto -x -k "$STAGE/ops-centre-s15-0.5.0.zip" "$STAGE/x"
-  R=$STAGE/x/ops-centre-s15-0.5.0
+  /usr/bin/ditto -x -k "$STAGE/ops-centre-s16-0.6.0.zip" "$STAGE/x"
+  R=$STAGE/x/ops-centre-s16-0.6.0
   (cd "$R" && /usr/bin/shasum -a 256 -c MANIFEST.sha256 >/dev/null)
   print -r -- "MANIFEST.sha256: all files OK"
-  VENV=$HOME/.local/share/ops-centre/venv-s15-agent
+  VENV=$HOME/.local/share/ops-centre/venv-s16-agent
   if [[ ${OPS_DRY_RUN:-0} == 1 ]]; then
-    print -r -- "DRY-RUN: would install ops_core-0.5.0 + ops_agent-0.5.0 into $VENV and take one sample"
+    print -r -- "DRY-RUN: would install ops_core-0.6.0 + ops_agent-0.6.0 into $VENV and take one sample"
     rm -rf "$STAGE"
     exit 0
   fi
   print -r -- "== install =="
   rm -rf "$VENV"
   $PY -m venv "$VENV"
-  "$VENV/bin/python" -m pip install -q "$R"/dist/ops_core-0.5.0-py3-none-any.whl "$R"/dist/ops_agent-0.5.0-py3-none-any.whl
+  "$VENV/bin/python" -m pip install -q "$R"/dist/ops_core-0.6.0-py3-none-any.whl "$R"/dist/ops_agent-0.6.0-py3-none-any.whl
   rm -rf "$STAGE"
   print -r -- "== first sample =="
   "$VENV/bin/ops-agent" --version
