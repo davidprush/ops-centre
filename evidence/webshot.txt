@@ -1,6 +1,0 @@
-ops-web-keys-rest-huddy-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s16-sshush-keys-0.6.0/evidence/ops-web-keys-rest-huddy-1440x900.png 1440x900
-ops-web-keys-rest-github-dark-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s16-sshush-keys-0.6.0/evidence/ops-web-keys-rest-github-dark-1440x900.png 1440x900
-ops-web-keys-selected-preview-huddy-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s16-sshush-keys-0.6.0/evidence/ops-web-keys-selected-preview-huddy-1440x900.png 1440x900
-ops-web-keys-selected-preview-github-dark-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s16-sshush-keys-0.6.0/evidence/ops-web-keys-selected-preview-github-dark-1440x900.png 1440x900
-ops-web-keys-retired-pending-huddy-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s16-sshush-keys-0.6.0/evidence/ops-web-keys-retired-pending-huddy-1440x900.png 1440x900
-ops-web-keys-retired-pending-github-dark-1440x900.png: webshot /Users/Shared/GrokProjects/ops-centre/s16-sshush-keys-0.6.0/evidence/ops-web-keys-retired-pending-github-dark-1440x900.png 1440x900
