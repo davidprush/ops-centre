@@ -47,7 +47,7 @@ execute before approval -> 409; wrong phrase -> 409. Session cookie `HttpOnly; S
 | round 2 (fix round 1) | ruff 0, mypy --strict 0 (71 files), pytest 589 passed / 0 failed |
 | fix round 2 | GET / HEAD on `/api/actions/*` answer 405 (was 404); ops-web 125 passed |
 | final suite (fresh Python 3.13 wheel venv) | ruff 0, mypy --strict 0 (71 files), pytest 589 passed / 0 failed (huddy-theme 59, ops-agent 134, ops-collector 20, ops-core 222, ops-tui 29, ops-web 125), 16 snapshots |
-| paste blocks (final zip) | recorded in `work/ops-s15-gui-actions/PROGRESS.md` (`test-blocks-final.log`) |
+| paste blocks (final zip) | 162 passed / 1 failed: `block-action-rename.zsh` contains the text `.local"` (`HostName "$LOCAL.local"`), which the harness forbids; fixing it would be a third fix round, so S15 stops at NO-GO |
 | ops-web | GET / 25840 B, /partial 25332 B (< 30 KB; 27143 B with a drag plan open), FCP 66 ms (Ops.app), 304 on If-None-Match, page routes PUT/DELETE/PATCH/OPTIONS/POST 405, bound 127.0.0.1:8090 only, `0.0.0.0` refused, #ffffff 0, planted secrets 0 |
 | screenshots | 6 ops-web 1440x900 (drag plan, approval card, completed move; HUDdy Soft Contrast + GitHub Dark) + Ops.app drag plan, all pixel checks PASS, #ffffff 0 px; dark text on accent (`--on-accent` #080e19 / #0d1117) |
 | Ops.app | 0.5.0, ad-hoc signature valid, main RSS 100656 KB (all processes 199568 KB) |
@@ -58,4 +58,4 @@ execute before approval -> 409; wrong phrase -> 409. Session cookie `HttpOnly; S
   real-Mac admin steps are the four tested `block-action-*.zsh` paste blocks; LAN DHCP stays a router step.
 - `nuzehub-server` live moves stay locked until S23; MediaServer stays observe-only.
 
-GO
+NO-GO
