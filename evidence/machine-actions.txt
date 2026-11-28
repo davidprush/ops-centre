@@ -1,0 +1,12 @@
+rename done fake-airclient -> AirClient2; alias fake-airclient.local until 2026-12-05T05:00:00Z
+change-ip done new address tested (ping + ssh) then switched; old address kept as fallback until 24 h of answers
+remove done marked removed; polling stopped; history kept; SSHush authkeys clean-up is a paste block
+add done added observe-only until its first good sample
+merge done 3 role(s) -> fake-alphapro: done
+sample: active
+journal mode 0o600 79
+move plan planned APPROVE MOVE notes-server fake-alphapro 82716b05
+approved
+moved
+bind: refusing to bind 0.0.0.0: ops-web 0.5.0 binds to loopback only (127.0.0.1 or ::1)
+smoke_rc=0

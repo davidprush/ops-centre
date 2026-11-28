@@ -1,53 +1,61 @@
-# Ops Centre S14 0.4.0: relocation live driver + collector & replica drills. CHANGES
+# Ops Centre S15 0.5.0: GUI actions. CHANGES
 
-- **Brief:** `Ops-Brief-S14-Relocation-Live-And-Drills.md`, sha256 `d5bbdd66569c9e9645800339df00a8186193d77be7a3246a33eb90c1029259ba` (verified).
-- **Base:** `s13-relocate-0.3.0/`, copied read-only to `s14-relocate-live-0.4.0/` (caches left out, evidence emptied). `s13-relocate-0.3.0/`,
-  the earlier work trees and every existing release zip were not modified (checked against sha256 lists taken before the work).
-- **Progress log:** `work/ops-s14-relocate-live/PROGRESS.md`. Everything ran on BotMachine only. The live driver was exercised over real
-  ssh + rsync against scratch `sshd` instances on 127.0.0.1 with isolated fake HOMEs; no other Mac was contacted.
+- **Brief:** `Ops-Brief-S15-GUI-Actions.md`, sha256 `d86fa1a88bfbdfb90cb6a40cbd9b01c3f00bc933cad2b1d9479a8cfc12118c88` (verified).
+- **Base:** `s14-relocate-live-0.4.0/`, copied read-only to `s15-gui-actions-0.5.0/` (git history carried over, S14 evidence removed).
+  `s14-relocate-live-0.4.0/`, the earlier work trees and every existing release file were not modified (checked against sha256
+  lists taken before the work).
+- **Progress log:** `work/ops-s15-gui-actions/PROGRESS.md`. Everything ran on BotMachine only, against the fake fleet and scratch
+  `sshd` instances on 127.0.0.1 with isolated fake HOMEs; no other Mac was contacted.
 
 | package | version | change |
 |---|---|---|
 | huddy-theme | 0.1.0 | unchanged, wheel and sdist byte-identical to S8 (`ce859a8d…`, `b6ea4062…`) |
-| ops-core | 0.4.0 | live-driver hooks in `ops_core.relocate` (filesystem layer, pre-move backup + checksum, live role gate, `nuzehub-server` lock until S23, injectable step clock, `observed` plan field), `ops_core.replica`, `ops-replica-plan/1` schema |
-| ops-agent | 0.4.0 | `ops_agent.relocssh.LiveSshDriver` (ssh BatchMode / IdentitiesOnly / ConnectTimeout 3, pinned known_hosts, `rsync -az --itemize-changes` with the secret `--exclude` list), `opsvc` host helper, `ops_agent.relocdrill`, `relocate drill-collector / drill-replica / drill-all / drill-rollback / replica-plan / replica-run`, `--real-fleet` opt-in |
-| ops-collector | 0.1.3 | dependency range only (`ops-core<0.5`) |
-| ops-tui | 0.1.3 | dependency range only (`<0.5`); snapshots changed for the version text only |
-| ops-web | 0.4.0 | Relocation card: live / drill header, downtime in ms, backup badge, frozen 7-day window, move-back state, round trip; Library tile: replica added / removed |
-| Ops.app | 0.4.0 | version only (same window, same signing) |
+| ops-core | 0.5.0 | `ops_core.actions` (machine-action plans `ops-action-plan/1`, typed approvals `APPROVE <VERB> <machine> <sha8>` bound to the plan hash + fleet-slice hash, 15-minute TTL, real fleet ids refused without the opt-in); approval-expiry fix in `ops_core.relocate`; journal kind `action`, outcome `done` |
+| ops-agent | 0.5.0 | `ops_agent.machineact` (rename, change IP, merge, remove, add; every action plan -> approve -> execute through the 0600 scrubbed relocation journal; admin steps as paste blocks; new machines observe-only until the first good sample) |
+| ops-collector | 0.1.4 | dependency range only (`ops-core<0.6`) |
+| ops-tui | 0.1.4 | dependency range only (`<0.6`); snapshots changed for the version text only |
+| ops-web | 0.5.0 | drag-and-drop (mouse, touch, keyboard `m`) and an actions toolbar that open plans, approval card with the typed phrase, six CSRF-protected loopback-only `POST /api/actions/*` endpoints, `--actions-fleet`; pages stay GET / HEAD |
+| Ops.app | 0.5.0 | version only (same window, same signing) |
 
-## Drills (real sshd + rsync on 127.0.0.1, evidence run 2026-11-27 ~18:03 ET)
+## Fixes
 
-- **Drill 1 (ops-collector fake-airhub -> fake-alphapro -> back):** forward `moved`, measured downtime 3337.5 ms, checksum match,
-  pre-move backup 5 files matching the plan; move back `moved-back`, downtime 1831.1 ms; source ready + smoke ok after; journal mode
-  0600, 23 events, all `ops-reloc-event/1`, 0 secret fragments; 4 secret files excluded, 0 on the target.
-- **Drill 2 (wikipedia-replica on fake-alphapro):** `replica-added`, checksum match, 13 files, 4 secret files excluded, 0 on the
-  replica; `replica-removed` (set aside, never deleted); primary fingerprint identical at all 4 checks; journal 0600, 0 fragments.
-- **Kill-switch drill:** injected failure at step 5 -> `rolled-back` (source up, placed, target clean); real link drop (target sshd
-  stopped) -> `needs-attention` with the source protected and a recovery card; sshd restarted and reachable again.
-- **Refusals:** live `nuzehub-server` refused ("locked until S23"), live `wikipedia-replica` move refused (not a live role), real
-  fleet ids refused without `--real-fleet`, fault injection / link drops refused on a real fleet.
+- **Approval expiry (S14 carry-over):** a collector-app move approval now binds to an unhashed plan `binding` (the plan body
+  without volatile fields + the source tree minus routine collector writes). A live collector cycle between approval and run no
+  longer expires the approval; the frozen record keeps the stable tree, so move back checks it too. Every other role keeps the
+  exact S14 binding. Regression test: real ssh + rsync, collector cycle between approve and execute -> `moved`, then `moved-back`.
+- **Bind refusal text:** `ops-web: refusing to bind 0.0.0.0: ops-web 0.5.0 binds to loopback only (127.0.0.1 or ::1)` (the
+  version now comes from `__version__`).
+
+## Machine actions (fake fleet, evidence `evidence/machine-actions.txt`)
+
+rename `done` (old name an alias for 7 days) · change IP `done` (new address tested by ping + ssh before the switch, old address
+a fallback for 24 h) · remove `done` (polling stopped, history kept, SSHush authkeys paste block) · add `done` (observe-only, then
+`active` after its first good sample) · merge `done` (3 roles -> fake-alphapro) · journal mode 0600, 79 events. GUI move
+(drag): planned -> approved -> moved.
+
+## ops-web guards (evidence `evidence/actions-api.json`)
+
+No CSRF token / wrong token / no session cookie / foreign `Origin` / foreign `Host` -> 403; `text/plain` -> 415; GET, PUT,
+DELETE, PATCH, OPTIONS on `/api/actions/plan` -> 405 (`Allow: POST`); POST on `/`, `/partial`, `/api/state` -> 405 read-only;
+execute before approval -> 409; wrong phrase -> 409. Session cookie `HttpOnly; SameSite=Strict`, token 40 hex.
 
 ## Verification
 
 | check | result |
 |---|---|
-| round 1 (dev venv) | ruff 8 errors, mypy 5 errors, pytest 525 passed / 0 failed |
-| round 2 (fix round 1) | ruff 0, mypy --strict 0 (68 files), pytest 525 passed / 0 failed |
-| final suite (fresh Python 3.13 wheel venv) | ruff 0, mypy --strict 0, pytest 525 passed / 0 failed (huddy-theme 59, ops-agent 114, ops-collector 20, ops-core 211, ops-tui 29, ops-web 92), 16 snapshots |
-| paste blocks (final zip) | run 1: 100 passed / 1 failed (harness wording: version line unlabeled); fix round 2 labels it; run 2 against this final zip is recorded in `work/ops-s14-relocate-live/PROGRESS.md` (`test-blocks-final.log`) |
-| ops-web | GET / 22827 B, /partial 22202 B (< 30 KB), FCP 54 ms, 304 on If-None-Match, POST/PUT/DELETE/PATCH/OPTIONS 405, bound 127.0.0.1:8090 only, `0.0.0.0` refused, #ffffff 0, planted secrets 0 |
-| screenshots | 6 ops-web 1440x900 (round trip, forward leg, replica status; HUDdy Soft Contrast + GitHub Dark) + Ops.app, all pixel checks PASS, #ffffff 0 px |
-| Ops.app | `codesign --verify --deep --strict` ok, ad-hoc, arm64, 0.4.0; main RSS 100544 KB (< 150 MB) |
-| swap | 0.00M at every reading |
+| round 1 (dev venv) | ruff 1 error (F401), mypy --strict 0 (71 files), pytest 582 passed / 7 failed |
+| round 2 (fix round 1) | ruff 0, mypy --strict 0 (71 files), pytest 589 passed / 0 failed |
+| fix round 2 | GET / HEAD on `/api/actions/*` answer 405 (was 404); ops-web 125 passed |
+| final suite (fresh Python 3.13 wheel venv) | ruff 0, mypy --strict 0 (71 files), pytest 589 passed / 0 failed (huddy-theme 59, ops-agent 134, ops-collector 20, ops-core 222, ops-tui 29, ops-web 125), 16 snapshots |
+| paste blocks (final zip) | recorded in `work/ops-s15-gui-actions/PROGRESS.md` (`test-blocks-final.log`) |
+| ops-web | GET / 25840 B, /partial 25332 B (< 30 KB; 27143 B with a drag plan open), FCP 66 ms (Ops.app), 304 on If-None-Match, page routes PUT/DELETE/PATCH/OPTIONS/POST 405, bound 127.0.0.1:8090 only, `0.0.0.0` refused, #ffffff 0, planted secrets 0 |
+| screenshots | 6 ops-web 1440x900 (drag plan, approval card, completed move; HUDdy Soft Contrast + GitHub Dark) + Ops.app drag plan, all pixel checks PASS, #ffffff 0 px; dark text on accent (`--on-accent` #080e19 / #0d1117) |
+| Ops.app | 0.5.0, ad-hoc signature valid, main RSS 100656 KB (all processes 199568 KB) |
 
-## Known limits / deviations
+## Notes
 
-- The drill paste blocks run the same loopback scratch-sshd drill on a real Mac; a true cross-Mac move needs the ops-act key's
-  forced command widened (S3 keeps it refuse-only). `--real-fleet` is wired but only its refusal logic is tested.
-- The `launchd` backend of `opsvc` is syntax-checked only; the drills use the `process` backend.
-- The live driver refuses paths with spaces or quotes; a live approval binds to the source tree, so a collector write between
-  plan and run expires it (plan again).
-- Live plans keep measured disk / RAM figures in an unhashed `observed` field; the approval binds to each check's verdict.
+- GUI actions run only against a fake / scratch fleet (`ops-web serve --actions-fleet <dir>`); real fleet ids are refused. The
+  real-Mac admin steps are the four tested `block-action-*.zsh` paste blocks; LAN DHCP stays a router step.
+- `nuzehub-server` live moves stay locked until S23; MediaServer stays observe-only.
 
 GO

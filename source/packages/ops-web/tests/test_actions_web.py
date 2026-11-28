@@ -120,7 +120,7 @@ def test_other_verbs_on_action_endpoints_are_405(gui, method: str) -> None:
     s, backend, _ = gui
     status, h, _ = s.req(method, "/api/actions/plan", {"kind": "move"} if method in ("PUT", "PATCH") else None,
                          {"Cookie": s.cookie, "X-Ops-CSRF": s.csrf})
-    assert status in (405, 404) if method in ("GET", "HEAD") else status == 405
+    assert status == 405 and h["allow"] == "POST"
     assert backend.pending == {}
 
 

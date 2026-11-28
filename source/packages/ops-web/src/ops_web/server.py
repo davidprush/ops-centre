@@ -102,9 +102,15 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- verbs ---------------------------------------------------------------------------------------------------
     def do_GET(self) -> None:  # noqa: N802 - http.server naming
+        if urlsplit(self.path).path.startswith(ACTION_PREFIX):
+            self.refuse()
+            return
         self._serve(head=False)
 
     def do_HEAD(self) -> None:  # noqa: N802 - http.server naming
+        if urlsplit(self.path).path.startswith(ACTION_PREFIX):
+            self.refuse()
+            return
         self._serve(head=True)
 
     def _drain(self) -> None:
