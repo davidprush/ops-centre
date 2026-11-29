@@ -132,12 +132,8 @@ def actions_bar(kv: Mapping[str, Any]) -> str:
             + _btn("Rekey", "keys-rekey", live, purpose=sel["purpose"] if sel else "")
             + _btn("Undo rekey", "keys-undo-rekey", bool(sel and sel["rekey_id"]),
                    rekey_id=sel["rekey_id"] if sel else ""))
-    host = ('<span class="kfields"><input class="kfld" data-key="host" aria-label="Target host (fleet member name)" '
-            'placeholder="host (member name)">'
-            '<input class="kfld" data-key="via" placeholder="lan or tb">'
-            + _btn("Install on host", "keys-install", True) + _btn("Remove from host", "keys-remove", True)
-            + '</span>')
-    return (f'<div class="kbar">{btns}{off}</div><div class="kbar">{host}</div>'
+    # S17: the Install / Remove host fields are built by ops.js into this bar (same markup, smaller /partial)
+    return (f'<div class="kbar">{btns}{off}</div><div class="kbar" data-kf></div>'
             f'<p class="knote">{e(kv["scope"])} Every change opens SSHush\'s own preview and typed approval.</p>')
 
 

@@ -50,6 +50,8 @@ def parser() -> argparse.ArgumentParser:
                    "(its own preview and typed approval); key actions are off when not given")
     s.add_argument("--keys-state", default=None, help="S16: scratch SSHush state folder (the real one is refused)")
     s.add_argument("--keys-home", default=None, help="S16: scratch HOME for sshush (default: the state's parent)")
+    s.add_argument("--deploy-fleet", default=None, help="S17: scratch deploy-fleet.json (stub brew/defaults/killall in "
+                   "scratch HOMEs) the Deploy card plans and applies on; off when not given")
     _common(s)
     t = sub.add_parser("selftest", help="check read-only behaviour on an ephemeral loopback port")
     _common(t)
@@ -82,7 +84,17 @@ def build_app(ns: argparse.Namespace) -> App:
         except ActionError as exc:
             raise SystemExit(f"ops-web: {exc}") from exc
         keys.refresh()
-    return App(reader, load_layout(ns.layout), actions=actions, keys=keys)
+    deploy = None
+    if getattr(ns, "deploy_fleet", None):
+        from .actions import ActionError as DeployError
+        from .deploy_card import DeployBackend
+
+        try:
+            deploy = DeployBackend(Path(ns.deploy_fleet).expanduser())
+        except DeployError as exc:
+            raise SystemExit(f"ops-web: {exc}") from exc
+        deploy.refresh()
+    return App(reader, load_layout(ns.layout), actions=actions, keys=keys, deploy=deploy)
 
 
 def selftest(app: App) -> int:

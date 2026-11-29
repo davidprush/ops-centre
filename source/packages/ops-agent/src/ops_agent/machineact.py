@@ -327,8 +327,9 @@ class MachineActions:
             raise ActionRefused(why)
         stands = str(p.get("stands_in_for") or "")
         from ops_agent import __version__ as agent_version
+        from ops_core import __version__ as core_version
 
-        wheels = f"ops_core-0.7.0-py3-none-any.whl ops_agent-{agent_version}-py3-none-any.whl"
+        wheels = f"ops_core-{core_version}-py3-none-any.whl ops_agent-{agent_version}-py3-none-any.whl"
         preview = [f"1. SSHush onboarding for {machine}: key, fleet entry, SSHush approval (paste block)",
                    f"2. install ops-agent {agent_version} with the pre-check (paste block)",
                    "3. first sample; the machine stays observe-only until its first good sample"]

@@ -1,0 +1,9 @@
+# Example core profile for the fake fleet (replace with your own in ~/.config/ops-centre/deploy/profiles)
+brew "btop"
+brew "git"
+brew "jq"
+brew "ripgrep"
+brew "tmux"
+brew "wget"
+cask "ghostty"
+cask "visual-studio-code"

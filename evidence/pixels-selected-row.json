@@ -1,0 +1,28 @@
+[
+  {
+    "file": "ops-web-deploy-selected-row-github-dark-1440x900.png",
+    "theme": "github-dark",
+    "band": [
+      58,
+      567,
+      1381,
+      593
+    ],
+    "dark_text_px": 774,
+    "lighter_than_accent_px": 0,
+    "pass": true
+  },
+  {
+    "file": "ops-web-deploy-selected-row-huddy-1440x900.png",
+    "theme": "huddy",
+    "band": [
+      58,
+      567,
+      1381,
+      593
+    ],
+    "dark_text_px": 786,
+    "lighter_than_accent_px": 0,
+    "pass": true
+  }
+]

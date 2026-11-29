@@ -80,7 +80,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--config", default=None, help="agent.toml path (default ~/.config/ops-centre/agent.toml)")
     sub = p.add_subparsers(dest="command",
-                           metavar="{sample,health,models,keys,relocate,act,run,plist,disable,launchd,local-view,"
+                           metavar="{sample,health,models,keys,relocate,deploy,act,run,plist,disable,launchd,local-view,"
                                    "opsact-check}")
     s = sub.add_parser("sample", help="one ops-machine/1 sample")
     s.add_argument("--json", action="store_true")
@@ -117,6 +117,9 @@ def parser() -> argparse.ArgumentParser:
     from .relocate_cli import add_parser as _relocate_parser
 
     _relocate_parser(sub)
+    from .deploy_cli import add_parser as _deploy_parser
+
+    _deploy_parser(sub)
     k = sub.add_parser("keys", help="S16: read-only `sshush keys --json` metadata from a scratch SSHush state")
     k.add_argument("--sshush", required=True, help="the sshush executable")
     k.add_argument("--sshush-state", required=True, help="scratch SSHush state folder (the real one is refused)")
@@ -279,6 +282,12 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         code, text = relocate_run(args)
         print(text, file=sys.stdout if code in (0, 1) else sys.stderr)  # 1 = rolled back: still a result
+        return code
+    if cmd == "deploy":
+        from .deploy_cli import run as deploy_run
+
+        code, text = deploy_run(args)
+        print(text, file=sys.stdout if code in (0, 1) else sys.stderr)
         return code
     if cmd == "keys":
         from ops_core.keys import KeysRefused

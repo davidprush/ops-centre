@@ -18,7 +18,7 @@ from html import escape
 from typing import Any
 from urllib.parse import urlencode
 
-from . import __version__, keys_card, models_card, relocation_card
+from . import __version__, deploy_card, keys_card, models_card, relocation_card
 
 THEMES = (("huddy", "HUDdy"), ("github-dark", "GitHub Dark"))
 THEME_IDS = tuple(t for t, _ in THEMES)
@@ -238,11 +238,7 @@ def actions_panel(a: dict[str, Any] | None = None) -> str:
     btns = "".join(f'<button class="act tool" data-act="{aid}"{"" if sel else " disabled"}>'
                    f'<span class="ico">\u2022</span>{e(name)}</button>'
                    for aid, name in zip(ACTION_IDS, PLANNED_ACTIONS, strict=True))
-    fields = "".join(
-        f'<div class="fields" data-for="{aid}" hidden>'
-        + "".join(f'<input class="fld" data-key="{k}" placeholder="{e(lab)}">' for k, lab in FIELDS[aid])
-        + f'<button class="act primary" data-op="plan" data-act="{aid}">Preview plan</button></div>'
-        for aid in ACTION_IDS)
+    fields = ""  # S17: ops.js builds the hidden per-action field forms from FIELDS (same markup, smaller /partial)
     pend = approval_card(a["pending"]) if a["pending"] else ""
     return ('<aside class="actions" aria-label="Computer actions"><h2>Computer actions</h2>'
             f'<div class="on-machine">{("Selected: " + e(sel)) if sel else "Select a machine card"} \u00b7 drag a '
@@ -321,7 +317,7 @@ def _drag(v: dict[str, Any]) -> dict[str, str]:
 
 
 def body(v: dict[str, Any], theme: str) -> str:
-    """The refresh fragment: everything inside ``#ops-root``."""
+    """The refresh fragment: everything inside ``#ops-root`` (S17: the static legend sits after it, in the page)."""
     drag = _drag(v)
     sel = str((v.get("actions") or {}).get("selected") or "")
     live = bool((v.get("actions") or {}).get("enabled"))
@@ -335,7 +331,8 @@ def body(v: dict[str, Any], theme: str) -> str:
             + f'</div>{actions_panel(v.get("actions"))}</section>'
             + models_card.render(v["models"], theme)
             + relocation_card.render(v["relocation"], theme) + monitor(v, theme) + tiles(v)
-            + (keys_card.render(v["keys"], approval_card) if v.get("keys") else "") + legend())
+            + (keys_card.render(v["keys"], approval_card) if v.get("keys") else "")
+            + (deploy_card.render(v["deploy"]) if v.get("deploy") else ""))
 
 
 def page(v: dict[str, Any], theme: str = "huddy", csrf: str = "") -> str:
@@ -351,7 +348,7 @@ def page(v: dict[str, Any], theme: str = "huddy", csrf: str = "") -> str:
         f'<body>{ICONS}<div class="canvas">'
         '<div class="unreachable" role="status"><span class="tag">ops-web not answering</span>'
         '<span>Showing the last view. Retrying every 10 s.</span></div>'
-        f'<div class="frame" id="ops-root">{body(v, theme)}</div></div></body></html>\n')
+        f'<div class="frame"><div id="ops-root">{body(v, theme)}</div>{legend()}</div></div></body></html>\n')
 
 
 def not_found() -> str:

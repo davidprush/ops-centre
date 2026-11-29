@@ -1,0 +1,12 @@
+# Example AlphaPro profile for the fake fleet: core plus the model tools
+brew "btop"
+brew "git"
+brew "jq"
+brew "ollama"
+brew "ripgrep"
+brew "tmux"
+brew "wget"
+cask "ghostty"
+cask "lm-studio"
+cask "obsidian"
+cask "visual-studio-code"

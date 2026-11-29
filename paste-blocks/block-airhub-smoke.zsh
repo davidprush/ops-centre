@@ -1,4 +1,4 @@
-# Ops Centre S16.1 0.7.0 - AirHub: smoke. Paste on AirHub.
+# Ops Centre S17 0.8.0 - AirHub: smoke. Paste on AirHub.
 # Smoke test: forced-command path, one sample, offline local view, LaunchAgent status, ops-web /healthz and the act fleet status. Changes nothing.
 ( set -e -o pipefail
   cd ~
@@ -33,14 +33,14 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s161
+  VENV=$HOME/.local/share/ops-centre/venv-s17
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s161-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s17-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste the install block first."; exit 1; }
   print -r -- "== forced-command path (clean zsh, PATH=/usr/bin:/bin:/usr/sbin:/sbin) =="
   fc=$(/usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/zsh -f -c '"$HOME/.local/bin/ops-agent" --version' 2>&1) || true
-  if [[ $fc == 0.7.0 ]]; then
+  if [[ $fc == 0.8.0 ]]; then
     print -r -- "~/.local/bin/ops-agent resolves in a clean zsh: ops-agent $fc"
   else
     print -r -- "STOP: ~/.local/bin/ops-agent does not run under the forced-command PATH (got: ${fc[1,80]})"

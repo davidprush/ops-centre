@@ -1,13 +1,22 @@
-/* ops-web 0.7.0: theme toggle, a quiet refresh of the page body every 10 s and the S15 GUI actions.
+/* ops-web 0.8.0: theme toggle, a quiet refresh of the page body every 10 s and the S15 GUI actions.
    GET /partial for the refresh. The only POSTs go to /api/actions/* with the page's CSRF token (X-Ops-CSRF) and the
    same-origin session cookie: they create a plan, record a typed approval or ask the engine to execute / cancel.
    A drop (Pointer Events: mouse or touch) or the keyboard path (m, then Enter) only opens a plan.
    S16: Keys-card buttons (data-kact) open SSHush's own preview through the same plan endpoint; rows select with
-   click or Enter (?krow=). The two actions coming with SSHush 1.1.1 are disabled spans: no handler. */
+   click or Enter (?krow=). The two actions coming with SSHush 1.1.1 are disabled spans: no handler.
+   S17: Deploy-card buttons (data-dact) open a dry-run plan; rows select with click or Enter (?drow=); each settings
+   row's checkbox posts its own acknowledgement (ack); Undo (data-op="undo") opens the undo plan. The hidden action
+   field forms and the Keys host fields are built here (same markup as before, kept out of /partial). */
 (function () {
   'use strict';
   var root = document.documentElement;
   var KEY = 'ops-web-theme';
+  var FIELDS = { rename: [['new_name', 'New name']], 'change-ip': [['address', 'New address'], ['iface', 'lan or thunderbolt']],
+    merge: [['into', 'Merge into (machine)']], remove: [], add: [['machine', 'New machine id'], ['address', 'Address']] };
+  var KF = '<span class="kfields"><input class="kfld" data-key="host" aria-label="Target host (fleet member name)" ' +
+    'placeholder="host (member name)"><input class="kfld" data-key="via" placeholder="lan or tb">' +
+    '<button class="act kact" data-kact="keys-install">Install on host</button>' +
+    '<button class="act kact" data-kact="keys-remove">Remove from host</button></span>';
   function mark() {
     var t = root.getAttribute('data-theme');
     var links = document.querySelectorAll('[data-theme-set]');
@@ -16,6 +25,16 @@
       else { links[i].removeAttribute('aria-current'); }
     }
     // text inputs: no autofill, no spellcheck (set here so the markup stays small)
+    var tools = document.querySelector('.menu.tools');
+    if (tools && !document.querySelector('.fields')) {
+      tools.insertAdjacentHTML('afterend', Object.keys(FIELDS).map(function (aid) {
+        return '<div class="fields" data-for="' + aid + '" hidden>' + FIELDS[aid].map(function (f) {
+          return '<input class="fld" data-key="' + f[0] + '" placeholder="' + f[1] + '">';
+        }).join('') + '<button class="act primary" data-op="plan" data-act="' + aid + '">Preview plan</button></div>';
+      }).join(''));
+    }
+    var kf = document.querySelector('[data-kf]');
+    if (kf && !kf.firstChild) { kf.innerHTML = KF; }
     var ins = document.querySelectorAll('input');
     for (var j = 0; j < ins.length; j++) { ins[j].autocomplete = 'off'; ins[j].spellcheck = false; }
   }
@@ -125,6 +144,9 @@
     }
     if (kbd && ev.key === 'Escape') { kbd.cards[kbd.i].classList.remove('drop-target'); kbd = null; status('Cancelled.'); return; }
     if (kbd && ev.key === 'Enter') { var k = kbd; kbd = null; planMove(k.chip, k.cards[k.i], 'keyboard'); ev.preventDefault(); return; }
+    if (ev.key === 'Enter' && t && t.matches && t.matches('tr[data-drow]')) {
+      go({ drow: t.getAttribute('data-drow'), action: '' }); return;
+    }
     if (ev.key === 'Enter' && t && t.matches && t.matches('tr[data-krow]')) {
       go({ krow: t.getAttribute('data-krow'), action: '' }); return;
     }
@@ -136,9 +158,17 @@
   document.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest('[data-theme-set]') : null;
     if (a) { ev.preventDefault(); setTheme(a.getAttribute('data-theme-set')); return; }
-    var btn = ev.target.closest ? ev.target.closest('button[data-op], button[data-act], button[data-kact]') : null;
+    var cb = ev.target && ev.target.matches && ev.target.matches('input.dack') ? ev.target : null;
+    if (cb) {
+      var holder = cb.closest('section').querySelector('button[data-id]');
+      post('ack', { id: holder ? holder.getAttribute('data-id') : '', item: cb.getAttribute('data-i'), on: cb.checked })
+        .then(function (r) { if (!r.ok) { cb.checked = !cb.checked; status('Refused: ' + (r.json.error || r.status)); } })
+        .catch(function () { cb.checked = !cb.checked; });
+      return;
+    }
+    var btn = ev.target.closest ? ev.target.closest('button[data-op], button[data-act], button[data-kact], button[data-dact]') : null;
     if (btn) {
-      var op = btn.getAttribute('data-op') || (btn.getAttribute('data-kact') ? 'plan' : null);
+      var op = btn.getAttribute('data-op') || (btn.getAttribute('data-kact') || btn.getAttribute('data-dact') ? 'plan' : null);
       if (!op) {
         var f = document.querySelectorAll('.fields');
         for (var i = 0; i < f.length; i++) { f[i].hidden = f[i].getAttribute('data-for') !== btn.getAttribute('data-act'); }
@@ -154,6 +184,15 @@
         var box = btn.closest('.kfields');
         if (box) { box.querySelectorAll('.kfld').forEach(function (inp) { if (inp.value) { params[inp.getAttribute('data-key')] = inp.value; } }); }
         body = { kind: btn.getAttribute('data-kact'), via: 'keys-card', params: params };
+      } else if (op === 'plan' && btn.getAttribute('data-dact')) {
+        var dp = {};
+        Array.prototype.forEach.call(btn.attributes, function (at) {
+          if (at.name.indexOf('data-dp-') === 0) { dp[at.name.slice(8)] = at.value; }
+        });
+        if (!dp.live) { btn.parentNode.querySelectorAll('.dsel').forEach(function (s) { dp[s.getAttribute('data-key')] = s.value; }); }
+        if (btn.getAttribute('data-dact') !== 'deploy-brew-diff') { delete dp.other; }
+        if (['deploy-brew-install', 'deploy-brew-cleanup'].indexOf(btn.getAttribute('data-dact')) < 0) { delete dp.profile; }
+        body = { kind: btn.getAttribute('data-dact'), via: 'deploy-card', params: dp };
       } else if (op === 'plan') {
         var act = btn.getAttribute('data-act'); var payload = {}; var machine = selected();
         btn.parentNode.querySelectorAll('.fld').forEach(function (inp) {
@@ -167,6 +206,8 @@
       }).catch(function () { status('ops-web did not answer.'); });
       return;
     }
+    var dr = ev.target.closest ? ev.target.closest('tr[data-drow]') : null;
+    if (dr) { go({ drow: dr.getAttribute('data-drow'), action: '' }); return; }
     var kr = ev.target.closest ? ev.target.closest('tr[data-krow]') : null;
     if (kr) { go({ krow: kr.getAttribute('data-krow'), action: '' }); return; }
     var pick = ev.target.closest ? ev.target.closest('.card[data-host], .mrow[data-select]') : null;
@@ -188,7 +229,7 @@
     var act = document.activeElement;
     if (drag || kbd || (act && act.tagName === 'INPUT')) { return true; }
     var ins = document.querySelectorAll('#ops-root input');
-    for (var i = 0; i < ins.length; i++) { if (ins[i].value) { return true; } }
+    for (var i = 0; i < ins.length; i++) { if (ins[i].type !== 'checkbox' && ins[i].value) { return true; } }
     return false;
   }
   function tick() {
@@ -212,7 +253,7 @@
         }
       })
       .catch(function () { root.setAttribute('data-unreachable', '1'); })
-      .then(function () { setTimeout(tick, every); });
+      .then(function () { setTimeout(tick, document.querySelector('#approval[data-state="running"]') ? 1000 : every); });
   }
   setTimeout(tick, every);
 }());

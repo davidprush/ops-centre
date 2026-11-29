@@ -39,6 +39,7 @@ from urllib.parse import parse_qs, urlsplit
 from ops_core.scrub import scrub_obj
 
 from . import DEFAULT_HOST, DEFAULT_PORT, __version__, assets, render
+from .deploy_card import deploy_view
 from .keys_card import keys_view
 from .layout import Layout, default_layout
 from .state import StateReader
@@ -48,7 +49,8 @@ ALLOW = "GET, HEAD"
 ACTION_PREFIX = "/api/actions/"
 KEYS_PREFIX = "/api/keys/"  # S16.1: POST /api/keys/{retire,copy-public} {"fingerprint"} -> a keys plan (CSRF-guarded)
 KEYS_OPS = ("retire", "copy-public")
-ACTION_OPS: tuple[str, ...] = ("plan", "approve", "execute", "cancel", "move-back", "finalise")
+ACTION_OPS: tuple[str, ...] = ("plan", "approve", "execute", "cancel", "move-back", "finalise", "ack", "undo")
+DEPLOY_OPS = ("approve", "execute", "cancel", "ack", "undo")  # S17: on a gd- Deploy plan
 MAX_ACTION_BODY = 16384
 COOKIE = "ops_s"
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
@@ -77,8 +79,10 @@ class App:
     """Everything the handler needs: the layout, the cache reader and a clock (injectable for tests)."""
 
     def __init__(self, reader: StateReader, layout: Layout | None = None,
-                 clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None) -> None:
+                 clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None,
+                 deploy: Any = None) -> None:
         self.reader = reader
+        self.deploy = deploy  # DeployBackend or None (Deploy card observe-off)
         self.keys = keys  # KeysBackend or None (key actions off)
         self.layout = layout or default_layout()
         self.clock = clock or (lambda: datetime.now(UTC))
@@ -89,7 +93,7 @@ class App:
         return hmac.new(self.secret, session.encode(), hashlib.sha256).hexdigest()[:40]
 
     def view(self, alerts_filter: str = "all", plan: dict[str, str] | None = None, move: str = "",
-             action: str = "", select: str = "", krow: str = "") -> dict[str, Any]:
+             action: str = "", select: str = "", krow: str = "", drow: str = "") -> dict[str, Any]:
         now = self.clock()
         snap = self.reader.read(now)
         v = build_view(self.layout, snap, now, alerts_filter, plan, move)
@@ -101,6 +105,9 @@ class App:
         doc = k.doc() if k is not None else snap.keys
         kv, _ = scrub_obj(keys_view(doc, krow[:64], k is not None, k.public(kp) if kp else None))
         v["keys"] = kv
+        dp = self.deploy.get(action) if self.deploy is not None and action.startswith("gd-") else None
+        dv, _ = scrub_obj(deploy_view(self.deploy, drow[:48], self.deploy.public(dp) if dp else None))
+        v["deploy"] = dv
         return v
 
 
@@ -219,6 +226,13 @@ class Handler(BaseHTTPRequestHandler):
         rid, kind = str(req.get("id") or ""), str(req.get("kind") or "")
         use_keys = (op == "plan" and kind.startswith("keys-")) or (op in ("approve", "execute", "cancel")
                                                                    and rid.startswith("gk-"))
+        use_deploy = (op == "plan" and kind.startswith("deploy-")) or (op in DEPLOY_OPS and rid.startswith("gd-"))
+        if op in ("ack", "undo") and not use_deploy:
+            return 404, {"error": "ack and undo are Deploy-plan endpoints"}
+        if use_deploy:
+            if self.app.deploy is None:
+                return 503, {"error": "Deploy is off (start ops-web with --deploy-fleet)"}
+            return self._deploy(op, rid, req)
         a = self.app.keys if use_keys else self.app.actions
         if a is None:
             return 503, {"error": "key actions are off (start ops-web with --keys-sshush and --keys-state)" if use_keys
@@ -238,6 +252,28 @@ class Handler(BaseHTTPRequestHandler):
                 out = a.move_back(str(req.get("role") or ""), str(req.get("typed") or ""))
             else:
                 out = a.finalise(str(req.get("role") or ""), str(req.get("typed") or ""))
+        except ActionError as exc:
+            return 409, {"error": str(exc)}
+        clean, _ = scrub_obj(out)
+        return 200, clean
+
+    def _deploy(self, op: str, rid: str, req: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        from .actions import ActionError
+
+        b = self.app.deploy
+        try:
+            if op == "plan":
+                out = b.plan(req)
+            elif op == "ack":
+                out = b.ack(rid, str(req.get("item") or "")[:120], bool(req.get("on", True)))
+            elif op == "approve":
+                out = b.approve(rid, str(req.get("typed") or "")[:200])
+            elif op == "execute":
+                out = b.execute(rid)
+            elif op == "cancel":
+                out = b.cancel(rid)
+            else:
+                out = b.undo(rid)
         except ActionError as exc:
             return 409, {"error": str(exc)}
         clean, _ = scrub_obj(out)
@@ -286,16 +322,17 @@ class Handler(BaseHTTPRequestHandler):
         action = (qs.get("action") or [""])[0][:40]
         select = (qs.get("select") or [""])[0][:48]
         krow = (qs.get("krow") or [""])[0][:64]
+        drow = (qs.get("drow") or [""])[0][:48]
         html = "text/html; charset=utf-8"
         if path in ("/", "/index.html", "/models/plan"):
             session = self._session()
             new = "" if session else os.urandom(16).hex()
-            on = self.app.actions is not None or self.app.keys is not None
+            on = self.app.actions is not None or self.app.keys is not None or self.app.deploy is not None
             csrf = self.app.csrf_for(session or new) if on else ""
-            page = render.page(self.app.view(filt, plan, move, action, select, krow), theme, csrf)
+            page = render.page(self.app.view(filt, plan, move, action, select, krow, drow), theme, csrf)
             self._send(200, page.encode("utf-8"), html, head, cookie=new or None)
         elif path == "/partial":
-            body = render.body(self.app.view(filt, plan, move, action, select, krow), theme).encode("utf-8")
+            body = render.body(self.app.view(filt, plan, move, action, select, krow, drow), theme).encode("utf-8")
             etag = '"' + hashlib.sha256(body).hexdigest()[:20] + '"'
             if self.headers.get("If-None-Match") == etag:
                 self.send_response(HTTPStatus.NOT_MODIFIED)
@@ -305,13 +342,14 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self._send(200, body, html, head, etag=etag)
         elif path == "/api/state":
-            doc = self.app.view(filt, plan, move, action, select, krow)
+            doc = self.app.view(filt, plan, move, action, select, krow, drow)
             data = json.dumps(doc, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/healthz":
             data = json.dumps({"app": "ops-web", "version": __version__, "read_only": True, "status": "ok",
                                "actions": "csrf-loopback" if self.app.actions is not None else "off",
-                               "keys": "csrf-loopback" if self.app.keys is not None else "off"}).encode()
+                               "keys": "csrf-loopback" if self.app.keys is not None else "off",
+                               "deploy": "csrf-loopback" if self.app.deploy is not None else "off"}).encode()
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/static/ops.css":
             self._send(200, assets.stylesheet(), "text/css; charset=utf-8", head, cache="max-age=300")
@@ -354,5 +392,6 @@ def serve_in_thread(app: App, host: str = DEFAULT_HOST, port: int = 0) -> tuple[
 
 
 def app_for(state: Path, hostmap: Path | None = None, layout: Layout | None = None, stale_after_s: float = 180.0,
-            clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None) -> App:
-    return App(StateReader(state, hostmap, stale_after_s), layout, clock, actions, keys)
+            clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None,
+            deploy: Any = None) -> App:
+    return App(StateReader(state, hostmap, stale_after_s), layout, clock, actions, keys, deploy)

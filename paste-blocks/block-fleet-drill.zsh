@@ -1,4 +1,4 @@
-# Ops Centre S16.1 0.7.0 - fleet collector drill. Paste on AirHub (the engine Mac).
+# Ops Centre S17 0.8.0 - fleet collector drill. Paste on AirHub (the engine Mac).
 # Moves ops-collector AirHub -> AlphaPro over ops-act (Thunderbolt first, Wi-Fi fallback) with a typed
 # `APPROVE MOVE ops-collector alphapro <sha8>`, then back with its own typed `APPROVE MOVE BACK ops-collector
 # airhub <sha8>`. Pre-move backup, 7-day freeze, journals. Needs every per-Mac block (install, launchd, hostmap,
@@ -36,9 +36,9 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s161
+  VENV=$HOME/.local/share/ops-centre/venv-s17
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s161-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s17-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste block-airhub-install.zsh first."; exit 1; }
   F=${OPS_FLEET:-$HOME/.config/ops-centre/fleet-act}

@@ -1,11 +1,11 @@
-# Ops Centre S16.1 0.7.0 - real-Mac install checklist
+# Ops Centre S17 0.8.0 - real-Mac install checklist
 
 One Mac at a time. A block that prints `STOP` changed nothing: fix what it says and paste the same block again.
 Blocks are in `paste-blocks/` (details: `PASTE-BLOCKS.md`).
 
 ## 0. Before you start
 - [ ] SSHush 1.1.2 is installed on AirHub (`sshush --version`).
-- [ ] `ops-centre-s16.1-0.7.0.zip` and `.sha256` are in `~` on each Mac (or BotMachine answers as `botmachine`).
+- [ ] `ops-centre-s17-0.8.0.zip` and `.sha256` are in `~` on each Mac (or BotMachine answers as `botmachine`).
 - [ ] Swap is under 512 MB on the Mac you are on (the pre-check shows it).
 
 ## 1. AirHub
@@ -31,7 +31,14 @@ Blocks are in `paste-blocks/` (details: `PASTE-BLOCKS.md`).
 ## 4. Fleet drill (AirHub, optional, when you have 5 minutes)
 - [ ] `block-fleet-drill.zsh` -> two typed approvals -> `fleet-drill: PASS (collector back on AirHub)`
 
+## 5. Deploy (any of the three, when you want it; dry run first)
+- [ ] `block-<mac>-deploy.zsh` -> read the inventory and the dry-run plan (nothing changed)
+- [ ] paste again with `OPS_TYPED='<the phrase it printed>'` (settings: plus `OPS_ACK=<every id>`) -> `Done. To undo it: ...`
+- [ ] Cleanup only as its own plan: `OPS_DEPLOY_KIND=brew-cleanup` (dry run, then its own phrase)
+- [ ] Settings it cannot automate are listed on the Deploy card under "Manual only (never automated)": do those by hand
+
 ## If something goes wrong
 - Stop the Ops Centre jobs on one Mac: `block-<mac>-kill.zsh` (apps untouched; `launchd` block with `OPS_LOAD=1` turns them back on).
 - Undo an ops-act line: the `sshush undo apply <change>` the opsact block printed.
-- Remove 0.7.0 from one Mac: `block-<mac>-uninstall.zsh` (settings and data kept; previous `ops-agent` link restored).
+- Remove 0.8.0 from one Mac: `block-<mac>-uninstall.zsh` (settings and data kept; previous `ops-agent` link restored, e.g. back to 0.7.0).
+- Undo a Deploy change: `block-<mac>-deploy.zsh` with `OPS_DEPLOY_UNDO=1 OPS_DEPLOY_KIND=<kind>` (dry run, then its phrase).

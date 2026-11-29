@@ -7,7 +7,10 @@ Schemas and loaders (``ops-app/2`` and ``/1``, ``ops-health/1``, ``ops-role/1``,
 approval, fleet lock, scrubbed 0600 journal and the 8-step state machine with rollback; 0.4.0: live-driver hooks with a
 pre-move backup, the nuzehub-server live lock and replica add / remove; 0.5.0: machine-action plans and approvals
 for rename, change-IP, merge, remove and add, and approvals that routine collector writes cannot expire; 0.6.0:
-``sshush-keys/1`` validation and scrubbing and the Keys-card SSHush handoff records), the secrets
+``sshush-keys/1`` validation and scrubbing and the Keys-card SSHush handoff records; 0.8.0: ``ops_core.deploy``, the
+Deploy-card documents (``ops-deploy-inventory/1``, ``ops-deploy-fleet/1``, ``ops-deploy-plan/1``), Homebrew / settings
+/ theme plans with typed phrases and per-item acknowledgement, Undo plans, the vendored HUDdy pack and example
+profiles, and the 0600 Deploy journal), the secrets
 scrubber, the
 Cite formatter, config loading and a scrubbing logger. Importing it starts nothing: no threads, no listeners, no
 network, no files written.
@@ -44,7 +47,7 @@ from .scrub import Findings, SecretFound, scan, scan_obj, scrub, scrub_obj
 from .shared import load_shared
 from .validate import ValidationFailed
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "HOSTS", "SECRET_PATTERNS", "AppManifest", "Approval", "ApprovalExpired", "Backend", "Cite", "CiteRecord",

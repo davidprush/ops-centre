@@ -13,7 +13,7 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as e:
         main(["--version"])
     assert e.value.code == 0
-    assert capsys.readouterr().out.strip() == "ops-web 0.7.0" == f"ops-web {__version__}"
+    assert capsys.readouterr().out.strip() == "ops-web 0.8.0" == f"ops-web {__version__}"
 
 
 def test_selftest_offline(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

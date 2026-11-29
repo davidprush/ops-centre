@@ -1,4 +1,4 @@
-# Ops Centre S16.1 0.7.0 - AlphaPro: launchd. Paste on AlphaPro.
+# Ops Centre S17 0.8.0 - AlphaPro: launchd. Paste on AlphaPro.
 # LaunchAgents: net.secondbrain.ops-agent. First pastes print a dry run only;
 # OPS_LOAD=1 writes the plist(s) (plutil -lint) and bootstraps them into gui/<uid>. Nothing else is loaded or changed.
 ( set -e -o pipefail
@@ -34,9 +34,9 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s161
+  VENV=$HOME/.local/share/ops-centre/venv-s17
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s161-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s17-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste the install block first."; exit 1; }
   sfx=()

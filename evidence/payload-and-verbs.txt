@@ -1,0 +1,22 @@
+measured 2026-11-29 13:49:58 ET against the live S17 demo (127.0.0.1:18927: actions + keys + deploy, relocation view)
+GET / -> 200 27349 bytes 0.014520s
+GET /partial -> 200 25490 bytes 0.010064s
+GET /partial?drow=fake-airhub -> 200 27366 bytes 0.009114s
+GET /partial?action=gd-42581436fb -> 200 26722 bytes 0.009446s
+GET /partial?drow=fake-airhub&action=gd-42581436fb -> 200 26722 bytes 0.009753s
+GET /partial?action=gd-d1631995d6 -> 200 25893 bytes 0.009347s
+GET /partial?action=gd-17295a0468 -> 200 25727 bytes 0.009392s
+GET /api/state -> 200 18535 bytes 0.008888s
+GET /static/ops.css -> 200 35173 bytes 0.000646s
+GET /static/ops.js -> 200 14901 bytes 0.000603s
+GET /healthz -> 200 153 bytes 0.000611s
+/partial at rest: 25490 B (headroom 5230 B); largest with a Deploy row/plan open: 27366 B; limit 30,720 B; headroom 3354 B (target >= 2,048 B; S16.1 measured 28,667 B)
+HEAD /partial -> 200
+PUT / -> 405
+DELETE / -> 405
+PATCH / -> 405
+bind: 127.0.0.1:18927 
+#ffffff in page/partials/css/js: 0
+times shown in ET on the page (first 3): 1:49 PM ET|1:49 PM ET|1:49 PM ET
+private addresses / .local names in page/partial/api: 0
+key text in page/partial/api: 0

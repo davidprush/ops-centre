@@ -1,0 +1,22 @@
+# Example settings profile (fake fleet). Every row is acknowledged item by item, every time, before it is written.
+# Screenshot folder: a folder under ~/Pictures.
+[settings]
+"dock.tilesize" = 48
+"dock.autohide" = true
+"dock.orientation" = "bottom"
+"finder.extensions" = true
+"finder.pathbar" = true
+"finder.view" = "Nlsv"
+"keyboard.repeat" = 2
+"keyboard.delay" = 15
+"trackpad.tap" = true
+"trackpad.speed" = 1.5
+"screenshot.format" = "png"
+"screenshot.location" = "~/Pictures/Screenshots"
+"clock.format" = "EEE h:mm a"
+"ghostty.theme" = "HUDdy"
+"btop.theme" = "huddy"
+
+[zsh]
+# Fragments are shared only when named here AND their first line is "# ops-shareable: yes". None are marked.
+shareable = []
