@@ -1,9 +1,11 @@
-measured 2026-11-29 15:13:46 ET after ~20 s on the live S18 demo (Research card, selected row, local preview open)
+measured 2026-11-29 16:56:19 ET after ~20 s: Ops.app 0.10.0 with its main window and its own Grok Bot window open on the S19 demo
   PID    RSS COMMAND
-18316 101168 /Users/Shared/GrokProjects/ops-centre/work/ops-s18-research-card/build/Ops.app/Contents/MacOS/Ops --url http://127.0.0.1:18941/?theme=hud
-18320  34608 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU
-18322  44304 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebCon
-18323  15200 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networ
-main_rss_kb=101168
-all_rss_kb=195280
-github-dark window: main_rss_kb=101952 all_rss_kb=186688
+89597 102432 /Users/Shared/GrokProjects/ops-centre/work/ops-s19-grok-bot-window/build/Ops.app/Contents/MacOS/Ops --agent /Users/Shared/GrokProjects/op
+89599  39616 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU
+89602  45152 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebCon
+89603  15792 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networ
+89604  36672 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebCon
+main_rss_kb=102432
+all_rss_kb=239664
+github-dark run: main_rss_kb=102896 all_rss_kb=227040
+main window only (huddy): main_rss_kb=100944 all_rss_kb=190320

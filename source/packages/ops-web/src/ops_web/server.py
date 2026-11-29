@@ -10,6 +10,12 @@ loopback + CSRF guards; approve and execute go through the ``gk-`` endpoints.
 ``approve`` / ``execute`` / ``cancel`` with a ``gr-`` id go to ``ResearchBackend`` (``--research-config``);
 ``?rrow=<mac>`` selects a Research-card row. Same loopback + CSRF guards; the webhook key never reaches a response.
 
+**S19 (0.10.0):** the Grok Bot window: ``GET /grokbot`` (its own page; Ops.app opens it as a separate native window)
+and ``/grokbot/partial`` (its refresh fragment). ``POST /api/grokbot/{download,open,open-page,wake,wake-setting}`` take
+JSON and ``POST /api/grokbot/upload`` takes the file bytes (``application/octet-stream``, ``X-Ops-Name``; over 25 MB is
+refused from Content-Length before a byte is read); all behind the same loopback + CSRF guards (403 otherwise), all
+go to ``GrokbotBackend`` (``--grokbot-config``). The webhook key never reaches a response.
+
 **S15 (0.5.0):** the only mutating endpoints are ``POST /api/actions/{plan,approve,execute,cancel,move-back,finalise}``.
 They are loopback only and CSRF-protected: the request must carry the ``ops_s`` session cookie ops-web set on the page
 and the matching ``X-Ops-CSRF`` token from that page, a loopback ``Host`` and (when sent) a loopback ``Origin``;
@@ -44,6 +50,8 @@ from ops_core.scrub import scrub_obj
 
 from . import DEFAULT_HOST, DEFAULT_PORT, __version__, assets, render
 from .deploy_card import deploy_view
+from .grokbot import MAX_UPLOAD, grokbot_view, window_body, window_page
+from .grokbot import OPS as GROKBOT_OPS
 from .keys_card import keys_view
 from .layout import Layout, default_layout
 from .research_card import research_view
@@ -54,6 +62,8 @@ ALLOW = "GET, HEAD"
 ACTION_PREFIX = "/api/actions/"
 KEYS_PREFIX = "/api/keys/"  # S16.1: POST /api/keys/{retire,copy-public} {"fingerprint"} -> a keys plan (CSRF-guarded)
 KEYS_OPS = ("retire", "copy-public")
+GROKBOT_PREFIX = "/api/grokbot/"  # S19: the Grok Bot window's actions (CSRF-guarded)
+POST_PREFIXES = (ACTION_PREFIX, KEYS_PREFIX, GROKBOT_PREFIX)
 ACTION_OPS: tuple[str, ...] = ("plan", "approve", "execute", "cancel", "move-back", "finalise", "ack", "undo")
 DEPLOY_OPS = ("approve", "execute", "cancel", "ack", "undo")  # S17: on a gd- Deploy plan
 RESEARCH_OPS = ("approve", "execute", "cancel")  # S18: on a gr- Research plan
@@ -86,8 +96,9 @@ class App:
 
     def __init__(self, reader: StateReader, layout: Layout | None = None,
                  clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None,
-                 deploy: Any = None, research: Any = None) -> None:
+                 deploy: Any = None, research: Any = None, grokbot: Any = None) -> None:
         self.reader = reader
+        self.grokbot = grokbot  # GrokbotBackend or None (Grok Bot window off)
         self.research = research  # ResearchBackend or None (Research card read-only)
         self.deploy = deploy  # DeployBackend or None (Deploy card observe-off)
         self.keys = keys  # KeysBackend or None (key actions off)
@@ -123,6 +134,9 @@ class App:
         v["research"] = rv
         return v
 
+    def gview(self, selected: str = "") -> dict[str, Any]:
+        return grokbot_view(self.grokbot, selected[:40])
+
 
 def _one(qs: dict[str, list[str]], key: str, allowed: tuple[str, ...], default: str) -> str:
     v = (qs.get(key) or [default])[0]
@@ -137,13 +151,13 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- verbs ---------------------------------------------------------------------------------------------------
     def do_GET(self) -> None:  # noqa: N802 - http.server naming
-        if urlsplit(self.path).path.startswith(ACTION_PREFIX):
+        if urlsplit(self.path).path.startswith((ACTION_PREFIX, GROKBOT_PREFIX)):
             self.refuse()
             return
         self._serve(head=False)
 
     def do_HEAD(self) -> None:  # noqa: N802 - http.server naming
-        if urlsplit(self.path).path.startswith(ACTION_PREFIX):
+        if urlsplit(self.path).path.startswith((ACTION_PREFIX, GROKBOT_PREFIX)):
             self.refuse()
             return
         self._serve(head=True)
@@ -159,7 +173,7 @@ class Handler(BaseHTTPRequestHandler):
     def refuse(self) -> None:
         """Any verb other than GET / HEAD on a page route: 405, nothing read, nothing changed."""
         self._drain()
-        if urlsplit(self.path).path.startswith(ACTION_PREFIX):
+        if urlsplit(self.path).path.startswith((ACTION_PREFIX, GROKBOT_PREFIX)):
             body = b"405 Method Not Allowed: action endpoints take POST with the page's CSRF token only.\n"
             allow = "POST"
         else:
@@ -171,8 +185,12 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- S15 action endpoints (POST only, loopback, CSRF) ---------------------------------------------------------
     def do_POST(self) -> None:  # noqa: N802 - http.server naming
-        if not urlsplit(self.path).path.startswith((ACTION_PREFIX, KEYS_PREFIX)):
+        path = urlsplit(self.path).path
+        if not path.startswith(POST_PREFIXES):
             self.refuse()
+            return
+        if path == GROKBOT_PREFIX + "upload":
+            self._upload()
             return
         self._action()
 
@@ -198,7 +216,34 @@ class Handler(BaseHTTPRequestHandler):
             self._drain()
         self._json(status, doc)
 
-    def _action_result(self) -> tuple[int, dict[str, Any]]:
+    def _upload(self) -> None:
+        """S19: one file into the drop box's to-bots/. Guards first; the size is judged from Content-Length."""
+        from urllib.parse import unquote
+
+        bad = self._guard()
+        if bad is None and self.app.grokbot is None:
+            bad = 503, {"error": "the Grok Bot window is off (start ops-web with --grokbot-config)"}
+        if bad is None and not (self.headers.get("Content-Type") or "").startswith("application/octet-stream"):
+            bad = 415, {"error": "application/octet-stream only"}
+        if bad is not None:
+            self.close_connection = True
+            self._json(*bad)
+            return
+        try:
+            length = int(self.headers.get("Content-Length") or -1)
+        except ValueError:
+            length = -1
+        name = unquote(self.headers.get("X-Ops-Name") or "")[:200]
+        b = self.app.grokbot
+        if b.check_upload(name, length):
+            self.close_connection = True  # refused before copy: the body is never read
+            out = b.upload(name, self.rfile, length)
+            self._json(413 if length > MAX_UPLOAD else 409, out)
+            return
+        out = b.upload(name, self.rfile, length)
+        self._json(200 if out["ok"] else 409, out)
+
+    def _guard(self) -> tuple[int, dict[str, Any]] | None:
         names = self._loopback_names()
         if self.headers.get("Host") not in names:
             return 403, {"error": "forbidden", "why": "Host is not this loopback server"}
@@ -211,6 +256,12 @@ class Handler(BaseHTTPRequestHandler):
         token = self.headers.get("X-Ops-CSRF") or ""
         if not session or not token or not hmac.compare_digest(token, self.app.csrf_for(session)):
             return 403, {"error": "forbidden", "why": "missing or invalid CSRF token"}
+        return None
+
+    def _action_result(self) -> tuple[int, dict[str, Any]]:
+        bad = self._guard()
+        if bad is not None:
+            return bad
         if not (self.headers.get("Content-Type") or "").startswith("application/json"):
             return 415, {"error": "application/json only"}
         try:
@@ -226,6 +277,20 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(req, dict):
             return 400, {"error": "JSON object expected"}
         path = urlsplit(self.path).path
+        if path.startswith(GROKBOT_PREFIX):
+            gop = path[len(GROKBOT_PREFIX):]
+            if gop not in GROKBOT_OPS or gop == "upload":
+                return 404, {"error": "no such Grok Bot endpoint"}
+            if self.app.grokbot is None:
+                return 503, {"error": "the Grok Bot window is off (start ops-web with --grokbot-config)"}
+            from .actions import ActionError as GrokbotError
+
+            try:
+                gout = self.app.grokbot.act(gop, req)
+            except GrokbotError as exc:
+                return 409, {"error": str(exc)}
+            gclean, _ = scrub_obj(gout)
+            return (200 if gclean.get("ok") else 409), gclean
         if path.startswith(KEYS_PREFIX):
             kop = path[len(KEYS_PREFIX):]
             if kop not in KEYS_OPS:
@@ -359,11 +424,29 @@ class Handler(BaseHTTPRequestHandler):
         krow = (qs.get("krow") or [""])[0][:64]
         drow = (qs.get("drow") or [""])[0][:48]
         rrow = (qs.get("rrow") or [""])[0][:16]
+        gb = (qs.get("gb") or [""])[0][:40]
         html = "text/html; charset=utf-8"
-        if path in ("/", "/index.html", "/models/plan"):
+        if path == "/grokbot":  # S19: the Grok Bot window (its own page / native window)
             session = self._session()
             new = "" if session else os.urandom(16).hex()
-            on = any(x is not None for x in (self.app.actions, self.app.keys, self.app.deploy, self.app.research))
+            csrf = self.app.csrf_for(session or new) if self.app.grokbot is not None else ""
+            self._send(200, window_page(self.app.gview(gb), theme, csrf).encode("utf-8"), html, head,
+                       cookie=new or None)
+        elif path == "/grokbot/partial":
+            body = window_body(self.app.gview(gb), theme).encode("utf-8")
+            etag = '"' + hashlib.sha256(body).hexdigest()[:20] + '"'
+            if self.headers.get("If-None-Match") == etag:
+                self.send_response(HTTPStatus.NOT_MODIFIED)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                return
+            self._send(200, body, html, head, etag=etag)
+        elif path in ("/", "/index.html", "/models/plan"):
+            session = self._session()
+            new = "" if session else os.urandom(16).hex()
+            on = any(x is not None for x in (self.app.actions, self.app.keys, self.app.deploy, self.app.research,
+                                             self.app.grokbot))
             csrf = self.app.csrf_for(session or new) if on else ""
             page = render.page(self.app.view(filt, plan, move, action, select, krow, drow, rrow), theme, csrf)
             self._send(200, page.encode("utf-8"), html, head, cookie=new or None)
@@ -386,11 +469,12 @@ class Handler(BaseHTTPRequestHandler):
                                "actions": "csrf-loopback" if self.app.actions is not None else "off",
                                "keys": "csrf-loopback" if self.app.keys is not None else "off",
                                "deploy": "csrf-loopback" if self.app.deploy is not None else "off",
-                               "research": "csrf-loopback" if self.app.research is not None else "off"}).encode()
+                               "research": "csrf-loopback" if self.app.research is not None else "off",
+                               "grokbot": "csrf-loopback" if self.app.grokbot is not None else "off"}).encode()
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/static/ops.css":
             self._send(200, assets.stylesheet(), "text/css; charset=utf-8", head, cache="max-age=300")
-        elif path in ("/static/ops.js", "/static/boot.js"):
+        elif path in ("/static/ops.js", "/static/boot.js", "/static/grokbot.js"):
             self._send(200, assets.script(path.rsplit("/", 1)[1]), "text/javascript; charset=utf-8", head,
                        cache="max-age=300")
         else:
@@ -430,5 +514,5 @@ def serve_in_thread(app: App, host: str = DEFAULT_HOST, port: int = 0) -> tuple[
 
 def app_for(state: Path, hostmap: Path | None = None, layout: Layout | None = None, stale_after_s: float = 180.0,
             clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None,
-            deploy: Any = None, research: Any = None) -> App:
-    return App(StateReader(state, hostmap, stale_after_s), layout, clock, actions, keys, deploy, research)
+            deploy: Any = None, research: Any = None, grokbot: Any = None) -> App:
+    return App(StateReader(state, hostmap, stale_after_s), layout, clock, actions, keys, deploy, research, grokbot)

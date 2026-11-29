@@ -1,4 +1,4 @@
-# Ops Centre S18 0.9.0 - AirHub: deploy. Paste on AirHub.
+# Ops Centre S19 0.10.0 - AirHub: deploy. Paste on AirHub.
 # Deploy on this Mac (you run it yourself): dry run first, always. OPS_DEPLOY_KIND = brew-make | brew-install (default)
 # | brew-cleanup | settings | themes; OPS_PROFILE picks a profile from ~/.config/ops-centre/deploy/profiles (examples
 # are written there on the first paste). The first paste prints the inventory and the dry-run plan and changes nothing;
@@ -38,14 +38,14 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s18
+  VENV=$HOME/.local/share/ops-centre/venv-s19
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s18-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s19-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste block-airhub-install.zsh first. Nothing changed."; exit 1; }
   ver=$("$AGENT" --version 2>/dev/null || true)
-  if [[ $ver != 0.9.0 ]]; then
-    print -r -- "STOP: Deploy needs ops-agent 0.9.0 (found: ${ver:-none}); paste block-airhub-install.zsh first. Nothing changed."
+  if [[ $ver != 0.10.0 ]]; then
+    print -r -- "STOP: Deploy needs ops-agent 0.10.0 (found: ${ver:-none}); paste block-airhub-install.zsh first. Nothing changed."
     exit 1
   fi
   D=$HOME/.config/ops-centre/deploy

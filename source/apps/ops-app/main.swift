@@ -1,4 +1,4 @@
-// Ops.app 0.9.0 - a thin native window around ops-web (read-only; offline local view). AppKit + WKWebView, ad-hoc signed on BotMachine.
+// Ops.app 0.10.0 - a thin native window around ops-web (read-only; offline local view). AppKit + WKWebView, ad-hoc signed on BotMachine.
 // URL: --url <url> or OPS_WEB_URL, default http://127.0.0.1:8090/. Dark #080e19 from the first frame (no white flash),
 // a dark HUDdy retry page while ops-web is not answering, Cmd+R reload, Cmd+Q quit, window frame remembered.
 // --measure-out <file> writes one JSON line of paint / load timings after the first page load, and --snapshot-out <png>
@@ -7,6 +7,11 @@
 // retry page: `~/.local/bin/ops-agent local-view --html --last-seen <ISO>` (or --agent <path>) renders the Mac's own
 // agent sample with an "OFFLINE · last seen ..." banner and no actions. The last successful load time is kept in the
 // app's defaults (key lastSeen). Without an agent the retry page stays.
+// 0.10.0 (S19): the Grok Bot window is a second native NSWindow with its own WKWebView on <url>/grokbot (Window >
+// Grok Bot, Shift+Cmd+G, or the page's "Grok Bot window" link, which never navigates the main window). It allows only
+// the ops-web origin, offers an NSOpenPanel for the drop box's file chooser, and keeps no cookies on disk.
+// --grokbot opens it at launch; with --measure-out / --snapshot-out the Grok Bot window is the one measured, and
+// --windows-out <file> writes one JSON line listing the app's native windows (verification only).
 import AppKit
 import WebKit
 
@@ -18,6 +23,8 @@ struct Options {
     var measureOut: String?
     var snapshotOut: String?
     var agentPath: String
+    var grokbot: Bool
+    var windowsOut: String?
 }
 
 func parseOptions() -> Options {
@@ -25,6 +32,8 @@ func parseOptions() -> Options {
     var measure: String? = nil
     var snapshot: String? = nil
     var agent = NSHomeDirectory() + "/.local/bin/ops-agent"
+    var grokbot = false
+    var windows: String? = nil
     let args = Array(CommandLine.arguments.dropFirst())
     var i = 0
     while i < args.count {
@@ -34,11 +43,14 @@ func parseOptions() -> Options {
         if a == "--measure-out", i + 1 < args.count { measure = args[i + 1]; i += 2; continue }
         if a == "--snapshot-out", i + 1 < args.count { snapshot = args[i + 1]; i += 2; continue }
         if a == "--agent", i + 1 < args.count { agent = args[i + 1]; i += 2; continue }
+        if a == "--grokbot" { grokbot = true; i += 1; continue }
+        if a == "--windows-out", i + 1 < args.count { windows = args[i + 1]; i += 2; continue }
         i += 1  // ignore anything else (for example -NS* defaults or -psn_ from Launch Services)
     }
     var url = URL(string: text) ?? URL(string: defaultURL)!
     if url.scheme != "http" && url.scheme != "https" { url = URL(string: defaultURL)! }
-    return Options(url: url, measureOut: measure, snapshotOut: snapshot, agentPath: agent)
+    return Options(url: url, measureOut: measure, snapshotOut: snapshot, agentPath: agent, grokbot: grokbot,
+                   windowsOut: windows)
 }
 
 func htmlEscape(_ s: String) -> String {
@@ -71,13 +83,16 @@ func retryPage(_ url: String, _ reason: String) -> String {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
     let options: Options
     var window: NSWindow!
     var web: WKWebView!
     var retryTimer: Timer?
     var showingRetry = false
     var measured = false
+    var gbWindow: NSWindow?
+    var gbWeb: WKWebView?
+    var gbRetry: Timer?
 
     init(options: Options) {
         self.options = options
@@ -92,6 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         web.setValue(false, forKey: "drawsBackground")
         web.underPageBackgroundColor = opsBackground
         web.navigationDelegate = self
+        web.uiDelegate = self
         web.allowsBackForwardNavigationGestures = false
         web.autoresizingMask = [.width, .height]
 
@@ -114,6 +130,124 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         load()
+        if options.grokbot { openGrokBot(nil) }
+    }
+
+    // ---- S19: the Grok Bot window (its own NSWindow + WKWebView) ----
+    var grokbotURL: URL {
+        var c = URLComponents(url: options.url, resolvingAgainstBaseURL: false)!
+        let theme = c.queryItems?.first { $0.name == "theme" }
+        c.path = "/grokbot"
+        c.queryItems = theme.map { [$0] }
+        return c.url!
+    }
+
+    func sameOrigin(_ u: URL?) -> Bool {
+        guard let u else { return false }
+        return u.scheme == options.url.scheme && u.host == options.url.host && u.port == options.url.port
+    }
+
+    @objc func openGrokBot(_ sender: Any?) {
+        if let w = gbWindow {
+            w.makeKeyAndOrderFront(nil)
+            return
+        }
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = WKWebsiteDataStore.nonPersistent()
+        let gw = WKWebView(frame: NSRect(x: 0, y: 0, width: 1440, height: 900), configuration: config)
+        gw.setValue(false, forKey: "drawsBackground")
+        gw.underPageBackgroundColor = opsBackground
+        gw.navigationDelegate = self
+        gw.uiDelegate = self
+        gw.allowsBackForwardNavigationGestures = false
+        gw.autoresizingMask = [.width, .height]
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900),
+                         styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+        w.title = "Grok Bot \u{00B7} Ops Centre"
+        w.appearance = NSAppearance(named: .darkAqua)
+        w.backgroundColor = opsBackground
+        w.titlebarAppearsTransparent = true
+        w.isReleasedWhenClosed = false
+        w.minSize = NSSize(width: 720, height: 480)
+        let host = NSView(frame: w.contentRect(forFrameRect: w.frame))
+        host.wantsLayer = true
+        host.layer?.backgroundColor = opsBackground.cgColor
+        gw.frame = host.bounds
+        host.addSubview(gw)
+        w.contentView = host
+        w.center()
+        w.setFrameAutosaveName("OpsCentreGrokBotWindow")
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) {
+            [weak self] _ in MainActor.assumeIsolated { self?.closedGrokBot() }
+        }
+        gbWindow = w
+        gbWeb = gw
+        w.makeKeyAndOrderFront(nil)
+        gw.load(URLRequest(url: grokbotURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5))
+    }
+
+    func closedGrokBot() {
+        gbRetry?.invalidate()
+        gbRetry = nil
+        gbWeb?.navigationDelegate = nil
+        gbWeb?.uiDelegate = nil
+        gbWindow = nil
+        gbWeb = nil
+    }
+
+    // A target=_blank link (the page's "Grok Bot window" entry) asks for a new web view: open the native window.
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let u = navigationAction.request.url, sameOrigin(u), u.path == "/grokbot" { openGrokBot(nil) }
+        return nil
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+        let u = navigationAction.request.url
+        if webView === web, navigationAction.navigationType == .linkActivated, sameOrigin(u), u?.path == "/grokbot" {
+            openGrokBot(nil)
+            decisionHandler(.cancel)
+            return
+        }
+        if webView === gbWeb, let u, u.scheme == "http" || u.scheme == "https", !sameOrigin(u) {
+            decisionHandler(.cancel)  // the Grok Bot window stays on ops-web; Page links open via ops-web's `open`
+            return
+        }
+        decisionHandler(.allow)
+    }
+
+    // The drop box's "press Enter to choose" file input.
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor ([URL]?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.begin { r in MainActor.assumeIsolated { completionHandler(r == .OK ? panel.urls : nil) } }
+    }
+
+    func gbFailed(_ error: Error) {
+        gbWeb?.loadHTMLString(retryPage(grokbotURL.absoluteString, error.localizedDescription), baseURL: nil)
+        gbRetry?.invalidate()
+        gbRetry = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, let gw = self.gbWeb else { return }
+                gw.load(URLRequest(url: self.grokbotURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5))
+            }
+        }
+    }
+
+    func writeWindows(_ out: String) {
+        let list = NSApp.windows.filter { $0.isVisible }.map { w -> [String: Any] in
+            ["title": w.title, "number": w.windowNumber, "width": Int(w.frame.width), "height": Int(w.frame.height),
+             "web_view": (w.contentView?.subviews.first is WKWebView)]
+        }
+        let doc: [String: Any] = ["pid": Int(ProcessInfo.processInfo.processIdentifier), "windows": list]
+        if let data = try? JSONSerialization.data(withJSONObject: doc, options: [.sortedKeys]),
+           let line = String(data: data, encoding: .utf8) {
+            try? (line + "\n").write(toFile: out, atomically: true, encoding: .utf8)
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { return true }
@@ -150,6 +284,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         let winMenu = NSMenu(title: "Window")
         winMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         winMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        winMenu.addItem(NSMenuItem.separator())
+        let gb = NSMenuItem(title: "Grok Bot", action: #selector(openGrokBot(_:)), keyEquivalent: "g")
+        gb.keyEquivalentModifierMask = [.command, .shift]
+        gb.target = self
+        winMenu.addItem(gb)
         winItem.submenu = winMenu
         NSApp.windowsMenu = winMenu
         NSApp.mainMenu = main
@@ -203,19 +342,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     @objc func retryTick(_ timer: Timer) { load() }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        showRetry(error)
+        if webView === gbWeb { gbFailed(error) } else { showRetry(error) }
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        showRetry(error)
+        if webView === gbWeb { gbFailed(error) } else { showRetry(error) }
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if webView === gbWeb {
+            if options.grokbot && (options.measureOut != nil || options.snapshotOut != nil || options.windowsOut != nil)
+                && !measured {
+                measured = true
+                perform(#selector(measureNow(_:)), with: "page", afterDelay: 2.0)
+            }
+            return
+        }
+        if options.grokbot && !showingRetry { return }  // the Grok Bot window is the one measured
         if !showingRetry {
             let fmt = ISO8601DateFormatter()
             UserDefaults.standard.set(fmt.string(from: Date()), forKey: "lastSeen")
         }
-        if (options.measureOut != nil || options.snapshotOut != nil) && !measured {
+        if (options.measureOut != nil || options.snapshotOut != nil || options.windowsOut != nil) && !measured {
             measured = true
             perform(#selector(measureNow(_:)), with: showingRetry ? "retry" : "page", afterDelay: 2.0)
         }
@@ -224,10 +372,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     @objc func measureNow(_ what: Any?) {
         if let path = options.measureOut, (what as? String) == "page" { measure(path) }
         if let path = options.snapshotOut { snapshot(path) }
+        if let path = options.windowsOut { writeWindows(path) }
     }
 
+    var target: WKWebView { return (options.grokbot ? gbWeb : nil) ?? web }
+
     func snapshot(_ out: String) {
-        web.takeSnapshot(with: nil) { image, _ in
+        target.takeSnapshot(with: nil) { image, _ in
             guard let image, let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
                   let png = rep.representation(using: .png, properties: [:]) else { return }
             try? png.write(to: URL(fileURLWithPath: out))
@@ -242,10 +393,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         response_end_ms:nav.responseEnd?Math.round(nav.responseEnd):null,
         dcl_ms:nav.domContentLoadedEventEnd?Math.round(nav.domContentLoadedEventEnd):null,
         load_ms:nav.loadEventEnd?Math.round(nav.loadEventEnd):null,
-        cards:document.querySelectorAll('article.card').length,theme:document.documentElement.getAttribute('data-theme'),
+        cards:document.querySelectorAll('article.card').length,grokbot_rows:document.querySelectorAll('tr.grow').length,
+        theme:document.documentElement.getAttribute('data-theme'),
         title:document.title,url:location.href});})()
         """
-        web.evaluateJavaScript(js) { result, error in
+        target.evaluateJavaScript(js) { result, error in
             let line = (result as? String) ?? "{\"error\":\"\(error.map { String(describing: $0) } ?? "no result")\"}"
             try? (line + "\n").write(toFile: out, atomically: true, encoding: .utf8)
         }

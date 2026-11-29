@@ -1,11 +1,11 @@
-# Ops Centre S18 0.9.0 - real-Mac install checklist
+# Ops Centre S19 0.10.0 - real-Mac install checklist
 
 One Mac at a time. A block that prints `STOP` changed nothing: fix what it says and paste the same block again.
 Blocks are in `paste-blocks/` (details: `PASTE-BLOCKS.md`).
 
 ## 0. Before you start
 - [ ] SSHush 1.1.2 is installed on AirHub (`sshush --version`).
-- [ ] `ops-centre-s18-0.9.0.zip` and `.sha256` are in `~` on each Mac (or BotMachine answers as `botmachine`).
+- [ ] `ops-centre-s19-0.10.0.zip` and `.sha256` are in `~` on each Mac (or BotMachine answers as `botmachine`).
 - [ ] Swap is under 512 MB on the Mac you are on (the pre-check shows it).
 
 ## 1. AirHub
@@ -41,8 +41,12 @@ Blocks are in `paste-blocks/` (details: `PASTE-BLOCKS.md`).
 - [ ] Local: `OPS_QUESTION='<question>' block-<mac>-research.zsh` -> read the preview (sources, model, free RAM, swap) -> paste again with `OPS_TYPED='CONFIRM LOCAL RESEARCH <sha8>'` -> `Done: Research/<note>.md in the Second Brain vault`
 - [ ] Online: `OPS_RESEARCH_KIND=online OPS_QUESTION='<question>'` (optional `OPS_ATTACH=<files>`) -> preview (usage and cap) -> paste again with `OPS_TYPED='APPROVE ONLINE RESEARCH <sha8>'` -> request in `to-bots/research/`, wake rang or skipped; the answer arrives in `from-bots/research/`
 
+## 7. Grok Bot window (BotMachine, optional)
+- [ ] `block-botmachine-grokexchange.zsh` -> `Done` (drop box root 0700, folders 0750; add `OPS_SET_WAKE_KEY=1` once to store the wake key from a hidden prompt)
+- [ ] Start ops-web with `--grokbot-config ~/.config/ops-centre/grokbot.json`; in Ops.app open Window > Grok Bot (Shift+Cmd+G) or the page's "Grok Bot window" link
+
 ## If something goes wrong
 - Stop the Ops Centre jobs on one Mac: `block-<mac>-kill.zsh` (apps untouched; `launchd` block with `OPS_LOAD=1` turns them back on).
 - Undo an ops-act line: the `sshush undo apply <change>` the opsact block printed.
-- Remove 0.9.0 from one Mac: `block-<mac>-uninstall.zsh` (settings and data kept; previous `ops-agent` link restored, e.g. back to 0.8.0).
+- Remove 0.10.0 from one Mac: `block-<mac>-uninstall.zsh` (settings and data kept; previous `ops-agent` link restored, e.g. back to 0.9.0).
 - Undo a Deploy change: `block-<mac>-deploy.zsh` with `OPS_DEPLOY_UNDO=1 OPS_DEPLOY_KIND=<kind>` (dry run, then its phrase).

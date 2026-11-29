@@ -17,16 +17,16 @@ IDS = ["airhub", "alphapro", "airclient", "botmachine", "mediaserver"]
 
 
 def card(html: str, mid: str) -> str:
-    m = re.search(rf'<article class="[^"]*" id="m-{mid}".*?</article>', html, re.S)
+    m = re.search(rf'<article class="[^"]*" id="?m-{mid}"?[ >].*?</article>', html, re.S)  # S19: compacted markup
     assert m, mid
     return m.group(0)
 
 
 def test_five_cards_in_infographic_order(client: Client) -> None:
     html = client.get("/")
-    assert re.findall(r'<article class="card[^"]*" id="m-([a-z]+)"', html) == IDS
+    assert re.findall(r'<article class="card[^"]*" id="?m-([a-z]+)', html) == IDS
     for name in ("AirHub", "AlphaPro", "AirClient", "BotMachine", "MediaServer"):
-        assert f'<div class="card-name">{name}</div>' in html
+        assert f'<div class=cna>{name}</div>' in html  # S19: card-name is spelled cna in the compacted fleet card
     assert "Operations Centre \u00b7 Live" in html
     assert "3 of 5 online" in html
 
@@ -38,7 +38,7 @@ def test_fake_fleet_states(client: Client) -> None:
     assert 'class="chip warn">Invalid reply<' in card(html, "airclient")
     assert 'class="chip warn">Undocked<' in card(html, "botmachine")
     ms = card(html, "mediaserver")
-    assert 'data-observe-only="true"' in ms and "Observe-only" in ms and 'class="chip ok">Healthy<' in ms
+    assert 'data-observe-only=true' in ms and "Observe-only" in ms and 'class="chip ok">Healthy<' in ms
     for mid in IDS[:4]:
         assert "data-observe-only" not in card(html, mid)
 
@@ -49,14 +49,14 @@ def test_card_contents(client: Client) -> None:
     assert "MacBook Air M5 24GB" in ah
     assert "host-a.example.test" in ah and "tb.host-a.example.test" in ah
     for label in ("CPU", "RAM", "Swap", "Temp"):
-        assert f'<span class="mlab">{label}</span>' in ah
+        assert f'<i class=ml>{label}</i>' in ah  # S19: compacted spelling of <span class="mlab">
     assert "0.00M" in ah and "up 4d 4h" in ah
     assert "Second Brain Wikipedia library" in ah and "ops collector" in ah
-    assert ah.count('class="lock"') >= 2 + 2  # pinned roles + two pinned drives
+    assert ah.count('class=lock') >= 2 + 2  # pinned roles + two pinned drives
     assert ">Work<" in ah.replace('<svg', '<').replace("</svg>", "") or "Work" in ah
-    assert "Models" in ah and 'class="drive-pill"' in ah
+    assert "Models" in ah and 'class=dpl' in ah
     assert "sample-notes" in ah and "1.0.0" in ah
-    assert 'class="drive-pill"' not in card(html, "alphapro")
+    assert 'class=dpl' not in card(html, "alphapro")
     assert "Minecraft server" in card(html, "botmachine")
     assert "media serving" in card(html, "mediaserver")
     assert "\u25c6" in ah and "\u25cf" in ah  # class glyphs: pinned-policy, service
@@ -64,11 +64,12 @@ def test_card_contents(client: Client) -> None:
 
 def test_link_badges_and_topology(client: Client) -> None:
     html = client.get("/")
-    assert 'class="linkchip tb">Via TB<' in card(html, "airhub")
-    assert 'class="linkchip lan">Ethernet<' in card(html, "botmachine")
-    assert 'class="linkchip lan">Ethernet<' in card(html, "mediaserver")
-    pairs = {(m.group(1), m.group(2)) for m in re.finditer(r'class="seg tb [a-z]+"[^>]*data-from="([a-z]+)" '
-                                                          r'data-to="([a-z]+)"', html)}
+    assert 'class="lch tb">Via TB<' in card(html, "airhub")
+    assert 'class="lch lan">Ethernet<' in card(html, "botmachine")
+    assert 'class="lch lan">Ethernet<' in card(html, "mediaserver")
+    links = json.loads(client.get("/api/state"))["links"]  # S19: the strip's data-from / data-to are not rendered
+    pairs = {(x["from"], x["to"]) for x in links if x["kind"] == "tb"}
+    assert html.count('class="seg tb ') == 2
     assert pairs == {("airhub", "alphapro"), ("alphapro", "airclient")}
     assert ("airhub", "airclient") not in pairs and ("airclient", "airhub") not in pairs
     assert "No direct AirHub \u2014 AirClient Thunderbolt link" in html
@@ -85,14 +86,16 @@ def test_wifi_path_when_undocked(tmp_path: Path) -> None:
     srv, c = start(state, hm)
     try:
         html = c.get("/")
+        api_links = json.loads(c.get("/api/state"))["links"]
     finally:
         srv.shutdown()
         srv.server_close()
     ac = card(html, "airclient")
-    assert 'class="linkchip wifi">Via Wi-Fi<' in ac and 'class="chip warn">Undocked<' in ac
+    assert 'class="lch wifi">Via Wi-Fi<' in ac and 'class="chip warn">Undocked<' in ac
     assert "5 of 5 online" in html
-    assert re.search(r'class="seg tb down"[^>]*data-from="alphapro" data-to="airclient"', html)
-    assert re.search(r'class="seg tb up"[^>]*data-from="airhub" data-to="alphapro"', html)
+    assert 'class="seg tb down"' in html and 'class="seg tb up"' in html
+    with_state = {(x["from"], x["to"]): x["state"] for x in api_links}
+    assert with_state[("alphapro", "airclient")] == "down" and with_state[("airhub", "alphapro")] == "up"
     assert "Thunderbolt Bridge not confirmed" in html
 
 
@@ -231,7 +234,7 @@ def test_stale_banner(fleet: tuple[Path, Path]) -> None:
 
 def test_api_state_shape(client: Client) -> None:
     v = json.loads(client.get("/api/state"))
-    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.9.0" and v["read_only"] is True
+    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.10.0" and v["read_only"] is True
     assert [c["id"] for c in v["cards"]] == IDS
     assert v["status"] == "live" and v["banner"] is None
 

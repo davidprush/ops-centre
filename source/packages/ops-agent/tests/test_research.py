@@ -1,4 +1,4 @@
-"""ops-agent 0.9.0 (S18): local research (stub Ollama on a throwaway loopback port, a stub Second Brain CLI, a decoy
+"""ops-agent 0.10.0 (S18): local research (stub Ollama on a throwaway loopback port, a stub Second Brain CLI, a decoy
 vault) and the online hand-off (a scratch exchange root, a webhook stub on its own loopback port, a missing key).
 Nothing here reaches the live Ollama / LM Studio ports, a live GrokExchange, the real vault or any xAI endpoint."""
 

@@ -54,6 +54,8 @@ def parser() -> argparse.ArgumentParser:
                    "scratch HOMEs) the Deploy card plans and applies on; off when not given")
     s.add_argument("--research-config", default=None, help="S18: research.json (exchange root, status file, vault, "
                    "model URL, webhook) for Research-card jobs; read-only card when not given")
+    s.add_argument("--grokbot-config", default=None, help="S19: grokbot.json (exchange root, status file, webhook, "
+                   "Keychain service, download folder) for the Grok Bot window's actions; window off when not given")
     _common(s)
     t = sub.add_parser("selftest", help="check read-only behaviour on an ephemeral loopback port")
     _common(t)
@@ -105,7 +107,17 @@ def build_app(ns: argparse.Namespace) -> App:
             research = ResearchBackend(Path(ns.research_config).expanduser())
         except ResearchError as exc:
             raise SystemExit(f"ops-web: {exc}") from exc
-    return App(reader, load_layout(ns.layout), actions=actions, keys=keys, deploy=deploy, research=research)
+    grokbot = None
+    if getattr(ns, "grokbot_config", None):
+        from .actions import ActionError as GrokbotError
+        from .grokbot import GrokbotBackend
+
+        try:
+            grokbot = GrokbotBackend(Path(ns.grokbot_config).expanduser())
+        except GrokbotError as exc:
+            raise SystemExit(f"ops-web: {exc}") from exc
+    return App(reader, load_layout(ns.layout), actions=actions, keys=keys, deploy=deploy, research=research,
+               grokbot=grokbot)
 
 
 def selftest(app: App) -> int:

@@ -6,6 +6,8 @@ roles into..., Remove computer, Add computer) and the approval card. Every one o
 runs only after the exact typed phrase is recorded and Execute is pressed. Pinned chips refuse drags (lock + reason);
 observe-only cards are never drop zones.
 
+S19 (0.10.0): the fleet card and the Models card markup is compacted (``compact``: short class aliases, unquoted
+values, optional end tags; pixel-identical) to keep /partial within budget; the page shell links the Grok Bot window.
 S18 (0.9.0) adds the Research card (``research_card``) after the Deploy card in the same tools band.
 S16 (0.6.0) adds the SSHush Keys card (``keys_card``) after the tiles band: fingerprints and metadata only, every key
 change handed to SSHush's own preview and typed approval; Copy public key and Retire disabled (coming with SSHush
@@ -20,6 +22,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from . import __version__, deploy_card, keys_card, models_card, relocation_card, research_card
+from .compact import compact
 
 THEMES = (("huddy", "HUDdy"), ("github-dark", "GitHub Dark"))
 THEME_IDS = tuple(t for t, _ in THEMES)
@@ -37,6 +40,9 @@ EYE = '<svg class="eye" aria-hidden="true"><use href="#i-ey"/></svg>'
 PLANNED_ACTIONS = ("Rename", "Change IP", "Merge roles into\u2026", "Remove computer", "Add computer")
 ACTION_IDS = ("rename", "change-ip", "merge", "remove", "add")
 SELECTED = ' aria-selected="true"'
+# S19: the Grok Bot window's entry, in the page shell (outside #ops-root: no /partial bytes) and positioned over the
+# header's empty middle, so no card moves. Ops.app opens it as its own window; a browser opens /grokbot.
+GROKBOT_ENTRY = '<a class="gentry" href="/grokbot" target="_blank" rel="noopener">Grok Bot window \u2197</a>'
 
 
 def slug(name: str) -> str:
@@ -327,10 +333,11 @@ def body(v: dict[str, Any], theme: str) -> str:
     if drag:
         status = (f'<div class="drag-pill" role="status">{e(drag["role"])} \u00b7 drag in progress \u2192 plan opened'
                   f' for {e(drag["target"])} (nothing moves until approved)</div>')
+    # S19: the fleet card and the Models card go through compact() (same rendering, fewer /partial bytes)
     return (header(v, theme) + banner(v)
-            + f'<section class="fleet"><div class="fleet-main">{status}<div class="cards">{cards}</div>{link_strip(v)}'
-            + f'</div>{actions_panel(v.get("actions"))}</section>'
-            + models_card.render(v["models"], theme)
+            + compact(f'<section class="fleet"><div class="fleet-main">{status}<div class="cards">{cards}</div>'
+                      f'{link_strip(v)}</div>{actions_panel(v.get("actions"))}</section>', spans=True)
+            + compact(models_card.render(v["models"], theme), models=True)
             + relocation_card.render(v["relocation"], theme) + monitor(v, theme) + tiles(v)
             + (keys_card.render(v["keys"], approval_card) if v.get("keys") else "")
             + (deploy_card.render(v["deploy"]) if v.get("deploy") else "")
@@ -350,7 +357,8 @@ def page(v: dict[str, Any], theme: str = "huddy", csrf: str = "") -> str:
         f'<body>{ICONS}<div class="canvas">'
         '<div class="unreachable" role="status"><span class="tag">ops-web not answering</span>'
         '<span>Showing the last view. Retrying every 10 s.</span></div>'
-        f'<div class="frame"><div id="ops-root">{body(v, theme)}</div>{legend()}</div></div></body></html>\n')
+        f'<div class="frame">{GROKBOT_ENTRY}<div id="ops-root">{body(v, theme)}</div>{legend()}</div>'
+        '</div></body></html>\n')
 
 
 def not_found() -> str:

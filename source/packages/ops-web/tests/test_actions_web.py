@@ -143,7 +143,7 @@ def test_drag_and_keyboard_open_a_plan_and_never_execute(gui, via: str) -> None:
     status, doc2 = s.post("execute", {"id": doc["id"]})
     assert status == 409 and "approval card first" in doc2["error"]
     page = s.open(f"/?action={doc['id']}")
-    assert 'id="approval"' in page and doc["phrase"] in page and 'class="card tone-' in page
+    assert 'id=approval' in page and doc["phrase"] in page and 'class="card tone-' in page
     assert "drag in progress" in page and "drop-target" in page and "ghost" in page
 
 
@@ -187,7 +187,7 @@ def test_toolbar_actions_preview_approve_execute(gui, kind: str, machine: str, p
     st, doc = s.post("plan", {"kind": kind, "machine": machine, "payload": payload, "via": "toolbar"})
     assert st == 200 and doc["state"] == "planned" and doc["phrase"].startswith(f"APPROVE {verb} ")
     page = s.open(f"/?action={doc['id']}&select={machine}")
-    assert 'id="approve-typed"' in page and doc["phrase"] in page
+    assert 'id=approve-typed' in page and doc["phrase"] in page
     st, _ = s.post("execute", {"id": doc["id"]})
     assert st == 409
     st, a = s.post("approve", {"id": doc["id"], "typed": doc["phrase"]})
@@ -195,7 +195,7 @@ def test_toolbar_actions_preview_approve_execute(gui, kind: str, machine: str, p
     st, done = s.post("execute", {"id": doc["id"]})
     assert st == 200 and done["state"] == "done", done
     page = s.open(f"/?action={doc['id']}")
-    assert 'data-state="done"' in page
+    assert 'data-state=done' in page
     acts = [json.loads(x) for x in (f.journal_dir / "relocate.jsonl").read_text().splitlines()
             if '"kind":"action"' in x]
     assert acts[-1]["status"] == "done"
@@ -229,7 +229,7 @@ def test_bind_refusal_reports_the_current_version() -> None:
         with pytest.raises(NotLoopback) as ei:
             check_host(bad)
         msg = str(ei.value)
-        assert "ops-web 0.9.0" in msg and all(old not in msg for old in ("0.1.0", "0.7.0", "0.8.0"))
+        assert "ops-web 0.10.0" in msg and all(old not in msg for old in ("0.1.0", "0.7.0", "0.8.0", "0.9.0"))
 
 
 def test_partial_budget_and_no_white_with_actions(gui) -> None:

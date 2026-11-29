@@ -34,16 +34,16 @@ def mclient(fleet: tuple[Path, Path]) -> Iterator[Client]:
 
 
 def section(html: str) -> str:
-    m = re.search(r'<section class="models" id="models".*?</section>', html, re.S)
+    m = re.search(r'<section class="?models"? id="?models"?.*?</section>', html, re.S)  # S19: compacted markup
     assert m
     return m.group(0)
 
 
 def test_matrix_machines_models_and_loaded_state(mclient: Client) -> None:
     s = section(mclient.get("/"))
-    heads = re.findall(r'<th scope="col"[^>]*><b>([^<]+)</b>', s)
+    heads = re.findall(r'<th[^>]*><b>([^<]+)</b>', s)
     assert heads == ["AirHub", "AlphaPro", "AirClient", "BotMachine"]  # MediaServer is observe-only, not a model host
-    rows = re.findall(r'<tr><th scope="row">([^<]+)<i>([^<]+)</i>', s)
+    rows = re.findall(r'<tr><th>([^<]+)<i>([^<]+)</i>', s)
     assert ("qwen3:8b", "5.2 GB") in rows and ("qwen3:30b", "18.6 GB") in rows and ("llama3.3:70b", "42.5 GB") in rows
     assert s.count('class="st ok">loaded<') == 2 and 'class="st accent">ready<' in s
     assert "14.5 GB free of 24" in s and 'class="hb ' in s and "swap 0.00M" in s and "Ollama down" in s
@@ -53,10 +53,10 @@ def test_matrix_machines_models_and_loaded_state(mclient: Client) -> None:
 
 def test_lmstudio_absent_is_a_muted_dash_never_a_warning(mclient: Client) -> None:
     s = section(mclient.get("/"))
-    lm = re.findall(r'<i class="([a-z]+)" title="LM Studio">LM Studio ([^<]+)</i>', s)
+    lm = re.findall(r'<i class="?([a-z]+)"? title="LM Studio">LM Studio ([^<]+)</i>', s)
     assert lm == [("muted", "\u2014"), ("ok", "up"), ("muted", "\u2014"), ("muted", "\u2014")]
     assert not re.search(r'LM Studio[^<]*(error|warn|missing|not found)', s, re.I)
-    assert 'class="warn" title="LM Studio"' not in s and 'class="down" title="LM Studio"' not in s
+    assert 'class=warn title="LM Studio"' not in s and 'class=down title="LM Studio"' not in s
 
 
 def test_active_route_per_app(mclient: Client) -> None:
@@ -68,7 +68,7 @@ def test_active_route_per_app(mclient: Client) -> None:
 
 def test_action_links_are_plain_get_plans(mclient: Client) -> None:
     s = section(mclient.get("/"))
-    labels = set(re.findall(r'<a class="ma" href="\?[^"]*plan=(use|pull|unload)[^"]*">([^<]+)</a>', s))
+    labels = set(re.findall(r'<a class=ma href="\?[^"]*plan=(use|pull|unload)[^"]*">([^<]+)</a>', s))
     assert labels == {("use", "Use on this Mac"), ("pull", "Pull model"), ("unload", "Unload")}
     for bad in ("<form", "<button", "<input", "method=", "onclick"):
         assert bad not in s
@@ -76,7 +76,7 @@ def test_action_links_are_plain_get_plans(mclient: Client) -> None:
 
 def test_pull_oversize_refused_cleanly(mclient: Client) -> None:
     html = mclient.get("/?plan=pull&m=llama3.3:70b&h=airclient")
-    p = re.search(r'<div class="plan ([a-z]+)" role="status" data-plan="pull">(.*?)</div>', html, re.S)
+    p = re.search(r'<div class="plan ([a-z]+)" role=status data-plan=pull>(.*?)</div>', html, re.S)
     assert p and p.group(1) == "refused"
     body = p.group(2)
     assert "Download size 42.5 GB" in body and "Free RAM 9.5 GB" in body and "needs 46.5 GB" in body
@@ -87,7 +87,7 @@ def test_pull_oversize_refused_cleanly(mclient: Client) -> None:
 
 def test_pull_ok_shows_size_check_and_typed_phrase(mclient: Client) -> None:
     html = mclient.get("/?plan=pull&m=gemma3:12b&h=airhub")
-    p = re.search(r'<div class="plan ok" role="status" data-plan="pull">(.*?)</div>', html, re.S)
+    p = re.search(r'<div class="plan ok" role=status data-plan=pull>(.*?)</div>', html, re.S)
     assert p and "Download size 8.1 GB" in p.group(1) and "needs 12.1 GB" in p.group(1)
     assert "type exactly: pull gemma3:12b on airhub" in p.group(1)
     assert "ops-agent models pull --model gemma3:12b --size-gb 8.1 --approve &quot;pull gemma3:12b on airhub&quot;" in p.group(1)
@@ -107,14 +107,14 @@ def test_pull_swap_over_guard_refused(fleet: tuple[Path, Path]) -> None:
 
 def test_unload_plan_is_keep_alive_zero(mclient: Client) -> None:
     html = mclient.get("/?plan=unload&m=qwen3:30b&h=alphapro")
-    assert 'data-plan="unload"' in html and "Loaded: yes" in html
+    assert 'data-plan=unload' in html and "Loaded: yes" in html
     assert "POST /api/generate {&quot;model&quot;: &quot;qwen3:30b&quot;, &quot;keep_alive&quot;: 0}" in html
     assert "ops-agent models unload --model qwen3:30b" in html
 
 
 def test_use_on_this_mac_is_a_loopback_dry_run(mclient: Client) -> None:
     html = mclient.get("/?plan=use&m=qwen3:30b&h=alphapro")
-    p = re.search(r'data-plan="use">(.*?)</div>', html, re.S)
+    p = re.search(r'data-plan=use>(.*?)</div>', html, re.S)
     assert p and "Tunnel 127.0.0.1:11501 \u2192 AlphaPro 127.0.0.1:11434" in p.group(1)
     assert "Dry run: this page opens nothing" in p.group(1) and "closes after 10 min idle" in p.group(1)
     assert "0.0.0.0" not in html.replace("never binds 0.0.0.0", "")

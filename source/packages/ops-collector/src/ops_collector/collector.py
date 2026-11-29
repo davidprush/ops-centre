@@ -16,7 +16,7 @@ from typing import Any
 from ops_core.health import ensure_health, mark_invalid
 from ops_core.hostmap import load_hostmap
 from ops_core.machine import machine_errors
-from ops_core.scrub import scan_obj
+from ops_core.scrub import scan_obj, scrub_obj
 from ops_core.timefmt import iso_z
 
 from . import __version__
@@ -137,14 +137,25 @@ class Collector:
         self.book.health(hid, state, apps, now)
 
     def poll_status(self, now: float) -> None:
+        """S19: read ``grokbot-status.json`` (every 5 min) with the shared ``ops_core.status`` loader and cache the
+        summary the Grok Bot window shows: usage, reset (ET), cap state, stage, roster size and the file's age. A
+        missing, unreadable or secret-bearing file is ``unknown`` with the loader's "unavailable: ..." reason; an old
+        one is ``stale``."""
         from pathlib import Path
 
-        data = read_json(Path(self.cfg.status_file).expanduser()) if self.cfg.status_file else None
-        if not isinstance(data, dict) or scan_obj(data):
+        from ops_core.status import load_status
+
+        if not self.cfg.status_file:
             self.grokbot = {"state": "unknown", "checked_at": _iso(now)}
-        else:
-            state = str(data["state"]) if isinstance(data.get("state"), str) else "ok"
-            self.grokbot = {"state": state[:20], "checked_at": _iso(now)}
+            return
+        s = load_status(Path(self.cfg.status_file).expanduser(), datetime.fromtimestamp(now, UTC))
+        doc: dict[str, Any] = {"state": ("stale" if s.stale else "ok") if s.available else "unknown",
+                               "checked_at": _iso(now), "reason": s.reason[:80], "age": s.age_text()}
+        if s.available:
+            doc.update(usage_pct=s.usage_pct, reset_et=s.reset_et, cap_state=s.cap_state, stage=s.stage,
+                       bots=len(s.bots))
+        clean, _ = scrub_obj(doc)
+        self.grokbot = clean
 
     # ---- cycle -------------------------------------------------------------------------------------------------
     def cycle(self, now: float | None = None) -> list[str]:

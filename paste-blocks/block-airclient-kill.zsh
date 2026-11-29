@@ -1,4 +1,4 @@
-# Ops Centre S18 0.9.0 - AirClient: kill. Paste on AirClient.
+# Ops Centre S19 0.10.0 - AirClient: kill. Paste on AirClient.
 # Kill switch: boots out and disables only the Ops Centre LaunchAgent(s) on this Mac (they stay off across logins);
 # every other job and every app stays as it is.
 ( set -e -o pipefail
@@ -35,15 +35,15 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s18
+  VENV=$HOME/.local/share/ops-centre/venv-s19
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s18-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s19-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   sfx=()
   if [[ -n ${OPS_LABEL_SUFFIX:-} ]]; then sfx=(--label-suffix "$OPS_LABEL_SUFFIX"); fi
   lc=()
   if [[ -n ${OPS_LAUNCHCTL:-} ]]; then lc=(--launchctl "$OPS_LAUNCHCTL"); fi  # tests only: a stand-in launchctl
-  [[ -x $VENV/bin/ops-agent ]] || { print -r -- "STOP: venv-s18 is not installed here; nothing to switch off."; exit 1; }
+  [[ -x $VENV/bin/ops-agent ]] || { print -r -- "STOP: venv-s19 is not installed here; nothing to switch off."; exit 1; }
   "$VENV/bin/ops-agent" launchd "${lc[@]}" kill --which agent "${sfx[@]}"
   print -r -- "Only the Ops Centre label(s) were booted out and disabled; every other job and app is untouched."
   print -r -- "Done. To turn them back on later: paste block-airclient-launchd.zsh with OPS_LOAD=1 (it enables them again)."

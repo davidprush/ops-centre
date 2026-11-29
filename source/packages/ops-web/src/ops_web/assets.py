@@ -30,6 +30,6 @@ def stylesheet() -> bytes:
 
 @cache
 def script(name: str) -> bytes:
-    if name not in ("ops.js", "boot.js"):
+    if name not in ("ops.js", "boot.js", "grokbot.js"):
         raise KeyError(name)
     return _text(name).encode("utf-8")

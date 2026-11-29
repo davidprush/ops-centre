@@ -1,21 +1,25 @@
-measured 2026-11-29 15:13:11 ET against the live S18 demo (127.0.0.1:18941: actions + keys + deploy + research, populated Models card)
-GET / -> 200 32027 bytes 0.019229s
-GET /partial -> 200 30168 bytes 0.011968s
-GET /partial?rrow=alphapro -> 200 30833 bytes 0.011174s
-GET /partial?rrow=alphapro&action=gr-d1586f4083 -> 200 31016 bytes 0.011305s
-GET /partial?action=gr-75340f872b -> 200 31301 bytes 0.011254s
-GET /api/state -> 200 22355 bytes 0.010797s
-GET /static/ops.css -> 200 35527 bytes 0.000629s
-GET /static/ops.js -> 200 15984 bytes 0.000649s
-GET /healthz -> 200 182 bytes 0.000685s
-/partial at rest: 30168 B; largest with a research row/plan open: 31301 B; limit 30,720 B (Research card section at rest: 931 B)
-HEAD /partial -> 200
-PUT / -> 405
-DELETE / -> 405
-PATCH / -> 405
-bind: 127.0.0.1:18941 
-#ffffff in page/partials/css/js: 0
-times shown in ET on the page (first 3): 3:12 PM ET|3:12 PM ET|3:12 PM ET
-private addresses / .local names in page/partial/api: 0
-key / secret text in page/partial/api: 0
-live names outside previews: research rows keep live names only as row labels and in preview plans (preview_only=true for live Macs)
+measured 2026-11-29 16:55:54 ET against the S19 demo (127.0.0.1:18951: every card on, populated Models card, Grok Bot window on)
+GET /grokbot -> 200 5340 bytes 0.003492s
+GET /grokbot/partial -> 200 4589 bytes 0.004816s
+GET /grokbot/partial?gb=Ops%20Center -> 200 4610 bytes 0.002729s
+GET / -> 200 28554 bytes 0.013259s
+GET /partial -> 200 26606 bytes 0.013256s
+GET /static/grokbot.js -> 200 6442 bytes 0.000634s
+GET /static/ops.css -> 200 39464 bytes 0.000673s
+GET /healthz -> 200 211 bytes 0.000610s
+/partial at rest: 26606 B; with the window open and after its drop-box actions: 26606 B; limit 30,720 B - 2,048 B headroom = 28,672 B
+GET /api/grokbot/upload -> 405; POST without CSRF -> 403; POST foreign Origin -> 403
+GET /api/grokbot/download -> 405; POST without CSRF -> 403; POST foreign Origin -> 403
+GET /api/grokbot/open -> 405; POST without CSRF -> 403; POST foreign Origin -> 403
+GET /api/grokbot/open-page -> 405; POST without CSRF -> 403; POST foreign Origin -> 403
+GET /api/grokbot/wake -> 405; POST without CSRF -> 403; POST foreign Origin -> 403
+GET /api/grokbot/wake-setting -> 405; POST without CSRF -> 403; POST foreign Origin -> 403
+PUT /grokbot -> 405
+DELETE /grokbot -> 405
+PATCH /grokbot -> 405
+bind: 127.0.0.1:18951 
+#ffffff in window/partials/css/js: 0
+times shown in ET in the window (first 3): 12:52 AM ET|4:35 PM ET|4:35 PM ET
+private addresses / .local names in window/partial/api: 0
+key / secret text in window/partials/api/journal: 0
+planted secret-named file shown as: [redacted name]

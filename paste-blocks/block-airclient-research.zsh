@@ -1,4 +1,4 @@
-# Ops Centre S18 0.9.0 - AirClient: research. Paste on AirClient.
+# Ops Centre S19 0.10.0 - AirClient: research. Paste on AirClient.
 # Research on this Mac (you run it yourself): preview first, always. OPS_QUESTION='<question>' is required.
 # OPS_RESEARCH_KIND=local (default): the Wikipedia Library through the Second Brain CLI plus NuzeHub feed items, a local
 # model on this Mac's loopback Ollama (LM Studio only as the silent fallback), keep_alive 0, and a cited Markdown note in
@@ -42,14 +42,14 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s18
+  VENV=$HOME/.local/share/ops-centre/venv-s19
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s18-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s19-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste block-airclient-install.zsh first. Nothing changed."; exit 1; }
   ver=$("$AGENT" --version 2>/dev/null || true)
-  if [[ $ver != 0.9.0 ]]; then
-    print -r -- "STOP: Research needs ops-agent 0.9.0 (found: ${ver:-none}); paste block-airclient-install.zsh first. Nothing changed."
+  if [[ $ver != 0.10.0 ]]; then
+    print -r -- "STOP: Research needs ops-agent 0.10.0 (found: ${ver:-none}); paste block-airclient-install.zsh first. Nothing changed."
     exit 1
   fi
   KIND=${OPS_RESEARCH_KIND:-local}

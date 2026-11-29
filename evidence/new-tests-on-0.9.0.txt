@@ -1,0 +1,15 @@
+new S19 tests run against the installed 0.9.0 wheels (venv-090: ops-web 0.9.0)
+
+==================================== ERRORS ====================================
+_________ ERROR collecting packages/ops-web/tests/test_grokbot_web.py __________
+ImportError while importing test module '/Users/Shared/GrokProjects/ops-centre/s19-grok-bot-window-0.10.0/source/packages/ops-web/tests/test_grokbot_web.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/test_grokbot_web.py:22: in <module>
+    from ops_web import grokbot, render
+E   ImportError: cannot import name 'grokbot' from 'ops_web' (/Users/Shared/GrokProjects/ops-centre/work/ops-s19-grok-bot-window/venv-090/lib/python3.13/site-packages/ops_web/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/test_grokbot_web.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.14s
+pytest_rc=2

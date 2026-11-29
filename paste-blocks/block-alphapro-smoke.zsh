@@ -1,4 +1,4 @@
-# Ops Centre S18 0.9.0 - AlphaPro: smoke. Paste on AlphaPro.
+# Ops Centre S19 0.10.0 - AlphaPro: smoke. Paste on AlphaPro.
 # Smoke test: forced-command path, one sample, offline local view, LaunchAgent status. Changes nothing.
 ( set -e -o pipefail
   cd ~
@@ -34,14 +34,14 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s18
+  VENV=$HOME/.local/share/ops-centre/venv-s19
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s18-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s19-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste the install block first."; exit 1; }
   print -r -- "== forced-command path (clean zsh, PATH=/usr/bin:/bin:/usr/sbin:/sbin) =="
   fc=$(/usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/zsh -f -c '"$HOME/.local/bin/ops-agent" --version' 2>&1) || true
-  if [[ $fc == 0.9.0 ]]; then
+  if [[ $fc == 0.10.0 ]]; then
     print -r -- "~/.local/bin/ops-agent resolves in a clean zsh: ops-agent $fc"
   else
     print -r -- "STOP: ~/.local/bin/ops-agent does not run under the forced-command PATH (got: ${fc[1,80]})"

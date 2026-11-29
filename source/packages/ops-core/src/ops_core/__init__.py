@@ -12,10 +12,10 @@ Deploy-card documents (``ops-deploy-inventory/1``, ``ops-deploy-fleet/1``, ``ops
 / theme plans with typed phrases and per-item acknowledgement, Undo plans, the vendored HUDdy pack and example
 profiles, and the 0600 Deploy journal; 0.9.0: ``ops_core.research``, ``ops-research-plan/1`` plans and typed approvals
 for the research role, local-model jobs and online Grok Bot requests, and ``ops_core.status``, the minimal
-``grokbot-status.json`` loader, the cap verdict and the test-overridable GrokExchange path helper), the secrets
-scrubber, the
-Cite formatter, config loading and a scrubbing logger. Importing it starts nothing: no threads, no listeners, no
-network, no files written.
+``grokbot-status.json`` loader, the cap verdict and the test-overridable GrokExchange path helper; 0.10.0: the same
+loader also reads the status file's top bots and recent ``https://`` Page links, a compatible extension for the Grok
+Bot window), the secrets scrubber, the Cite formatter, config loading and a scrubbing logger. Importing it starts
+nothing: no threads, no listeners, no network, no files written.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ from .shared import load_shared
 from .status import CapThresholds, GrokbotStatus, cap_verdict, exchange_dirs, exchange_root, load_status, status_path
 from .validate import ValidationFailed
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"
 
 __all__ = [
     "HOSTS", "SECRET_PATTERNS", "AppManifest", "Approval", "ApprovalExpired", "Backend", "CapThresholds", "Cite",

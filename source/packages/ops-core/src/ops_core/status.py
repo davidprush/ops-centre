@@ -9,6 +9,10 @@ invented. The cap thresholds are data (the file, or the caller), never a hard-co
 
 The exchange root (default ``/Users/Shared/GrokExchange``) is test-overridable (an explicit argument, then
 ``OPS_EXCHANGE_ROOT``). Importing this module starts nothing and writes nothing.
+
+S19 (0.10.0), a compatible extension of the same ``grokbot-status/1`` document (no new schema, every key optional):
+``top_bots`` (``[{name, pct}]``, this week's top bots by usage) and ``pages`` (``[{title, url}]``, recent Page links;
+``https://`` only, anything else is dropped). ``when_et`` turns a roster time into ET words.
 """
 
 from __future__ import annotations
@@ -34,6 +38,7 @@ HARD_STOP_PCT = 45.0
 STALE_AFTER_S = 3 * 3600.0  # the routine writes every 2 hours (8 AM-10 PM ET)
 MAX_STATUS_BYTES = 256 * 1024
 ET = ZoneInfo("America/New_York")
+URL_BAD = frozenset(' "<>`\\')  # S19: characters a Page link may not carry
 
 
 @dataclass(frozen=True)
@@ -77,6 +82,8 @@ class GrokbotStatus:
     stale: bool = False
     stage: str = ""
     bots: tuple[dict[str, str], ...] = ()
+    top_bots: tuple[dict[str, str], ...] = ()  # S19: [{name, pct}] (pct as text, e.g. "41%")
+    pages: tuple[dict[str, str], ...] = ()  # S19: [{title, url}], https only
 
     def age_text(self) -> str:
         if self.age_s is None:
@@ -133,6 +140,39 @@ def reset_text(v: Any) -> str:
     return when.astimezone(ET).strftime("%a %b %-d, %-I:%M %p ET")
 
 
+def when_et(v: Any) -> str:
+    """An ISO time as short ET words (``Sun Nov 29, 3:34 PM ET``); anything else is shown as given (trimmed)."""
+    when = _time(v)
+    if when is None:
+        return str(v or "")[:40]
+    return when.astimezone(ET).strftime("%a %b %-d, %-I:%M %p ET")
+
+
+def _pct(v: Any) -> str:
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return str(v or "")[:8]
+    return f"{float(v):g}%"
+
+
+def _top(doc: Mapping[str, Any]) -> tuple[dict[str, str], ...]:
+    rows = doc.get("top_bots") or []
+    return tuple({"name": str(b.get("name") or "")[:40], "pct": _pct(b.get("pct", b.get("usage_pct")))}
+                 for b in (rows if isinstance(rows, list) else [])[:6] if isinstance(b, dict))
+
+
+def _pages(doc: Mapping[str, Any]) -> tuple[dict[str, str], ...]:
+    rows = doc.get("pages") or []
+    out = []
+    for pg in (rows if isinstance(rows, list) else [])[:8]:
+        if not isinstance(pg, dict):
+            continue
+        url = str(pg.get("url") or "")
+        if not url.startswith("https://") or len(url) > 300 or any(c in url for c in URL_BAD):
+            continue
+        out.append({"title": str(pg.get("title") or url)[:80], "url": url})
+    return tuple(out)
+
+
 def parse_status(doc: Any, now: datetime | None = None, thresholds: CapThresholds | Mapping[str, Any] | None = None,
                  stale_after_s: float = STALE_AFTER_S) -> GrokbotStatus:
     """A ``GrokbotStatus`` from a decoded status document. ``thresholds`` (when given) wins over the file's."""
@@ -159,7 +199,7 @@ def parse_status(doc: Any, now: datetime | None = None, thresholds: CapThreshold
                  for b in (doc.get("bots") or [])[:12] if isinstance(b, dict))
     return GrokbotStatus(True, "stale" if stale else "ok", round(float(usage), 1),
                          reset_text(doc.get("reset_et") or doc.get("reset_at")), cap, th, written, age, stale,
-                         str(doc.get("stage") or "")[:60], bots)
+                         str(doc.get("stage") or "")[:60], bots, _top(doc), _pages(doc))
 
 
 def load_status(path: str | Path, now: datetime | None = None,

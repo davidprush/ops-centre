@@ -1,4 +1,4 @@
-/* ops-web 0.9.0: theme toggle, a quiet refresh of the page body every 10 s and the S15 GUI actions.
+/* ops-web 0.10.0: theme toggle, a quiet refresh of the page body every 10 s and the S15 GUI actions.
    GET /partial for the refresh. The only POSTs go to /api/actions/* with the page's CSRF token (X-Ops-CSRF) and the
    same-origin session cookie: they create a plan, record a typed approval or ask the engine to execute / cancel.
    A drop (Pointer Events: mouse or touch) or the keyboard path (m, then Enter) only opens a plan.

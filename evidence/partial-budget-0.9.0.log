@@ -1,0 +1,19 @@
+== model list: loaded (0.9.0)
+GET /partial -> 30168 B
+GET /partial?drow=fake-airhub -> 32044 B
+GET /partial?drow=fake-airhub&action=g?-… -> 31336 B
+GET /partial?rrow=alphapro -> 30833 B
+GET /partial?rrow=alphapro&action=g?-… -> 31016 B
+GET /partial?rrow=alphapro&action=g?-… -> 31322 B
+GET /partial?drow=fake-airhub&rrow=alphapro&action=g?-… -> 31322 B
+GET /partial?select=airhub -> 30160 B
+== model list: none (0.9.0)
+GET /partial -> 26424 B
+GET /partial?drow=fake-airhub -> 28300 B
+GET /partial?drow=fake-airhub&action=g?-… -> 27592 B
+GET /partial?rrow=alphapro -> 27089 B
+GET /partial?rrow=alphapro&action=g?-… -> 27272 B
+GET /partial?rrow=alphapro&action=g?-… -> 27578 B
+GET /partial?drow=fake-airhub&rrow=alphapro&action=g?-… -> 27578 B
+GET /partial?select=airhub -> 26416 B
+limit_minus_headroom=28672
