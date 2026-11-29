@@ -1,9 +1,9 @@
-# Ops Centre S17 0.8.0 - AirHub: install. Paste on AirHub.
-# Installs ops-agent 0.8.0 (+ ops-core) into ~/.local/share/ops-centre/venv-s17 from the release zip, links
+# Ops Centre S18 0.9.0 - AirHub: install. Paste on AirHub.
+# Installs ops-agent 0.9.0 (+ ops-core) into ~/.local/share/ops-centre/venv-s18 from the release zip, links
 # ~/.local/bin/ops-agent (the exact path SSHush 1.1.2's forced command runs), copies Ops.app to ~/Applications and
 # checks the forced-command path in a clean zsh. ops-collector and ops-web are installed here (AirHub only runs them).
 # Existing apps and LaunchAgents are not touched. OPS_DRY_RUN=1 checks everything and installs nothing.
-# Takes ops-centre-s17-0.8.0.zip (+ .sha256) from ~ or OPS_ZIP, else copies it from BotMachine by host name.
+# Takes ops-centre-s18-0.9.0.zip (+ .sha256) from ~ or OPS_ZIP, else copies it from BotMachine by host name.
 ( set -e -o pipefail
   cd ~
   print -r -- "== pre-check: $(hostname -s) $(TZ=America/New_York date '+%Y-%m-%d %H:%M ET') =="
@@ -16,8 +16,9 @@
       exit 2
     fi
   fi
-  if /usr/bin/curl -fsS -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1; then
-    print -r -- "Ollama: answering on 127.0.0.1:11434"
+  OLLAMA=${OPS_OLLAMA_URL:-http://127.0.0.1:11434}
+  if /usr/bin/curl -fsS -m 2 "$OLLAMA/api/version" >/dev/null 2>&1; then
+    print -r -- "Ollama: answering on ${OLLAMA#http://}"
   else
     print -r -- "Ollama: not answering (fine for this step)"
   fi
@@ -37,9 +38,9 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s17
+  VENV=$HOME/.local/share/ops-centre/venv-s18
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s17-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s18-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   print -r -- "== requirements =="
   PY=""
@@ -55,27 +56,27 @@
   fi
   print -r -- "python: $PY ($($PY -c 'import platform; print(platform.python_version())'))"
   print -r -- "== stage =="
-  ZIP=${OPS_ZIP:-$HOME/ops-centre-s17-0.8.0.zip}
+  ZIP=${OPS_ZIP:-$HOME/ops-centre-s18-0.9.0.zip}
   if [[ ! -f $ZIP && -z ${OPS_ZIP:-} ]]; then
-    /usr/bin/scp -q "botmachine:/Users/Shared/GrokProjects/ops-centre/releases/ops-centre-s17-0.8.0.zip*" "$WORK"/ 2>/dev/null || true
-    ZIP=$WORK/ops-centre-s17-0.8.0.zip
+    /usr/bin/scp -q "botmachine:/Users/Shared/GrokProjects/ops-centre/releases/ops-centre-s18-0.9.0.zip*" "$WORK"/ 2>/dev/null || true
+    ZIP=$WORK/ops-centre-s18-0.9.0.zip
   fi
   if [[ ! -f $ZIP || ! -f $ZIP.sha256 ]]; then
-    print -r -- "STOP: missing release zip ops-centre-s17-0.8.0.zip (or its .sha256); nothing was installed."
+    print -r -- "STOP: missing release zip ops-centre-s18-0.9.0.zip (or its .sha256); nothing was installed."
     print -r -- "Put it and its .sha256 in ~ (or set OPS_ZIP), or check that BotMachine answers as botmachine, then paste again."
     exit 1
   fi
-  if [[ $ZIP != $WORK/ops-centre-s17-0.8.0.zip ]]; then
-    /bin/cp "$ZIP" "$WORK/ops-centre-s17-0.8.0.zip"
-    /bin/cp "$ZIP.sha256" "$WORK/ops-centre-s17-0.8.0.zip.sha256"
+  if [[ $ZIP != $WORK/ops-centre-s18-0.9.0.zip ]]; then
+    /bin/cp "$ZIP" "$WORK/ops-centre-s18-0.9.0.zip"
+    /bin/cp "$ZIP.sha256" "$WORK/ops-centre-s18-0.9.0.zip.sha256"
   fi
-  if ! (cd "$WORK" && /usr/bin/shasum -a 256 -c ops-centre-s17-0.8.0.zip.sha256 >/dev/null); then
+  if ! (cd "$WORK" && /usr/bin/shasum -a 256 -c ops-centre-s18-0.9.0.zip.sha256 >/dev/null); then
     print -r -- "STOP: the release zip does not match its .sha256; nothing was installed."
     exit 1
   fi
-  print -r -- "ops-centre-s17-0.8.0.zip: sha256 OK"
-  /usr/bin/ditto -x -k "$WORK/ops-centre-s17-0.8.0.zip" "$WORK/x"
-  R=$WORK/x/ops-centre-s17-0.8.0
+  print -r -- "ops-centre-s18-0.9.0.zip: sha256 OK"
+  /usr/bin/ditto -x -k "$WORK/ops-centre-s18-0.9.0.zip" "$WORK/x"
+  R=$WORK/x/ops-centre-s18-0.9.0
   (cd "$R" && /usr/bin/shasum -a 256 -c MANIFEST.sha256 >/dev/null)
   print -r -- "MANIFEST.sha256: all files OK"
   /usr/bin/codesign --verify --deep --strict "$R/app/Ops.app"
@@ -95,19 +96,19 @@
     print -r -- "agent.toml: written (host = $MAC)"
   fi
   if [[ ${OPS_DRY_RUN:-0} == 1 ]]; then
-    print -r -- "DRY-RUN: would install ops-agent + ops-collector + ops-web 0.8.0 into $VENV, link ~/.local/bin/ops-agent and copy Ops.app"
+    print -r -- "DRY-RUN: would install ops-agent + ops-collector + ops-web 0.9.0 into $VENV, link ~/.local/bin/ops-agent and copy Ops.app"
     exit 0
   fi
   print -r -- "== install (beside the existing apps) =="
-  if [[ -L $AGENT && $(/usr/bin/readlink "$AGENT") != $VENV/* && ! -f $HOME/.local/share/ops-centre/s17-previous-agent ]]; then
-    /usr/bin/readlink "$AGENT" > "$HOME/.local/share/ops-centre/s17-previous-agent" 2>/dev/null || true
+  if [[ -L $AGENT && $(/usr/bin/readlink "$AGENT") != $VENV/* && ! -f $HOME/.local/share/ops-centre/s18-previous-agent ]]; then
+    /usr/bin/readlink "$AGENT" > "$HOME/.local/share/ops-centre/s18-previous-agent" 2>/dev/null || true
   fi
   rm -rf "$VENV.old"
   if [[ -d $VENV ]]; then mv "$VENV" "$VENV.old"; fi
-  if ! ( $PY -m venv "$VENV" && "$VENV/bin/python" -m pip install -q "$R"/dist/ops_core-0.8.0-py3-none-any.whl "$R"/dist/ops_agent-0.8.0-py3-none-any.whl "$R"/dist/ops_collector-0.8.0-py3-none-any.whl "$R"/dist/huddy_theme-0.1.0-py3-none-any.whl "$R"/dist/ops_web-0.8.0-py3-none-any.whl ); then
+  if ! ( $PY -m venv "$VENV" && "$VENV/bin/python" -m pip install -q "$R"/dist/ops_core-0.9.0-py3-none-any.whl "$R"/dist/ops_agent-0.9.0-py3-none-any.whl "$R"/dist/ops_collector-0.9.0-py3-none-any.whl "$R"/dist/huddy_theme-0.1.0-py3-none-any.whl "$R"/dist/ops_web-0.9.0-py3-none-any.whl ); then
     rm -rf "$VENV"
     if [[ -d $VENV.old ]]; then mv "$VENV.old" "$VENV"; fi
-    print -r -- "STOP: pip install failed; the previous venv-s17 (if any) is back in place."
+    print -r -- "STOP: pip install failed; the previous venv-s18 (if any) is back in place."
     exit 1
   fi
   rm -rf "$VENV.old"
@@ -143,7 +144,7 @@ ENVEOF
   "$VENV/bin/python" -c 'import ops_core, ops_agent; print("ops-core", ops_core.__version__, "| ops-agent", ops_agent.__version__)'
   print -r -- "== forced-command path (clean zsh, PATH=/usr/bin:/bin:/usr/sbin:/sbin) =="
   fc=$(/usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/zsh -f -c '"$HOME/.local/bin/ops-agent" --version' 2>&1) || true
-  if [[ $fc == 0.8.0 ]]; then
+  if [[ $fc == 0.9.0 ]]; then
     print -r -- "~/.local/bin/ops-agent resolves in a clean zsh: ops-agent $fc"
   else
     print -r -- "STOP: ~/.local/bin/ops-agent does not run under the forced-command PATH (got: ${fc[1,80]})"

@@ -52,6 +52,8 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--keys-home", default=None, help="S16: scratch HOME for sshush (default: the state's parent)")
     s.add_argument("--deploy-fleet", default=None, help="S17: scratch deploy-fleet.json (stub brew/defaults/killall in "
                    "scratch HOMEs) the Deploy card plans and applies on; off when not given")
+    s.add_argument("--research-config", default=None, help="S18: research.json (exchange root, status file, vault, "
+                   "model URL, webhook) for Research-card jobs; read-only card when not given")
     _common(s)
     t = sub.add_parser("selftest", help="check read-only behaviour on an ephemeral loopback port")
     _common(t)
@@ -94,7 +96,16 @@ def build_app(ns: argparse.Namespace) -> App:
         except DeployError as exc:
             raise SystemExit(f"ops-web: {exc}") from exc
         deploy.refresh()
-    return App(reader, load_layout(ns.layout), actions=actions, keys=keys, deploy=deploy)
+    research = None
+    if getattr(ns, "research_config", None):
+        from .actions import ActionError as ResearchError
+        from .research_card import ResearchBackend
+
+        try:
+            research = ResearchBackend(Path(ns.research_config).expanduser())
+        except ResearchError as exc:
+            raise SystemExit(f"ops-web: {exc}") from exc
+    return App(reader, load_layout(ns.layout), actions=actions, keys=keys, deploy=deploy, research=research)
 
 
 def selftest(app: App) -> int:

@@ -1,5 +1,9 @@
 """ops-agent 0.7.0 (S16.1): the two LaunchAgents and the kill switch, proven with scratch labels and a scratch plist
-folder (a sibling job stays loaded), and the offline local view Ops.app falls back to."""
+folder (a sibling job stays loaded), and the offline local view Ops.app falls back to.
+
+S18 (0.9.0): the live test goes through a launchctl shim: ``print`` / ``bootstrap`` / ``bootout`` reach the real
+launchd (scratch labels that boot out completely), while ``enable`` / ``disable`` / ``print-disabled`` are recorded in a
+scratch file, so the test never adds an entry to the real launchd disabled map."""
 
 from __future__ import annotations
 
@@ -59,10 +63,30 @@ def test_agent_plist_is_background_low_priority_and_lints(tmp_path: Path) -> Non
     assert subprocess.run(["/usr/bin/plutil", "-lint", str(tmp_path / "p.plist")], capture_output=True).returncode == 0
 
 
+SHIM = r"""#!/bin/zsh
+# scratch launchctl shim: the disabled-map verbs are recorded here, everything else is the real launchctl
+st="${0:h}/disabled.txt"
+case "$1" in
+  enable) print -r -- "${2#*/*/} enabled" >> "$st" ;;
+  disable) print -r -- "${2#*/*/} disabled" >> "$st" ;;
+  print-disabled) [[ -f "$st" ]] && while read -r lb v; do print -r -- "\"$lb\" => $v"; done < "$st" ;;
+  *) exec /bin/launchctl "$@" ;;
+esac
+"""
+
+
+def shim(where: Path) -> str:
+    where.mkdir(parents=True, exist_ok=True)
+    exe = where / "launchctl"
+    exe.write_text(SHIM)
+    exe.chmod(0o755)
+    return str(exe)
+
+
 @pytest.fixture
 def scratch(tmp_path: Path) -> Iterator[tuple[Launchctl, str, str]]:
     sfx = ".s161test-" + secrets.token_hex(4)
-    lc = Launchctl(tmp_path / "LaunchAgents")
+    lc = Launchctl(tmp_path / "LaunchAgents", launchctl=shim(tmp_path / "shim"))
     a, c = AGENT_LABEL + sfx, COLLECTOR_LABEL + sfx
     try:
         yield lc, a, c
@@ -86,10 +110,14 @@ def test_bootstrap_bootout_and_the_kill_switch_leave_the_sibling_loaded(scratch:
     assert lc.load(a).ok and lc.loaded(a)
     killed = lc.kill((a,))
     assert killed[0].ok and not lc.loaded(a) and lc.loaded(c)  # the kill switch leaves other jobs loaded
-    r = subprocess.run(["/bin/launchctl", "print-disabled", GUI], capture_output=True, text=True)
+    r = subprocess.run([lc.launchctl, "print-disabled", GUI], capture_output=True, text=True)
     assert re.search(rf'"{re.escape(a)}" => (disabled|true)', r.stdout)
     done = lc.uninstall((a, c))
     assert all(d.ok for d in done) and not lc.loaded(c) and not lc.plist_path(c).exists()
+    r = subprocess.run([lc.launchctl, "print-disabled", GUI], capture_output=True, text=True)
+    assert f'"{a}" => enabled' in r.stdout  # uninstall cleared the override (in the shim)
+    real = subprocess.run(["/bin/launchctl", "print-disabled", GUI], capture_output=True, text=True).stdout
+    assert a not in real and c not in real  # nothing reached the real disabled map
 
 
 SAMPLE = {"host": "alphapro", "sampled_at": "2026-11-28T21:59:30Z", "cpu_pct": 7.5,

@@ -1,0 +1,9 @@
+measured 2026-11-29 15:13:16 ET - the S17 budget condition (no model inventory), all four tools-band cards on
+GET /partial -> 26424 B
+GET /partial?drow=fake-airhub -> 28300 B
+GET /partial?drow=fake-airhub&action=g?-plan -> 27592 B
+GET /partial?rrow=alphapro -> 27089 B
+GET /partial?rrow=alphapro&action=g?-plan -> 27272 B
+GET /partial?action=g?-plan -> 27557 B
+GET /partial?drow=fake-airhub&rrow=alphapro -> 27089 B
+largest: 28300 B; limit 30,720 B; headroom 2420 B (target >= 2,048 B)

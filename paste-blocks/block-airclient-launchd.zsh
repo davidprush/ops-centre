@@ -1,4 +1,4 @@
-# Ops Centre S17 0.8.0 - AirClient: launchd. Paste on AirClient.
+# Ops Centre S18 0.9.0 - AirClient: launchd. Paste on AirClient.
 # LaunchAgents: net.secondbrain.ops-agent. First pastes print a dry run only;
 # OPS_LOAD=1 writes the plist(s) (plutil -lint) and bootstraps them into gui/<uid>. Nothing else is loaded or changed.
 ( set -e -o pipefail
@@ -13,8 +13,9 @@
       exit 2
     fi
   fi
-  if /usr/bin/curl -fsS -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1; then
-    print -r -- "Ollama: answering on 127.0.0.1:11434"
+  OLLAMA=${OPS_OLLAMA_URL:-http://127.0.0.1:11434}
+  if /usr/bin/curl -fsS -m 2 "$OLLAMA/api/version" >/dev/null 2>&1; then
+    print -r -- "Ollama: answering on ${OLLAMA#http://}"
   else
     print -r -- "Ollama: not answering (fine for this step)"
   fi
@@ -34,24 +35,26 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s17
+  VENV=$HOME/.local/share/ops-centre/venv-s18
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s17-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s18-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste the install block first."; exit 1; }
   sfx=()
   if [[ -n ${OPS_LABEL_SUFFIX:-} ]]; then sfx=(--label-suffix "$OPS_LABEL_SUFFIX"); fi
+  lc=()
+  if [[ -n ${OPS_LAUNCHCTL:-} ]]; then lc=(--launchctl "$OPS_LAUNCHCTL"); fi  # tests only: a stand-in launchctl
   from=()
   print -r -- "== dry run (prints exactly what would be written and run) =="
   "$AGENT" launchd write --which agent "${sfx[@]}" --dry-run
-  "$AGENT" launchd load --which agent "${sfx[@]}" --dry-run
+  "$AGENT" launchd "${lc[@]}" load --which agent "${sfx[@]}" --dry-run
   if [[ ${OPS_LOAD:-0} != 1 ]]; then
     print -r -- "Dry run only. To write and load them, paste this block again with:  OPS_LOAD=1"
     exit 0
   fi
   print -r -- "== write and load =="
   "$AGENT" launchd write --which agent "${sfx[@]}"
-  "$AGENT" launchd load --which agent "${sfx[@]}"
-  "$AGENT" launchd status --which agent "${sfx[@]}"
+  "$AGENT" launchd "${lc[@]}" load --which agent "${sfx[@]}"
+  "$AGENT" launchd "${lc[@]}" status --which agent "${sfx[@]}"
   print -r -- "Done. Only the Ops Centre label(s) were loaded; every other job is untouched."
 )

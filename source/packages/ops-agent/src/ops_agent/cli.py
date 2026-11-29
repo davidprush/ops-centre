@@ -25,6 +25,10 @@ replica add / remove (``relocate replica-plan`` / ``replica-run``) and the loopb
 0.6.0 (S16): ``keys --sshush BIN --sshush-state DIR [--out FILE]`` runs ``sshush keys --json`` read-only (no pty,
 stdin closed) and prints / writes the validated, scrubbed ``ops-keys/1`` metadata (``invalid-keys`` otherwise). The
 ``ops-read`` key still runs only ``sample`` and ``health``.
+
+0.9.0 (S18): ``research local`` (broker route, offline sources, a cited note in Second Brain; preview then the
+confirm phrase) and ``research online`` (a Grok Bot request in the drop box after the typed phrase; cap from
+``grokbot-status.json``; webhook wake with the Keychain key, never printed).
 """
 
 from __future__ import annotations
@@ -80,7 +84,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--config", default=None, help="agent.toml path (default ~/.config/ops-centre/agent.toml)")
     sub = p.add_subparsers(dest="command",
-                           metavar="{sample,health,models,keys,relocate,deploy,act,run,plist,disable,launchd,local-view,"
+                           metavar="{sample,health,models,keys,relocate,deploy,research,act,run,plist,disable,launchd,local-view,"
                                    "opsact-check}")
     s = sub.add_parser("sample", help="one ops-machine/1 sample")
     s.add_argument("--json", action="store_true")
@@ -120,6 +124,9 @@ def parser() -> argparse.ArgumentParser:
     from .deploy_cli import add_parser as _deploy_parser
 
     _deploy_parser(sub)
+    from .research_cli import add_parser as _research_parser
+
+    _research_parser(sub)
     k = sub.add_parser("keys", help="S16: read-only `sshush keys --json` metadata from a scratch SSHush state")
     k.add_argument("--sshush", required=True, help="the sshush executable")
     k.add_argument("--sshush-state", required=True, help="scratch SSHush state folder (the real one is refused)")
@@ -140,6 +147,7 @@ def parser() -> argparse.ArgumentParser:
     ld.add_argument("--dry-run", action="store_true", help="print what would run; change nothing")
     ld.add_argument("--plist-dir", default=None, help=argparse.SUPPRESS)
     ld.add_argument("--label-suffix", default="", help=argparse.SUPPRESS)  # tests: scratch .s161test-xxxx labels
+    ld.add_argument("--launchctl", default=None, help=argparse.SUPPRESS)  # tests: a stub launchctl
     sub.add_parser("read-only", help=argparse.SUPPRESS)
     sub.add_parser("act-gate", help=argparse.SUPPRESS)
     return p
@@ -289,6 +297,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         code, text = deploy_run(args)
         print(text, file=sys.stdout if code in (0, 1) else sys.stderr)
         return code
+    if cmd == "research":
+        from .research_cli import run as research_run
+
+        code, text = research_run(args)
+        print(text, file=sys.stdout if code == 0 else sys.stderr)
+        return code
     if cmd == "keys":
         from ops_core.keys import KeysRefused
 
@@ -342,7 +356,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 def launchd_cmd(args: argparse.Namespace) -> int:
     from .launchd import AGENT_LABEL, COLLECTOR_LABEL, Launchctl, agent_plist
 
-    lc = Launchctl(args.plist_dir, dry_run=args.dry_run)
+    lc = Launchctl(args.plist_dir, dry_run=args.dry_run, **({"launchctl": args.launchctl} if args.launchctl else {}))
     names = {"agent": (AGENT_LABEL,), "collector": (COLLECTOR_LABEL,), "both": (AGENT_LABEL, COLLECTOR_LABEL)}
     labels = tuple(lb + args.label_suffix for lb in names[args.which])
     try:

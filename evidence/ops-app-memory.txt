@@ -1,9 +1,9 @@
-measured 2026-11-29 13:50:34 ET after ~20 s on the live S17 demo (Deploy card, selected row, settings plan open)
+measured 2026-11-29 15:13:46 ET after ~20 s on the live S18 demo (Research card, selected row, local preview open)
   PID    RSS COMMAND
-12107 101360 /Users/Shared/GrokProjects/ops-centre/work/ops-s17-deploy-card/build/Ops.app/Contents/MacOS/Ops --url http://127.0.0.1:18927/?theme=huddy
-12109  34448 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU
-12111  44128 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebCon
-12112  15376 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networ
-main_rss_kb=101360
-all_rss_kb=195312
-github-dark window: main_rss_kb=102240 all_rss_kb=188880
+18316 101168 /Users/Shared/GrokProjects/ops-centre/work/ops-s18-research-card/build/Ops.app/Contents/MacOS/Ops --url http://127.0.0.1:18941/?theme=hud
+18320  34608 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU
+18322  44304 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebCon
+18323  15200 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networ
+main_rss_kb=101168
+all_rss_kb=195280
+github-dark window: main_rss_kb=101952 all_rss_kb=186688

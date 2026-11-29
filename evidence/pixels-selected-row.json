@@ -1,27 +1,27 @@
 [
   {
-    "file": "ops-web-deploy-selected-row-github-dark-1440x900.png",
+    "file": "ops-web-research-selected-row-local-preview-github-dark-1440x900.png",
     "theme": "github-dark",
     "band": [
       58,
-      567,
+      534,
       1381,
-      593
+      560
     ],
-    "dark_text_px": 774,
+    "dark_text_px": 866,
     "lighter_than_accent_px": 0,
     "pass": true
   },
   {
-    "file": "ops-web-deploy-selected-row-huddy-1440x900.png",
+    "file": "ops-web-research-selected-row-local-preview-huddy-1440x900.png",
     "theme": "huddy",
     "band": [
       58,
-      567,
+      534,
       1381,
-      593
+      560
     ],
-    "dark_text_px": 786,
+    "dark_text_px": 867,
     "lighter_than_accent_px": 0,
     "pass": true
   }

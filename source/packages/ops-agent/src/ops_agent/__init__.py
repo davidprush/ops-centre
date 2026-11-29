@@ -7,7 +7,7 @@ ssh with a restricted key. Importing this package starts nothing: no threads, no
 
 from __future__ import annotations
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 LABEL = "net.secondbrain.ops-agent"
 
 __all__ = ["LABEL", "__version__"]

@@ -1,77 +1,72 @@
-# Ops Centre S17 0.8.0: Deploy card. CHANGES
+# Ops Centre S18 0.9.0: Research card. CHANGES
 
-- **Brief:** `Ops-Brief-S17-Deploy-Card.md`, sha256 `a2252505…e843` (verified at the start, 12:46 PM ET Nov 29).
-- **Base:** S16.1 `v0.7.0` (`d1c1218`), copied read-only to `s17-deploy-card-0.8.0/` (base commit `97e97b6`; git
-  history carried over, S16.1 evidence removed).
-- **Run:** started 12:46 PM ET Nov 29 (start condition waived by David; up to 3 builders at once, NuzeHub Server 1.2.1
-  and Second Brain 1.6.1 building in parallel and never touched). Interrupted once by infrastructure (~1:31 PM ET) and
-  resumed from saved state; the interruption was not a fix round. Swap read 0.00M at every reading; weekly usage
-  26.5% at the start, under 44% at every phase / fix-round gate.
-- **Progress log:** `work/ops-s17-deploy-card/PROGRESS.md`. Everything ran on BotMachine only: the scratch deploy fleet
-  (stub `brew` / `defaults` / `killall` in scratch HOMEs), throwaway HOMEs for the paste blocks, loopback test servers on
-  checked-free ports (18917, 18918, 18927, 18928; pytest uses OS-picked ports). No other Mac was contacted; BotMachine's
-  real Homebrew and real preferences were never changed; no `--real-fleet`.
-- **Untouched:** huddy-theme 0.1.0 (wheel `ce859a8d…` and sdist `b6ea4062…` byte-identical), SSHush 1.1.2, every earlier
-  tree and release file.
+- **Brief:** `Ops-Brief-S18-Research-Card.md`, sha256 `1a5f64cb…97f0` (verified at the start, 2:25 PM ET Nov 29).
+- **Base:** S17 `v0.8.0` (`c500a1c`, verified GO by Brainstorm), copied to `s18-research-card-0.9.0/` with its git
+  history; S17 evidence removed.
+- **Run:** started 2:25 PM ET Nov 29. Interrupted once by infrastructure (~3:14 PM ET) and resumed from
+  `PROGRESS.md`; the interruption was not a fix round. Swap read 0.00M at every reading; weekly usage 33.4% at the start,
+  under 44% at every step / fix-round gate.
+- **Progress log:** `work/ops-s18-research-card/PROGRESS.md`. Everything ran on BotMachine only: stub Ollama and webhook
+  on throwaway loopback ports, a decoy vault, a stub `brain` CLI, scratch drop boxes, throwaway HOMEs for the paste
+  blocks, loopback test servers on checked-free ports (18937, 18938, 18941, 18942; pytest uses OS-picked ports). No other
+  Mac was contacted; the live Ollama (11434), LM Studio (1234) and GrokExchange were never touched; NuzeHub and Second
+  Brain trees, processes and ports were never touched.
+- **Untouched:** huddy-theme 0.1.0 (wheel `ce859a8d…` and sdist byte-identical), SSHush 1.1.2, every earlier tree and
+  release file, S17 included.
 
 | package | version | change |
 |---|---|---|
 | huddy-theme | 0.1.0 | unchanged, byte-identical to S8 |
-| ops-core | 0.8.0 | `ops_core.deploy`: `ops-deploy-inventory/1` and `ops-deploy-fleet/1` documents (refused, never shown, when they carry secret-like or private values); Brewfile parse / render; plans with sha256 and a phrase bound to it (`APPROVE BREWFILE`, `APPROVE BREW DIFF`, `APPROVE BREW INSTALL`, `APPROVE BREW CLEANUP`, `APPROVE SETTINGS`, `APPROVE THEMES`, `APPROVE UNDO`); `check_approval` (sha and phrase intact, preview-only refused, one ack per settings item, also for the Undo of a settings plan); `check_ops` (per-kind operation allowlist: a forged or mixed plan is refused, e.g. a cleanup uninstall inside an install plan); Undo plans with readable labels; settings allowlist (Dock, Finder, keyboard, trackpad, screenshots under `~/Pictures`, clock, Ghostty / btop theme) and the manual-only list (Full Disk Access, Screen Recording, FileVault, Firewall, Login Items); the vendored HUDdy Themes 1.1 pack (byte-for-byte, stored as `<name>.pack`, checked against `PACK.sha256`; not regenerated) and theme targets; example profiles `Brewfile.core`, `Brewfile.alphapro`, `settings-core.toml` |
-| ops-agent | 0.8.0 | `ops_agent.deploy.DeployHost`: inventory (Homebrew via SSHush's brew module when available; settings via `defaults export <domain> -`; theme file hashes), dry runs (`brew bundle check`, `brew bundle cleanup` without `--force`, hash diff), apply with live output after an undo record (0600 in 0700) and a scrubbed 0600 journal, Undo; a cleanup whose dry run changed since the plan is refused ("preview again"); `ops-agent deploy {demo-fleet,inventory,plan,apply,undo-plan}` (`--fleet` scratch fleet, `--local` this Mac; imports kept off the sample hot path); `ops_agent.deploystub` (offline stub `brew` / `defaults` / `killall`) and `ops_agent.deployfix` (the scratch deploy fleet); the add-agent preview now names the wheels from the installed version (it said 0.7.0) |
-| ops-collector | 0.8.0 | version only |
-| ops-tui | 0.1.7 | dependency range only; snapshots changed for the version text only |
-| ops-web | 0.8.0 | **Deploy card** in the tools band (`#deploy`): table at rest (Mac, Homebrew, Missing, Settings differ, Themes current, Checked in ET), row selection (`?drow=`, click / Enter), detail with Make Brewfile, Diff with, Install missing, Cleanup plan, Settings, Bring themes to current, Preview on <live Mac>; plan card with the dry run, per-item ack checkboxes, typed phrase, Execute (background thread, live output refreshed every second), Undo; live-fleet preview is preview only; observe-only MediaServer has no write verbs. New `POST /api/actions/ack` and `/undo` (Deploy plans only, else 404; Deploy off -> 503), every mutating verb CSRF + loopback gated. **/partial headroom:** the legend moved to the page shell (`#ops-root { display: contents; }`), the hidden action fields and the Keys host fields are built by the page script; same look |
-| Ops.app | 0.8.0 | version only (ad-hoc signed, arm64) |
+| ops-core | 0.9.0 | `ops_core.status`: `grokbot-status/1` loader (usage, cap state, reset time in ET, staleness), the cap verdict (refused at 44% by default, hard stop at 45%, both configurable; `no new stages` / `hard stop` refuse; stale or missing status refuses), the drop-box root (default `/Users/Shared/GrokExchange`, `$OPS_EXCHANGE_ROOT` / config override for tests). `ops_core.research`: `ops-research-plan-1` schema; local, online and role plans with sha256 and a phrase bound to it (`CONFIRM LOCAL RESEARCH <sha8>`, `APPROVE ONLINE RESEARCH <sha8>`, `APPROVE RESEARCH ROLE <machine> <sha8>`); live Macs get preview-only plans (no phrase); request names never start with a date; 25 MB per attachment; notes cite through the existing shared `ops_core.cite` formatter (Cite); a scrubbed 0600 journal in a 0700 folder |
+| ops-agent | 0.9.0 | `ops_agent.research`: local research (Wikipedia Library via the Second Brain CLI, NuzeHub feed items, the vault from `$SB_VAULT` / the Second Brain config, loopback-only model URL, free RAM >= model + 4 GB and the swap guard, `keep_alive` 0, one cited note), online request writer (question + file names only, attachments copied, then the webhook: key from the Keychain, never printed / logged / journaled; HTTP 200 = a run started; no key: request still written, wake reported skipped), arrival check in `from-bots/research/`. `ops-agent research {local,online,arrival}` (preview, then `OPS_TYPED` / `--typed`). Hidden test flags: `--ollama-url`, `--lmstudio-url`, `--keychain-service`, `ops-agent launchd --launchctl` |
+| ops-collector | 0.9.0 | version only |
+| ops-tui | 0.1.8 | dependency range only (no Research tab); snapshots changed for the version text only |
+| ops-web | 0.9.0 | **Research card** in the tools band after Deploy (`#research`; existing cards not rearranged): per-Mac suitability table (free RAM, swap, Ollama, LM Studio only when up, models, research role), Grok Bot weekly usage and cap from the status file (ET), row selection (`?rrow=`, click / Enter; one selected tools-band row at a time), question / attach fields, Local preview, Grok Bot online preview, Assign research role; plan card with sources, model, checks and the typed phrase; jobs run in a background thread. Research verbs go through `POST /api/actions/{plan,approve,execute,cancel}` (Research off -> 503, refusals -> 409), CSRF + loopback gated (403). `--research-config <json>`. `0.0.0.0` bind refused with a message naming 0.9.0 |
+| Ops.app | 0.9.0 | version only (rebuilt, ad-hoc signed, arm64) |
 
-## Paste blocks (`paste-blocks/`, 25 blocks + `PASTE-BLOCKS.md`, `CHECKLIST.md`, `test-blocks.zsh`)
+## Paste blocks (`paste-blocks/`, 28 blocks + `PASTE-BLOCKS.md`, `CHECKLIST.md`, `test-blocks.zsh`)
 
-The S16.1 blocks for 0.8.0 (install into `venv-s17`, launchd, hostmap, opsact, smoke, kill, uninstall per Mac, fleet
-drill) plus **`block-<mac>-deploy.zsh`** for AirHub, AlphaPro and AirClient, which David runs himself: the same
-pre-check (`cd ~` first, Thunderbolt Bridge, Ollama, swap) inside `( set -e -o pipefail … )`, staging in
-`${TMPDIR:-/tmp}`; first paste = read-only inventory + dry-run plan + phrase (nothing changes, plan saved 0600);
-`OPS_TYPED='<phrase>'` (settings: plus `OPS_ACK=<every item id>`) applies exactly the saved plan and stops if the Mac
-changed since the dry run; `OPS_DEPLOY_UNDO=1` dry-runs and then applies the Undo with its own phrase; cleanup is its own
-plan; rerun with nothing to do says so. The 0.8.0 install over a 0.7.0 install keeps `venv-s161` and its link for
-rollback; a rerun never records its own link as the rollback (the S16.1 rerun could leave a dangling link after
-uninstall).
+The S17 blocks for 0.9.0 (install into `venv-s18`, launchd, hostmap, opsact, smoke, deploy, kill, uninstall per Mac,
+fleet drill) plus **`block-<mac>-research.zsh`** for AirHub, AlphaPro and AirClient, which David runs himself: the same
+pre-check (`cd ~` first, Thunderbolt Bridge, Ollama `/api/version` on loopback, swap) inside `( set -e -o pipefail … )`,
+staging in `${TMPDIR:-/tmp}/ops-s18-block.*`; `OPS_QUESTION` required; local (default) or `OPS_RESEARCH_KIND=online`;
+first paste previews and prints the phrase, writes nothing; `OPS_TYPED='<phrase>'` runs exactly the previewed plan; a
+wrong phrase writes nothing. The 0.9.0 install over a 0.8.0 install keeps `venv-s17` and its link for rollback.
 
 ## Deviations
 
-- **Collection path:** the Deploy inventory is read by ops-web's DeployBackend (scratch fleet) and by `ops-agent deploy
-  inventory` (`--local`, the paste block); the ops-machine sample and the collector are unchanged (version only). There
-  is no David-local `--deploy-inventory` reader in ops-web yet; the live-fleet preview uses the scratch stand-in
-  inventory under the live Mac's name and is preview only.
-- **Settings read with `defaults export <domain> -`** (one call per domain, parsed with plistlib) instead of one
-  `defaults read` per key: same values, far fewer process starts.
-- **Screenshot (2):** with a plan open the plan card replaces the card body (keeps `/partial` in budget), so "selected
-  row with a plan and per-item acks" is two shots: `ops-web-deploy-selected-row-*` (selected row, dark text on the
-  accent, pixel-checked) and `ops-web-deploy-selected-settings-plan-acks-*` (that row's settings plan, 8 of 9 acked).
-- **Paste-block scratch labels** stay in the `.s161test-xxxx` form, the only scratch form `ops-agent launchd` accepts.
-- **Version pin follow-through outside Deploy:** the add-agent preview's wheel names (machineact) now follow the
-  installed version; the S16.1 carry-forwards were otherwise not touched.
-- **pip from PyPI:** the install block resolves third-party dependencies from PyPI; the Ops wheels come from the zip.
+- **Log path:** `work/ops-s18-research-card/PROGRESS.md` (as Brainstorm asked; the brief names `work/ops-s18-research/`).
+- **Hidden test flags:** `--ollama-url` / `--lmstudio-url` (research local) so tests and the block harness never probe
+  the live 11434 / 1234 ports; `--keychain-service`; `ops-agent launchd --launchctl` (a stand-in launchctl) and the
+  `OPS_LAUNCHCTL` / `OPS_OLLAMA_URL` block variables, so the kill / uninstall tests record enable / disable in scratch
+  and launchd's disabled map never grows. The ops-agent live launchd test uses the same stand-in for enable / disable.
+- **Import-test exception:** the ops-core personal-path scan ignores the shared drop-box root `/Users/Shared/GrokExchange`
+  (the brief's default).
+- **One selected tools-band row at a time:** selecting a Research row clears a Deploy / Keys row selection (and vice
+  versa) to keep `/partial` within budget; the look of each card is unchanged.
+- **/partial with a populated Models card (pre-existing):** the budget (< 30,720 B with >= 2,048 B headroom) holds in
+  the S17 measurement condition (every tools-band card on, no model inventory): largest 28,300 B, headroom 2,420 B.
+  With the demo model inventory loaded, 0.8.0 already measured 29,215 B at rest / 31,091 B with a Deploy row open; 0.9.0
+  measures 30,168 B at rest / 31,301 B with a Research plan open / 32,044 B with a Deploy row open. The Research card
+  adds ~930-950 B at rest. Not recovered in S18 (that markup belongs to the Models / fleet cards, outside this scope).
+- **Webhook evidence:** ops-web reads the key only from the Keychain, so the live demo shows "wake skipped (no key)";
+  the HTTP 200 path is proven by pytest and by a direct `write_request` call with a made-up key against the stub.
+- **Upgrade test:** the 0.8.0 install block's Ollama pre-check has a fixed `127.0.0.1:11434`; the harness runs a scratch
+  copy with only that URL pointed at a dead port.
 
 ## Verification
 
-- **Rounds:** one attempt (dev check 1: 799 passed / 18 failed: TUI snapshot version text, a sample hot-path import, a
-  word scan in ops-core), fix round 1 (141 targeted / 1 failed: vendored pack text scanned as source), fix round 2 (ruff
-  0, mypy 0, **817 passed / 0 failed**; evidence; paste-block harness 433 / 0 after two harness-only corrections). Both
-  fix rounds are used.
-- **Final suite** (fresh Python 3.13 venv from the `dist/` wheels with their `[test]` extra, run on the exact tree that
-  was then committed and tagged): ruff 0, mypy --strict 0 (87 files), 16 TUI snapshots, **pytest 816 passed, 1 skipped,
-  0 failed** of 817 collected (huddy-theme 59, ops-agent 219, ops-collector 23, ops-core 319, ops-tui 29, ops-web 168).
-  The skip is `test_deploy.py:56`, which needs an SSHush 1.1.2 python (`OPS_SSHUSH_PYTHON`) that the fresh wheel venv
-  does not set; it passed in fix round 2. Wheel hashes: `dist/*.sha256`.
-- **New tests** (`test_core_deploy.py` 29, `test_deploy.py` 18, `test_deploy_web.py` 19) fail on the 0.7.0 wheels (3
-  collection errors: no `ops_core.deploy` / `ops_agent.deploy`) and pass on 0.8.0 (`evidence/new-tests-on-0.7.0.txt`).
-- **HTTP:** `/partial` at rest 25,490 B; largest with a Deploy row or plan open 27,366 B (limit 30,720 B, headroom
-  3,354 B; S16.1: 28,667 B); same look (`evidence/partial-recovery-ab.txt`: max channel delta 1); plan, ack, approve,
-  execute, cancel, undo all 403 without CSRF / cookie or with a foreign Origin / Host, 405 on GET; `0.0.0.0` refused
-  naming 0.8.0; no `#ffffff`.
-- **Ops.app 0.8.0:** ad-hoc signed arm64, codesign verify ok; FCP 72 ms; main RSS ~101 MB (< 150 MB).
-- **Paste blocks:** `test-blocks.zsh` 433 passed / 0 failed against the release zip: fresh install, rerun, upgrade from
-  the 0.7.0 zip with rollback, and the Deploy block on stubs (dry run, wrong phrase, install, rerun, cleanup plan,
-  settings acks + Undo, stale-plan stop, themes + Undo).
+- **Rounds:** one attempt (dev: ruff 0, mypy 0, 871 passed / 0 failed / 0 skipped with `OPS_SSHUSH_PYTHON` set;
+  evidence; paste-block harness 489 / 0 against a candidate zip with the upgrade from the 0.8.0 zip), fix round 1 (ruff
+  import order in a test, a mypy narrowing in `research_card`; no behaviour change). The final suite runs from a clean
+  `git archive` of `v0.9.0` (wheels built there, fresh Python 3.13 venv with the `[test]` extras, `OPS_SSHUSH_PYTHON`
+  set to an SSHush 1.1.2 python); its counts are in `PROGRESS.md` and the report.
+- **New tests** (`test_core_research.py`, `test_research.py`, `test_research_web.py`) fail on the 0.8.0 wheels
+  (`evidence/new-tests-on-0.8.0.txt`) and pass on 0.9.0.
+- **Evidence** (`evidence/`): 1440x900 screenshots in both themes (card at rest, selected row + local preview, online
+  approval preview, top of page) and Ops.app in both themes, 0 `#ffffff` px; selected row dark text on the accent;
+  guards 403 x5 / 405 on every Research verb; local, online, cap, role and webhook flows; bind refusal; Ops.app 0.9.0
+  codesign (ad-hoc, arm64), FCP 85 ms, main RSS ~101 MB; `/partial` budgets.
+- **launchd disabled map:** 48 entries before, 48 after (byte-identical); no new `.s161test-*` entries.
 
 GO

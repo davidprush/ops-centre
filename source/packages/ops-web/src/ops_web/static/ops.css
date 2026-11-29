@@ -457,3 +457,8 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
   border-radius: 6px; padding: 6px 8px; margin: 6px 0; max-height: 180px; overflow: auto; white-space: pre-wrap; }
 #deploy .knote b { color: var(--ink); font-weight: 600; }
 #deploy .approval .kx td:first-child { white-space: normal; }
+.rrow { cursor: pointer; }
+.rrow[aria-selected="true"] td, .rrow:focus-visible td { background: var(--accent); color: var(--on-accent); }
+.rrow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#research .knote b { color: var(--ink); font-weight: 600; }
+#research .knote b.warn, #research .preview li.warn { color: var(--warn); }

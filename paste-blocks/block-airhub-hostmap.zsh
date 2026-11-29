@@ -1,4 +1,4 @@
-# Ops Centre S17 0.8.0 - AirHub: hostmap. Paste on AirHub.
+# Ops Centre S18 0.9.0 - AirHub: hostmap. Paste on AirHub.
 # Host map (David-local only): writes templates with <PLACEHOLDERS> on the first paste and stops; after you fill them
 # from your network notes, validates ~/.config/ops-centre/hostmap.json and real-fleet.toml, and builds the act-gated fleet folder ~/.config/ops-centre/fleet-act.
 # No address is printed, copied or sent anywhere.
@@ -14,8 +14,9 @@
       exit 2
     fi
   fi
-  if /usr/bin/curl -fsS -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1; then
-    print -r -- "Ollama: answering on 127.0.0.1:11434"
+  OLLAMA=${OPS_OLLAMA_URL:-http://127.0.0.1:11434}
+  if /usr/bin/curl -fsS -m 2 "$OLLAMA/api/version" >/dev/null 2>&1; then
+    print -r -- "Ollama: answering on ${OLLAMA#http://}"
   else
     print -r -- "Ollama: not answering (fine for this step)"
   fi
@@ -35,9 +36,9 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s17
+  VENV=$HOME/.local/share/ops-centre/venv-s18
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s17-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s18-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste the install block first."; exit 1; }
   C=$HOME/.config/ops-centre

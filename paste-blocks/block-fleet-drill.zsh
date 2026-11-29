@@ -1,4 +1,4 @@
-# Ops Centre S17 0.8.0 - fleet collector drill. Paste on AirHub (the engine Mac).
+# Ops Centre S18 0.9.0 - fleet collector drill. Paste on AirHub (the engine Mac).
 # Moves ops-collector AirHub -> AlphaPro over ops-act (Thunderbolt first, Wi-Fi fallback) with a typed
 # `APPROVE MOVE ops-collector alphapro <sha8>`, then back with its own typed `APPROVE MOVE BACK ops-collector
 # airhub <sha8>`. Pre-move backup, 7-day freeze, journals. Needs every per-Mac block (install, launchd, hostmap,
@@ -15,8 +15,9 @@
       exit 2
     fi
   fi
-  if /usr/bin/curl -fsS -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1; then
-    print -r -- "Ollama: answering on 127.0.0.1:11434"
+  OLLAMA=${OPS_OLLAMA_URL:-http://127.0.0.1:11434}
+  if /usr/bin/curl -fsS -m 2 "$OLLAMA/api/version" >/dev/null 2>&1; then
+    print -r -- "Ollama: answering on ${OLLAMA#http://}"
   else
     print -r -- "Ollama: not answering (fine for this step)"
   fi
@@ -36,9 +37,9 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s17
+  VENV=$HOME/.local/share/ops-centre/venv-s18
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s17-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s18-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste block-airhub-install.zsh first."; exit 1; }
   F=${OPS_FLEET:-$HOME/.config/ops-centre/fleet-act}

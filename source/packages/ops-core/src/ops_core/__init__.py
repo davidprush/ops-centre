@@ -10,7 +10,9 @@ for rename, change-IP, merge, remove and add, and approvals that routine collect
 ``sshush-keys/1`` validation and scrubbing and the Keys-card SSHush handoff records; 0.8.0: ``ops_core.deploy``, the
 Deploy-card documents (``ops-deploy-inventory/1``, ``ops-deploy-fleet/1``, ``ops-deploy-plan/1``), Homebrew / settings
 / theme plans with typed phrases and per-item acknowledgement, Undo plans, the vendored HUDdy pack and example
-profiles, and the 0600 Deploy journal), the secrets
+profiles, and the 0600 Deploy journal; 0.9.0: ``ops_core.research``, ``ops-research-plan/1`` plans and typed approvals
+for the research role, local-model jobs and online Grok Bot requests, and ``ops_core.status``, the minimal
+``grokbot-status.json`` loader, the cap verdict and the test-overridable GrokExchange path helper), the secrets
 scrubber, the
 Cite formatter, config loading and a scrubbing logger. Importing it starts nothing: no threads, no listeners, no
 network, no files written.
@@ -42,15 +44,20 @@ from .relocate import (
     build_plan,
     is_secret_path,
 )
+from .research import ResearchJournal, ResearchRefused, check_approval, plan_assign_role, plan_local, plan_online
 from .role import load_role, loads_role, role_errors
 from .scrub import Findings, SecretFound, scan, scan_obj, scrub, scrub_obj
 from .shared import load_shared
+from .status import CapThresholds, GrokbotStatus, cap_verdict, exchange_dirs, exchange_root, load_status, status_path
 from .validate import ValidationFailed
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 __all__ = [
-    "HOSTS", "SECRET_PATTERNS", "AppManifest", "Approval", "ApprovalExpired", "Backend", "Cite", "CiteRecord",
+    "HOSTS", "SECRET_PATTERNS", "AppManifest", "Approval", "ApprovalExpired", "Backend", "CapThresholds", "Cite",
+    "CiteRecord", "GrokbotStatus", "ResearchJournal", "ResearchRefused", "cap_verdict", "check_approval",
+    "exchange_dirs",
+    "exchange_root", "load_status", "plan_assign_role", "plan_local", "plan_online", "status_path",
     "CiteRefused", "Decision", "Findings", "FleetLock", "HandoffJournal", "HostInventory", "Journal", "KeysRefused",
     "LockHeld", "ModelSettings",
     "MoveResult", "Placement", "RelocationRefused", "Relocator", "SecretFound", "ValidationFailed", "__version__",

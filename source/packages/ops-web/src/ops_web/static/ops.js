@@ -1,4 +1,4 @@
-/* ops-web 0.8.0: theme toggle, a quiet refresh of the page body every 10 s and the S15 GUI actions.
+/* ops-web 0.9.0: theme toggle, a quiet refresh of the page body every 10 s and the S15 GUI actions.
    GET /partial for the refresh. The only POSTs go to /api/actions/* with the page's CSRF token (X-Ops-CSRF) and the
    same-origin session cookie: they create a plan, record a typed approval or ask the engine to execute / cancel.
    A drop (Pointer Events: mouse or touch) or the keyboard path (m, then Enter) only opens a plan.
@@ -6,7 +6,9 @@
    click or Enter (?krow=). The two actions coming with SSHush 1.1.1 are disabled spans: no handler.
    S17: Deploy-card buttons (data-dact) open a dry-run plan; rows select with click or Enter (?drow=); each settings
    row's checkbox posts its own acknowledgement (ack); Undo (data-op="undo") opens the undo plan. The hidden action
-   field forms and the Keys host fields are built here (same markup as before, kept out of /partial). */
+   field forms and the Keys host fields are built here (same markup as before, kept out of /partial).
+   S18: Research-card buttons (data-ract) open a research plan with the card's question / attach / wake fields; rows
+   select with click or Enter (?rrow=); approve / execute / cancel go through the same gr- plan endpoints. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -145,10 +147,13 @@
     if (kbd && ev.key === 'Escape') { kbd.cards[kbd.i].classList.remove('drop-target'); kbd = null; status('Cancelled.'); return; }
     if (kbd && ev.key === 'Enter') { var k = kbd; kbd = null; planMove(k.chip, k.cards[k.i], 'keyboard'); ev.preventDefault(); return; }
     if (ev.key === 'Enter' && t && t.matches && t.matches('tr[data-drow]')) {
-      go({ drow: t.getAttribute('data-drow'), action: '' }); return;
+      go({ drow: t.getAttribute('data-drow'), rrow: '', action: '' }); return;
+    }
+    if (ev.key === 'Enter' && t && t.matches && t.matches('tr[data-rrow]')) {
+      go({ rrow: t.getAttribute('data-rrow'), drow: '', krow: '', action: '' }); return;
     }
     if (ev.key === 'Enter' && t && t.matches && t.matches('tr[data-krow]')) {
-      go({ krow: t.getAttribute('data-krow'), action: '' }); return;
+      go({ krow: t.getAttribute('data-krow'), rrow: '', action: '' }); return;
     }
     if (ev.key === 'Enter' && t && t.matches && t.matches('.card[data-host], .mrow[data-select]')) {
       go({ select: t.getAttribute('data-host') || t.getAttribute('data-select'), action: '' });
@@ -166,9 +171,9 @@
         .catch(function () { cb.checked = !cb.checked; });
       return;
     }
-    var btn = ev.target.closest ? ev.target.closest('button[data-op], button[data-act], button[data-kact], button[data-dact]') : null;
+    var btn = ev.target.closest ? ev.target.closest('button[data-op], button[data-act], button[data-kact], button[data-dact], button[data-ract]') : null;
     if (btn) {
-      var op = btn.getAttribute('data-op') || (btn.getAttribute('data-kact') || btn.getAttribute('data-dact') ? 'plan' : null);
+      var op = btn.getAttribute('data-op') || (btn.getAttribute('data-kact') || btn.getAttribute('data-dact') || btn.getAttribute('data-ract') ? 'plan' : null);
       if (!op) {
         var f = document.querySelectorAll('.fields');
         for (var i = 0; i < f.length; i++) { f[i].hidden = f[i].getAttribute('data-for') !== btn.getAttribute('data-act'); }
@@ -193,6 +198,12 @@
         if (btn.getAttribute('data-dact') !== 'deploy-brew-diff') { delete dp.other; }
         if (['deploy-brew-install', 'deploy-brew-cleanup'].indexOf(btn.getAttribute('data-dact')) < 0) { delete dp.profile; }
         body = { kind: btn.getAttribute('data-dact'), via: 'deploy-card', params: dp };
+      } else if (op === 'plan' && btn.getAttribute('data-ract')) {
+        var rp = { host: btn.getAttribute('data-rp-host') || '' };
+        btn.closest('section').querySelectorAll('.rfld').forEach(function (f) {
+          rp[f.getAttribute('data-key')] = f.type === 'checkbox' ? (f.checked ? '1' : '0') : f.value;
+        });
+        body = { kind: btn.getAttribute('data-ract'), via: 'research-card', params: rp };
       } else if (op === 'plan') {
         var act = btn.getAttribute('data-act'); var payload = {}; var machine = selected();
         btn.parentNode.querySelectorAll('.fld').forEach(function (inp) {
@@ -207,9 +218,11 @@
       return;
     }
     var dr = ev.target.closest ? ev.target.closest('tr[data-drow]') : null;
-    if (dr) { go({ drow: dr.getAttribute('data-drow'), action: '' }); return; }
+    if (dr) { go({ drow: dr.getAttribute('data-drow'), rrow: '', action: '' }); return; }
+    var rr = ev.target.closest ? ev.target.closest('tr[data-rrow]') : null;
+    if (rr) { go({ rrow: rr.getAttribute('data-rrow'), drow: '', krow: '', action: '' }); return; }
     var kr = ev.target.closest ? ev.target.closest('tr[data-krow]') : null;
-    if (kr) { go({ krow: kr.getAttribute('data-krow'), action: '' }); return; }
+    if (kr) { go({ krow: kr.getAttribute('data-krow'), rrow: '', action: '' }); return; }
     var pick = ev.target.closest ? ev.target.closest('.card[data-host], .mrow[data-select]') : null;
     if (pick && !(ev.target.closest('.role[data-role]'))) {
       go({ select: pick.getAttribute('data-host') || pick.getAttribute('data-select'), action: '' });

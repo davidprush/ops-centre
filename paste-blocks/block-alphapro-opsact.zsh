@@ -1,4 +1,4 @@
-# Ops Centre S17 0.8.0 - AlphaPro: opsact. Paste on AirHub (the engine Mac).
+# Ops Centre S18 0.9.0 - AlphaPro: opsact. Paste on AirHub (the engine Mac).
 # Sets AlphaPro's ops-act forced command with SSHush 1.1.2 (`sshush mesh ops-act --to alphapro --command act`):
 # preview -> `ops-agent opsact-check` -> typed `APPROVE OPS-ACT alphapro <plan16>` -> done (undo printed).
 # `noop: true` (already applied) stops with nothing to approve; a 1.1.1 bare-name line is a migration and needs
@@ -15,8 +15,9 @@
       exit 2
     fi
   fi
-  if /usr/bin/curl -fsS -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1; then
-    print -r -- "Ollama: answering on 127.0.0.1:11434"
+  OLLAMA=${OPS_OLLAMA_URL:-http://127.0.0.1:11434}
+  if /usr/bin/curl -fsS -m 2 "$OLLAMA/api/version" >/dev/null 2>&1; then
+    print -r -- "Ollama: answering on ${OLLAMA#http://}"
   else
     print -r -- "Ollama: not answering (fine for this step)"
   fi
@@ -36,9 +37,9 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s17
+  VENV=$HOME/.local/share/ops-centre/venv-s18
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s17-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s18-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing on AirHub; paste block-airhub-install.zsh first."; exit 1; }
   SSHUSH=${OPS_SSHUSH:-sshush}

@@ -1,4 +1,4 @@
-# Ops Centre S17 0.8.0 - AlphaPro: deploy. Paste on AlphaPro.
+# Ops Centre S18 0.9.0 - AlphaPro: deploy. Paste on AlphaPro.
 # Deploy on this Mac (you run it yourself): dry run first, always. OPS_DEPLOY_KIND = brew-make | brew-install (default)
 # | brew-cleanup | settings | themes; OPS_PROFILE picks a profile from ~/.config/ops-centre/deploy/profiles (examples
 # are written there on the first paste). The first paste prints the inventory and the dry-run plan and changes nothing;
@@ -16,8 +16,9 @@
       exit 2
     fi
   fi
-  if /usr/bin/curl -fsS -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1; then
-    print -r -- "Ollama: answering on 127.0.0.1:11434"
+  OLLAMA=${OPS_OLLAMA_URL:-http://127.0.0.1:11434}
+  if /usr/bin/curl -fsS -m 2 "$OLLAMA/api/version" >/dev/null 2>&1; then
+    print -r -- "Ollama: answering on ${OLLAMA#http://}"
   else
     print -r -- "Ollama: not answering (fine for this step)"
   fi
@@ -37,14 +38,14 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s17
+  VENV=$HOME/.local/share/ops-centre/venv-s18
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s17-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s18-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste block-alphapro-install.zsh first. Nothing changed."; exit 1; }
   ver=$("$AGENT" --version 2>/dev/null || true)
-  if [[ $ver != 0.8.0 ]]; then
-    print -r -- "STOP: Deploy needs ops-agent 0.8.0 (found: ${ver:-none}); paste block-alphapro-install.zsh first. Nothing changed."
+  if [[ $ver != 0.9.0 ]]; then
+    print -r -- "STOP: Deploy needs ops-agent 0.9.0 (found: ${ver:-none}); paste block-alphapro-install.zsh first. Nothing changed."
     exit 1
   fi
   D=$HOME/.config/ops-centre/deploy

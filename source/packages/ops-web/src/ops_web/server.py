@@ -6,6 +6,10 @@ selects a Keys-card row. **S16.1 (0.7.0):** ``POST /api/keys/retire`` and ``POST
 ``{"fingerprint": ...}`` open the same SSHush preview (a ``keys-retire`` / ``keys-copy-public`` plan) behind the same
 loopback + CSRF guards; approve and execute go through the ``gk-`` endpoints.
 
+**S18 (0.9.0):** the Research card's plans use the same endpoints: ``plan`` with a ``research-*`` kind and
+``approve`` / ``execute`` / ``cancel`` with a ``gr-`` id go to ``ResearchBackend`` (``--research-config``);
+``?rrow=<mac>`` selects a Research-card row. Same loopback + CSRF guards; the webhook key never reaches a response.
+
 **S15 (0.5.0):** the only mutating endpoints are ``POST /api/actions/{plan,approve,execute,cancel,move-back,finalise}``.
 They are loopback only and CSRF-protected: the request must carry the ``ops_s`` session cookie ops-web set on the page
 and the matching ``X-Ops-CSRF`` token from that page, a loopback ``Host`` and (when sent) a loopback ``Origin``;
@@ -42,6 +46,7 @@ from . import DEFAULT_HOST, DEFAULT_PORT, __version__, assets, render
 from .deploy_card import deploy_view
 from .keys_card import keys_view
 from .layout import Layout, default_layout
+from .research_card import research_view
 from .state import StateReader
 from .view import ALERT_FILTERS, build_view
 
@@ -51,6 +56,7 @@ KEYS_PREFIX = "/api/keys/"  # S16.1: POST /api/keys/{retire,copy-public} {"finge
 KEYS_OPS = ("retire", "copy-public")
 ACTION_OPS: tuple[str, ...] = ("plan", "approve", "execute", "cancel", "move-back", "finalise", "ack", "undo")
 DEPLOY_OPS = ("approve", "execute", "cancel", "ack", "undo")  # S17: on a gd- Deploy plan
+RESEARCH_OPS = ("approve", "execute", "cancel")  # S18: on a gr- Research plan
 MAX_ACTION_BODY = 16384
 COOKIE = "ops_s"
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
@@ -80,8 +86,9 @@ class App:
 
     def __init__(self, reader: StateReader, layout: Layout | None = None,
                  clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None,
-                 deploy: Any = None) -> None:
+                 deploy: Any = None, research: Any = None) -> None:
         self.reader = reader
+        self.research = research  # ResearchBackend or None (Research card read-only)
         self.deploy = deploy  # DeployBackend or None (Deploy card observe-off)
         self.keys = keys  # KeysBackend or None (key actions off)
         self.layout = layout or default_layout()
@@ -93,7 +100,9 @@ class App:
         return hmac.new(self.secret, session.encode(), hashlib.sha256).hexdigest()[:40]
 
     def view(self, alerts_filter: str = "all", plan: dict[str, str] | None = None, move: str = "",
-             action: str = "", select: str = "", krow: str = "", drow: str = "") -> dict[str, Any]:
+             action: str = "", select: str = "", krow: str = "", drow: str = "", rrow: str = "") -> dict[str, Any]:
+        if rrow:  # S18: one selected tools-band row at a time (keeps /partial within its budget)
+            krow = drow = ""
         now = self.clock()
         snap = self.reader.read(now)
         v = build_view(self.layout, snap, now, alerts_filter, plan, move)
@@ -108,6 +117,10 @@ class App:
         dp = self.deploy.get(action) if self.deploy is not None and action.startswith("gd-") else None
         dv, _ = scrub_obj(deploy_view(self.deploy, drow[:48], self.deploy.public(dp) if dp else None))
         v["deploy"] = dv
+        rb = self.research
+        rp = rb.get(action) if rb is not None and action.startswith("gr-") else None
+        rv, _ = scrub_obj(research_view(snap.models, snap.hosts, rb, rrow[:16], rb.public(rp) if rp else None))
+        v["research"] = rv
         return v
 
 
@@ -227,6 +240,10 @@ class Handler(BaseHTTPRequestHandler):
         use_keys = (op == "plan" and kind.startswith("keys-")) or (op in ("approve", "execute", "cancel")
                                                                    and rid.startswith("gk-"))
         use_deploy = (op == "plan" and kind.startswith("deploy-")) or (op in DEPLOY_OPS and rid.startswith("gd-"))
+        if (op == "plan" and kind.startswith("research-")) or (op in RESEARCH_OPS and rid.startswith("gr-")):
+            if self.app.research is None:
+                return 503, {"error": "Research jobs are off (start ops-web with --research-config)"}
+            return self._research(op, rid, req)
         if op in ("ack", "undo") and not use_deploy:
             return 404, {"error": "ack and undo are Deploy-plan endpoints"}
         if use_deploy:
@@ -279,6 +296,24 @@ class Handler(BaseHTTPRequestHandler):
         clean, _ = scrub_obj(out)
         return 200, clean
 
+    def _research(self, op: str, rid: str, req: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        from .actions import ActionError
+
+        b = self.app.research
+        try:
+            if op == "plan":
+                out = b.plan(req)
+            elif op == "approve":
+                out = b.approve(rid, str(req.get("typed") or "")[:200])
+            elif op == "execute":
+                out = b.execute(rid)
+            else:
+                out = b.cancel(rid)
+        except ActionError as exc:
+            return 409, {"error": str(exc)}
+        clean, _ = scrub_obj(out)
+        return 200, clean
+
     def __getattr__(self, name: str) -> Any:
         # http.server looks up ``do_<VERB>``; every verb we do not define (POST, PUT, DELETE, PATCH, OPTIONS, TRACE,
         # CONNECT, PROPFIND, ...) resolves to ``refuse``.
@@ -323,16 +358,17 @@ class Handler(BaseHTTPRequestHandler):
         select = (qs.get("select") or [""])[0][:48]
         krow = (qs.get("krow") or [""])[0][:64]
         drow = (qs.get("drow") or [""])[0][:48]
+        rrow = (qs.get("rrow") or [""])[0][:16]
         html = "text/html; charset=utf-8"
         if path in ("/", "/index.html", "/models/plan"):
             session = self._session()
             new = "" if session else os.urandom(16).hex()
-            on = self.app.actions is not None or self.app.keys is not None or self.app.deploy is not None
+            on = any(x is not None for x in (self.app.actions, self.app.keys, self.app.deploy, self.app.research))
             csrf = self.app.csrf_for(session or new) if on else ""
-            page = render.page(self.app.view(filt, plan, move, action, select, krow, drow), theme, csrf)
+            page = render.page(self.app.view(filt, plan, move, action, select, krow, drow, rrow), theme, csrf)
             self._send(200, page.encode("utf-8"), html, head, cookie=new or None)
         elif path == "/partial":
-            body = render.body(self.app.view(filt, plan, move, action, select, krow, drow), theme).encode("utf-8")
+            body = render.body(self.app.view(filt, plan, move, action, select, krow, drow, rrow), theme).encode("utf-8")
             etag = '"' + hashlib.sha256(body).hexdigest()[:20] + '"'
             if self.headers.get("If-None-Match") == etag:
                 self.send_response(HTTPStatus.NOT_MODIFIED)
@@ -342,14 +378,15 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self._send(200, body, html, head, etag=etag)
         elif path == "/api/state":
-            doc = self.app.view(filt, plan, move, action, select, krow, drow)
+            doc = self.app.view(filt, plan, move, action, select, krow, drow, rrow)
             data = json.dumps(doc, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/healthz":
             data = json.dumps({"app": "ops-web", "version": __version__, "read_only": True, "status": "ok",
                                "actions": "csrf-loopback" if self.app.actions is not None else "off",
                                "keys": "csrf-loopback" if self.app.keys is not None else "off",
-                               "deploy": "csrf-loopback" if self.app.deploy is not None else "off"}).encode()
+                               "deploy": "csrf-loopback" if self.app.deploy is not None else "off",
+                               "research": "csrf-loopback" if self.app.research is not None else "off"}).encode()
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/static/ops.css":
             self._send(200, assets.stylesheet(), "text/css; charset=utf-8", head, cache="max-age=300")
@@ -393,5 +430,5 @@ def serve_in_thread(app: App, host: str = DEFAULT_HOST, port: int = 0) -> tuple[
 
 def app_for(state: Path, hostmap: Path | None = None, layout: Layout | None = None, stale_after_s: float = 180.0,
             clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None,
-            deploy: Any = None) -> App:
-    return App(StateReader(state, hostmap, stale_after_s), layout, clock, actions, keys, deploy)
+            deploy: Any = None, research: Any = None) -> App:
+    return App(StateReader(state, hostmap, stale_after_s), layout, clock, actions, keys, deploy, research)

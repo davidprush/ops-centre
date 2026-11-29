@@ -28,9 +28,9 @@ def digest(state) -> dict[str, str]:
 
 
 def test_versions_and_about():
-    assert ops_tui.__version__ == "0.1.7" == version("ops-tui")
+    assert ops_tui.__version__ == "0.1.8" == version("ops-tui")
     out = about()
-    assert "ops-core 0.8.0" in out and "ops-agent 0.8.0" in out and "default theme HUDdy" in out
+    assert "ops-core 0.9.0" in out and "ops-agent 0.9.0" in out and "default theme HUDdy" in out
 
 
 async def test_fleet_rows_states_and_observe_badge(state, make_app):

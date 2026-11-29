@@ -54,10 +54,10 @@ def test_installed_from_wheel():
     """The tests run against the installed wheel, not the source tree."""
     path = Path(ops_core.__file__).resolve()
     assert "site-packages" in path.parts
-    assert ops_core.__version__ == "0.8.0"
+    assert ops_core.__version__ == "0.9.0"
     from importlib.metadata import version
 
-    assert version("ops-core") == "0.8.0"
+    assert version("ops-core") == "0.9.0"
 
 
 def test_schemas_ship_in_the_wheel():
@@ -67,7 +67,7 @@ def test_schemas_ship_in_the_wheel():
     assert names == ["ops-action-plan-1.json", "ops-app-1.json", "ops-app-2.json", "ops-health-1.json",
                      "ops-hostmap-1.json", "ops-machine-1.json", "ops-models-1.json", "ops-reloc-event-1.json",
                      "ops-reloc-plan-1.json",
-                     "ops-replica-plan-1.json", "ops-role-1.json", "ops-shared-1.json"]
+                     "ops-replica-plan-1.json", "ops-research-plan-1.json", "ops-role-1.json", "ops-shared-1.json"]
     for n in names:
         doc = json.loads(files("ops_core.schemas").joinpath(n).read_text(encoding="utf-8"))
         assert doc["$schema"] == "https://json-schema.org/draft/2020-12/schema"
@@ -80,6 +80,7 @@ def test_installed_sources_clean():
     assert texts
     blob = "\n".join(texts)
     assert ops_core.private_addresses(texts) == []
-    assert not re.search(r"/Users/|/home/|Desktop|/Volumes/", blob)
+    # S18: the one shared drop-box root (DEFAULT_EXCHANGE, test-overridable) is allowed; no personal paths
+    assert not re.search(r"/Users/|/home/|Desktop|/Volumes/", blob.replace("/Users/Shared/GrokExchange", ""))
     assert not re.search(r"dirlume", blob, re.I)
     assert not ops_core.scan(blob)

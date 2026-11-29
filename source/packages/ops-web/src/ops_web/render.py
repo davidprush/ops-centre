@@ -6,6 +6,7 @@ roles into..., Remove computer, Add computer) and the approval card. Every one o
 runs only after the exact typed phrase is recorded and Execute is pressed. Pinned chips refuse drags (lock + reason);
 observe-only cards are never drop zones.
 
+S18 (0.9.0) adds the Research card (``research_card``) after the Deploy card in the same tools band.
 S16 (0.6.0) adds the SSHush Keys card (``keys_card``) after the tiles band: fingerprints and metadata only, every key
 change handed to SSHush's own preview and typed approval; Copy public key and Retire disabled (coming with SSHush
 1.1.1).
@@ -18,7 +19,7 @@ from html import escape
 from typing import Any
 from urllib.parse import urlencode
 
-from . import __version__, deploy_card, keys_card, models_card, relocation_card
+from . import __version__, deploy_card, keys_card, models_card, relocation_card, research_card
 
 THEMES = (("huddy", "HUDdy"), ("github-dark", "GitHub Dark"))
 THEME_IDS = tuple(t for t, _ in THEMES)
@@ -332,7 +333,8 @@ def body(v: dict[str, Any], theme: str) -> str:
             + models_card.render(v["models"], theme)
             + relocation_card.render(v["relocation"], theme) + monitor(v, theme) + tiles(v)
             + (keys_card.render(v["keys"], approval_card) if v.get("keys") else "")
-            + (deploy_card.render(v["deploy"]) if v.get("deploy") else ""))
+            + (deploy_card.render(v["deploy"]) if v.get("deploy") else "")
+            + (research_card.render(v["research"]) if v.get("research") else ""))
 
 
 def page(v: dict[str, Any], theme: str = "huddy", csrf: str = "") -> str:
