@@ -462,7 +462,7 @@ def window_body(v: Mapping[str, Any], theme: str) -> str:
     from . import __version__, render
 
     links = "".join(f'<a href="?theme={t}" data-theme-set="{t}"{CUR if t == theme else ""}>'
-                    f'{e(n)}</a>' for t, n in render.THEMES)
+                    f'{e(n)}</a>' for t, n in render.theme_links(theme))
     head = ('<header class="top"><div><div class="kicker"><span class="live-dot ok"></span>Operations Centre</div>'
             f'<h1>Grok Bot</h1><p class="sub">usage, bots and the drop box · ops-web {e(__version__)} · times in ET'
             f'</p></div><div class="header-right"><nav class="theme-toggle" aria-label="Theme">{links}</nav></div>'

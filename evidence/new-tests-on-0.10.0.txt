@@ -1,0 +1,21 @@
+# S24 new tests run against the 0.10.0 base (venv-0100: ops-web 0.10.0, ops-tui 0.1.9, huddy-theme 0.1.0) 2026-11-30 07:44 ET
+== packages/huddy-theme/tests/test_slate_pack.py
+ERROR packages/huddy-theme/tests/test_slate_pack.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.10s
+== packages/ops-web/tests/test_slate_web.py
+ERROR packages/ops-web/tests/test_slate_web.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.07s
+== packages/ops-tui/tests/test_tui_snapshots.py -k slate
+5 snapshots failed.
+FAILED packages/ops-tui/tests/test_tui_snapshots.py::test_slate_fleet[80x24]
+FAILED packages/ops-tui/tests/test_tui_snapshots.py::test_slate_fleet[120x40]
+FAILED packages/ops-tui/tests/test_tui_snapshots.py::test_slate_fleet[200x50]
+FAILED packages/ops-tui/tests/test_tui_snapshots.py::test_slate_selected_row
+FAILED packages/ops-tui/tests/test_tui_snapshots.py::test_slate_menu_see_through
+5 failed, 16 deselected, 1 warning in 1.42s
+== packages/ops-tui/tests/test_tui_app.py -k slate
+FAILED packages/ops-tui/tests/test_tui_app.py::test_slate_opt_in_theme - Asse...
+FAILED packages/ops-tui/tests/test_tui_app.py::test_default_theme_menu_has_no_slate
+2 failed, 13 deselected in 0.40s

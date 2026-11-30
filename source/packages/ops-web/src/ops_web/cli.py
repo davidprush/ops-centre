@@ -2,7 +2,7 @@
 
     ops-web [serve] [--host 127.0.0.1] [--port 8090] [--state-dir DIR] [--hostmap FILE] [--layout FILE]
     ops-web selftest [--state-dir DIR]      # ephemeral loopback port: GET/HEAD 200 (also /models/plan), others 405
-    ops-web render [--theme huddy|github-dark] [--state-dir DIR]   # the page HTML on stdout
+    ops-web render [--theme huddy|github-dark|slate] [--state-dir DIR]   # the page HTML on stdout
     ops-web plist                           # LaunchAgent text for net.secondbrain.ops-web (printed, not installed)
     ops-web --version
 """

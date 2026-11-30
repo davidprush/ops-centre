@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "huddy-theme"
-version = "0.1.0"
-description = "HUDdy Soft Contrast and GitHub Dark tokens: CSS variables, Textual TCSS, terminal palettes, glyphs and checks."
+version = "0.2.0"
+description = "HUDdy Soft Contrast and GitHub Dark tokens (plus the opt-in HUDdy Slate and the HUDdy Themes 1.2 pack): CSS variables, Textual TCSS, terminal palettes, glyphs and checks."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = "MIT"

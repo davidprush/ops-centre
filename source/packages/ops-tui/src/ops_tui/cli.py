@@ -15,7 +15,8 @@ STARTS = ("fleet", "detail", "settings", "library", "alerts", "themes", "menu")
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="ops", description="Ops Centre fleet view (read-only).")
     p.add_argument("--version", action="version", version=__version__)
-    p.add_argument("--theme", default=None, help="huddy (default, alias gods-eye-hud) or github-dark")
+    p.add_argument("--theme", default=None,
+                   help="huddy (default, alias gods-eye-hud), github-dark, or slate (opt-in HUDdy Slate)")
     p.add_argument("--ascii", action="store_true", help="ASCII glyphs and borders (automatic when not UTF-8)")
     p.add_argument("--state-dir", default=None, help="collector cache folder (default: the collector's)")
     p.add_argument("--select", type=int, default=None, help=argparse.SUPPRESS)

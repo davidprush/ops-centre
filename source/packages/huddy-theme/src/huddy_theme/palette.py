@@ -1,4 +1,6 @@
-"""HUDdy and GitHub Dark palettes (Template 1.1 §2.1 / §2.1.1, NuzeHub TUI 0.2.3 ``themes.py``).
+"""HUDdy and GitHub Dark palettes (Template 1.1 §2.1 / §2.1.1, NuzeHub TUI 0.2.3 ``themes.py``), and the opt-in
+HUDdy Slate (0.2.0, Ops Brief S24 §2). ``PALETTES`` / ``NAMES`` / ``BY_ID`` are still the two default-list themes
+exactly as in 0.1.0; Slate lives in ``OPT_IN`` and is only used when it is asked for by id.
 
 The field names (``id`` .. ``branches``) are the NuzeHub TUI 0.2.3 ``Palette`` fields. The extra roles (ink-high,
 hairline, pane border, selected tint, text on accent) are frozen tokens from Template 1.1, not derived at run time.
@@ -203,14 +205,60 @@ HUDDY_EXTRAS: dict[str, str] = {
 }
 
 
+# ---- HUDdy Slate (huddy-theme 0.2.0): an opt-in alternate, approved by David (Ops Brief S24 §2) -------------------
+# Never a default and never in PALETTES / NAMES (so no default theme list, cycle or picker changes); asked for by id.
+SLATE = Palette(
+    "slate",
+    "HUDdy Slate",
+    True,
+    "#090e18",
+    "#10192b",
+    "#16233c",
+    "#d9e4f1",
+    "#7d93ad",
+    "#78c8dc",
+    "#93a8bf",
+    "#78c8dc",
+    "#3dffa8",
+    "#ffb547",
+    "#ff5470",
+    ("#78c8dc", "#3dffa8", "#ffb547", "#ff5470", "#93a8bf", "#7d93ad", "#a0d8e6", "#64d2ff"),
+    ink_high="#e2ebf6",
+    hairline="#162139",
+    pane_border="#355866",
+    selected_tint="#1a2a3d",
+    on_accent="#090e18",
+)
+OPT_IN: tuple[Palette, ...] = (SLATE,)
+OPT_IN_IDS: tuple[str, ...] = tuple(p.id for p in OPT_IN)
+ALL_PALETTES: tuple[Palette, ...] = PALETTES + OPT_IN
+ALL_BY_ID: dict[str, Palette] = {p.id: p for p in ALL_PALETTES}
+
+# Slate-only extras (S24 §2): the web page frame, informational tokens and the glass for see-through backdrops.
+SLATE_EXTRAS: dict[str, str] = {
+    "web-frame": "#06090f",
+    "ink-soft": "#93a8bf",
+    "corner-bracket": "#5c9aab",
+    "disabled": "#2e3744",
+    "bright-cyan": "#a0d8e6",
+    "glass": "#0e1727",
+    "glass-rgba": "rgba(9, 14, 24, 0.55)",
+    "glass-filter": "blur(16px) saturate(140%)",
+}
+
+
 def get(theme_id: str | None) -> Palette:
-    """The palette for ``theme_id`` (legacy ids accepted); unknown or empty ids give the default, HUDdy."""
-    return BY_ID.get(canonical(theme_id or DEFAULT), BY_ID[DEFAULT])
+    """The palette for ``theme_id`` (legacy ids accepted; ``slate`` gives the opt-in HUDdy Slate); unknown or empty
+    ids give the default, HUDdy."""
+    return ALL_BY_ID.get(canonical(theme_id or DEFAULT), BY_ID[DEFAULT])
 
 
 def next_theme(theme_id: str | None) -> str:
-    """The id after ``theme_id`` in the theme list (wraps)."""
+    """The id after ``theme_id`` in the default theme list (wraps). An opt-in theme is not in that list, so the next
+    theme after it is the first one (HUDdy)."""
     current = get(theme_id).id
+    if current not in NAMES:
+        return NAMES[0]
     return NAMES[(NAMES.index(current) + 1) % len(NAMES)]
 
 
@@ -221,6 +269,18 @@ FALLBACK_256: dict[str, dict[str, int]] = {
     "github-dark": dict(bg=16, surface=234, panel=236, pane=25, focus=69, text=195, muted=246, up=71, warn=172,
                         down=203),
 }
+# Opt-in themes' 256-colour maps (kept apart so FALLBACK_256 stays byte-identical to the Template).
+OPT_IN_FALLBACK_256: dict[str, dict[str, int]] = {
+    "slate": dict(bg=16, surface=234, panel=236, pane=24, focus=116, text=189, muted=103, up=85, warn=215, down=203),
+}
+
+
+def fallback_256(theme_id: str) -> dict[str, int] | None:
+    """The 256-colour role map of a default or opt-in theme, or None."""
+    tid = canonical(theme_id)
+    return FALLBACK_256.get(tid) or OPT_IN_FALLBACK_256.get(tid)
+
+
 FALLBACK_16: dict[str, str] = dict(bg="black", surface="blue", panel="bright_black", pane="cyan", focus="bright_cyan",
                                    text="bright_white", muted="white", up="bright_green", warn="bright_yellow",
                                    down="bright_red")
@@ -258,10 +318,11 @@ def fallback_colours(theme_id: str, system: str) -> dict[str, str] | None:
     """Role -> exact ``#rrggbb`` of the mapped 256/16 colour (``system`` is Rich's ``"256"`` or ``"standard"``), so a
     console's own downgrade lands on exactly the mapped index. None for truecolor or a theme without a map."""
     tid = canonical(theme_id)
-    if tid not in FALLBACK_256:
+    m256 = fallback_256(tid)
+    if m256 is None:
         return None
     if system == "256":
-        return {role: _hex3(xterm_rgb(i)) for role, i in FALLBACK_256[tid].items()}
+        return {role: _hex3(xterm_rgb(i)) for role, i in m256.items()}
     if system == "standard":
         return {role: _hex3(STANDARD_RGB[ANSI_NAMES.index(name)]) for role, name in FALLBACK_16.items()}
     return None

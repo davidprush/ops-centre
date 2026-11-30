@@ -1,0 +1,7 @@
+# live round-trips on BotMachine (bat, eza, fzf installed; delta, lazygit, atuin, yazi not installed)
+bat HUDdy: 1 listed; render rc=0
+bat HUDdy-Slate: 1 listed; render rc=0
+eza huddy: rc=0 stderr=0B
+fzf huddy: rc=0 stderr=0B
+eza huddy-slate: rc=0 stderr=0B
+fzf huddy-slate: rc=0 stderr=0B

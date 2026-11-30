@@ -267,7 +267,7 @@ def test_huddy_theme_package_untouched_by_theme_apply(fleet) -> None:
     p = make_plan(cfg, hosts, "fake-airhub", "themes")
     hosts["fake-airhub"].apply(p, p["phrase"])
     after = {p: p.read_bytes() for p in root.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
-    assert before == after and huddy_theme.__version__ == "0.1.0"
+    assert before == after and huddy_theme.__version__ == "0.2.0"  # S24: huddy-theme 0.2.0 (theme pack untouched)
 
 
 def test_undo_record_and_journal_are_private_and_scrubbed(fleet) -> None:

@@ -23,6 +23,9 @@ T = {
                   down="#ff5470", warn="#ffb547", muted="#7d93ad"),
     "github-dark": dict(bg="#0d1117", surface="#161b22", panel="#30363d", fg="#e6edf3", focus="#4493f8", up="#3fb950",
                         down="#f85149", warn="#d29922", muted="#8b949e"),
+    # S24: the opt-in HUDdy Slate (Brief S24 section 2)
+    "slate": dict(bg="#090e18", surface="#10192b", panel="#16233c", fg="#d9e4f1", focus="#78c8dc", up="#3dffa8",
+                  down="#ff5470", warn="#ffb547", muted="#7d93ad"),
 }
 SRGB = ImageCms.createProfile("sRGB")
 

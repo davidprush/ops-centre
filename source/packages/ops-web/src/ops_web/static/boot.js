@@ -4,6 +4,6 @@
   try {
     if (new URLSearchParams(location.search).has('theme')) { return; }
     var t = localStorage.getItem('ops-web-theme');
-    if (t === 'huddy' || t === 'github-dark') { document.documentElement.setAttribute('data-theme', t); }
+    if (t === 'huddy' || t === 'github-dark' || t === 'slate') { document.documentElement.setAttribute('data-theme', t); }
   } catch (e) { /* storage may be unavailable */ }
 }());

@@ -94,6 +94,15 @@ ssh does not forward `COLORTERM`, so a TUI reached over ssh from Ghostty would d
 
 None. The theme id comes from the app (Ops apps read `theme` from `~/.config/ops-centre/shared.json`, see `ops-core`).
 
+## 0.2.0 (S24): HUDdy Slate, opt-in
+
+`huddy-theme` 0.2.0 adds **HUDdy Slate** (`slate`): frame `#06090f`, panel `#090e18`, body `#d9e4f1`, accent `#78c8dc`,
+dark text (`#090e18`) on the accent for selected rows. It is opt-in only: `PALETTES` / `NAMES` are unchanged (HUDdy,
+GitHub Dark), Slate lives in `OPT_IN` / `ALL_PALETTES`, and the HUDdy and GitHub Dark tokens, CSS, TCSS and ANSI maps
+are byte-identical to 0.1.0. `huddy_theme.pack.files()` generates the HUDdy Themes 1.2 files (Ghostty, btop, bpytop,
+VS Code, Obsidian, and the new bat, delta, eza, lazygit, fzf, Atuin and yazi exporters, each for HUDdy and Slate); the
+HUDdy files of the 1.1 set are byte-identical to HUDdy Themes 1.1.
+
 ## License
 
 MIT, Copyright (c) 2026 David Rush. The palettes, fallback maps and `force_truecolor()` are carried over from NuzeHub TUI 0.2.3 (same author, same license).

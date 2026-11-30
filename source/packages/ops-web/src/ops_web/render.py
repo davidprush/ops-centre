@@ -25,7 +25,15 @@ from . import __version__, deploy_card, keys_card, models_card, relocation_card,
 from .compact import compact
 
 THEMES = (("huddy", "HUDdy"), ("github-dark", "GitHub Dark"))
-THEME_IDS = tuple(t for t, _ in THEMES)
+# S24 (0.11.0): HUDdy Slate is opt-in only (``?theme=slate``, Ops.app View > Theme). Its link joins the header only
+# while it is the theme on screen, so the default page (and its /partial size) is unchanged.
+OPT_IN_THEMES = (("slate", "Slate"),)
+THEME_IDS = tuple(t for t, _ in THEMES + OPT_IN_THEMES)
+
+
+def theme_links(theme: str) -> tuple[tuple[str, str], ...]:
+    """The header's theme links: the two default-list themes, plus an opt-in theme while it is in use."""
+    return THEMES + tuple(x for x in OPT_IN_THEMES if x[0] == theme)
 REFRESH_MS = 10000
 CURRENT = ' aria-current="true"'
 OBSERVE = ' data-observe-only="true"'
@@ -67,7 +75,7 @@ def header(v: dict[str, Any], theme: str) -> str:
     live_tone = {"live": "ok", "stale": "warn"}.get(v["status"], "down")
     links = "".join(
         f'<a href="{e(_q(t, v["alerts"]["filter"]))}" data-theme-set="{t}"'
-        f'{CURRENT if t == theme else ""}>{e(name)}</a>' for t, name in THEMES)
+        f'{CURRENT if t == theme else ""}>{e(name)}</a>' for t, name in theme_links(theme))
     return (
         '<header class="top"><div>'
         f'<div class="kicker"><span class="live-dot {live_tone}"></span>{e(h["kicker"])}</div>'

@@ -11,4 +11,7 @@ toolchain and ad-hoc signed (`codesign --force --deep --sign -`), per Decision 1
 - `--measure-out <file>` writes one JSON line of WebKit paint / load timings after the first load and `--snapshot-out <png>` saves the web view's own rendering (verification only).
 - Budget: under 150 MB RSS per window.
 
+- 0.11.0 (S24): **View > Theme** (HUDdy (default) / GitHub Dark / HUDdy Slate (opt-in)) for this session only; it
+  reloads both windows with `?theme=`. With no theme picked the app looks exactly as 0.10.0.
+
 Build: `zsh build-app.zsh <out dir>` (on BotMachine).

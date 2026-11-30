@@ -1,4 +1,4 @@
-# Ops Centre S19 0.10.0 - AlphaPro: hostmap. Paste on AlphaPro.
+# Ops Centre S24 0.11.0 - AlphaPro: hostmap. Paste on AlphaPro.
 # Host map (David-local only): writes templates with <PLACEHOLDERS> on the first paste and stops; after you fill them
 # from your network notes, validates ~/.config/ops-centre/hostmap.json.
 # No address is printed, copied or sent anywhere.
@@ -36,9 +36,9 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s19
+  VENV=$HOME/.local/share/ops-centre/venv-s24
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s19-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s24-ops-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste the install block first."; exit 1; }
   C=$HOME/.config/ops-centre

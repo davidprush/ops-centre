@@ -1,2 +1,0 @@
-ops-web: refusing to bind 0.0.0.0: ops-web 0.10.0 binds to loopback only (127.0.0.1 or ::1)
-rc=2

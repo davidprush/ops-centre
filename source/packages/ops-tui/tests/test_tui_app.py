@@ -28,7 +28,7 @@ def digest(state) -> dict[str, str]:
 
 
 def test_versions_and_about():
-    assert ops_tui.__version__ == "0.1.9" == version("ops-tui")
+    assert ops_tui.__version__ == "0.1.10" == version("ops-tui")
     out = about()
     assert "ops-core 0.10.0" in out and "ops-agent 0.10.0" in out and "default theme HUDdy" in out
 
@@ -156,3 +156,35 @@ async def test_ascii_mode_has_no_unicode_glyphs(state, make_app):
     async with app.run_test(size=(80, 24)):
         for row in cells(app):
             assert all(ord(ch) < 128 for cell in row for ch in cell), row
+
+
+async def test_slate_opt_in_theme(state, make_app):
+    """S24: HUDdy Slate only when asked for; dark text on the accent; 't' leaves it for HUDdy, never cycles back."""
+    app = make_app(state, theme_id="slate")
+    async with app.run_test(size=(120, 40)) as pilot:
+        assert app.theme == "slate" and "HUDdy Slate" in text(app, "#statusbar")
+        v = app.get_css_variables()
+        assert v["block-cursor-background"].lower() == "#78c8dc" and v["background"].lower() == "#090e18"
+        assert v["block-cursor-foreground"].lower() == "#090e18"
+        await pilot.press("t")
+        assert app.theme == "huddy"
+        await pilot.press("t")
+        assert app.theme == "github-dark"
+        await pilot.press("t")
+        assert app.theme == "huddy"
+
+
+async def test_default_theme_menu_has_no_slate(state, make_app):
+    from ops_tui.app import PickMenu
+
+    app = make_app(state)
+    async with app.run_test(size=(120, 40)) as pilot:
+        app.action_themes()
+        await pilot.pause()
+        assert isinstance(app.screen, PickMenu)
+        assert [o[0] for o in app.screen.options] == ["huddy", "github-dark"]
+    app = make_app(state, theme_id="slate")
+    async with app.run_test(size=(120, 40)) as pilot:
+        app.action_themes()
+        await pilot.pause()
+        assert [o[0] for o in app.screen.options] == ["huddy", "github-dark", "slate"]

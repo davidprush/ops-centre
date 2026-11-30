@@ -1,4 +1,4 @@
-# Ops Centre S19 0.10.0 - AlphaPro: deploy. Paste on AlphaPro.
+# Ops Centre S24 0.11.0 - AlphaPro: deploy. Paste on AlphaPro.
 # Deploy on this Mac (you run it yourself): dry run first, always. OPS_DEPLOY_KIND = brew-make | brew-install (default)
 # | brew-cleanup | settings | themes; OPS_PROFILE picks a profile from ~/.config/ops-centre/deploy/profiles (examples
 # are written there on the first paste). The first paste prints the inventory and the dry-run plan and changes nothing;
@@ -38,9 +38,9 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s19
+  VENV=$HOME/.local/share/ops-centre/venv-s24
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s19-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s24-ops-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing; paste block-alphapro-install.zsh first. Nothing changed."; exit 1; }
   ver=$("$AGENT" --version 2>/dev/null || true)

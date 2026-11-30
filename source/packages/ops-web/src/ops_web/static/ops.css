@@ -504,3 +504,8 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
 .gname { color: var(--ink); font-family: var(--mono); font-size: 11.5px; flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .gmeta { color: var(--muted); font-size: 11px; white-space: nowrap; }
 #gdest { width: 100%; margin: 4px 0 6px; box-sizing: border-box; }
+
+/* S24 (0.11.0): opt-in HUDdy Slate only. Plan / approval sheets sit on the see-through glass (the frame shows through);
+   the default themes never match this selector. Colours are the Slate variables (no literals). */
+[data-theme="slate"] .approval { background: var(--glass); -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter); }

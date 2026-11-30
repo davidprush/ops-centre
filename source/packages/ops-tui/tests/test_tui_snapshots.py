@@ -55,3 +55,20 @@ def test_offline(snap_compare, snap_env):
 
 def test_ascii_fleet(snap_compare, snap_env):
     assert snap_compare(app(ascii_mode=True), terminal_size=(80, 24))
+
+
+# S24 (0.1.10): the opt-in HUDdy Slate (``--theme slate``); the HUDdy / GitHub Dark snapshots above are unchanged.
+SLATE_SIZES = {"80x24": (80, 24), "120x40": (120, 40), "200x50": (200, 50)}
+
+
+@pytest.mark.parametrize("size", list(SLATE_SIZES))
+def test_slate_fleet(snap_compare, snap_env, size):
+    assert snap_compare(app("slate"), terminal_size=SLATE_SIZES[size])
+
+
+def test_slate_selected_row(snap_compare, snap_env):
+    assert snap_compare(app("slate", select=3), terminal_size=(120, 40))
+
+
+def test_slate_menu_see_through(snap_compare, snap_env):
+    assert snap_compare(app("slate"), terminal_size=(80, 24), press=["f10"])

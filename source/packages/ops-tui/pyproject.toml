@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ops-tui"
-version = "0.1.9"
+version = "0.1.10"
 description = "The ops TUI: Ops Centre machine fleet, detail and settings in the terminal (HUDdy by default)."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -18,7 +18,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "huddy-theme[tui]==0.1.0",
+    "huddy-theme[tui]>=0.2,<0.3",
     "ops-core>=0.1.1,<0.11",
     "ops-agent>=0.1.0,<0.11",
     "textual>=8.2,<9",

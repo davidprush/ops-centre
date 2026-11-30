@@ -1,0 +1,4 @@
+measured 2026-11-30 07:28:10 ET, ~20 s after launch, Ops.app 0.11.0 on the S24 demo
+slate-main: main_rss_kb=101328 all_rss_kb=199952
+slate-grokbot: main_rss_kb=102704 all_rss_kb=227040
+default-main: main_rss_kb=105808 all_rss_kb=196656

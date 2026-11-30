@@ -451,7 +451,10 @@ class Handler(BaseHTTPRequestHandler):
             page = render.page(self.app.view(filt, plan, move, action, select, krow, drow, rrow), theme, csrf)
             self._send(200, page.encode("utf-8"), html, head, cookie=new or None)
         elif path == "/partial":
-            body = render.body(self.app.view(filt, plan, move, action, select, krow, drow, rrow), theme).encode("utf-8")
+            # S24: the refresh fragment is theme-independent, as ops.js fetches it (without ?theme=): its links carry
+            # no theme in any theme, so /partial stays within its byte budget whichever theme is on screen.
+            view = self.app.view(filt, plan, move, action, select, krow, drow, rrow)
+            body = render.body(view, "huddy").encode("utf-8")
             etag = '"' + hashlib.sha256(body).hexdigest()[:20] + '"'
             if self.headers.get("If-None-Match") == etag:
                 self.send_response(HTTPStatus.NOT_MODIFIED)

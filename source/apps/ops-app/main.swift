@@ -1,4 +1,4 @@
-// Ops.app 0.10.0 - a thin native window around ops-web (read-only; offline local view). AppKit + WKWebView, ad-hoc signed on BotMachine.
+// Ops.app 0.11.0 - a thin native window around ops-web (read-only; offline local view). AppKit + WKWebView, ad-hoc signed on BotMachine.
 // URL: --url <url> or OPS_WEB_URL, default http://127.0.0.1:8090/. Dark #080e19 from the first frame (no white flash),
 // a dark HUDdy retry page while ops-web is not answering, Cmd+R reload, Cmd+Q quit, window frame remembered.
 // --measure-out <file> writes one JSON line of paint / load timings after the first page load, and --snapshot-out <png>
@@ -12,6 +12,8 @@
 // the ops-web origin, offers an NSOpenPanel for the drop box's file chooser, and keeps no cookies on disk.
 // --grokbot opens it at launch; with --measure-out / --snapshot-out the Grok Bot window is the one measured, and
 // --windows-out <file> writes one JSON line listing the app's native windows (verification only).
+// 0.11.0 (S24): View > Theme picks HUDdy (default), GitHub Dark or the opt-in HUDdy Slate for this session (it reloads
+// both windows with ?theme=...); nothing is saved, so the next launch starts in the theme of --url (HUDdy by default).
 import AppKit
 import WebKit
 
@@ -84,7 +86,7 @@ func retryPage(_ url: String, _ reason: String) -> String {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
-    let options: Options
+    var options: Options
     var window: NSWindow!
     var web: WKWebView!
     var retryTimer: Timer?
@@ -277,6 +279,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         let reload = NSMenuItem(title: "Reload", action: #selector(reloadPage(_:)), keyEquivalent: "r")
         reload.target = self
         viewMenu.addItem(reload)
+        viewMenu.addItem(NSMenuItem.separator())
+        let themeItem = NSMenuItem(title: "Theme", action: nil, keyEquivalent: "")
+        let themeMenu = NSMenu(title: "Theme")
+        for (tid, label) in [("huddy", "HUDdy (default)"), ("github-dark", "GitHub Dark"), ("slate", "HUDdy Slate (opt-in)")] {
+            let it = NSMenuItem(title: label, action: #selector(pickTheme(_:)), keyEquivalent: "")
+            it.representedObject = tid
+            it.target = self
+            themeMenu.addItem(it)
+        }
+        themeItem.submenu = themeMenu
+        viewMenu.addItem(themeItem)
         viewItem.submenu = viewMenu
 
         let winItem = NSMenuItem()
@@ -302,6 +315,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     @objc func reloadPage(_ sender: Any?) { load() }
+
+    // ---- S24: View > Theme (session only) ----
+    var currentTheme: String {
+        URLComponents(url: options.url, resolvingAgainstBaseURL: false)?.queryItems?
+            .first { $0.name == "theme" }?.value ?? "huddy"
+    }
+
+    @objc func pickTheme(_ sender: NSMenuItem) {
+        guard let tid = sender.representedObject as? String else { return }
+        var c = URLComponents(url: options.url, resolvingAgainstBaseURL: false)!
+        var items = (c.queryItems ?? []).filter { $0.name != "theme" }
+        if tid != "huddy" { items.append(URLQueryItem(name: "theme", value: tid)) }
+        c.queryItems = items.isEmpty ? nil : items
+        options.url = c.url!
+        load()
+        if let gw = gbWeb { gw.load(URLRequest(url: grokbotURL)) }
+    }
+
+    @objc func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        if item.action == #selector(pickTheme(_:)) {
+            item.state = (item.representedObject as? String) == currentTheme ? .on : .off
+        }
+        return true
+    }
 
     func showRetry(_ error: Error) {
         if showingRetry { return }

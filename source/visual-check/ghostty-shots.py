@@ -11,11 +11,15 @@ The wrapper scripts and Ghostty configs go into <scratch dir>, which must be out
 wrote them into the work-tree root; S3 refuses any scratch dir inside a folder holding a pyproject.toml).
 
 Usage: python ghostty-shots.py <out dir> <scratch dir> <venv> <winlist binary> <ssh_config> <state dir> <ssh host>
+
+S24: ``OPS_SHOT_THEMES=slate`` shoots the opt-in HUDdy Slate instead (local and ssh: 80x24, 120x40, 200x50, a selected
+row, the detail view and the see-through F10 menu); the default (unset) is the HUDdy / GitHub Dark set as before.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -50,9 +54,12 @@ FIRST_ROW = 4  # menu bar, tabs, pane top border, table header, then the first d
 
 
 def cases() -> list[dict]:
+    themes = tuple(os.environ.get("OPS_SHOT_THEMES", "huddy,github-dark").split(","))
+    if themes == ("slate",):
+        return slate_cases()
     out = []
     for mode in ("local", "ssh"):
-        for theme in ("huddy", "github-dark"):
+        for theme in themes:
             for cols, rows in ((80, 24), (120, 40), (200, 50)):
                 out.append(dict(name=f"{mode}-{theme}-{cols}x{rows}", mode=mode, theme=theme, cols=cols, rows=rows,
                                 select=0, screen="main", forced=None))
@@ -71,6 +78,24 @@ def cases() -> list[dict]:
     for c in out:
         c["sel_row"] = FIRST_ROW + c["select"] if c["screen"] == "main" else None
         c["idle"] = c["name"] in ("local-huddy-120x40", "ssh-huddy-120x40")
+    return out
+
+
+def slate_cases() -> list[dict]:
+    out = []
+    for mode in ("local", "ssh"):
+        for cols, rows in ((80, 24), (120, 40), (200, 50)):
+            out.append(dict(name=f"{mode}-slate-{cols}x{rows}", mode=mode, theme="slate", cols=cols, rows=rows, select=0,
+                            screen="main", forced=None))
+        out.append(dict(name=f"{mode}-slate-120x40-select", mode=mode, theme="slate", cols=120, rows=40, select=2,
+                        screen="main", forced=None))
+        out.append(dict(name=f"{mode}-slate-120x40-detail", mode=mode, theme="slate", cols=120, rows=40, select=4,
+                        screen="detail", forced=None))
+        out.append(dict(name=f"{mode}-slate-120x40-menu", mode=mode, theme="slate", cols=120, rows=40, select=0,
+                        screen="menu", forced=None))
+    for c in out:
+        c["sel_row"] = FIRST_ROW + c["select"] if c["screen"] == "main" else None
+        c["idle"] = c["name"] in ("local-slate-120x40", "ssh-slate-120x40")
     return out
 
 

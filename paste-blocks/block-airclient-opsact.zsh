@@ -1,4 +1,4 @@
-# Ops Centre S19 0.10.0 - AirClient: opsact. Paste on AirHub (the engine Mac).
+# Ops Centre S24 0.11.0 - AirClient: opsact. Paste on AirHub (the engine Mac).
 # Sets AirClient's ops-act forced command with SSHush 1.1.2 (`sshush mesh ops-act --to airclient --command act`):
 # preview -> `ops-agent opsact-check` -> typed `APPROVE OPS-ACT airclient <plan16>` -> done (undo printed).
 # `noop: true` (already applied) stops with nothing to approve; a 1.1.1 bare-name line is a migration and needs
@@ -37,9 +37,9 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s19
+  VENV=$HOME/.local/share/ops-centre/venv-s24
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s19-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s24-ops-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   [[ -x $AGENT ]] || { print -r -- "STOP: ~/.local/bin/ops-agent is missing on AirHub; paste block-airhub-install.zsh first."; exit 1; }
   SSHUSH=${OPS_SSHUSH:-sshush}

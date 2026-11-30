@@ -1,0 +1,305 @@
+clock 2026-11-30T12:44:04Z; servers stopped
+{
+ "huddy viewport-1440x900 0.10.0 vs 0.11.0 (raw)": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "huddy viewport-1440x900 0.10.0 vs 0.11.0 with version text 0.10.0": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "huddy fullpage-1440x3800 0.10.0 vs 0.11.0 (raw)": {
+  "size": [
+   1440,
+   3800
+  ],
+  "differing_pixels": 526,
+  "bbox_of_differences": [
+   892,
+   3253,
+   968,
+   3266
+  ]
+ },
+ "huddy fullpage-1440x3800 0.10.0 vs 0.11.0 with version text 0.10.0": {
+  "size": [
+   1440,
+   3800
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "huddy selected-card-viewport-1440x900 0.10.0 vs 0.11.0 (raw)": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "huddy selected-card-viewport-1440x900 0.10.0 vs 0.11.0 with version text 0.10.0": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "huddy grokbot-1440x900 0.10.0 vs 0.11.0 (raw)": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 763,
+  "bbox_of_differences": [
+   337,
+   103,
+   446,
+   116
+  ]
+ },
+ "huddy grokbot-1440x900 0.10.0 vs 0.11.0 with version text 0.10.0": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "huddy grokbot-selected-row-1440x900 0.10.0 vs 0.11.0 (raw)": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 763,
+  "bbox_of_differences": [
+   337,
+   103,
+   446,
+   116
+  ]
+ },
+ "huddy grokbot-selected-row-1440x900 0.10.0 vs 0.11.0 with version text 0.10.0": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "github-dark viewport-1440x900 0.10.0 vs 0.11.0 (raw)": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "github-dark viewport-1440x900 0.10.0 vs 0.11.0 with version text 0.10.0": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "github-dark fullpage-1440x3800 0.10.0 vs 0.11.0 (raw)": {
+  "size": [
+   1440,
+   3800
+  ],
+  "differing_pixels": 526,
+  "bbox_of_differences": [
+   892,
+   3253,
+   968,
+   3266
+  ]
+ },
+ "github-dark fullpage-1440x3800 0.10.0 vs 0.11.0 with version text 0.10.0": {
+  "size": [
+   1440,
+   3800
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "github-dark selected-card-viewport-1440x900 0.10.0 vs 0.11.0 (raw)": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "github-dark selected-card-viewport-1440x900 0.10.0 vs 0.11.0 with version text 0.10.0": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "github-dark grokbot-1440x900 0.10.0 vs 0.11.0 (raw)": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 764,
+  "bbox_of_differences": [
+   337,
+   103,
+   446,
+   116
+  ]
+ },
+ "github-dark grokbot-1440x900 0.10.0 vs 0.11.0 with version text 0.10.0": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "github-dark grokbot-selected-row-1440x900 0.10.0 vs 0.11.0 (raw)": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 764,
+  "bbox_of_differences": [
+   337,
+   103,
+   446,
+   116
+  ]
+ },
+ "github-dark grokbot-selected-row-1440x900 0.10.0 vs 0.11.0 with version text 0.10.0": {
+  "size": [
+   1440,
+   900
+  ],
+  "differing_pixels": 0,
+  "bbox_of_differences": null
+ },
+ "slate colour counts": {
+  "slate-approval-glass-fullpage-1440x3800.png": {
+   "frame #06090f": 3445942,
+   "panel #090e18": 499981,
+   "surface #10192b": 14251,
+   "body #d9e4f1": 1159,
+   "ink-high #e2ebf6": 3911,
+   "accent #78c8dc": 8699,
+   "pane #355866": 869,
+   "#ffffff": 0
+  },
+  "slate-fullpage-1440x3800.png": {
+   "frame #06090f": 4081424,
+   "panel #090e18": 496373,
+   "surface #10192b": 14251,
+   "body #d9e4f1": 1083,
+   "ink-high #e2ebf6": 3748,
+   "accent #78c8dc": 4865,
+   "pane #355866": 868,
+   "#ffffff": 0
+  },
+  "slate-grokbot-1440x900.png": {
+   "frame #06090f": 970302,
+   "panel #090e18": 37341,
+   "surface #10192b": 16,
+   "body #d9e4f1": 126,
+   "ink-high #e2ebf6": 801,
+   "accent #78c8dc": 1658,
+   "pane #355866": 1,
+   "#ffffff": 0
+  },
+  "slate-grokbot-selected-row-1440x900.png": {
+   "frame #06090f": 949829,
+   "panel #090e18": 37355,
+   "surface #10192b": 16,
+   "body #d9e4f1": 119,
+   "ink-high #e2ebf6": 795,
+   "accent #78c8dc": 22118,
+   "pane #355866": 4,
+   "#ffffff": 0
+  },
+  "slate-selected-card-viewport-1440x900.png": {
+   "frame #06090f": 718215,
+   "panel #090e18": 149018,
+   "surface #10192b": 12952,
+   "body #d9e4f1": 71,
+   "ink-high #e2ebf6": 2270,
+   "accent #78c8dc": 3880,
+   "pane #355866": 839,
+   "#ffffff": 0
+  },
+  "slate-viewport-1440x900.png": {
+   "frame #06090f": 719324,
+   "panel #090e18": 149020,
+   "surface #10192b": 12952,
+   "body #d9e4f1": 71,
+   "ink-high #e2ebf6": 2270,
+   "accent #78c8dc": 1674,
+   "pane #355866": 839,
+   "#ffffff": 0
+  }
+ },
+ "approval sheet fill": {
+  "slate": {
+   "rect": [
+    60,
+    2881,
+    1381,
+    3386
+   ],
+   "most_common": [
+    [
+     "#080c14",
+     596155
+    ],
+    [
+     "#06090f",
+     34970
+    ],
+    [
+     "#162139",
+     15716
+    ]
+   ]
+  },
+  "huddy": {
+   "rect": [
+    60,
+    2881,
+    1381,
+    3386
+   ],
+   "most_common": [
+    [
+     "#0d192c",
+     599788
+    ],
+    [
+     "#080e19",
+     34966
+    ],
+    [
+     "#1b2e41",
+     15716
+    ]
+   ]
+  }
+ },
+ "pass": true
+}
+PASS  {'file': 'slate-grokbot-selected-row-1440x900.png', 'theme': 'slate', 'band': [58, 320, 831, 347], 'dark_text_px': 833, 'lighter_than_accent_px': 0, 'pass': True}
+PASS  {'file': '0.11.0-huddy-grokbot-selected-row-1440x900.png', 'theme': 'huddy', 'band': [58, 320, 831, 347], 'dark_text_px': 865, 'lighter_than_accent_px': 0, 'pass': True}
+PASS  {'file': '0.11.0-github-dark-grokbot-selected-row-1440x900.png', 'theme': 'github-dark', 'band': [58, 320, 831, 347], 'dark_text_px': 860, 'lighter_than_accent_px': 0, 'pass': True}

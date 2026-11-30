@@ -1,0 +1,22 @@
+/* huddy-theme 0.2.0 - HUDdy Slate (slate) Textual variables */
+$background: #090e18;
+$surface: #10192b;
+$panel: #16233c;
+$foreground: #d9e4f1;
+$primary: #78c8dc;
+$secondary: #93a8bf;
+$accent: #78c8dc;
+$success: #3dffa8;
+$warning: #ffb547;
+$error: #ff5470;
+$text-muted: #7d93ad;
+$footer-key-foreground: #78c8dc;
+$ink-high: #e2ebf6;
+$hairline: #162139;
+$pane-border: #355866;
+$selected-tint: #1a2a3d;
+$on-accent: #090e18;
+$block-cursor-blurred-foreground: #d9e4f1;
+$block-cursor-blurred-background: #1a2a3d;
+$block-cursor-foreground: #090e18;
+$block-cursor-background: #78c8dc;

@@ -1,0 +1,32 @@
+scratch sshd ok: COLORTERM=<unset>
+sshd scratch on 127.0.0.1:18971 (user-level, key auth, no AcceptEnv)
+local-slate-80x24: captured window 2989 (644x468 pt)
+local-slate-120x40: captured window 2992 (964x756 pt) idle CPU over 10.2 s: 0.49% (cpu time 0.05 s)
+local-slate-200x50: captured window 2995 (1604x936 pt)
+local-slate-120x40-select: captured window 2998 (964x756 pt)
+local-slate-120x40-detail: captured window 3001 (964x756 pt)
+local-slate-120x40-menu: captured window 3004 (964x756 pt)
+ssh-slate-80x24: captured window 3007 (644x468 pt)
+ssh-slate-120x40: captured window 3010 (964x756 pt) idle CPU over 10.2 s: 0.49% (cpu time 0.05 s)
+ssh-slate-200x50: captured window 3013 (1604x936 pt)
+ssh-slate-120x40-select: captured window 3016 (964x756 pt)
+ssh-slate-120x40-detail: captured window 3019 (964x756 pt)
+ssh-slate-120x40-menu: captured window 3022 (964x756 pt)
+scratch sshd stopped; /var/folders/s9/x8s0d9hx7xz41l3j3r59v91m0000gq/T//ops-s24-ops-ghostty.3Qw6wO/sshd removed
+/Users/Shared/GrokProjects/ops-centre/s24-huddy-slate-0.11.0/source/visual-check/pixels.py:121: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  px = list(im.getdata())
+| shot | bg exact | body core | selected text on fill | accent / up / down / warn delta | #ffffff |
+|---|---|---|---|---|---|
+| local-slate-80x24 | yes | #d9e5f1 | #090e18 on #79c8db | 1 / 1 / 4 / 4 | 0 |
+| local-slate-120x40 | yes | #d9e5f1 | #090e18 on #79c8db | 1 / 1 / 4 / 4 | 0 |
+| local-slate-200x50 | yes | #d9e5f1 | #090e18 on #79c8db | 1 / 1 / 4 / 4 | 0 |
+| local-slate-120x40-select | yes | #d9e5f1 | #090e18 on #79c8db | 1 / 1 / 4 / 4 | 0 |
+| local-slate-120x40-detail | yes | - | - | 1 / 58 / 90 / 103 | 0 |
+| local-slate-120x40-menu | yes | - | - | 1 / 58 / 4 / 4 | 0 |
+| ssh-slate-80x24 | yes | #d9e5f1 | #090e18 on #79c8db | 1 / 1 / 4 / 4 | 0 |
+| ssh-slate-120x40 | yes | #d9e5f1 | #090e18 on #79c8db | 1 / 1 / 4 / 4 | 0 |
+| ssh-slate-200x50 | yes | #d9e5f1 | #090e18 on #79c8db | 1 / 1 / 4 / 4 | 0 |
+| ssh-slate-120x40-select | yes | #d9e5f1 | #090e18 on #79c8db | 1 / 1 / 4 / 4 | 0 |
+| ssh-slate-120x40-detail | yes | - | - | 1 / 58 / 90 / 103 | 0 |
+| ssh-slate-120x40-menu | yes | - | - | 1 / 58 / 4 / 4 | 0 |
+shots rc=0; sshd stopped; scratch removed

@@ -251,7 +251,7 @@ class OpsApp(App[None]):
         self.activity = "ready"
         self.acked: set[str] = set()
         self.palettes: dict[str, ht.Palette] = {}
-        for p in ht.PALETTES:
+        for p in ht.ALL_PALETTES:  # S24: the opt-in Slate is registered too (used only when asked for)
             pal = ht.fallback_palette(p, self.system) if self.system in FALLBACK_SYSTEMS else p
             self.palettes[p.id] = pal
             self.register_theme(pal.textual())
@@ -555,7 +555,9 @@ class OpsApp(App[None]):
             if theme_id:
                 self.theme = theme_id
 
-        opts = [(p.id, f"{ON if p.id == self.theme else OFF} {p.name}") for p in ht.PALETTES]
+        # S24: the default list is unchanged; the opt-in Slate is listed once it is in use (--theme slate).
+        shown = [*ht.PALETTES, *(p for p in ht.OPT_IN if p.id in (self.theme, self.start_theme))]
+        opts = [(p.id, f"{ON if p.id == self.theme else OFF} {p.name}") for p in shown]
         self.push_screen(PickMenu("THEMES", opts, self.theme, "theme-menu", self.ascii_mode), chosen)
 
     def action_menu(self) -> None:

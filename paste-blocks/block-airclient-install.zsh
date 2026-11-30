@@ -1,9 +1,9 @@
-# Ops Centre S19 0.10.0 - AirClient: install. Paste on AirClient.
-# Installs ops-agent 0.10.0 (+ ops-core) into ~/.local/share/ops-centre/venv-s19 from the release zip, links
+# Ops Centre S24 0.11.0 - AirClient: install. Paste on AirClient.
+# Installs ops-agent 0.10.0 (+ ops-core; Ops Centre 0.11.0) into ~/.local/share/ops-centre/venv-s24 from the release zip, links
 # ~/.local/bin/ops-agent (the exact path SSHush 1.1.2's forced command runs), copies Ops.app to ~/Applications and
 # checks the forced-command path in a clean zsh. agent only (no collector, no ops-web).
 # Existing apps and LaunchAgents are not touched. OPS_DRY_RUN=1 checks everything and installs nothing.
-# Takes ops-centre-s19-0.10.0.zip (+ .sha256) from ~ or OPS_ZIP, else copies it from BotMachine by host name.
+# Takes ops-centre-s24-0.11.0.zip (+ .sha256) from ~ or OPS_ZIP, else copies it from BotMachine by host name.
 ( set -e -o pipefail
   cd ~
   print -r -- "== pre-check: $(hostname -s) $(TZ=America/New_York date '+%Y-%m-%d %H:%M ET') =="
@@ -38,9 +38,9 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s19
+  VENV=$HOME/.local/share/ops-centre/venv-s24
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s19-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s24-ops-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   print -r -- "== requirements =="
   PY=""
@@ -56,27 +56,27 @@
   fi
   print -r -- "python: $PY ($($PY -c 'import platform; print(platform.python_version())'))"
   print -r -- "== stage =="
-  ZIP=${OPS_ZIP:-$HOME/ops-centre-s19-0.10.0.zip}
+  ZIP=${OPS_ZIP:-$HOME/ops-centre-s24-0.11.0.zip}
   if [[ ! -f $ZIP && -z ${OPS_ZIP:-} ]]; then
-    /usr/bin/scp -q "botmachine:/Users/Shared/GrokProjects/ops-centre/releases/ops-centre-s19-0.10.0.zip*" "$WORK"/ 2>/dev/null || true
-    ZIP=$WORK/ops-centre-s19-0.10.0.zip
+    /usr/bin/scp -q "botmachine:/Users/Shared/GrokProjects/ops-centre/releases/ops-centre-s24-0.11.0.zip*" "$WORK"/ 2>/dev/null || true
+    ZIP=$WORK/ops-centre-s24-0.11.0.zip
   fi
   if [[ ! -f $ZIP || ! -f $ZIP.sha256 ]]; then
-    print -r -- "STOP: missing release zip ops-centre-s19-0.10.0.zip (or its .sha256); nothing was installed."
+    print -r -- "STOP: missing release zip ops-centre-s24-0.11.0.zip (or its .sha256); nothing was installed."
     print -r -- "Put it and its .sha256 in ~ (or set OPS_ZIP), or check that BotMachine answers as botmachine, then paste again."
     exit 1
   fi
-  if [[ $ZIP != $WORK/ops-centre-s19-0.10.0.zip ]]; then
-    /bin/cp "$ZIP" "$WORK/ops-centre-s19-0.10.0.zip"
-    /bin/cp "$ZIP.sha256" "$WORK/ops-centre-s19-0.10.0.zip.sha256"
+  if [[ $ZIP != $WORK/ops-centre-s24-0.11.0.zip ]]; then
+    /bin/cp "$ZIP" "$WORK/ops-centre-s24-0.11.0.zip"
+    /bin/cp "$ZIP.sha256" "$WORK/ops-centre-s24-0.11.0.zip.sha256"
   fi
-  if ! (cd "$WORK" && /usr/bin/shasum -a 256 -c ops-centre-s19-0.10.0.zip.sha256 >/dev/null); then
+  if ! (cd "$WORK" && /usr/bin/shasum -a 256 -c ops-centre-s24-0.11.0.zip.sha256 >/dev/null); then
     print -r -- "STOP: the release zip does not match its .sha256; nothing was installed."
     exit 1
   fi
-  print -r -- "ops-centre-s19-0.10.0.zip: sha256 OK"
-  /usr/bin/ditto -x -k "$WORK/ops-centre-s19-0.10.0.zip" "$WORK/x"
-  R=$WORK/x/ops-centre-s19-0.10.0
+  print -r -- "ops-centre-s24-0.11.0.zip: sha256 OK"
+  /usr/bin/ditto -x -k "$WORK/ops-centre-s24-0.11.0.zip" "$WORK/x"
+  R=$WORK/x/ops-centre-s24-0.11.0
   (cd "$R" && /usr/bin/shasum -a 256 -c MANIFEST.sha256 >/dev/null)
   print -r -- "MANIFEST.sha256: all files OK"
   /usr/bin/codesign --verify --deep --strict "$R/app/Ops.app"
@@ -96,19 +96,19 @@
     print -r -- "agent.toml: written (host = $MAC)"
   fi
   if [[ ${OPS_DRY_RUN:-0} == 1 ]]; then
-    print -r -- "DRY-RUN: would install ops-agent 0.10.0 into $VENV, link ~/.local/bin/ops-agent and copy Ops.app"
+    print -r -- "DRY-RUN: would install ops-agent (Ops Centre 0.11.0) into $VENV, link ~/.local/bin/ops-agent and copy Ops.app"
     exit 0
   fi
   print -r -- "== install (beside the existing apps) =="
-  if [[ -L $AGENT && $(/usr/bin/readlink "$AGENT") != $VENV/* && ! -f $HOME/.local/share/ops-centre/s19-previous-agent ]]; then
-    /usr/bin/readlink "$AGENT" > "$HOME/.local/share/ops-centre/s19-previous-agent" 2>/dev/null || true
+  if [[ -L $AGENT && $(/usr/bin/readlink "$AGENT") != $VENV/* && ! -f $HOME/.local/share/ops-centre/s24-previous-agent ]]; then
+    /usr/bin/readlink "$AGENT" > "$HOME/.local/share/ops-centre/s24-previous-agent" 2>/dev/null || true
   fi
   rm -rf "$VENV.old"
   if [[ -d $VENV ]]; then mv "$VENV" "$VENV.old"; fi
   if ! ( $PY -m venv "$VENV" && "$VENV/bin/python" -m pip install -q "$R"/dist/ops_core-0.10.0-py3-none-any.whl "$R"/dist/ops_agent-0.10.0-py3-none-any.whl ); then
     rm -rf "$VENV"
     if [[ -d $VENV.old ]]; then mv "$VENV.old" "$VENV"; fi
-    print -r -- "STOP: pip install failed; the previous venv-s19 (if any) is back in place."
+    print -r -- "STOP: pip install failed; the previous venv-s24 (if any) is back in place."
     exit 1
   fi
   rm -rf "$VENV.old"

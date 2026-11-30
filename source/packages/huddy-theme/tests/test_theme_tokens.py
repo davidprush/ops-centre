@@ -12,11 +12,11 @@ from huddy_theme import GITHUB_DARK, HUDDY, checks, export, glyphs
 from huddy_theme.palette import LEGACY_IDS, canonical, get, next_theme
 
 
-def test_version_is_pep440_0_1_0():
-    assert huddy_theme.__version__ == "0.1.0"
+def test_version_is_pep440_0_2_0():
+    assert huddy_theme.__version__ == "0.2.0"
     from importlib.metadata import version
 
-    assert version("huddy-theme") == "0.1.0"
+    assert version("huddy-theme") == "0.2.0"
 
 
 def test_installed_from_wheel_not_source_tree():

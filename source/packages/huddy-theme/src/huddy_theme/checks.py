@@ -206,3 +206,42 @@ def run_all() -> dict[str, list[str]]:
             out[f"fallback-distinct-{tid}-{system}"] = fallback_distinct(tid, system)
             out[f"fallback-contrast-{tid}-{system}"] = fallback_contrast_failures(tid, system)
     return out
+
+
+# ---- HUDdy Slate contrast table (Ops Brief S24 §2): (label, foreground, background, value, required) ----
+SLATE_CONTRAST: tuple[tuple[str, str, str, float, float], ...] = (
+    ("body on panel", "#d9e4f1", "#090e18", 15.00, 7.0),
+    ("body on surface", "#d9e4f1", "#10192b", 13.64, 7.0),
+    ("body on panel-2", "#d9e4f1", "#16233c", 12.18, 7.0),
+    ("ink-high on panel", "#e2ebf6", "#090e18", 16.04, 7.0),
+    ("ink-high on selected tint", "#e2ebf6", "#1a2a3d", 12.10, 4.5),
+    ("body on selected tint", "#d9e4f1", "#1a2a3d", 11.31, 4.5),
+    ("muted on panel", "#7d93ad", "#090e18", 6.11, 4.5),
+    ("muted on surface", "#7d93ad", "#10192b", 5.56, 4.5),
+    ("secondary on panel", "#93a8bf", "#090e18", 7.90, 4.5),
+    ("accent on panel", "#78c8dc", "#090e18", 10.20, 4.5),
+    ("accent on surface", "#78c8dc", "#10192b", 9.28, 4.5),
+    ("text on accent", "#090e18", "#78c8dc", 10.20, 4.5),
+    ("up on surface", "#3dffa8", "#10192b", 13.44, 4.5),
+    ("warn on surface", "#ffb547", "#10192b", 9.99, 4.5),
+    ("danger on surface", "#ff5470", "#10192b", 5.65, 4.5),
+    ("unfocused pane border vs panel", "#355866", "#090e18", 2.52, 1.0),
+)
+
+
+def slate_contrast_report() -> list[tuple[str, float, float, bool]]:
+    """Each S24 §2 pair as (label, measured ratio rounded to 2 places, required, meets)."""
+    out = []
+    for label, fg, bg, _value, need in SLATE_CONTRAST:
+        r = round(contrast_ratio(fg, bg), 2)
+        out.append((label, r, need, r >= need))
+    return out
+
+
+def slate_contrast_mismatches() -> list[str]:
+    """Pairs whose measured ratio differs from the S24 §2 table (to 2 places) or misses its requirement."""
+    bad = []
+    for (label, fg, bg, value, need), (_l, r, _n, ok) in zip(SLATE_CONTRAST, slate_contrast_report(), strict=True):
+        if abs(r - value) > 0.005 or not ok:
+            bad.append(f"{label}: {fg} on {bg} = {r} (table {value}, needs {need})")
+    return bad

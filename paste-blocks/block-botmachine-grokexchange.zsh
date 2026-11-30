@@ -1,4 +1,4 @@
-# Ops Centre S19 0.10.0 - BotMachine: grokexchange. Paste on BotMachine.
+# Ops Centre S24 0.11.0 - BotMachine: grokexchange. Paste on BotMachine.
 # Optional, David runs it on BotMachine: creates the GrokExchange drop box (/Users/Shared/GrokExchange, or
 # OPS_EXCHANGE_ROOT) with to-bots/, from-bots/ and their research/ folders: the root 0700 (this account only), the
 # folders 0750. Writes ~/.config/ops-centre/grokbot.json (0600) pointing the Grok Bot window at it, unless it exists.
@@ -38,9 +38,9 @@
       exit 2
     fi
   fi
-  VENV=$HOME/.local/share/ops-centre/venv-s19
+  VENV=$HOME/.local/share/ops-centre/venv-s24
   AGENT=$HOME/.local/bin/ops-agent
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s19-block.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/ops-s24-ops-block.XXXXXX")
   trap '/bin/rm -rf "$WORK"' EXIT
   ROOT=${OPS_EXCHANGE_ROOT:-/Users/Shared/GrokExchange}
   CFG=$HOME/.config/ops-centre/grokbot.json

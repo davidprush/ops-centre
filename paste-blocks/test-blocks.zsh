@@ -1,24 +1,24 @@
 #!/bin/zsh
-# Harness for the Ops Centre S19 0.10.0 paste blocks. Runs on BotMachine only and never contacts another host:
+# Harness for the Ops Centre S24 0.11.0 paste blocks. Runs on BotMachine only and never contacts another host:
 # every live run uses a throwaway HOME under ${TMPDIR:-/tmp}, OPS_ZIP pointing at the release zip (so no block copies
 # anything), OPS_MAC_CHECK=0 (BotMachine is none of the three Macs; the default Mac check is tested too), a fake
 # `sshush` for the ops-act blocks, and the real-names loopback fixture (scratch sshd on 127.0.0.1 only) for the fleet
 # drill. Live LaunchAgent bootstrap/bootout/disable is proven by the ops-agent test suite with scratch labels; here the
 # launchd blocks run as dry runs and the kill/uninstall blocks act on scratch .s161test-xxxx labels only (the scratch-label form ops-agent accepts). The Deploy
 # blocks run with the offline stub brew/defaults/killall (OPS_BREW/OPS_DEFAULTS/OPS_KILLALL) in the throwaway HOME,
-# never the real Homebrew or preferences. S19: every block's Ollama pre-check and every model probe point at a dead
+# never the real Homebrew or preferences. S24: every block's Ollama pre-check and every model probe point at a dead
 # throwaway loopback port (OPS_OLLAMA_URL and a seeded shared.json), never the live Ollama or LM Studio ports; the
 # Research blocks use a stub Ollama + webhook on throwaway ports, a decoy vault, a stub brain CLI and a scratch drop box;
 # the kill/uninstall blocks use a stand-in launchctl (OPS_LAUNCHCTL) that records enable/disable in the sandbox, so
 # launchd's disabled map never grows (checked before and after). Optional third argument: the 0.10.0 zip, for the
 # upgrade test.
-# Usage: test-blocks.zsh <python with ops-core installed> <ops-centre-s19-0.10.0.zip> [ops-centre-s18-0.9.0.zip]
+# Usage: test-blocks.zsh <python with ops-core installed> <ops-centre-s24-0.11.0.zip> [ops-centre-s19-0.10.0.zip]
 set -u
 PY=${1:a} ZIP=${2:a} OLDZIP=${3:+${3:a}}
 here=${0:A:h}
 pass=0 fail=0
-N=ops-centre-s19-0.10.0
-SAND=$(mktemp -d "${TMPDIR:-/tmp}/ops-s19-blocks.XXXXXX")
+N=ops-centre-s24-0.11.0
+SAND=$(mktemp -d "${TMPDIR:-/tmp}/ops-s24-ops-blocks.XXXXXX")
 mkdir -p "$SAND/empty"
 SFX=.s161test-  # the scratch-label form ops-agent launchd accepts (tests only; unchanged since 0.7.0)
 SFX=$SFX$(LC_ALL=C /usr/bin/tr -dc 'a-z0-9' < /dev/urandom | /usr/bin/head -c 6)
@@ -80,10 +80,10 @@ run_block() {  # run_block <label> <file> <home> [env assignments...]; sets OUT 
   OUT=$(/usr/bin/env HOME="$home" PIP_DISABLE_PIP_VERSION_CHECK=1 OPS_UNDOCKED_OK=1 OPS_OLLAMA_URL="$DEAD" "$@" /bin/zsh "$f" 2>&1 < /dev/null); RC=$?
   print -r -- "$OUT" > "$SAND/$label.log"
 }
-nothing_installed() { [[ ! -e "$1/.local/share/ops-centre/venv-s19" && ! -e "$1/.local/bin/ops-agent" && ! -e "$1/Applications/Ops.app" && ! -e "$1/Library/LaunchAgents" ]] }
+nothing_installed() { [[ ! -e "$1/.local/share/ops-centre/venv-s24" && ! -e "$1/.local/bin/ops-agent" && ! -e "$1/Applications/Ops.app" && ! -e "$1/Library/LaunchAgents" ]] }
 first_line_precheck() { [[ ${${(f)OUT}[1]} == "== pre-check"* ]] }
-staging() { print -r -- ${#${(f)"$(/bin/ls -d "${TMPDIR:-/tmp}"/ops-s19-block.* 2>/dev/null)"}} }
-stages_before=$(print -rl -- "${TMPDIR:-/tmp}"/ops-s19-block.*(N) | /usr/bin/grep -c .)
+staging() { print -r -- ${#${(f)"$(/bin/ls -d "${TMPDIR:-/tmp}"/ops-s24-ops-block.* 2>/dev/null)"}} }
+stages_before=$(print -rl -- "${TMPDIR:-/tmp}"/ops-s24-ops-block.*(N) | /usr/bin/grep -c .)
 
 print -r -- "== release zip =="
 [[ -f $ZIP && -f $ZIP.sha256 ]] && (cd "${ZIP:h}" && /usr/bin/shasum -a 256 -c "${ZIP:t}.sha256" >/dev/null)
@@ -93,7 +93,7 @@ mkdir -p "$X" && /usr/bin/ditto -x -k "$ZIP" "$X"
 R=$X/$N
 [[ -d $R ]]; verdict "zip unpacks to $N/" $?
 (cd "$R" && /usr/bin/shasum -a 256 -c MANIFEST.sha256 >/dev/null); verdict "MANIFEST.sha256 verifies every file" $?
-for w in ops_core-0.10.0 ops_agent-0.10.0 ops_collector-0.10.0 ops_web-0.10.0 ops_tui-0.1.9 huddy_theme-0.1.0; do
+for w in ops_core-0.10.0 ops_agent-0.10.0 ops_collector-0.10.0 ops_web-0.11.0 ops_tui-0.1.10 huddy_theme-0.2.0; do
   [[ -f $R/dist/$w-py3-none-any.whl ]] || bad "dist/ has $w wheel"
 done
 (cd "$R/dist" && /usr/bin/shasum -a 256 -c ./*.sha256 >/dev/null); verdict "dist/ has the six wheels; every dist .sha256 verifies" $?
@@ -151,7 +151,7 @@ run_block tampered "$f" "$SAND/h-stop4" OPS_ZIP="$SAND/tamper/$N.zip" OPS_MAC_CH
 [[ $RC -ne 0 && $OUT == *"does not match its .sha256"* ]] && nothing_installed "$SAND/h-stop4"
 verdict "airhub-install: a zip that fails its sha256 stops before anything is installed" $?
 run_block dry "$f" "$SAND/h-stop5" OPS_ZIP="$ZIP" OPS_MAC_CHECK=0 OPS_DRY_RUN=1
-[[ $RC -eq 0 && $OUT == *"MANIFEST.sha256: all files OK"* && $OUT == *"DRY-RUN: would install ops-agent + ops-collector + ops-web 0.10.0"* ]] \
+[[ $RC -eq 0 && $OUT == *"MANIFEST.sha256: all files OK"* && $OUT == *"DRY-RUN: would install ops-agent + ops-collector + ops-web (Ops Centre 0.11.0)"* ]] \
   && nothing_installed "$SAND/h-stop5"
 verdict "airhub-install: OPS_DRY_RUN=1 checks the zip and installs nothing" $?
 mkdir -p "$SAND/h-stop6/.config/ops-centre" && print -r -- 'host = "alphapro"' > "$SAND/h-stop6/.config/ops-centre/agent.toml"
@@ -168,22 +168,22 @@ for m in $MACS; do
   run_block install-$m "$here/block-$m-install.zsh" "$H" OPS_ZIP="$ZIP" OPS_MAC_CHECK=0
   [[ $RC -eq 0 && $OUT == *"Ops.app: signature valid (ad-hoc)"* && $OUT == *"ops-core 0.10.0 | ops-agent 0.10.0"* \
      && $OUT == *"~/.local/bin/ops-agent resolves in a clean zsh: ops-agent 0.10.0"* && $OUT == *"agent.toml: written (host = $m)"* ]] \
-     && [[ $(/usr/bin/readlink "$H/.local/bin/ops-agent") == $H/.local/share/ops-centre/venv-s19/bin/ops-agent ]] \
+     && [[ $(/usr/bin/readlink "$H/.local/bin/ops-agent") == $H/.local/share/ops-centre/venv-s24/bin/ops-agent ]] \
      && /usr/bin/env -i HOME="$H" PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/zsh -f -c '"$HOME/.local/bin/ops-agent" --version' | /usr/bin/grep -qx 0.10.0 \
      && [[ -f $H/.config/ops-centre/roles/ops-collector.toml && -x $H/.ops-relocate/bin/opsvc ]] \
      && /usr/bin/codesign --verify --deep --strict "$H/Applications/Ops.app" 2>/dev/null \
-     && [[ $(/usr/bin/defaults read "$H/Applications/Ops.app/Contents/Info" CFBundleShortVersionString) == 0.10.0 ]] \
+     && [[ $(/usr/bin/defaults read "$H/Applications/Ops.app/Contents/Info" CFBundleShortVersionString) == 0.11.0 ]] \
      && [[ ! -e $H/Library/LaunchAgents ]] && first_line_precheck
-  verdict "$m-install: ops-agent 0.10.0 at ~/.local/bin/ops-agent runs under the forced-command PATH; role + opsvc; Ops.app 0.10.0; nothing loaded" $?
+  verdict "$m-install: ops-agent 0.10.0 at ~/.local/bin/ops-agent runs under the forced-command PATH; role + opsvc; Ops.app 0.11.0; nothing loaded" $?
 done
 [[ -x $SAND/h-airhub/.local/bin/ops-web && -x $SAND/h-airhub/.local/bin/ops-collector && -f $SAND/h-airhub/.ops-relocate/services/ops-collector.env ]] \
   && [[ -x $SAND/h-alphapro/.local/bin/ops-collector && ! -e $SAND/h-alphapro/.local/bin/ops-web ]] \
   && [[ ! -e $SAND/h-airclient/.local/bin/ops-collector && ! -e $SAND/h-airclient/.local/bin/ops-web ]]
 verdict "packages per Mac: AirHub core+agent+collector+web; AlphaPro core+agent+collector (not loaded); AirClient core+agent only" $?
-[[ $(/bin/cat "$SAND/h-airclient/.local/share/ops-centre/s19-previous-agent" 2>/dev/null) == $SAND/prev/ops-agent ]]
+[[ $(/bin/cat "$SAND/h-airclient/.local/share/ops-centre/s24-previous-agent" 2>/dev/null) == $SAND/prev/ops-agent ]]
 verdict "airclient-install: remembers the previous ~/.local/bin/ops-agent link for rollback" $?
 run_block reinstall-airhub "$here/block-airhub-install.zsh" "$SAND/h-airhub" OPS_ZIP="$ZIP" OPS_MAC_CHECK=0
-[[ $RC -eq 0 && $OUT == *"agent.toml: kept (host = airhub)"* && $OUT == *"resolves in a clean zsh: ops-agent 0.10.0"* && ! -e $SAND/h-airhub/.local/share/ops-centre/s19-previous-agent ]]
+[[ $RC -eq 0 && $OUT == *"agent.toml: kept (host = airhub)"* && $OUT == *"resolves in a clean zsh: ops-agent 0.10.0"* && ! -e $SAND/h-airhub/.local/share/ops-centre/s24-previous-agent ]]
 verdict "airhub-install: pasting again (rerun) succeeds, keeps agent.toml and never records its own link as the rollback" $?
 
 print -r -- "== launchd blocks (dry run) =="
@@ -244,7 +244,7 @@ if [[ -f $FAKE_STATE/$to ]]; then
   print -r -- "{\"schema\": \"sshush-ops-act/1\", \"target\": \"$to\", \"current\": \"${new//\"/\\\"}\", \"new\": \"${new//\"/\\\"}\", \"status\": \"done\", \"noop\": true, \"agent_present\": $present}"
 elif [[ -n $confirm && $confirm == $phrase ]]; then
   : > "$FAKE_STATE/$to"
-  print -r -- "{\"schema\": \"sshush-ops-act/1\", \"target\": \"$to\", \"current\": \"${bare//\"/\\\"}\", \"new\": \"${new//\"/\\\"}\", \"status\": \"done\", \"change_id\": \"chg_s19fake\", \"agent_present\": $present}"
+  print -r -- "{\"schema\": \"sshush-ops-act/1\", \"target\": \"$to\", \"current\": \"${bare//\"/\\\"}\", \"new\": \"${new//\"/\\\"}\", \"status\": \"done\", \"change_id\": \"chg_s24fake\", \"agent_present\": $present}"
 else
   print -r -- "{\"schema\": \"sshush-ops-act/1\", \"target\": \"$to\", \"current\": \"${bare//\"/\\\"}\", \"new\": \"${new//\"/\\\"}\", \"status\": \"preview\", \"phrase\": \"$phrase\", \"agent_present\": $present}"
 fi
@@ -264,7 +264,7 @@ run_block opsact-wrong "$here/block-alphapro-opsact.zsh" "$H" OPS_MAC_CHECK=0 OP
 verdict "alphapro-opsact: 1.1.1 bare-name migration needs the phrase; a wrong phrase changes nothing (exit 3)" $?
 for m in alphapro airclient; do
   run_block opsact-$m "$here/block-$m-opsact.zsh" "$H" OPS_MAC_CHECK=0 OPS_SSHUSH="$FAKE" FAKE_STATE="$SAND/fake-state" OPS_TYPED="APPROVE OPS-ACT $m 0123456789abcdef"
-  [[ $RC -eq 0 && $OUT == *"OK: $m ops-act now runs /Users/someone/.local/bin/ops-agent act. Undo: sshush undo apply chg_s19fake"* ]]
+  [[ $RC -eq 0 && $OUT == *"OK: $m ops-act now runs /Users/someone/.local/bin/ops-agent act. Undo: sshush undo apply chg_s24fake"* ]]
   verdict "$m-opsact: the exact phrase applies the absolute ~/.local/bin/ops-agent act line and prints the undo" $?
   run_block opsact-again-$m "$here/block-$m-opsact.zsh" "$H" OPS_MAC_CHECK=0 OPS_SSHUSH="$FAKE" FAKE_STATE="$SAND/fake-state"
   [[ $RC -eq 0 && $OUT == *"(no-op, nothing to approve)"* && $OUT == *"Done. Nothing to approve (no-op)."* ]]
@@ -281,7 +281,7 @@ done
 
 print -r -- "== research blocks (stub Ollama + webhook on throwaway loopback ports, decoy vault, stub brain; never the live ones) =="
 RX=$SAND/rx
-APY=$SAND/h-airhub/.local/share/ops-centre/venv-s19/bin/python
+APY=$SAND/h-airhub/.local/share/ops-centre/venv-s24/bin/python
 mkdir -p "$RX/vault/.obsidian" "$RX/bin" "$RX/exchange" "$RX/attach"
 print -r -- '{}' > "$RX/vault/.obsidian/app.json"
 cat > "$RX/bin/brain" <<'BRAINEOF'
@@ -299,7 +299,7 @@ print -r -- '{"items": [{"id": "n1", "title": "Heat pump rebates expand", "summa
 print -r -- 'decoy attachment' > "$RX/attach/brief.md"
 status_fixture() {  # status_fixture <usage %> <cap state>
   local at=$(TZ=UTC /bin/date -v-2M '+%Y-%m-%dT%H:%M:%SZ')
-  print -r -- "{\"schema\": \"grokbot-status/1\", \"weekly_usage_pct\": $1, \"cap_state\": \"$2\", \"reset_et\": \"2026-12-05T05:52:00Z\", \"written_at\": \"$at\", \"stage\": \"S19\"}" > "$RX/exchange/grokbot-status.json"
+  print -r -- "{\"schema\": \"grokbot-status/1\", \"weekly_usage_pct\": $1, \"cap_state\": \"$2\", \"reset_et\": \"2026-12-05T05:52:00Z\", \"written_at\": \"$at\", \"stage\": \"S24\"}" > "$RX/exchange/grokbot-status.json"
 }
 cat > "$RX/stubs.py" <<'STUBEOF'
 import json, sys, threading
@@ -376,7 +376,7 @@ note=( $RX/vault/Research/*.md(N) )
 verdict "airhub-research: the exact phrase writes one cited note (Wikipedia via brain + NuzeHub feed) in the vault; model called with keep_alive 0; journal 0700" $?
 print -r -- "   note: Research/${note[1]:t} | model calls: $(/usr/bin/grep -c '^POST' "$RX/ollama-hits.txt")"
 
-RO=(OPS_MAC_CHECK=0 OPS_RESEARCH_KIND=online OPS_EXCHANGE_ROOT="$RX/exchange" OPS_KEYCHAIN_SERVICE=ops-s19-test-no-such-item
+RO=(OPS_MAC_CHECK=0 OPS_RESEARCH_KIND=online OPS_EXCHANGE_ROOT="$RX/exchange" OPS_KEYCHAIN_SERVICE=ops-s24-test-no-such-item
     OPS_RESEARCH_WEBHOOK="$HOOK" OPS_ATTACH="$RX/attach/brief.md" OPS_QUESTION="What changed in heat pump rebates?")
 reqs() { /bin/ls "$RX/exchange/to-bots/research" 2>/dev/null | /usr/bin/grep -c '\.json$' }
 status_fixture 44 OK
@@ -406,7 +406,7 @@ kill "$STUB_PID" 2>/dev/null; wait "$STUB_PID" 2>/dev/null
 
 print -r -- "== deploy blocks (offline stub brew/defaults/killall in the throwaway HOME; never the real ones) =="
 DFX=$SAND/dfx
-APY=$SAND/h-airhub/.local/share/ops-centre/venv-s19/bin/python
+APY=$SAND/h-airhub/.local/share/ops-centre/venv-s24/bin/python
 H=$SAND/h-airhub
 "$APY" -c 'import sys; from ops_agent.deployfix import make_deploy_fleet; make_deploy_fleet(sys.argv[1])' "$DFX" > /dev/null
 /usr/bin/ditto "$DFX/homes/fake-airhub" "$H"
@@ -478,7 +478,7 @@ verdict "deploy: no tracebacks in any deploy run" $?
 
 print -r -- "== fleet collector drill (real-names loopback fixture: scratch sshd on 127.0.0.1 only) =="
 FX=$SAND/fx
-APY=$SAND/h-airhub/.local/share/ops-centre/venv-s19/bin/python
+APY=$SAND/h-airhub/.local/share/ops-centre/venv-s24/bin/python
 fx_sshd() { /bin/ps -axo command | /usr/bin/grep -c "[s]shd -f $FX/" }
 run_typed() {  # run_typed <label> <file> <home> <exact|wrong> [env...]: answers each "Type exactly to approve:" prompt
   local label=$1 f=$2 home=$3 mode=$4 line; shift 4
@@ -512,28 +512,28 @@ print -r -- "   $(print -r -- "$OUT" | /usr/bin/grep -E '^(forward|move back)' |
 (( $(fx_sshd) == 0 )); verdict "fixture: every scratch sshd stopped" $?
 
 if [[ -n $OLDZIP ]]; then
-  print -r -- "== upgrade from the 0.9.0 zip (S18 install block, then the 0.10.0 one; uninstall rolls back to 0.9.0) =="
+  print -r -- "== upgrade from the 0.10.0 zip (S19 install block, then the 0.11.0 one; uninstall rolls back to 0.10.0) =="
   OX=$SAND/old && mkdir -p "$OX" && /usr/bin/ditto -x -k "$OLDZIP" "$OX"
-  OB=$OX/ops-centre-s18-0.9.0/paste-blocks
-  # the 0.9.0 block's Ollama pre-check defaults to 127.0.0.1:11434; a scratch copy points that default at the dead port
+  OB=$OX/ops-centre-s19-0.10.0/paste-blocks
+  # the 0.10.0 block's Ollama pre-check defaults to 127.0.0.1:11434; a scratch copy points that default at the dead port
   /usr/bin/sed "s|http://127.0.0.1:11434|$DEAD|g" "$OB/block-airclient-install.zsh" > "$SAND/old-airclient-install.zsh"
   H=$SAND/h-upgrade
   run_block upgrade-old "$SAND/old-airclient-install.zsh" "$H" OPS_ZIP="$OLDZIP" OPS_MAC_CHECK=0
-  [[ $RC -eq 0 && $(/usr/bin/readlink "$H/.local/bin/ops-agent") == $H/.local/share/ops-centre/venv-s18/bin/ops-agent ]]
-  verdict "upgrade: the 0.9.0 airclient install block (from the S18 zip) installs 0.9.0 first" $?
+  [[ $RC -eq 0 && $(/usr/bin/readlink "$H/.local/bin/ops-agent") == $H/.local/share/ops-centre/venv-s19/bin/ops-agent ]]
+  verdict "upgrade: the 0.10.0 airclient install block (from the S19 zip) installs 0.10.0 first" $?
   run_block upgrade-new "$here/block-airclient-install.zsh" "$H" OPS_ZIP="$ZIP" OPS_MAC_CHECK=0
   [[ $RC -eq 0 && $OUT == *"agent.toml: kept (host = airclient)"* && $OUT == *"resolves in a clean zsh: ops-agent 0.10.0"* ]] \
-    && [[ $(/usr/bin/readlink "$H/.local/bin/ops-agent") == $H/.local/share/ops-centre/venv-s19/bin/ops-agent ]] \
-    && [[ $(/bin/cat "$H/.local/share/ops-centre/s19-previous-agent") == $H/.local/share/ops-centre/venv-s18/bin/ops-agent ]] \
-    && [[ $(/usr/bin/defaults read "$H/Applications/Ops.app/Contents/Info" CFBundleShortVersionString) == 0.10.0 ]]
-  verdict "upgrade: 0.10.0 over 0.9.0 keeps agent.toml, repoints ~/.local/bin/ops-agent to venv-s19 (0.10.0) and remembers the 0.9.0 link" $?
+    && [[ $(/usr/bin/readlink "$H/.local/bin/ops-agent") == $H/.local/share/ops-centre/venv-s24/bin/ops-agent ]] \
+    && [[ $(/bin/cat "$H/.local/share/ops-centre/s24-previous-agent") == $H/.local/share/ops-centre/venv-s19/bin/ops-agent ]] \
+    && [[ $(/usr/bin/defaults read "$H/Applications/Ops.app/Contents/Info" CFBundleShortVersionString) == 0.11.0 ]]
+  verdict "upgrade: 0.11.0 over 0.10.0 keeps agent.toml, repoints ~/.local/bin/ops-agent to venv-s24 (0.11.0) and remembers the 0.10.0 link" $?
   run_block upgrade-rerun "$here/block-airclient-install.zsh" "$H" OPS_ZIP="$ZIP" OPS_MAC_CHECK=0
-  [[ $RC -eq 0 && $(/bin/cat "$H/.local/share/ops-centre/s19-previous-agent") == $H/.local/share/ops-centre/venv-s18/bin/ops-agent ]]
-  verdict "upgrade: pasting 0.10.0 again keeps the 0.9.0 rollback link (never records itself)" $?
+  [[ $RC -eq 0 && $(/bin/cat "$H/.local/share/ops-centre/s24-previous-agent") == $H/.local/share/ops-centre/venv-s19/bin/ops-agent ]]
+  verdict "upgrade: pasting 0.11.0 again keeps the 0.10.0 rollback link (never records itself)" $?
   run_block upgrade-back "$here/block-airclient-uninstall.zsh" "$H" OPS_MAC_CHECK=0 OPS_LABEL_SUFFIX="$SFX" OPS_LAUNCHCTL="$LCS"
-  [[ $RC -eq 0 && ! -e $H/.local/share/ops-centre/venv-s19 ]] \
-    && /usr/bin/env -i HOME="$H" PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/zsh -f -c '"$HOME/.local/bin/ops-agent" --version' | /usr/bin/grep -qx 0.9.0
-  verdict "upgrade: the 0.10.0 uninstall block rolls ~/.local/bin/ops-agent back to the 0.9.0 install" $?
+  [[ $RC -eq 0 && ! -e $H/.local/share/ops-centre/venv-s24 ]] \
+    && /usr/bin/env -i HOME="$H" PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/zsh -f -c '"$HOME/.local/bin/ops-agent" --version' | /usr/bin/grep -qx 0.10.0
+  verdict "upgrade: the 0.11.0 uninstall block rolls ~/.local/bin/ops-agent back to the 0.10.0 install" $?
 fi
 
 print -r -- "== BotMachine GrokExchange block (scratch root, throwaway HOME) =="
@@ -576,9 +576,9 @@ verdict "kill: the stand-in recorded 4 scratch disables ($n_dis); launchd's real
 for m in $MACS; do
   H=$SAND/h-$m
   run_block uninstall-$m "$here/block-$m-uninstall.zsh" "$H" OPS_MAC_CHECK=0 OPS_LABEL_SUFFIX="$SFX" OPS_LAUNCHCTL="$LCS"
-  [[ $RC -eq 0 && ! -e $H/.local/share/ops-centre/venv-s19 && ! -e $H/Applications/Ops.app && -f $H/.config/ops-centre/agent.toml \
+  [[ $RC -eq 0 && ! -e $H/.local/share/ops-centre/venv-s24 && ! -e $H/Applications/Ops.app && -f $H/.config/ops-centre/agent.toml \
      && -f $H/.config/ops-centre/hostmap.json && ! -e $H/.local/bin/ops-web && ! -e $H/.local/bin/ops-collector ]]
-  verdict "$m-uninstall: venv-s19, links and Ops.app gone; settings kept" $?
+  verdict "$m-uninstall: venv-s24, links and Ops.app gone; settings kept" $?
 done
 [[ $(/usr/bin/readlink "$SAND/h-airclient/.local/bin/ops-agent") == $SAND/prev/ops-agent && ! -e $SAND/h-airhub/.local/bin/ops-agent && ! -L $SAND/h-airhub/.local/bin/ops-agent ]]
 verdict "uninstall: AirClient's previous ops-agent link is restored (rollback); AirHub's link is removed (no dangling link)" $?
@@ -590,7 +590,7 @@ realmap > "$SAND/map-after"
 map_after=$(/usr/bin/wc -l < "$SAND/map-after" | /usr/bin/tr -d ' ')
 /usr/bin/cmp -s "$SAND/map-before" "$SAND/map-after"
 verdict "launchd disabled map: $map_before entries before, $map_after after, byte-identical (nothing added)" $?
-(( $(print -rl -- "${TMPDIR:-/tmp}"/ops-s19-block.*(N) | /usr/bin/grep -c .) == stages_before ))
+(( $(print -rl -- "${TMPDIR:-/tmp}"/ops-s24-ops-block.*(N) | /usr/bin/grep -c .) == stages_before ))
 verdict "every run removed its \${TMPDIR:-/tmp} staging folder" $?
 if [[ ${OPS_TB_KEEP:-0} == 1 ]]; then print -r -- "kept $SAND"; else rm -rf "$SAND"; fi
 print -r -- "test-blocks: $pass passed, $fail failed"

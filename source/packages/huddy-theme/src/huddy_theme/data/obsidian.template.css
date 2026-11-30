@@ -1,0 +1,104 @@
+{HEAD}
+   Dark only: HUDdy has no light palette, so Obsidian's own light colours are used if you switch to light mode. */
+
+.theme-dark {{
+  color-scheme: dark;
+  --color-base-00: {BG};
+  --color-base-05: {BASE05};
+  --color-base-10: {SURFACE};
+  --color-base-20: {PANEL};
+  --color-base-25: {SEL};
+  --color-base-30: {HAIRLINE};
+  --color-base-35: {PANE};
+  --color-base-40: {INACTIVE};
+  --color-base-50: {FAINT};
+  --color-base-60: {MUTED};
+  --color-base-70: {SECONDARY};
+  --color-base-100: {FG};
+
+{COLOURS}
+  --accent-h: {ACCENT_H};
+  --accent-s: {ACCENT_S}%;
+  --accent-l: {ACCENT_L}%;
+  --color-accent: {ACCENT};
+  --color-accent-1: {ACCENT1};
+  --color-accent-2: {NEON};
+  --text-on-accent: {ON_ACCENT};
+  --text-on-accent-inverted: {ON_ACCENT};
+  --interactive-accent: {ACCENT};
+  --interactive-accent-hover: {NEON};
+
+  --background-primary: {BG};
+  --background-primary-alt: {SURFACE};
+  --background-secondary: {SURFACE};
+  --background-secondary-alt: {PANEL};
+  --background-modifier-border: {HAIRLINE};
+  --background-modifier-border-hover: {PANE};
+  --background-modifier-border-focus: {ACCENT};
+  --background-modifier-hover: rgba({RGB_ACCENT}, 0.08);
+  --background-modifier-active-hover: rgba({RGB_ACCENT}, 0.14);
+  --background-modifier-error: {ERR};
+  --background-modifier-success: {OK};
+  --titlebar-background: {BG};
+  --titlebar-background-focused: {SURFACE};
+  --tab-container-background: {BG};
+  --ribbon-background: {BG};
+  --divider-color: {HAIRLINE};
+
+  --text-normal: {FG};
+  --text-muted: {SECONDARY};
+  --text-faint: {MUTED};
+  --text-accent: {ACCENT};
+  --text-accent-hover: {NEON};
+  --text-error: {ERR};
+  --text-success: {OK};
+  --text-warning: {WARN};
+  --text-selection: rgba({RGB_ACCENT}, 0.22);
+  --text-highlight-bg: rgba({RGB_WARN}, 0.30);
+  --text-highlight-bg-active: rgba({RGB_WARN}, 0.45);
+
+  --h1-color: {ACCENT};
+  --h2-color: {MIDNIGHT};
+  --h3-color: {OK};
+  --h4-color: {WARN};
+  --h5-color: {SECONDARY};
+  --h6-color: {MUTED};
+  --bold-color: {INK_HIGH};
+  --italic-color: {FG};
+  --link-color: {ACCENT};
+  --link-color-hover: {NEON};
+  --link-external-color: {MIDNIGHT};
+  --link-unresolved-color: {WARN};
+  --tag-color: {ACCENT};
+  --tag-background: rgba({RGB_ACCENT}, 0.10);
+  --tag-border-color: rgba({RGB_ACCENT}, 0.35);
+  --blockquote-border-color: {ACCENT};
+  --hr-color: {HAIRLINE};
+  --checkbox-color: {ACCENT};
+  --checkbox-marker-color: {ON_ACCENT};
+  --code-background: {SURFACE};
+  --code-normal: {FG};
+  --code-comment: {MUTED};
+  --code-function: {MIDNIGHT};
+  --code-keyword: {ACCENT};
+  --code-important: {ERR};
+  --code-operator: {SECONDARY};
+  --code-property: {SECONDARY};
+  --code-punctuation: {SECONDARY};
+  --code-string: {OK};
+  --code-tag: {ACCENT};
+  --code-value: {WARN};
+  --graph-node: {SECONDARY};
+  --graph-node-focused: {ACCENT};
+  --graph-node-tag: {OK};
+  --graph-node-attachment: {WARN};
+  --graph-node-unresolved: {MUTED};
+  --graph-line: {HAIRLINE};
+  --scrollbar-thumb-bg: rgba({RGB_ACCENT}, 0.18);
+  --scrollbar-active-thumb-bg: rgba({RGB_ACCENT}, 0.35);
+}}
+
+/* HUD touch: a thin accent line under the active tab and the focused pane header. */
+.theme-dark .workspace-tab-header.is-active {{ box-shadow: inset 0 -2px 0 {ACCENT}; }}
+.theme-dark .workspace-leaf.mod-active .view-header {{ border-bottom: 1px solid {PANE}; }}
+.theme-dark .markdown-rendered h1, .theme-dark .HyperMD-header-1 {{ letter-spacing: 0.02em; }}
