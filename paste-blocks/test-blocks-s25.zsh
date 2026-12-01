@@ -150,7 +150,9 @@ print -r -- "== upgrade from 0.10.0 / 0.11.0 =="
 run_block upgrade OPS_ZIP="$RZ" OPS_MAC_CHECK=0 OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P"
 [[ $RC -eq 0 && $(last) == "ops-collector-ssh: PASS (0.12.0 running; airhub ok via local; every Mac shows an honest state; F1/S1 files untouched)" ]]
 verdict "upgrade: expected last line" $?
-[[ $(ver) == "0.12.0 0.12.0 0.10.1 0.10.1" && -d $V.before-s25 && $("$V.before-s25/bin/ops-collector" --version) == 0.10.0 ]]
+# the copy's scripts point at venv-s24/bin/python (absolute shebangs), so read its version from its metadata
+old_meta=("$V.before-s25"/lib/python3.*/site-packages/ops_collector-0.10.0.dist-info(N))
+[[ $(ver) == "0.12.0 0.12.0 0.10.1 0.10.1" && -d $V.before-s25 && ${#old_meta} -eq 1 ]]
 verdict "upgrade: 0.12.0 / 0.12.0 / 0.10.1 / 0.10.1 installed; venv-s24.before-s25 keeps 0.10.0" $?
 [[ $(fp) == "$F1S1" ]]; verdict "upgrade: F1/S1 files (collector-ssh_config with the loopback map, collector-known_hosts, self line) byte-identical" $?
 ST="$H/Library/Application Support/ops-centre/collector"
