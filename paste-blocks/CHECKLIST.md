@@ -3,6 +3,14 @@
 One Mac at a time. A block that prints `STOP` changed nothing: fix what it says and paste the same block again.
 Blocks are in `paste-blocks/` (details: `PASTE-BLOCKS.md`).
 
+## S25: collector ssh fix (AirHub, after F1 and S1)
+- [ ] Swap shows 0.00M in the pre-check (it stops otherwise).
+- [ ] `block-airhub-collector-ssh-0.12.0.zsh` -> type `APPROVE OPS-COLLECTOR 0.12.0 <sha8>` -> `ops-collector-ssh: PASS (0.12.0 running; airhub ok via local; every Mac shows an honest state; F1/S1 files untouched)`
+- [ ] Each other Mac shows an honest state on the dashboard (ok, or Host key untrusted / Key refused / Name unresolved / Unreachable / Forced cmd not run), never "health reply invalid".
+- [ ] To go back: the same block with `OPS_UNDO=1`, type `APPROVE OPS-COLLECTOR UNDO 0.12.0`.
+
+The sections below are the S24 checklist, unchanged.
+
 ## 0. Before you start
 - [ ] SSHush 1.1.2 is installed on AirHub (`sshush --version`).
 - [ ] `ops-centre-s24-0.11.0.zip` and `.sha256` are in `~` on each Mac (or BotMachine answers as `botmachine`).

@@ -27,7 +27,7 @@ def files_text(state) -> str:
 
 
 def test_version():
-    assert ops_collector.__version__ == "0.10.0" == version("ops-collector")
+    assert ops_collector.__version__ == "0.12.0" == version("ops-collector")
 
 
 def test_cadence_10_60_and_5_minutes(clock):
@@ -180,10 +180,15 @@ def test_endpoint_order_and_loopback_guard(tmp_path):
     assert endpoints(m) == [("thunderbolt", "tb.host-a.example.test"), ("wifi", "host-a.example.test")]
     cfg = tmp_path / "ssh_config"
     cfg.write_text("Host tb.host-a.example.test host-a.example.test\n  HostName 192.0.2.7\n  Port 9\n")
-    tr = SshTransport(str(cfg), tmp_path / "cm", 1, 2, loopback_only=True)
+    from ops_collector.transport import SshPlan
+    from ops_core.sshtrust import Trust
+
+    trust = Trust(tmp_path / "kh", {"airhub": "pinned"})
+    tr = SshTransport(SshPlan(cfg, tmp_path / "kh", str(tmp_path / "ops-read"), trust), tmp_path / "cm", 1, 2,
+                      loopback_only=True)
     reply = tr.call(m, "sample --json")
     assert reply.status == "refused" and reply.detail == "not loopback"
-    argv = tr.base()
+    argv = tr.base("airhub")
     assert "ControlMaster=auto" in argv and "BatchMode=yes" in argv and "ClearAllForwardings=yes" in argv
 
 
@@ -206,7 +211,7 @@ def test_cli_version_and_import_inert():
     from pathlib import Path
 
     exe = Path(sys.executable).parent / "ops-collector"
-    assert subprocess.run([str(exe), "--version"], capture_output=True, text=True, check=True).stdout.strip() == "0.10.0"
+    assert subprocess.run([str(exe), "--version"], capture_output=True, text=True, check=True).stdout.strip() == "0.12.0"
     code = ("import sys\nbad=[]\nsys.addaudithook(lambda e,a: bad.append(e) if e in ('socket.bind','socket.connect',"
             "'subprocess.Popen','_thread.start_new_thread') else None)\n"
             "import ops_collector, ops_collector.collector, ops_collector.cli\nprint(bad)")

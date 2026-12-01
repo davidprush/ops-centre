@@ -32,7 +32,7 @@ def inv(host: str = "fake-airhub", formulae: dict[str, str] | None = None, casks
 def test_version_and_constants() -> None:
     import ops_core
 
-    assert ops_core.__version__ == "0.10.0"
+    assert ops_core.__version__ == "0.10.1"
     assert len(d.SETTINGS) == 15 and len(d.MANUAL) == 5
     assert {s.id for s in d.SETTINGS} >= {"dock.tilesize", "dock.autohide", "dock.orientation", "finder.extensions",
                                           "finder.pathbar", "finder.view", "keyboard.repeat", "keyboard.delay",

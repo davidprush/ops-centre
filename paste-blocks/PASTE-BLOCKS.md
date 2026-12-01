@@ -1,4 +1,41 @@
-# Ops Centre S24 0.11.0 - paste blocks
+# Ops Centre S25 0.12.0 - paste blocks
+
+## S25 (0.12.0): the permanent collector ssh fix (AirHub, one block)
+
+`block-airhub-collector-ssh-0.12.0.zsh` - paste on **AirHub** only. It upgrades the running collector in place from
+ops-collector 0.10.0 / ops-web 0.11.0 (the S24 install, `venv-s24`) to **ops-collector 0.12.0, ops-web 0.12.0,
+ops-agent 0.10.1, ops-core 0.10.1**, after F1 (`block-airhub-fix.zsh`) and S1 (`block-airhub-self.zsh`), and keeps both
+working: `~/.config/ops-centre/collector-ssh_config` (with the S1 loopback map), `collector-known_hosts` and the S1
+self line in `~/.ssh/authorized_keys` are read, never written (their hashes are checked before and after).
+
+- `( set -e -o pipefail ... )`, then `cd ~`, then the pre-check: docked (Thunderbolt Bridge), Ollama on loopback (report
+  only), and **STOP if swap is above 0.00M**. Then the Mac check (`STOP: this block is for AirHub ...`).
+- Staging is a `${TMPDIR:-/tmp}/ops-s25-block.*` folder, removed when the block ends. Nothing goes to `~/Desktop` or the
+  Work SSD.
+- The release zip comes from `~/Downloads` (or `OPS_ZIP=<path>`), else from BotMachine by host name
+  (`scp botmachine:.../releases/ops-centre-s25-0.12.0.zip` and its `.sha256`); the sha256 and MANIFEST are checked.
+- **Typed approval:** `APPROVE OPS-COLLECTOR 0.12.0 <first 8 of the zip sha256>` (or `OPS_TYPED=...`). A wrong phrase
+  changes nothing. Then: `venv-s24` is copied to `venv-s24.before-s25`, the four wheels are installed offline into
+  `venv-s24` (`pip --no-index --no-deps`, then `pip check`; on failure the copy comes back), the collector LaunchAgent
+  is restarted (`launchctl kickstart -k gui/<uid>/net.secondbrain.ops-collector`, the only label touched), and the
+  block waits for a new `fleet.json` and prints each Mac's honest state (no addresses).
+- **Rerun:** already 0.12.0: nothing is installed, the collector is restarted and checked again. Safe to paste twice.
+- **Undo:** paste with `OPS_UNDO=1`, type `APPROVE OPS-COLLECTOR UNDO 0.12.0`: `venv-s24.before-s25` goes back to
+  `venv-s24` and the collector restarts on 0.10.0. F1/S1 files untouched.
+- Expected last lines:
+  - upgrade or rerun: `ops-collector-ssh: PASS (0.12.0 running; airhub ok via local; every Mac shows an honest state; F1/S1 files untouched)`
+  - undo: `ops-collector-ssh: UNDO PASS (back to ops-collector 0.10.0; F1/S1 files untouched; collector restarted)`
+  - anything else ends in `STOP: ...` (nothing changed) or `ops-collector-ssh: CHECK (...)` (installed, read what it says).
+
+Tested on BotMachine with `test-blocks.zsh --s25 <python 3.13> ops-centre-s25-0.12.0.zip ops-centre-s24-0.11.0.zip`
+(`test-blocks-s25.zsh`): a throwaway HOME set up as AirHub on 0.10.0/0.11.0 after F1 + S1, a loopback fake fleet
+(scratch sshd on 127.0.0.1, throwaway keys, ports from 18991 after a free check), a stand-in launchctl that runs one
+collector cycle; static checks, wrong Mac, swap, missing / altered zip, wrong phrase, upgrade, rerun, undo (wrong and
+right phrase), upgrade again, no address or key text in any output, staging removed, launchd map unchanged.
+
+The other blocks below are the S24 0.11.0 blocks, unchanged; they install from `ops-centre-s24-0.11.0.zip`.
+
+----
 
 **S24 (0.11.0, HUDdy Slate):** ops-web 0.11.0, ops-tui 0.1.10 and Ops.app 0.11.0 gain the opt-in HUDdy Slate theme (huddy-theme 0.2.0); ops-core, ops-agent and ops-collector are the unchanged 0.10.0 wheels. **HUDdy stays the default**: installing or upgrading changes no theme. Slate shows only when you pick it (`?theme=slate`, Ops.app View > Theme > HUDdy Slate, or `ops --theme slate`). The blocks are the S19 blocks with the new names and versions; working files go in `${TMPDIR:-/tmp}/ops-s24-ops-block.*`.
 

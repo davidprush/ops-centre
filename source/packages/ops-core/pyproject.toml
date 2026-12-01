@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ops-core"
-version = "0.10.0"
+version = "0.10.1"
 description = "Ops Centre contracts: ops-app / ops-health / ops-role / ops-machine / ops-hostmap / ops-shared / ops-models / ops-reloc-plan / ops-reloc-event schemas and loaders, pick_backend() with model-broker routes and swap-safe placement, the dry-run relocation engine (plan, typed approval, fleet lock, scrubbed journal, 8-step state machine with rollback), a secrets scrubber, a Cite formatter and a scrubbing logger."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"

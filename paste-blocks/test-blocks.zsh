@@ -14,6 +14,9 @@
 # upgrade test.
 # Usage: test-blocks.zsh <python with ops-core installed> <ops-centre-s24-0.11.0.zip> [ops-centre-s19-0.10.0.zip]
 set -u
+# S25: `test-blocks.zsh --s25 <python 3.13> <ops-centre-s25-0.12.0.zip> <ops-centre-s24-0.11.0.zip>` runs the S25
+# collector-ssh block harness (test-blocks-s25.zsh) instead.
+if [[ ${1:-} == --s25 ]]; then shift; exec /bin/zsh "${0:A:h}/test-blocks-s25.zsh" "$@"; fi
 PY=${1:a} ZIP=${2:a} OLDZIP=${3:+${3:a}}
 here=${0:A:h}
 pass=0 fail=0

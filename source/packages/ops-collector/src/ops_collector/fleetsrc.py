@@ -1,0 +1,75 @@
+"""S25 (0.12.0): the collector's fleet source.
+
+With ``--real-fleet`` the collector reads David's local ``real-fleet.toml`` (schema ``ops-real-fleet/1``): ``this``
+(the engine Mac, polled locally with no ssh), ``read_identity`` (the only key the collector offers) and, per Mac,
+``user``, ``thunderbolt`` / ``wifi`` (and optional ``alias``) endpoint names with optional ports. The host map still
+supplies display names and the observe-only / removed status, and Macs real-fleet.toml does not list (BotMachine,
+MediaServer). ``no_thunderbolt`` pairs skip the Thunderbolt endpoint, as in the act engine. Without ``--real-fleet``
+the host map alone is the source (the loopback demo and tests).
+"""
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from ops_core.hostmap import load_hostmap
+
+REAL_FLEET_SCHEMA = "ops-real-fleet/1"
+
+
+@dataclass
+class FleetSource:
+    machines: list[dict[str, Any]]
+    this: str = ""
+    read_identity: str = ""
+    origin: str = "hostmap"
+    notes: list[str] = field(default_factory=list)
+
+
+def _port(h: dict[str, Any], kind: str) -> int | None:
+    v = h.get(f"{kind}_port") or h.get("port")
+    return int(v) if isinstance(v, int) and not isinstance(v, bool) and 0 < v < 65536 else None
+
+
+def load_fleet(hostmap: str, real_fleet: str, use_real: bool) -> FleetSource:
+    hm = load_hostmap(hostmap) if hostmap else {"machines": []}
+    machines = [dict(m) for m in hm["machines"] if m.get("status") != "removed"]
+    if not use_real:
+        return FleetSource(machines)
+    p = Path(real_fleet).expanduser() if real_fleet else None
+    if p is None or not p.is_file():
+        return FleetSource(machines, notes=["real-fleet.toml not found: host map only"])
+    data = tomllib.loads(p.read_text(encoding="utf-8"))
+    if data.get("schema") != REAL_FLEET_SCHEMA:
+        raise ValueError(f"{p.name} is not {REAL_FLEET_SCHEMA}")
+    hosts = data.get("hosts") or {}
+    if not isinstance(hosts, dict):
+        raise ValueError(f"{p.name}: [hosts] must be a table")
+    this = str(data.get("this") or "")
+    rid = str(Path(str(data["read_identity"])).expanduser()) if data.get("read_identity") else ""
+    pairs = {frozenset(x) for x in data.get("no_thunderbolt") or [] if isinstance(x, list) and len(x) == 2}
+    by = {m["name"]: m for m in machines}
+    for name, h in hosts.items():
+        if not isinstance(h, dict):
+            continue
+        m = by.get(name)
+        if m is None:
+            m = {"name": name, "display_name": name, "status": "active", "link": "unknown"}
+            machines.append(m)
+            by[name] = m
+        tb = h.get("thunderbolt")
+        if tb and frozenset((this, name)) not in pairs:
+            m["thunderbolt_address"] = str(tb)
+        elif frozenset((this, name)) in pairs:
+            m["thunderbolt_address"] = None
+        if h.get("wifi"):
+            m["lan_address"] = str(h["wifi"])
+        if h.get("alias"):
+            m["ssh_alias"] = str(h["alias"])
+        m["user"] = str(h.get("user") or "")
+        m["ports"] = {"thunderbolt": _port(h, "thunderbolt"), "wifi": _port(h, "wifi"), "alias": _port(h, "alias")}
+        m["real_fleet"] = True
+    return FleetSource(machines, this, rid, "real-fleet.toml")

@@ -3,18 +3,23 @@
 A reply that is not valid JSON, fails its schema, or carries secret-like text is never stored: the machine is recorded
 as ``unknown`` with reason ``invalid-health`` (and the health list as ``ops_core.mark_invalid`` payloads). Observe-only
 machines are sampled like the others, and every action request is refused (0.1.0 ships no machine actions).
+
+S25 (0.12.0): a failed call is recorded honestly, never as an invalid reply: ``hostkey-untrusted``, ``key-refused``,
+``no-dns``, ``unreachable`` or ``no-forced-command`` (the login worked but something other than the forced
+``ops-agent`` answered, e.g. ``/usr/bin/sample``), each with its own alert. With ``--real-fleet`` the fleet comes from
+real-fleet.toml and the engine Mac (``this``) is read locally with no ssh. State changes go to the rotating log.
 """
 
 from __future__ import annotations
 
 import json
+import logging
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
 from ops_core.health import ensure_health, mark_invalid
-from ops_core.hostmap import load_hostmap
 from ops_core.machine import machine_errors
 from ops_core.scrub import scan_obj, scrub_obj
 from ops_core.timefmt import iso_z
@@ -23,13 +28,18 @@ from . import __version__
 from .alerts import AlertBook
 from .cadence import UI_FRESH_S, Cadence, machine_interval
 from .config import CollectorConfig
+from .fleetsrc import load_fleet
 from .notify import Notifier, NullNotifier
 from .store import HISTORY_CAP, JOURNAL_CAP, append_capped, read_json, write_json
-from .transport import Reply, SshTransport, Transport, control_dir_for
+from .transport import FleetTransport, LocalTransport, Reply, SshTransport, Transport, control_dir_for, endpoints
 
 FLEET_SCHEMA = "ops-fleet/0"  # collector cache format (internal to Ops Centre, not a published contract)
 UI_HEARTBEAT = "ui-open"
 ACKS = "acks.json"
+# transport failure -> machine state (S25): each one is its own state, alert and badge
+STICKY_CLOSED = "the Mac closed the connection"
+CONN_STATES = {"hostkey": "hostkey-untrusted", "auth": "key-refused", "dns": "no-dns", "unreachable": "unreachable",
+               "forced": "no-forced-command"}
 
 
 class Refused(Exception):
@@ -53,17 +63,34 @@ class Collector:
         self.cfg = cfg
         self.state = cfg.state_path
         self.clock = clock
-        self.transport: Transport = transport or SshTransport(
-            cfg.ssh_config, control_dir_for(self.state), cfg.connect_timeout_s, cfg.command_timeout_s,
-            cfg.loopback_only)
-        if isinstance(self.transport, SshTransport) and self.transport.control_dir is not None:
-            self.transport.control_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        real = not cfg.loopback_only
+        self.source = load_fleet(cfg.hostmap, cfg.real_fleet, real)
+        self.machines = [m for m in self.source.machines if m.get("status") != "removed"]
+        from . import logfile
+
+        self.log: logging.Logger = logfile.setup(cfg.log_file, cfg.log_max_bytes, cfg.log_backups,
+                                                 log_names(self.machines))
+        for note in self.source.notes:
+            self.log.info("fleet: %s", note)
+        if transport is None:
+            from .sshsetup import prepare_ssh
+
+            plan = prepare_ssh(cfg, self.source, self.state, real)
+            for note in plan.notes:
+                self.log.info("%s", note)
+            ssh = SshTransport(plan, control_dir_for(self.state), cfg.connect_timeout_s, cfg.command_timeout_s,
+                               cfg.loopback_only)
+            local = LocalTransport(agent_path(cfg), cfg.command_timeout_s) if self.source.this else None
+            transport = FleetTransport(ssh, local, self.source.this)
+            if ssh.control_dir is not None:
+                ssh.control_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.transport: Transport = transport
+        self.log.info("ops-collector %s started: fleet from %s, %d Mac(s)%s", __version__, self.source.origin,
+                      len(self.machines), f", {self.source.this} read locally" if self.source.this else "")
         self.notifier: Notifier = notifier or NullNotifier()
         self.cadence = Cadence(status_enabled=bool(cfg.status_file))
         self.book = AlertBook()
         self.book.load(read_json(self.state / "alerts.json"))
-        hm = load_hostmap(cfg.hostmap) if cfg.hostmap else {"machines": []}
-        self.machines = [m for m in hm["machines"] if m.get("status") != "removed"]
         prev = read_json(self.state / "fleet.json") or {}
         self.hosts: dict[str, dict[str, Any]] = {h["id"]: h for h in prev.get("hosts", []) if "id" in h}
         self.health: dict[str, Any] = (read_json(self.state / "health.json") or {}).get("hosts", {})
@@ -105,12 +132,21 @@ class Collector:
             reason = "secret-like content" if scan_obj(reply.stdout.decode("utf-8", "replace")) else "invalid-health"
             entry.update(state="unknown", reason="invalid-health", sample=None, failures=0)
             self.journal(now, hid, "invalid-reply", reason)
+        elif reply.status in CONN_STATES:
+            entry["failures"] += 1
+            entry.update(state=CONN_STATES[reply.status], reason=reply.detail[:160] or None)
+            if (reply.status == "unreachable" and STICKY_CLOSED in reply.detail
+                    and prev.get("state") in ("key-refused", "hostkey-untrusted")):
+                # sshd stops answering a source after repeated refusals (PerSourcePenalties): the cause is unchanged
+                entry.update(state=prev["state"], endpoint=prev.get("endpoint"),
+                             reason=f"{str(prev.get('reason') or '').split(' [')[0]} [repeat attempts paused by sshd]")
         else:
             entry["failures"] += 1
             entry.update(state="timeout" if reply.status == "timeout" else "unreachable", reason=reply.detail)
             if entry["failures"] >= 2:
                 entry["state"] = "silent" if reply.status != "timeout" else "timeout"
         self.hosts[hid] = entry
+        self.book.connection(hid, entry["state"], entry.get("reason") or "", now)
         self.book.machine(hid, entry["sample"] if entry["state"] in ("ok", "undocked") else None,
                           entry["failures"], now, self.cfg.swap_warn_mb, self.cfg.swap_stop_mb)
         if entry["state"] in ("ok", "undocked"):
@@ -118,6 +154,9 @@ class Collector:
             append_capped(self.state / "history.jsonl", {
                 "t": s["sampled_at"], "host": hid, "cpu": s["cpu_pct"], "ram": s["ram"]["used_mb"],
                 "swap": s["swap_used_mb"], "tb": s["network"]["thunderbolt"]["link"]}, HISTORY_CAP)
+        if entry["state"] != prev.get("state") or entry.get("reason") != prev.get("reason"):
+            self.log.info("%s: %s -> %s via %s%s", hid, prev.get("state", "new"), entry["state"],
+                          entry.get("endpoint") or "-", f" ({entry['reason']})" if entry.get("reason") else "")
         if entry["state"] != prev.get("state"):
             self.journal(now, hid, "state", f"{prev.get('state', 'new')} -> {entry['state']}")
 
@@ -127,8 +166,12 @@ class Collector:
         data = parse_json(reply.stdout) if reply.status == "ok" else None
         if reply.status == "timeout":
             state, apps = "timeout", [mark_invalid("timed out", host=hid)]
+        elif reply.status in CONN_STATES:  # the machine card and its alert already say why; no invalid-reply alert
+            state, apps = CONN_STATES[reply.status], []
+        elif reply.status != "ok":
+            state, apps = "error", []
         elif not isinstance(data, dict) or not isinstance(data.get("apps"), list):
-            state, apps = "unknown", [mark_invalid("not json" if reply.status == "ok" else "unreachable", host=hid)]
+            state, apps = "unknown", [mark_invalid("not ops-health/1 JSON", host=hid)]
         else:
             state = "ok"
             apps = [ensure_health(json.dumps(p) if isinstance(p, dict) else "", app=str(
@@ -227,5 +270,27 @@ class Collector:
                 t = self.clock()
                 sleep(max(1.0, self.cadence.next_wake(t, self.ui_open(t))))
         finally:
-            if isinstance(self.transport, SshTransport):
-                self.transport.close()
+            close = getattr(self.transport, "close", None)
+            if callable(close):
+                close()
+
+
+def log_names(machines: list[dict[str, Any]]) -> list[str]:
+    """Endpoint names and users the log must never show (a Mac id that doubles as an alias stays readable)."""
+    ids = {str(m["name"]).lower() for m in machines}
+    names = [ep for m in machines for _, ep in endpoints(m)] + [str(m.get("user") or "") for m in machines]
+    return [n for n in names if n and n.lower() not in ids]
+
+
+def agent_path(cfg: CollectorConfig) -> str:
+    """The ops-agent the engine Mac's own reading runs: ``agent`` in collector.toml, else ``~/.local/bin/ops-agent``
+    (the path the ops-read forced command runs), else the one beside this collector."""
+    import sys
+    from pathlib import Path
+
+    if cfg.agent:
+        return str(Path(cfg.agent).expanduser())
+    linked = Path("~/.local/bin/ops-agent").expanduser()
+    if linked.exists():
+        return str(linked)
+    return str(Path(sys.executable).parent / "ops-agent")

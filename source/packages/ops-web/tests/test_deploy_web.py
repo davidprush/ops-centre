@@ -272,7 +272,7 @@ def test_collector_writes_do_not_expire_a_pending_deploy_approval(dweb, fleet: t
 
 
 def test_bind_refusal_reports_080() -> None:
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.11\.0 binds to loopback only"):  # S19: the current version
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.12\.0 binds to loopback only"):  # S19: the current version
         check_host("0.0.0.0")
 
 
@@ -339,4 +339,4 @@ def test_page_render_without_backends_keeps_the_card_honest() -> None:
 
     html = drender(deploy_view(None))
     assert "Deploy is off" in html and "<table" not in html
-    assert render.legend().startswith('<footer class="legend">') and "ops-web 0.11.0" in render.legend()
+    assert render.legend().startswith('<footer class="legend">') and "ops-web 0.12.0" in render.legend()

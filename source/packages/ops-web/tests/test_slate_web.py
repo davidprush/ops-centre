@@ -29,8 +29,8 @@ def slate_block(css: str) -> dict[str, str]:
     return dict(re.findall(r"(--[a-z0-9-]+):\s*([^;]+);", m.group(1)))
 
 
-def test_version_0_11_0() -> None:
-    assert __version__ == "0.11.0"
+def test_version_0_12_0() -> None:
+    assert __version__ == "0.12.0"
 
 
 def test_slate_is_opt_in_only() -> None:
@@ -90,10 +90,10 @@ def test_scripts_accept_slate() -> None:
     assert "t === 'slate'" in (js / "boot.js").read_text()
 
 
-def test_bind_refusal_names_0_11_0() -> None:
+def test_bind_refusal_names_0_12_0() -> None:
     from ops_web.server import NotLoopback, check_host
 
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.11\.0 binds to loopback only"):
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.12\.0 binds to loopback only"):
         check_host("0.0.0.0")
 
 

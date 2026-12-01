@@ -58,7 +58,7 @@ def planted() -> dict[str, str]:
 
 
 def test_version_and_exports() -> None:
-    assert ops_core.__version__ == "0.10.0"
+    assert ops_core.__version__ == "0.10.1"
     assert ops_core.validate_keys is validate_keys and ops_core.HandoffJournal is HandoffJournal
 
 

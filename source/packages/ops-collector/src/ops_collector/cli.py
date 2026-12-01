@@ -4,6 +4,10 @@
 S16.1 (0.7.0): ``--real-fleet`` is the explicit opt-in for David's Macs. Without it every endpoint must resolve to
 loopback whatever the config says; with it, ``loopback_only = false`` in the David-local ``collector.toml`` (whose host
 map holds the Thunderbolt / Wi-Fi names) is honoured. Endpoints are tried Thunderbolt first, then Wi-Fi.
+
+S25 (0.12.0): ``run --real-fleet`` reads real-fleet.toml as the fleet source, reads the engine Mac locally and uses
+only the collector's own strict ssh settings. ``run`` logs to ``~/Library/Logs/ops-centre/collector.log`` (size
+rotation) unless collector.toml sets ``log_file``.
 """
 
 from __future__ import annotations
@@ -45,6 +49,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         cfg = load_config(args.config)
         if not args.real_fleet:
             cfg.loopback_only = True  # S16.1: only the explicit --real-fleet opt-in leaves loopback
+        if cfg.sources.get("log_file") == "default":
+            from .config import DEFAULT_LOG
+
+            cfg.log_file = DEFAULT_LOG
         Collector(cfg, notifier=OsascriptNotifier() if cfg.notify else NullNotifier()).run(
             cycles=1 if args.once else args.cycles)
         return 0

@@ -116,6 +116,11 @@ def metrics(sample: dict[str, Any] | None) -> list[dict[str, Any]]:
     return rows
 
 
+CONN_BADGES = {"hostkey-untrusted": ("Host key untrusted", "down"), "key-refused": ("Key refused", "down"),
+               "no-dns": ("Name unresolved", "down"), "unreachable": ("Unreachable", "down"),
+               "no-forced-command": ("Forced cmd not run", "down")}
+
+
 def badge(host: dict[str, Any] | None, snap: Snapshot) -> tuple[str, str]:
     """(label, tone) of a machine's health badge."""
     if snap.status == "offline" or host is None:
@@ -132,7 +137,9 @@ def badge(host: dict[str, Any] | None, snap: Snapshot) -> tuple[str, str]:
         return ("Undocked", "warn")
     if state == "timeout":
         return ("Timeout", "down")
-    if state in ("silent", "unreachable"):
+    if state in CONN_BADGES:  # S25: the honest reason a Mac cannot be read
+        return CONN_BADGES[state]
+    if state == "silent":
         return ("Down", "down")
     if host.get("reason") == "invalid-health":
         return ("Invalid reply", "warn")
@@ -148,6 +155,8 @@ def link_chip(m: Machine, host: dict[str, Any] | None, snap: Snapshot) -> tuple[
         return ("Via TB", "tb")
     if endpoint == "wifi":
         return ("Via Wi-Fi", "wifi")
+    if endpoint == "local":
+        return ("Local", "lan")
     return ("No path", "muted")
 
 
@@ -336,7 +345,9 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
             "id": m.id, "name": m.name, "glyph": m.glyph, "model": m.model, "badge": label, "tone": tone,
             "observe_only": observe, "link": chip, "link_tone": chip_tone, "state": state,
             "reason": str(host.get("reason") or "")[:80] if host else "",
-            "addresses": addresses(m, snap.addresses.get(m.id, {})), "metrics": metrics(sample), "uptime": up,
+            "addresses": addresses(m, snap.addresses.get(m.id, {})),
+            # S25: a Mac in a connection state has no sample: no empty bars, the state and its reason say it all
+            "metrics": [] if state in CONN_BADGES else metrics(sample), "uptime": up,
             "roles": [{"name": r.name, "class": r.cls, "glyph": r.glyph, "pinned": r.pinned, "tone": role_tone}
                       for r in m.roles],
             "drives": drive_rows(m, sample), "apps": app_rows(snap.health, m.id) if snap.status != "offline" else [],

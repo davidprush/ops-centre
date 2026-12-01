@@ -13,11 +13,19 @@ the target-folder-free check is repeated by the agent at step 1 under the approv
 Transport (Decision 4): each host lists endpoints ``thunderbolt`` then ``wifi``; a session tries them in that order
 and falls back on a connection failure. ``no_thunderbolt`` pairs (AirClient and AirHub) skip the Thunderbolt
 endpoint. Addresses live only in David's local fleet folder (written from the gitignored host map).
+
+S25 (ops-agent 0.10.1): every session uses the collector's strict ssh policy (``ops_core.sshtrust``): ``-F /dev/null``
+(``~/.ssh/config`` is never read), the one act identity only (``IdentitiesOnly=yes``, ``IdentityAgent=none``),
+``StrictHostKeyChecking=yes`` against the fleet's own known_hosts under ``HostKeyAlias=ops-<mac>``. That file is
+built from the collector-known_hosts the Ops health fix writes, then SSHush's pins, then the fleet's ``known_hosts``
+(never one under ``~/.ssh``). A Mac with no pinned (or conflicting) host key is not contacted; a failed session says
+which honest state it hit (host key not trusted, key not accepted, name does not resolve, unreachable).
 """
 
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
@@ -26,9 +34,23 @@ from typing import Any
 
 from ops_core.actgate import ROLLBACK_STEP, act_argv, approval_record, envelope
 from ops_core.relocate import FileEntry, LinkDown, RelocationRefused, Selection, StepFailed
+from ops_core.sshtrust import (
+    FAILURE_LABEL,
+    FAILURE_RANK,
+    KnownHosts,
+    Trust,
+    build_trust,
+    classify_failure,
+    endpoint_names,
+    host_key_alias,
+    read_known_hosts,
+    sshush_pins,
+    sshush_root,
+    strict_options,
+)
 
 from .act import EXIT_REFUSED, HostOps, load_roles
-from .relocssh import SSH, SSH_OPTS, LiveSshDriver
+from .relocssh import SSH, LiveSshDriver
 
 VIAS = ("thunderbolt", "wifi")
 
@@ -132,6 +154,7 @@ class ActSshDriver(LiveSshDriver):
         self.bound: tuple[dict[str, Any], dict[str, Any]] | None = None
         self.step = 0
         self.last_via: dict[str, str] = {}
+        self._trust: Trust | None = None
 
     # ---- binding to an approved plan ----
     def bind(self, plan: Mapping[str, Any], kind: str, approved_at: datetime, ttl_s: float) -> None:
@@ -170,13 +193,33 @@ class ActSshDriver(LiveSshDriver):
         excl = sorted({e for r in roles.values() for e in (r.get("data") or {}).get("exclude") or []})
         return {"id": "", "data": {"paths": paths, "exclude": excl}}
 
+    def trust(self) -> Trust:
+        """The fleet's ``ops-<mac>`` known_hosts (built once per driver; see the module docstring)."""
+        if self._trust is None:
+            data = self._load()
+            home = Path(self._host(self.this)["home"]).expanduser()
+            macs = {name: [endpoint_names(str(ep.get("hostname") or name), ep.get("port"))
+                           for ep in h.get("endpoints") or []]
+                    for name, h in data["hosts"].items() if name != self.this and h.get("endpoints")}
+            sources: list[tuple[str, KnownHosts]] = []
+            f1 = home / ".config" / "ops-centre" / "collector-known_hosts"
+            if f1.is_file():
+                sources.append(("collector-known_hosts", read_known_hosts(f1)))
+            sources.append(("SSHush pins", sshush_pins(sshush_root("", home), list(macs))))
+            dot_ssh = (home / ".ssh").resolve()
+            for kh in sorted({str((h.get("ssh") or {}).get("known_hosts") or "") for h in data["hosts"].values()}):
+                p = Path(kh).expanduser() if kh else None
+                if p is not None and p.is_file() and dot_ssh not in p.resolve().parents:
+                    sources.append(("fleet known_hosts", read_known_hosts(p)))
+            self._trust = build_trust(macs, Path(self.root) / "ops-known_hosts", sources)
+        return self._trust
+
     def _ssh(self, host: str, ep: Mapping[str, Any], identity_key: str) -> list[str]:
         s = self._host(host)["ssh"]
-        argv = [self.ssh_bin, *SSH_OPTS, "-T", "-o", "ForwardAgent=no", "-o", "ClearAllForwardings=yes"]
-        if s.get(identity_key):
-            argv += ["-i", str(s[identity_key])]
-        if s.get("known_hosts"):
-            argv += ["-o", f"UserKnownHostsFile={s['known_hosts']}", "-o", "StrictHostKeyChecking=yes"]
+        argv = [self.ssh_bin, "-F", "/dev/null",
+                *strict_options(self.trust().path, host_key_alias(host), str(s[identity_key]) if s.get(identity_key)
+                                else None),
+                "-o", "ConnectTimeout=3", "-o", "LogLevel=ERROR", "-T"]
         if ep.get("port"):
             argv += ["-p", str(int(ep["port"]))]
         if s.get("user"):
@@ -189,21 +232,27 @@ class ActSshDriver(LiveSshDriver):
         eps = endpoint_order(self._load(), self.this, host)
         if not eps:
             raise LinkDown(f"{host} has no endpoints")
-        last: subprocess.CompletedProcess[str] | None = None
+        problem = self.trust().problem(host)
+        if problem:
+            raise LinkDown(f"{host}: host key not trusted ({problem}); nothing was sent")
+        failed: list[tuple[str, str]] = []
+        env = {k: v for k, v in os.environ.items() if k not in ("SSH_AUTH_SOCK", "SSH_AGENT_PID")}
         for ep in eps:
             self.sessions += 1
             try:
                 r = subprocess.run([*self._ssh(host, ep, identity_key), command], input=body, capture_output=True,
-                                   text=True, timeout=timeout or self.timeout_s, check=False)
+                                   text=True, timeout=timeout or self.timeout_s, check=False, env=env)
             except subprocess.TimeoutExpired:
+                failed.append((str(ep.get("via")), "unreachable"))
                 continue
             if r.returncode == 255:
-                last = r
+                failed.append((str(ep.get("via")), classify_failure(r.stderr)))
                 continue
             self.last_via[host] = str(ep.get("via"))
             return r
-        raise LinkDown(f"{host} cannot be reached over {' or '.join(str(e.get('via')) for e in eps)}"
-                       + ("" if last is None else ""))
+        best = max(failed, key=lambda f: FAILURE_RANK[f[1]])[1] if failed else "unreachable"
+        raise LinkDown(f"{host} cannot be reached over {' or '.join(str(e.get('via')) for e in eps)}: "
+                       f"{FAILURE_LABEL[best]} ({'; '.join(f'{v}: {FAILURE_LABEL[k]}' for v, k in failed)})")
 
     def call(self, host: str, ops: list[dict[str, Any]], role_id: str | None = None) -> list[Any]:
         """Run ``ops`` on ``host``: in-process on this Mac, else one ``ops-agent act`` session under the binding."""

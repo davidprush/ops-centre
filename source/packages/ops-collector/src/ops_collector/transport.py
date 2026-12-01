@@ -1,8 +1,15 @@
-"""Reaching an agent: ``/usr/bin/ssh`` with BatchMode and a persistent ControlMaster per endpoint.
+"""Reaching an agent: ``/usr/bin/ssh`` with BatchMode and a persistent ControlMaster per endpoint, or (S25) the
+engine Mac itself with no ssh at all.
 
-Endpoints come from the host map in order: Thunderbolt address, then the LAN / Wi-Fi address, then the ssh alias.
-In 0.1.0 ``loopback_only`` is on: an endpoint is used only if ``ssh -G`` (which reads ssh_config and never touches the
-network) resolves it to 127.0.0.1 / ::1 / localhost; anything else is refused without a connection attempt.
+Endpoints come from the fleet source in order: Thunderbolt address, then the LAN / Wi-Fi address, then the ssh alias.
+``loopback_only`` (on unless ``run --real-fleet``): an endpoint is used only if ``ssh -G`` (which reads the
+collector's own config and never touches the network) resolves it to 127.0.0.1 / ::1 / localhost.
+
+S25 (0.12.0): every call is ``ssh -F <the collector's own config>`` plus the strict options of
+``ops_core.sshtrust`` (the ops-read key only, no agent, strict host keys from the collector's own known_hosts under
+``HostKeyAlias=ops-<mac>``). ``~/.ssh/config``, the ssh agent and general keys are never used. A failed call says
+why: ``hostkey`` (host key not trusted), ``auth`` (key not accepted), ``dns`` (name does not resolve),
+``unreachable``, or ``forced`` (the login worked but something other than the forced ``ops-agent`` answered).
 """
 
 from __future__ import annotations
@@ -11,19 +18,35 @@ import os
 import stat
 import subprocess
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
+from ops_core.sshtrust import (
+    CLOSED,
+    DNS,
+    FAILURE_LABEL,
+    FAILURE_RANK,
+    HOSTKEY,
+    UNREACHABLE,
+    Trust,
+    connection_failure,
+    host_key_alias,
+    looks_like_json,
+    strict_options,
+)
+
 SSH = "/usr/bin/ssh"
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+FAILURES = frozenset(FAILURE_RANK) | {"forced"}
+FORCED_DETAIL = "the reply is not ops-agent's"
 
 
 @dataclass
 class Reply:
-    status: str  # ok | timeout | refused | error
+    status: str  # ok | timeout | refused | error | hostkey | auth | dns | unreachable | forced
     stdout: bytes = b""
-    endpoint: str | None = None  # thunderbolt | wifi | alias
+    endpoint: str | None = None  # thunderbolt | wifi | alias | local
     detail: str = ""
 
 
@@ -32,12 +55,21 @@ class Transport(Protocol):
 
 
 def endpoints(machine: Mapping[str, Any]) -> list[tuple[str, str]]:
+    """(kind, name) in order thunderbolt, wifi, alias; the same name twice counts once unless the ports differ."""
     out: list[tuple[str, str]] = []
+    seen: list[tuple[str, int | None]] = []
     for kind, key in (("thunderbolt", "thunderbolt_address"), ("wifi", "lan_address"), ("alias", "ssh_alias")):
         value = machine.get(key)
-        if isinstance(value, str) and value and value not in [v for _, v in out]:
+        if isinstance(value, str) and value and (value, endpoint_port(machine, kind)) not in seen:
             out.append((kind, value))
+            seen.append((value, endpoint_port(machine, kind)))
     return out
+
+
+def endpoint_port(machine: Mapping[str, Any], kind: str) -> int | None:
+    ports = machine.get("ports")
+    v = ports.get(kind) if isinstance(ports, Mapping) else None
+    return int(v) if isinstance(v, int) else None
 
 
 SOCKET_PATH_MAX = 100  # macOS sun_path is 104 bytes; ssh adds "/cm-" and a 40-character %C hash
@@ -58,29 +90,41 @@ def control_dir_for(state: Path) -> Path:
     return short
 
 
+@dataclass
+class SshPlan:
+    """What every ssh call uses: the ``-F`` config, the effective known_hosts, the one identity and the trust."""
+
+    config: Path
+    known_hosts: Path
+    identity: str
+    trust: Trust
+    mode: str = "generated"  # collector-ssh_config | generated
+    notes: list[str] = field(default_factory=list)
+
+
 class SshTransport:
-    def __init__(self, ssh_config: str = "", control_dir: Path | None = None, connect_timeout: float = 3.0,
+    def __init__(self, plan: SshPlan, control_dir: Path | None = None, connect_timeout: float = 3.0,
                  command_timeout: float = 5.0, loopback_only: bool = True) -> None:
-        self.ssh_config = str(Path(ssh_config).expanduser()) if ssh_config else ""
+        self.plan = plan
+        self.ssh_config = str(plan.config)
         self.control_dir = control_dir
         self.connect_timeout = connect_timeout
         self.command_timeout = command_timeout
         self.loopback_only = loopback_only
 
-    def base(self) -> list[str]:
-        argv = [SSH]
-        if self.ssh_config:
-            argv += ["-F", self.ssh_config]
-        argv += ["-o", "BatchMode=yes", "-o", f"ConnectTimeout={int(max(1, self.connect_timeout))}",
-                 "-o", "LogLevel=ERROR", "-o", "ClearAllForwardings=yes", "-T"]
+    def base(self, mac: str) -> list[str]:
+        argv = [SSH, "-F", self.ssh_config,
+                *strict_options(self.plan.known_hosts, host_key_alias(mac), self.plan.identity or None),
+                "-o", f"ConnectTimeout={int(max(1, self.connect_timeout))}", "-o", "LogLevel=ERROR", "-T"]
         if self.control_dir is not None:
             argv += ["-o", "ControlMaster=auto", "-o", f"ControlPath={self.control_dir}/cm-%C",
                      "-o", "ControlPersist=120"]
         return argv
 
-    def resolved_host(self, endpoint: str) -> str | None:
+    def resolved_host(self, endpoint: str, mac: str = "") -> str | None:
         """The HostName ssh would use for ``endpoint`` (from ``ssh -G``: config only, no DNS, no connection)."""
-        argv = [SSH] + (["-F", self.ssh_config] if self.ssh_config else []) + ["-G", endpoint]
+        argv = [SSH, "-F", self.ssh_config, *strict_options(self.plan.known_hosts, host_key_alias(mac or "x"),
+                                                            self.plan.identity or None), "-G", endpoint]
         try:
             out = subprocess.run(argv, capture_output=True, text=True, timeout=2, check=False).stdout
         except (OSError, subprocess.SubprocessError):
@@ -91,25 +135,51 @@ class SshTransport:
         return None
 
     def call(self, machine: Mapping[str, Any], command: str) -> Reply:
+        mac = str(machine.get("name") or "")
+        eps = endpoints(machine)
+        if not eps:
+            return Reply("refused", detail="no endpoint")
+        problem = self.plan.trust.problem(mac)
+        if problem:  # nothing is trusted for this Mac: no connection is made
+            return Reply(HOSTKEY, endpoint=eps[0][0], detail=problem)
+        failed: list[tuple[str, str]] = []
         last = Reply("refused", detail="no endpoint")
-        for kind, endpoint in endpoints(machine):
-            if self.loopback_only and self.resolved_host(endpoint) not in LOOPBACK:
+        user = str(machine.get("user") or "")
+        for kind, endpoint in eps:
+            if self.loopback_only and self.resolved_host(endpoint, mac) not in LOOPBACK:
                 last = Reply("refused", endpoint=kind, detail="not loopback")
                 continue
+            argv = self.base(mac)
+            if user:
+                argv += ["-l", user]
+            port = endpoint_port(machine, kind)
+            if port:
+                argv += ["-p", str(port)]
             try:
-                out = subprocess.run(self.base() + [endpoint, command], capture_output=True,
-                                     timeout=self.command_timeout, check=False)
+                out = subprocess.run(argv + [endpoint, command], capture_output=True, timeout=self.command_timeout,
+                                     check=False, env=_clean_env())
             except subprocess.TimeoutExpired:
                 return Reply("timeout", endpoint=kind, detail="no answer in time")
             except OSError:
                 last = Reply("error", endpoint=kind, detail="ssh not runnable")
                 continue
+            if out.returncode == 255:  # connection-level failure: say which, then try the next endpoint
+                why = connection_failure(out.stderr)
+                if why is None and (out.stdout.strip() or out.stderr.strip()):
+                    return Reply("forced", endpoint=kind, detail=FORCED_DETAIL)  # the remote program exited 255
+                failed.append((kind, why or UNREACHABLE))
+                continue
+            if not looks_like_json(out.stdout):
+                if out.returncode == 3 and b"ops-agent" in out.stderr:
+                    return Reply("error", endpoint=kind, detail="ops-agent refused the command")
+                return Reply("forced", endpoint=kind, detail=FORCED_DETAIL)
             if out.returncode == 0:
                 return Reply("ok", out.stdout[:262144], kind)
-            if out.returncode == 255:  # connection-level failure: try the next endpoint
-                last = Reply("error", endpoint=kind, detail="unreachable")
-                continue
             return Reply("error", out.stdout[:4096], kind, detail=f"exit {out.returncode}")
+        if failed:
+            kind, best = max(failed, key=lambda f: FAILURE_RANK[f[1]])
+            detail = "; ".join(f"{k}: {FAILURE_LABEL[v]}" for k, v in failed)
+            return Reply(UNREACHABLE if best == CLOSED else best, endpoint=kind, detail=detail)
         return last
 
     def close(self) -> None:
@@ -117,5 +187,57 @@ class SshTransport:
         if self.control_dir is None or not self.control_dir.is_dir():
             return
         for sock in self.control_dir.glob("cm-*"):
-            subprocess.run([SSH, "-o", f"ControlPath={sock}", "-O", "exit", "ops-cm"],
+            subprocess.run([SSH, "-F", "/dev/null", "-o", f"ControlPath={sock}", "-O", "exit", "ops-cm"],
                            capture_output=True, timeout=3, check=False)
+
+
+def _clean_env() -> dict[str, str]:
+    """The environment for ssh without the agent socket (belt and braces next to ``IdentityAgent=none``)."""
+    return {k: v for k, v in os.environ.items() if k not in ("SSH_AUTH_SOCK", "SSH_AGENT_PID")}
+
+
+class LocalTransport:
+    """The engine Mac itself: ``ops-agent read-only`` run directly, exactly as the forced command would run it."""
+
+    def __init__(self, agent: str, command_timeout: float = 5.0) -> None:
+        self.agent = agent
+        self.command_timeout = command_timeout
+
+    def call(self, machine: Mapping[str, Any], command: str) -> Reply:
+        env = _clean_env()
+        env["SSH_ORIGINAL_COMMAND"] = command
+        try:
+            out = subprocess.run([self.agent, "read-only"], capture_output=True, timeout=self.command_timeout,
+                                 check=False, env=env, stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            return Reply("timeout", endpoint="local", detail="no answer in time")
+        except OSError:
+            return Reply("error", endpoint="local", detail="ops-agent not runnable")
+        if out.returncode == 0 and looks_like_json(out.stdout):
+            return Reply("ok", out.stdout[:262144], "local")
+        return Reply("error", out.stdout[:4096], "local", detail=f"ops-agent exit {out.returncode}")
+
+
+class FleetTransport:
+    """``this`` (the engine Mac) through :class:`LocalTransport`, every other Mac through :class:`SshTransport`."""
+
+    def __init__(self, ssh: SshTransport, local: LocalTransport | None, this: str) -> None:
+        self.ssh = ssh
+        self.local = local
+        self.this = this
+
+    @property
+    def control_dir(self) -> Path | None:
+        return self.ssh.control_dir
+
+    def call(self, machine: Mapping[str, Any], command: str) -> Reply:
+        if self.local is not None and self.this and machine.get("name") == self.this:
+            return self.local.call(machine, command)
+        return self.ssh.call(machine, command)
+
+    def close(self) -> None:
+        self.ssh.close()
+
+
+__all__ = ["DNS", "FAILURES", "FleetTransport", "LocalTransport", "Reply", "SshPlan", "SshTransport", "Transport",
+           "control_dir_for", "endpoint_port", "endpoints"]

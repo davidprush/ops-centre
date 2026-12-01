@@ -37,7 +37,8 @@ FALLBACK_SYSTEMS = ("256", "standard")
 RESERVED = {"m": "Move", "L": "Launch", "D": "Deploy"}
 STATE_LABEL = {"ok": "UP", "undocked": "UNDOCKED", "timeout": "TIMEOUT", "unknown": "UNKNOWN", "invalid": "INVALID",
                "silent": "SILENT",
-               "unreachable": "NO LINK"}
+               "unreachable": "NO LINK", "hostkey-untrusted": "HOST KEY", "key-refused": "KEY REFUSED",
+               "no-dns": "NO DNS", "no-forced-command": "NO AGENT"}
 REFRESH_S = 10.0
 
 
@@ -279,7 +280,8 @@ class OpsApp(App[None]):
     def state_chip(self, state: str) -> Text:
         p = self.palette
         colour = {"ok": p.success, "undocked": p.warning, "timeout": p.error, "silent": p.error,
-                  "unreachable": p.error, "unknown": p.error, "invalid": p.error}.get(state, p.muted)
+                  "unreachable": p.error, "unknown": p.error, "invalid": p.error, "hostkey-untrusted": p.error,
+                  "key-refused": p.error, "no-dns": p.error, "no-forced-command": p.error}.get(state, p.muted)
         return self.chip(STATE_LABEL.get(state, state.upper()[:9]), colour)
 
     def selected_host(self) -> dict[str, Any] | None:

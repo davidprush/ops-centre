@@ -1,3 +1,26 @@
+# Ops Centre S25 0.12.0: the permanent collector ssh fix
+
+Stage S25 of the Ops Centre: the AirHub collector reads every Mac with its own ssh settings only, and says honestly
+why a Mac cannot be read.
+
+- **Own ssh only:** the collector reads `real-fleet.toml` (`ops-real-fleet/1`) and never uses `~/.ssh/config`, the ssh
+  agent or general keys. Every call is `ssh -F <own config>` with the ops-read identity only, `IdentitiesOnly=yes`,
+  `IdentityAgent=none`, `StrictHostKeyChecking=yes`, its own known_hosts and `HostKeyAlias=ops-<mac>`. F1/S1's
+  `collector-ssh_config` and `collector-known_hosts` are honoured; without them both are generated from the SSHush pins.
+- **AirHub reads itself locally** (`ops-agent read-only`, no ssh).
+- **Honest states** on the dashboard, the TUI and the alerts: Host key untrusted, Key refused, Name unresolved,
+  Unreachable, Forced cmd not run. No more generic "health reply invalid".
+- **The act engine** uses the same pins, `HostKeyAlias` and strict settings.
+- **A real log:** `~/Library/Logs/ops-centre/collector.log`, rotated by size, with no key text or addresses.
+
+Versions: ops-collector 0.12.0, ops-web 0.12.0, ops-agent 0.10.1, ops-core 0.10.1, ops-tui 0.1.11 (huddy-theme 0.2.0
+and Ops.app 0.11.0 unchanged). Install on AirHub with `paste-blocks/block-airhub-collector-ssh-0.12.0.zsh`
+(`paste-blocks/PASTE-BLOCKS.md`). Details: `docs/README-ops-collector.md`, `CHANGES.md`.
+
+The S24 description follows, unchanged.
+
+----
+
 # Ops Centre S24 0.11.0: HUDdy Slate (opt-in)
 
 Stage S24 Part A of the Ops Centre: **HUDdy Slate**, a second, opt-in dark theme (frame `#06090f`, panel `#090e18`,

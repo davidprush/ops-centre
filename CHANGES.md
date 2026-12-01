@@ -1,85 +1,40 @@
-# Ops Centre S24 0.11.0: HUDdy Slate (opt-in). CHANGES
+# Ops Centre S25 0.12.0: the permanent collector ssh fix. CHANGES
 
-- **Brief:** `Ops-Brief-S24-HUDdy-Slate.md`, sha256 `e8a09427…b571` (verified at the start, 6:56 AM ET Nov 30), Part A
-  only (§1, §2, §3, §7). Approved by David on Nov 30: the cap was raised to 60% (no new step at 54%, stop at 55%), a
-  six-hour plan, and Slate as an opt-in alternate with HUDdy the default until further notice.
-- **Base:** S19 `v0.10.0` (`28929dd`), copied to `s24-huddy-slate-0.11.0/` with its git history; S19 evidence removed.
-- **Run:** started 6:56 AM ET Nov 30. Interrupted once by infrastructure (~7:42 AM ET, during the web pixel-diff
-  rerun) and resumed from `PROGRESS.md` at 7:43 AM ET; the interruption was not a fix round. Swap read 0.00M at every
-  reading; weekly usage 40.7% at the start, under 54% at every step gate.
-- **Progress log:** `work/ops-s24-huddy-slate/PROGRESS.md`. Everything ran on BotMachine only: throwaway HOMEs for the
-  blocks, a demo state and frozen clock for the screenshots, loopback servers on checked-free ports (18961-18966, sshd
-  18971; pytest uses OS-picked ports). No other Mac was contacted; NuzeHub and Second Brain trees, processes and ports
-  were never touched, and no command ran inside the s7-nuzehub-1.1.0 tree other than the whole-tree integrity checker.
-- **Untouched:** huddy-theme 0.1.0 (wheel `ce859a8d…`, sdist `b6ea4062…`, byte-identical in every earlier tree and
-  release), the HUDdy Themes 1.1 repo, SSHush 1.1.2, every earlier tree and release file, S19 included.
+- **Brief:** the S25 assignment of 2:21 PM ET Dec 1, 2026 (approved by David at 2:20 PM ET Dec 1, verified in the
+  coordinator's transcript). Read first: `Ops-Health-Reply-Invalid-Diagnosis-1.0.4.md` and the F1 / S1 blocks
+  (`block-airhub-fix.zsh`, `block-airhub-self.zsh`). Budget: 1 attempt + at most 2 fix rounds.
+- **Base:** S24 `v0.11.0` (`80395ad`), cloned to `s25-collector-ssh-0.12.0/` with its git history (no remote); S24
+  evidence replaced by S25 evidence.
+- **Run:** started 2:24 PM ET Dec 1. Progress log: `work/ops-s25-collector-ssh/PROGRESS.md`. BotMachine only: fake fleets
+  of scratch sshd on 127.0.0.1 with throwaway keys (ports from 18991 after a free check), throwaway HOMEs, a stand-in
+  launchctl for the block. No other Mac was contacted; NuzeHub and Second Brain untouched; nothing ran inside
+  s7-nuzehub-1.1.0 except the whole-tree integrity checker; no new `.s161test` launchd entries.
+- **Untouched:** huddy-theme 0.2.0 (wheel and sdist byte-identical), Ops.app 0.11.0, every earlier tree and release
+  (HUDdy Themes 1.3 / 1.3.1 included).
 
 | package | version | change |
 |---|---|---|
-| huddy-theme | **0.2.0** | **HUDdy Slate** (`slate`) as an opt-in palette: tokens, CSS (`css_slate()`), TCSS, ANSI / 256 / 16-colour maps, contrast checks for the §2 pairs, the selection rule (dark `#090e18` on accent `#78c8dc`). `PALETTES` / `NAMES` unchanged; Slate lives in `OPT_IN` / `ALL_PALETTES`. HUDdy and GitHub Dark outputs byte-identical to 0.1.0. New `huddy_theme.pack` generates HUDdy Themes 1.2 (32 files) |
-| ops-core | 0.10.0 | unchanged (S19 files) |
-| ops-agent | 0.10.0 | unchanged (S19 files); one test now expects the installed huddy-theme 0.2.0 |
-| ops-collector | 0.10.0 | unchanged (S19 files) |
-| ops-tui | **0.1.10** | `huddy-theme[tui]>=0.2,<0.3`; registers Slate; `--theme slate`; the Themes menu lists Slate only when it is the current or start theme. Default snapshots changed for the version text only |
-| ops-web | **0.11.0** | `huddy-theme>=0.2,<0.3`; `?theme=slate` (stylesheet adds `css_slate()`; a Slate-only see-through approval sheet); the Slate toggle link shows only while Slate is on; `/partial` is theme-independent, as `ops.js` already fetched it (no `?theme=`), so its size is the same in every theme; `0.0.0.0` bind refused with a message naming 0.11.0 |
-| Ops.app | **0.11.0** | View > Theme (HUDdy (default) / GitHub Dark / HUDdy Slate (opt-in)), session only, reloads both windows with `?theme=`; rebuilt, ad-hoc signed, arm64 |
+| ops-core | **0.10.1** | new `ops_core.sshtrust`: the strict ssh option set (`IdentitiesOnly=yes`, `IdentityAgent=none`, `StrictHostKeyChecking=yes`, own `UserKnownHostsFile`, `GlobalKnownHostsFile=/dev/null`, `HostKeyAlias=ops-<mac>`, `BatchMode`, no password / keyboard-interactive, no forwarding, `ProxyCommand=none`, `UpdateHostKeys=no`), honest failure classification (host key / key refused / no DNS / unreachable / closed), SSHush pin reading, host-key pin files (0600 in a 0700 folder) and the config safety check |
+| ops-agent | **0.10.1** | act engine (`relocact.ActSshDriver`): the same pins, `HostKeyAlias` and strict options with `-F /dev/null`; an untrusted host key stops with "host key not trusted ...; nothing was sent" and every failure is labelled honestly |
+| ops-collector | **0.12.0** | reads `real-fleet.toml` (`ops-real-fleet/1`); never uses `~/.ssh/config`, the agent or general keys: every call is `ssh -F <own config>` with the ops-read identity only and the strict set; honours F1/S1's `collector-ssh_config` and `collector-known_hosts`, else generates both from the SSHush pins; AirHub reads itself locally (`ops-agent read-only`, no ssh); honest states `hostkey-untrusted`, `key-refused`, `no-dns`, `unreachable`, `no-forced-command` with a `conn:<mac>` alert each (no more generic "health reply invalid"; an invalid health report says "not ops-health/1 JSON"); rotating `~/Library/Logs/ops-centre/collector.log` (0600, size rotation, scrubbed of key text, endpoint names and addresses) |
+| ops-web | **0.12.0** | chips for the five states (Host key untrusted, Key refused, Name unresolved, Unreachable, Forced cmd not run); a Mac in a connection state shows its state and reason without empty metric bars; the AirHub link chip shows "Local". Default look unchanged apart from the new state text |
+| ops-tui | **0.1.11** | labels HOST KEY, KEY REFUSED, NO DNS, NO AGENT (unreachable stays NO LINK). Snapshots changed for the version text only (the alerts dialog also shows the new health text) |
+| huddy-theme | 0.2.0 | unchanged |
+| Ops.app | 0.11.0 | unchanged |
 
-**HUDdy Themes 1.2** (`huddy-themes-1.2.zip`, built by `source/tools/mkpack12.py` from a `git archive` of the 1.1 repo
-plus `huddy_theme.pack.files()`): the 1.1 HUDdy files byte-identical to 1.1; Slate variants for Ghostty, btop, bpytop,
-VS Code and Obsidian; new exporters for bat, delta, eza, lazygit, fzf, Atuin and yazi, each for HUDdy and Slate; 0
-`#ffffff`; no date-first names; README / CHANGELOG / PALETTE 1.2 sections; `MANIFEST.sha256`; `CHANGES.md` ending GO;
-the opt-in block `paste-blocks/huddy-themes-1.2.zsh` and its harness.
+**Paste block:** `paste-blocks/block-airhub-collector-ssh-0.12.0.zsh` (AirHub; upgrade from 0.10.0 / 0.11.0 in place in
+`venv-s24` with a `venv-s24.before-s25` copy, typed approval, rerun-safe, `OPS_UNDO=1` with its own phrase; F1/S1 files
+read, never written). Harness: `paste-blocks/test-blocks-s25.zsh` (`test-blocks.zsh --s25 ...`).
 
-## Paste blocks
+## Fix rounds
 
-- **ops-centre (`paste-blocks/`, 29 blocks + `PASTE-BLOCKS.md`, `CHECKLIST.md`, `test-blocks.zsh`):** the S19 blocks
-  for 0.11.0 (install into `venv-s24`, launchd, hostmap, opsact, smoke, deploy, research, kill, uninstall per Mac,
-  fleet drill, GrokExchange), staging in `${TMPDIR:-/tmp}/ops-s24-ops-block.*`; the 0.11.0 install over 0.10.0 keeps
-  `venv-s19` for rollback. Nothing in them changes a theme.
-- **huddy-themes-1.2.zsh:** `cd ~` and the pre-check inside `( set -e -o pipefail … )`, staging in
-  `${TMPDIR:-/tmp}/ops-s24-ops-themes.*` (removed on exit), checks the zip's MANIFEST, installs theme files only
-  (backups first), runs `bat cache --build`, prints the opt-in lines, and never changes the active theme; a missing zip
-  stops with nothing changed.
+- **Fix round 1:** `/partial` in connection states on the full demo measured up to 30,627 B (limit 28,672). A Mac in a
+  connection state no longer renders empty metric bars, and the `conn:<mac>` alert is one short line (the per-endpoint
+  detail stays on the card and in collector.log). After: largest 28,106 B in a connection state, 28,499 B overall (the
+  ok state; S24 was 28,482 B).
 
-## Deviations
+## Verification (BotMachine)
 
-- **delta, lazygit, Atuin and yazi are not installed on BotMachine:** their exporters are proven by parser round-trips
-  (git config, YAML, TOML, plist) in the tests and `evidence/exporters/`; bat, eza and fzf were also run live.
-- **Version text:** raw default-theme screenshots differ from 0.10.0 only in the version text (web footer 526 px, Grok
-  Bot window header 763-764 px; TUI snapshots the same). With the version text rendered as 0.10.0 the diffs are 0 px.
-- **Ops.app View > Theme** is not clicked in the tests (no accessibility access); it uses the same `?theme=` path the
-  shots use.
-- **Offline view:** ops-web's local offline view in Slate falls back to HUDdy; a stored `slate` in localStorage on a
-  default page shows no highlighted toggle link (the link only appears while Slate is on).
-- **`/partial` in a non-default theme:** 0.10.0 echoed `?theme=github-dark` into the Models-card links of a hand-made
-  `/partial?theme=github-dark&drow=…` request (28,795 B, over the limit; `ops.js` never sends that request). 0.11.0
-  renders `/partial` theme-independently (fix round 2), so the largest is 28,482 B in every theme.
-- **Harness fixes folded into fix rounds:** the Themes 1.2 block harness (env, expected file list, pipefail capture,
-  TMPDIR slash) in fix round 1; its text-rule check no longer spells the banned paths literally (fix round 2), so the
-  ops zip's "zero Work-SSD paths" check passes.
-
-## Verification
-
-- **Rounds:** one attempt (ruff 3, mypy 0, 33 failures: version literals, one eza test, one link test, 21 snapshots),
-  fix round 1 (ruff 0, mypy 0 in 95 files, 958 passed / 0 failed / 0 skipped) and fix round 2 (`/partial` theme
-  independence + test; 962 passed / 0 failed / 0 skipped). The final suite runs from a clean `git archive` of `v0.11.0`
-  (fresh Python 3.13 venv, `[test]` extras, `OPS_SSHUSH_PYTHON` set); its counts are in `PROGRESS.md` and the report.
-- **New tests** (`test_slate_web.py`, `test_slate_pack.py`, the Slate TUI tests) fail on the 0.10.0 wheels
-  (`evidence/new-tests-on-0.10.0.txt`) and pass on 0.11.0.
-- **Default look, pixel-identical (1440x900 + full page):** web main page, selected card and Grok Bot window (and its
-  selected row), HUDdy and GitHub Dark: 0 px with the version text masked (`evidence/web-pixel-diff/`); Ops.app main
-  and Grok Bot windows, both themes: 0 px (`evidence/ops-app-default-diff/`); TUI: the 16 v0.10.0 snapshots pass
-  against 0.1.10 with the version text masked (`evidence/tui/`).
-- **Slate:** web and Ops.app at 1440x900 (main, selected card, Grok Bot window, selected row, see-through approval
-  sheet), 0 `#ffffff`, dark text on the accent (829-840 dark px, 0 lighter than the accent); real Ghostty local and
-  over ssh at 80x24, 120x40, 200x50 plus select / detail / menu: bg `#090e18` exact, body `#d9e5f1` (Δ1), accent
-  `#79c8db` (Δ1), `#090e18` text on the accent, 0 `#ffffff`; TERM / TERM_PROGRAM / COLORTERM recorded (ssh: COLORTERM
-  unset, `force_truecolor` gives truecolor).
-- **/partial** (limit 28,672 B), every state, with / without the demo model list, HUDdy / GitHub Dark / Slate: largest
-  28,482 / 25,450 B in each theme; Grok Bot window refresh 4,259-4,495 B (`evidence/partial-budget/`).
-- **Ops.app:** codesign valid (ad-hoc, arm64), FCP 41-95 ms, main RSS ~101-106 MB.
-- **Paste blocks:** ops harness 507 passed / 0 failed against a candidate zip (upgrade from the 0.10.0 zip); Themes
-  1.2 harness 23 / 0 (fresh, upgrade from 1.1, rerun, missing zip, tampered zip, text rules).
-- **launchd disabled map:** 48 entries before, 48 after; no new `.s161test-*` entries.
+RESULTS_PLACEHOLDER
 
 GO

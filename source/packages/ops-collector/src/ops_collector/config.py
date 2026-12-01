@@ -12,6 +12,13 @@ usage_file = ""               # optional {"weekly_pct": n} file for the usage al
 usage_warn_pct = 87
 usage_hard_pct = 90
 notify = true                 # macOS notification for red alerts
+# S25 (0.12.0)
+real_fleet = "~/.config/ops-centre/real-fleet.toml"  # ops-real-fleet/1; read with run --real-fleet (loopback_only off)
+sshush_dir = ""               # SSHush state folder for host-key pins (default $SSHUSH_STATE_DIR, ~/.local/share/sshush)
+agent = ""                    # ops-agent for the engine Mac's own reading (default ~/.local/bin/ops-agent)
+log_file = ""                 # run defaults it to ~/Library/Logs/ops-centre/collector.log; "" here = no log file
+log_max_bytes = 1048576
+log_backups = 3
 ```
 """
 
@@ -25,6 +32,7 @@ from typing import Any
 
 DEFAULT_PATH = "~/.config/ops-centre/collector.toml"
 DEFAULT_STATE = "~/Library/Application Support/ops-centre"
+DEFAULT_LOG = "~/Library/Logs/ops-centre/collector.log"
 
 
 @dataclass
@@ -42,6 +50,12 @@ class CollectorConfig:
     notify: bool = True
     swap_warn_mb: int = 512
     swap_stop_mb: int = 1024
+    real_fleet: str = "~/.config/ops-centre/real-fleet.toml"
+    sshush_dir: str = ""
+    agent: str = ""
+    log_file: str = ""
+    log_max_bytes: int = 1048576
+    log_backups: int = 3
     sources: dict[str, str] = field(default_factory=dict)
 
     @property

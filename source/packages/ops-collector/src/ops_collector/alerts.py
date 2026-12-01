@@ -4,6 +4,10 @@ Rules: swap above the guard (warn 512 MB / stop 1024 MB), RAM over 90 % for 2 mi
 a Thunderbolt link / dock change, app health ``warn`` or ``down``, invalid or timed-out health, and weekly usage at the
 configured warn / hard thresholds (87 % / 90 % by default). Rules about Work SSD, replicas, backups or relocation are
 not in 0.1.0. The clock is injected.
+
+S25 (0.12.0): one honest connection alert per Mac (``conn:<host>``) instead of a generic invalid reply: host key not
+trusted (red), ops-read key not accepted, name does not resolve, unreachable, or the login worked but the forced
+command did not run. While it is active the generic "silent" alert is not raised for that Mac.
 """
 
 from __future__ import annotations
@@ -18,6 +22,9 @@ from ops_core.timefmt import et_label, iso_z
 RAM_PCT = 90.0
 RAM_HOLD_S = 120.0
 SILENT_CYCLES = 2
+CONN_TEXT = {"hostkey-untrusted": "host key not trusted", "key-refused": "ops-read key not accepted",
+             "no-dns": "name does not resolve", "unreachable": "unreachable",
+             "no-forced-command": "login worked but the forced command did not run"}
 
 
 @dataclass
@@ -88,9 +95,23 @@ class AlertBook:
             self.active[a.key] = a
 
     # ---- rules -------------------------------------------------------------------------------------------------
+    def connection(self, host: str, state: str, detail: str, now: float) -> None:
+        key = f"conn:{host}"
+        if state not in CONN_TEXT:
+            self.clear(key)
+            return
+        prev = self.active.get(key)
+        if prev is not None and prev.rule != state:
+            self.clear(key)
+        level = "red" if state == "hostkey-untrusted" else "warn"
+        # S25: the per-endpoint detail is on the card and in collector.log; the alert stays one short line
+        self.raise_(key, level, state, host, f"{host}: {CONN_TEXT[state]}", now)
+
     def machine(self, host: str, sample: dict[str, Any] | None, failures: int, now: float,
                 swap_warn: int = 512, swap_stop: int = 1024) -> None:
-        if failures >= SILENT_CYCLES:
+        if f"conn:{host}" in self.active:
+            self.clear(f"silent:{host}")
+        elif failures >= SILENT_CYCLES:
             self.raise_(f"silent:{host}", "warn", "silent", host, f"{host} silent for {failures} cycles", now)
         elif failures == 0:
             self.clear(f"silent:{host}")
@@ -132,8 +153,9 @@ class AlertBook:
             status = p.get("status")
             if p.get("summary") == "invalid-health":
                 key = f"health:{host}:{app}:invalid"
-                what = "health reply" if app == "unknown" else f"{app} health"
-                self.raise_(key, "warn", "health-invalid", host, f"{host} {what} invalid", now)
+                what = "health reply is not ops-health/1 JSON" if app == "unknown" else \
+                    f"{app} health report fails ops-health/1"
+                self.raise_(key, "warn", "health-invalid", host, f"{host} {what}", now)
             elif status in ("warn", "down"):
                 key = f"health:{host}:{app}:{status}"
                 level = "red" if status == "down" else "warn"

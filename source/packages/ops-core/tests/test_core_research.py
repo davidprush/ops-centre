@@ -33,7 +33,7 @@ DECISION = {"backend": "ollama", "host": "fake-alphapro", "model": "qwen3:8b", "
 
 
 def test_version_and_exports() -> None:
-    assert ops_core.__version__ == "0.10.0"
+    assert ops_core.__version__ == "0.10.1"
     for name in ("plan_local", "plan_online", "plan_assign_role", "check_approval", "ResearchJournal",
                  "load_status", "cap_verdict", "exchange_root", "exchange_dirs", "status_path", "CapThresholds"):
         assert hasattr(ops_core, name)
