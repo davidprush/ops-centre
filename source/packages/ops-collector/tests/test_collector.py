@@ -27,7 +27,7 @@ def files_text(state) -> str:
 
 
 def test_version():
-    assert ops_collector.__version__ == "0.12.0" == version("ops-collector")
+    assert ops_collector.__version__ == "0.12.1" == version("ops-collector")
 
 
 def test_cadence_10_60_and_5_minutes(clock):
@@ -211,7 +211,7 @@ def test_cli_version_and_import_inert():
     from pathlib import Path
 
     exe = Path(sys.executable).parent / "ops-collector"
-    assert subprocess.run([str(exe), "--version"], capture_output=True, text=True, check=True).stdout.strip() == "0.12.0"
+    assert subprocess.run([str(exe), "--version"], capture_output=True, text=True, check=True).stdout.strip() == "0.12.1"
     code = ("import sys\nbad=[]\nsys.addaudithook(lambda e,a: bad.append(e) if e in ('socket.bind','socket.connect',"
             "'subprocess.Popen','_thread.start_new_thread') else None)\n"
             "import ops_collector, ops_collector.collector, ops_collector.cli\nprint(bad)")

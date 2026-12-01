@@ -31,7 +31,7 @@ from ops_core.validate import schema, schema_errors
 
 
 def test_exports_and_steps() -> None:
-    assert ops_core.Relocator is not None and ops_core.build_plan is not None and ops_core.__version__ == "0.10.1"
+    assert ops_core.Relocator is not None and ops_core.build_plan is not None and ops_core.__version__ == "0.10.2"
     assert [n for n, _, _ in STEPS] == list(range(1, 9))
     assert [name for _, name, _ in STEPS] == ["check-target", "pre-sync", "stop-source", "final-sync", "start-target",
                                               "health-check", "switch-clients", "freeze-source"]

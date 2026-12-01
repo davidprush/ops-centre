@@ -8,6 +8,9 @@ S25 (0.12.0): a failed call is recorded honestly, never as an invalid reply: ``h
 ``no-dns``, ``unreachable`` or ``no-forced-command`` (the login worked but something other than the forced
 ``ops-agent`` answered, e.g. ``/usr/bin/sample``), each with its own alert. With ``--real-fleet`` the fleet comes from
 real-fleet.toml and the engine Mac (``this``) is read locally with no ssh. State changes go to the rotating log.
+
+S25 (0.12.1): at start-up the legacy ``cm-*`` ControlMaster sockets an older collector left are closed (``ssh -O exit``,
+logged as a count only); this collector uses ``s25-*`` sockets and closes them when it stops.
 """
 
 from __future__ import annotations
@@ -84,6 +87,10 @@ class Collector:
             transport = FleetTransport(ssh, local, self.source.this)
             if ssh.control_dir is not None:
                 ssh.control_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+                stale = ssh.close_legacy()
+                if stale:
+                    self.log.info("ssh: closed %d stale connection(s) left by an older collector (legacy cm-* sockets)",
+                                  stale)
         self.transport: Transport = transport
         self.log.info("ops-collector %s started: fleet from %s, %d Mac(s)%s", __version__, self.source.origin,
                       len(self.machines), f", {self.source.this} read locally" if self.source.this else "")

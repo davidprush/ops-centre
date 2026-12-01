@@ -51,7 +51,7 @@ from .shared import load_shared
 from .status import CapThresholds, GrokbotStatus, cap_verdict, exchange_dirs, exchange_root, load_status, status_path
 from .validate import ValidationFailed
 
-__version__ = "0.10.1"
+__version__ = "0.10.2"
 
 __all__ = [
     "HOSTS", "SECRET_PATTERNS", "AppManifest", "Approval", "ApprovalExpired", "Backend", "CapThresholds", "Cite",

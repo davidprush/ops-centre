@@ -116,7 +116,7 @@ def test_plan_binds_to_verdicts_and_keeps_measurements_unhashed(live: LiveSshDri
     assert set(p["observed"]) == {c["id"] for c in p["checks"]}
     noisy = dict(p, observed={k: "999 GB free" for k in p["observed"]})
     assert plan_sha(noisy) == p["sha256"]
-    assert p["data"]["excluded_secret_files"] == len(PLANTED)
+    assert p["data"]["excluded_secret_files"] == 5  # the planted files plus known_hosts (S25 counts it as a secret file)
     assert p["approval_phrase"] == f"APPROVE MOVE {ROLE} {TGT} {p['sha256'][:8]}"
 
 
@@ -126,7 +126,7 @@ def test_drill_collector_round_trip_over_real_sshd(live: LiveSshDriver) -> None:
     assert out["ok"] is True, out
     fwd = out["forward"]
     assert fwd["status"] == "moved" and fwd["checksum_match"] is True and fwd["downtime_ms"] > 0
-    assert fwd["excluded_secret_files"] == len(PLANTED) and fwd["frozen_until"]
+    assert fwd["excluded_secret_files"] == 5 and fwd["frozen_until"]
     assert fwd["backup"]["matches_plan"] is True and fwd["backup"]["host"] == SRC
     bdir = _home(live, SRC) / fwd["backup"]["path"].removeprefix("~/")
     assert (bdir / "BACKUP.json").is_file() and _secret_hits(bdir) == 0

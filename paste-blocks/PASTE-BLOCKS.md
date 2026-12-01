@@ -1,37 +1,80 @@
-# Ops Centre S25 0.12.0 - paste blocks
+# Ops Centre S25 0.12.1 - paste blocks
 
-## S25 (0.12.0): the permanent collector ssh fix (AirHub, one block)
+## S25 (0.12.1): the permanent collector ssh fix (AirHub, one block, one wrapper)
 
-`block-airhub-collector-ssh-0.12.0.zsh` - paste on **AirHub** only. It upgrades the running collector in place from
-ops-collector 0.10.0 / ops-web 0.11.0 (the S24 install, `venv-s24`) to **ops-collector 0.12.0, ops-web 0.12.0,
-ops-agent 0.10.1, ops-core 0.10.1**, after F1 (`block-airhub-fix.zsh`) and S1 (`block-airhub-self.zsh`), and keeps both
-working: `~/.config/ops-centre/collector-ssh_config` (with the S1 loopback map), `collector-known_hosts` and the S1
-self line in `~/.ssh/authorized_keys` are read, never written (their hashes are checked before and after).
+`block-airhub-collector-ssh-0.12.1.zsh` - for **AirHub** only (the engine Mac named by `this` in `real-fleet.toml`; the
+block itself names no Mac). Paste the short **wrapper** below: it copies the block from BotMachine, checks its sha256
+and runs it, so the long block never goes through the clipboard. It upgrades the running collector in place in
+`venv-s24` from ops-collector **0.12.0** (the installed S25 state), 0.11.0 or 0.10.0 to **ops-collector 0.12.1, ops-web
+0.12.1, ops-agent 0.10.2, ops-core 0.10.2** (plus huddy-theme 0.2.0, which ops-web needs), after F1 and S1:
+`collector-ssh_config` (with the S1 loopback map), `collector-known_hosts`, `collector.toml`, `real-fleet.toml` and
+`~/.ssh/authorized_keys` are read, never written (their hashes are compared before and after).
 
-- `( set -e -o pipefail ... )`, then `cd ~`, then the pre-check: docked (Thunderbolt Bridge), Ollama on loopback (report
-  only), and **STOP if swap is above 0.00M**. Then the Mac check (`STOP: this block is for AirHub ...`).
-- Staging is a `${TMPDIR:-/tmp}/ops-s25-block.*` folder, removed when the block ends. Nothing goes to `~/Desktop` or the
-  Work SSD.
-- The release zip comes from `~/Downloads` (or `OPS_ZIP=<path>`), else from BotMachine by host name
-  (`scp botmachine:.../releases/ops-centre-s25-0.12.0.zip` and its `.sha256`); the sha256 and MANIFEST are checked.
-- **Typed approval:** `APPROVE OPS-COLLECTOR 0.12.0 <first 8 of the zip sha256>` (or `OPS_TYPED=...`). A wrong phrase
-  changes nothing. Then: `venv-s24` is copied to `venv-s24.before-s25`, the four wheels are installed offline into
-  `venv-s24` (`pip --no-index --no-deps`, then `pip check`; on failure the copy comes back), the collector LaunchAgent
-  is restarted (`launchctl kickstart -k gui/<uid>/net.secondbrain.ops-collector`, the only label touched), and the
-  block waits for a new `fleet.json` and prints each Mac's honest state (no addresses).
-- **Rerun:** already 0.12.0: nothing is installed, the collector is restarted and checked again. Safe to paste twice.
-- **Undo:** paste with `OPS_UNDO=1`, type `APPROVE OPS-COLLECTOR UNDO 0.12.0`: `venv-s24.before-s25` goes back to
-  `venv-s24` and the collector restarts on 0.10.0. F1/S1 files untouched.
+Wrapper (paste as is; no `!` anywhere, so zsh history expansion cannot touch it):
+
+```zsh
+( set -e -o pipefail
+  cd ~
+  N=block-airhub-collector-ssh-0.12.1.zsh
+  WANT=baa03cdcacb7a146e98fa2d0ef9e564124538aac1cf496f5c809f68c51c278ad
+  H=david@botmachine
+  H=$H.local
+  if D=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/ops-s25-wrap.XXXXXX"); then :; else print -r -- "STOP: could not make a staging folder (mktemp). Nothing changed."; exit 1; fi
+  trap '/bin/rm -rf "$D"' EXIT
+  if /usr/bin/scp -q "$H:/Users/Shared/GrokProjects/ops-centre/s25-collector-ssh-0.12.1/paste-blocks/$N" "$D/$N"; then :; else print -r -- "STOP: could not copy $N from BotMachine ($H). Nothing changed."; exit 1; fi
+  GOT=$(/usr/bin/shasum -a 256 "$D/$N" | /usr/bin/awk '{print $1}')
+  if [[ $GOT == "$WANT" ]]; then :; else print -r -- "STOP: $N does not match its sha256. Nothing changed."; exit 1; fi
+  /bin/zsh -f "$D/$N"
+)
+```
+
+It stages in `${TMPDIR:-/tmp}/ops-s25-wrap.*` (removed when it ends) and fetches from `david@botmachine.local`. If the
+copy fails: `STOP: could not copy ... Nothing changed.`; if the sha256 differs: `STOP: ... does not match its sha256.
+Nothing changed.`
+
+What the block does:
+
+- `( set -e -o pipefail`, `cd ~`, then the pre-check: docked (Thunderbolt Bridge), Ollama answering or not (no address
+  printed), and **STOP unless swap in use is 0.00M**. Then the Mac check (`STOP: this block is for the engine Mac named
+  in real-fleet.toml, and this Mac is not it. Nothing changed.`).
+- Staging is `${TMPDIR:-/tmp}/ops-s25-block.*`, removed when the block ends. Nothing goes to `~/Desktop` or the Work SSD.
+- The release zip comes from `~/Downloads` (or `OPS_ZIP=<path>`), else from BotMachine (`scp
+  david@botmachine.local:.../releases/ops-centre-s25-0.12.1.zip` and its `.sha256`); the zip sha256 and MANIFEST are
+  checked.
+- **Typed approval:** `APPROVE OPS-COLLECTOR 0.12.1 <first 8 of the zip sha256>` (or `OPS_TYPED=...`). A wrong phrase
+  changes nothing. Then `venv-s24` is copied to **`venv-s24.before-s25.1`** (the 0.12.0 block's `venv-s24.before-s25`
+  is left exactly as it is, so its own undo chain stays intact), the five wheels are installed offline (`pip --no-index
+  --no-deps`, then `pip check`, then the installed version is re-read; on any failure the copy is moved back and the
+  block STOPs saying so, or prints the two commands to restore by hand), the collector LaunchAgent is restarted
+  (`launchctl kickstart -k gui/<uid>/net.secondbrain.ops-collector`, the only label touched) and the block waits up to
+  90 s for a new `fleet.json`, then prints each Mac's honest state (no addresses), collector.log's line count and mode
+  (`600`), and how many stale `cm-*` connections the new collector closed at start.
+- **Every helper and launchctl step is checked:** a failed `mktemp`, `scp`, `cp`, `shasum`, `ditto`, `pip`, `mv`, the
+  check helper or `launchctl kickstart` prints `STOP: <what failed> ...` with what was changed and how to undo or restore
+  (for example `STOP: launchctl kickstart -k of net.secondbrain.ops-collector failed (exit 5). Undo: paste again with
+  OPS_UNDO=1 ...`). Nothing continues silently.
+- **Rerun:** already 0.12.1: nothing is installed, the collector is restarted and checked again. Safe to paste twice.
+- **Undo:** `export OPS_UNDO=1`, paste the wrapper (or the block), type `APPROVE OPS-COLLECTOR UNDO 0.12.1`, then
+  `unset OPS_UNDO`: `venv-s24.before-s25.1` goes back to `venv-s24` (normally ops-collector 0.12.0) and only the
+  collector restarts. F1/S1 files untouched. After that, the 0.12.0 block's own undo (`venv-s24.before-s25`) still works.
 - Expected last lines:
-  - upgrade or rerun: `ops-collector-ssh: PASS (0.12.0 running; airhub ok via local; every Mac shows an honest state; F1/S1 files untouched)`
-  - undo: `ops-collector-ssh: UNDO PASS (back to ops-collector 0.10.0; F1/S1 files untouched; collector restarted)`
-  - anything else ends in `STOP: ...` (nothing changed) or `ops-collector-ssh: CHECK (...)` (installed, read what it says).
+  - upgrade or rerun: `ops-collector-ssh: PASS (0.12.1 running; this Mac ok via local; every Mac shows an honest state; F1/S1 files untouched)`
+  - undo: `ops-collector-ssh: UNDO PASS (back to ops-collector 0.12.0; F1/S1 files untouched; collector restarted)` (the
+    version is whatever was installed before 0.12.1)
+  - anything else ends in `STOP: ...` (says what changed, usually nothing) or `ops-collector-ssh: CHECK (...)`
+    (installed; read what it says).
 
-Tested on BotMachine with `test-blocks.zsh --s25 <python 3.13> ops-centre-s25-0.12.0.zip ops-centre-s24-0.11.0.zip`
-(`test-blocks-s25.zsh`): a throwaway HOME set up as AirHub on 0.10.0/0.11.0 after F1 + S1, a loopback fake fleet
-(scratch sshd on 127.0.0.1, throwaway keys, ports from 18991 after a free check), a stand-in launchctl that runs one
-collector cycle; static checks, wrong Mac, swap, missing / altered zip, wrong phrase, upgrade, rerun, undo (wrong and
-right phrase), upgrade again, no address or key text in any output, staging removed, launchd map unchanged.
+Tested on BotMachine with `test-blocks.zsh --s25 <python 3.13> ops-centre-s25-0.12.1.zip ops-centre-s25-0.12.0.zip
+ops-centre-s24-0.11.0.zip ops-centre-s19-0.10.0.zip` (`test-blocks-s25.zsh`): throwaway HOMEs set up as the engine Mac
+on 0.12.0 (with the 0.12.0 block's backup), 0.11.0 and 0.10.0 after F1 + S1, a loopback fake fleet (scratch sshd on
+127.0.0.1, throwaway keys, ports from 18991 after a free check), a stand-in launchctl that runs one collector cycle (and
+one that fails); static checks (no `!` in the block or the wrapper, no literal `.local"`, the wrapper pinned to the
+block's sha256), wrong Mac, swap, missing / altered zip, wrong phrase, launchctl failure, the stale `cm-*` master
+reproduced on 0.12.0 and closed by 0.12.1, upgrade, rerun, undo, upgrade again, the wrapper (scp replaced by a local
+copy) with the right and an altered block, no address or key text in any output, staging removed, launchd map
+unchanged.
+
+The 0.12.0 block is in the `v0.12.0` tree and zip (superseded by this one, not changed).
 
 The other blocks below are the S24 0.11.0 blocks, unchanged; they install from `ops-centre-s24-0.11.0.zip`.
 

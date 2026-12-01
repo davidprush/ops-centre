@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ops-web"
-version = "0.12.0"
+version = "0.12.1"
 description = "ops-web: the read-only Ops Centre fleet page with the Models card and the Relocation Pipeline card (GET/HEAD only, loopback by default, HUDdy by default)."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8", "pytest-asyncio>=0.23", "pytest-textual-snapshot>=1.0", "types-jsonschema", "ruff>=0.6", "mypy>=1.10"]
+test = ["pytest==8.4.2", "pytest-asyncio>=0.23", "pytest-textual-snapshot==1.1.0", "syrupy==4.8.0", "types-jsonschema", "ruff>=0.6", "mypy>=1.10"]
 dev = ["ops-collector>=0.1.1", "pytest>=8", "ruff>=0.6", "mypy>=1.10"]
 
 [project.scripts]

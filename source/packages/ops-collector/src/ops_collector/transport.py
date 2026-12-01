@@ -10,6 +10,11 @@ S25 (0.12.0): every call is ``ssh -F <the collector's own config>`` plus the str
 ``HostKeyAlias=ops-<mac>``). ``~/.ssh/config``, the ssh agent and general keys are never used. A failed call says
 why: ``hostkey`` (host key not trusted), ``auth`` (key not accepted), ``dns`` (name does not resolve),
 ``unreachable``, or ``forced`` (the login worked but something other than the forced ``ops-agent`` answered).
+A ``forced`` reply ends the call: the next endpoint is never tried (the Mac answered, but not with ops-agent).
+
+S25 (0.12.1): the ControlMaster sockets are ``{control_dir}/s25-%C``, so a master left by an older collector
+(``cm-%C``, 0.10.0 to 0.12.0, possibly opened without the forced command) is never reused. The collector closes those
+legacy ``cm-*`` masters with ``ssh -O exit`` when it starts, and its own ``s25-*`` masters when it stops.
 """
 
 from __future__ import annotations
@@ -72,14 +77,16 @@ def endpoint_port(machine: Mapping[str, Any], kind: str) -> int | None:
     return int(v) if isinstance(v, int) else None
 
 
-SOCKET_PATH_MAX = 100  # macOS sun_path is 104 bytes; ssh adds "/cm-" and a 40-character %C hash
+SOCKET_PATH_MAX = 100  # macOS sun_path is 104 bytes; ssh adds "/s25-" and a 40-character %C hash
+CONTROL_PREFIX = "s25-"  # 0.12.1: this collector's ControlMaster sockets, {control_dir}/s25-%C
+LEGACY_PREFIX = "cm-"  # 0.10.0 to 0.12.0 used {control_dir}/cm-%C: closed at start, never reused
 
 
 def control_dir_for(state: Path) -> Path:
     """``<state>/cm`` when a ControlMaster socket path there fits, else ``/tmp/ops-centre-<uid>`` (0700, ours, not a
     symlink). The default cache folder under ``~/Library/Application Support`` is close to the limit."""
     cand = state / "cm"
-    if len(str(cand)) + len("/cm-") + 40 < SOCKET_PATH_MAX:
+    if len(str(cand)) + len(f"/{CONTROL_PREFIX}") + 40 < SOCKET_PATH_MAX:
         return cand
     short = Path(f"/tmp/ops-centre-{os.getuid()}")
     short.mkdir(mode=0o700, exist_ok=True)
@@ -117,7 +124,7 @@ class SshTransport:
                 *strict_options(self.plan.known_hosts, host_key_alias(mac), self.plan.identity or None),
                 "-o", f"ConnectTimeout={int(max(1, self.connect_timeout))}", "-o", "LogLevel=ERROR", "-T"]
         if self.control_dir is not None:
-            argv += ["-o", "ControlMaster=auto", "-o", f"ControlPath={self.control_dir}/cm-%C",
+            argv += ["-o", "ControlMaster=auto", "-o", f"ControlPath={self.control_dir}/{CONTROL_PREFIX}%C",
                      "-o", "ControlPersist=120"]
         return argv
 
@@ -182,13 +189,27 @@ class SshTransport:
             return Reply(UNREACHABLE if best == CLOSED else best, endpoint=kind, detail=detail)
         return last
 
-    def close(self) -> None:
-        """Stop the ControlMaster sockets this collector opened."""
+    def close(self, prefixes: tuple[str, ...] = (CONTROL_PREFIX, LEGACY_PREFIX)) -> int:
+        """Stop the ControlMaster sockets in the control folder (``ssh -O exit``): this collector's ``s25-*`` and any
+        legacy ``cm-*``. Returns how many masters answered and were told to exit. Other files are left alone."""
         if self.control_dir is None or not self.control_dir.is_dir():
-            return
-        for sock in self.control_dir.glob("cm-*"):
-            subprocess.run([SSH, "-F", "/dev/null", "-o", f"ControlPath={sock}", "-O", "exit", "ops-cm"],
-                           capture_output=True, timeout=3, check=False)
+            return 0
+        closed = 0
+        for prefix in prefixes:
+            for sock in sorted(self.control_dir.glob(f"{prefix}*")):
+                try:
+                    if not stat.S_ISSOCK(sock.lstat().st_mode):
+                        continue
+                    out = subprocess.run([SSH, "-F", "/dev/null", "-o", f"ControlPath={sock}", "-O", "exit", "ops-cm"],
+                                         capture_output=True, timeout=3, check=False, env=_clean_env())
+                except (OSError, subprocess.SubprocessError):
+                    continue
+                closed += out.returncode == 0
+        return closed
+
+    def close_legacy(self) -> int:
+        """Close the masters an older collector left (``cm-*``), so none of them is ever reused."""
+        return self.close((LEGACY_PREFIX,))
 
 
 def _clean_env() -> dict[str, str]:
@@ -235,9 +256,12 @@ class FleetTransport:
             return self.local.call(machine, command)
         return self.ssh.call(machine, command)
 
-    def close(self) -> None:
-        self.ssh.close()
+    def close(self) -> int:
+        return self.ssh.close()
+
+    def close_legacy(self) -> int:
+        return self.ssh.close_legacy()
 
 
-__all__ = ["DNS", "FAILURES", "FleetTransport", "LocalTransport", "Reply", "SshPlan", "SshTransport", "Transport",
-           "control_dir_for", "endpoint_port", "endpoints"]
+__all__ = ["CONTROL_PREFIX", "DNS", "FAILURES", "LEGACY_PREFIX", "FleetTransport", "LocalTransport", "Reply",
+           "SshPlan", "SshTransport", "Transport", "control_dir_for", "endpoint_port", "endpoints"]

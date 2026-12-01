@@ -69,10 +69,10 @@ def ssh_cache(real_fleet, tmp_path_factory):
     col.cycle()
     elapsed = time.monotonic() - t
     cdir = col.transport.control_dir  # type: ignore[attr-defined]
-    cm = sorted(p.name for p in cdir.iterdir() if p.name.startswith("cm-"))
+    cm = sorted(p.name for p in cdir.iterdir() if p.name.startswith("s25-"))
     col.transport.close()  # type: ignore[attr-defined]
     time.sleep(0.5)
-    left = sorted(p.name for p in cdir.iterdir() if p.name.startswith("cm-"))
+    left = sorted(p.name for p in cdir.iterdir() if p.name.startswith("s25-"))
     if cdir.name.startswith("ops-centre-") and not any(cdir.iterdir()):
         cdir.rmdir()
     return state, elapsed, cm, left

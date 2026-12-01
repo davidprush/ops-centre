@@ -1,4 +1,4 @@
-# Ops Centre S25 0.12.0: the permanent collector ssh fix
+# Ops Centre S25 0.12.1: the permanent collector ssh fix
 
 Stage S25 of the Ops Centre: the AirHub collector reads every Mac with its own ssh settings only, and says honestly
 why a Mac cannot be read.
@@ -13,9 +13,14 @@ why a Mac cannot be read.
 - **The act engine** uses the same pins, `HostKeyAlias` and strict settings.
 - **A real log:** `~/Library/Logs/ops-centre/collector.log`, rotated by size, with no key text or addresses.
 
-Versions: ops-collector 0.12.0, ops-web 0.12.0, ops-agent 0.10.1, ops-core 0.10.1, ops-tui 0.1.11 (huddy-theme 0.2.0
-and Ops.app 0.11.0 unchanged). Install on AirHub with `paste-blocks/block-airhub-collector-ssh-0.12.0.zsh`
-(`paste-blocks/PASTE-BLOCKS.md`). Details: `docs/README-ops-collector.md`, `CHANGES.md`.
+- **0.12.1:** the collector's ssh connection sockets have their own name (`s25-%C`), so a connection left open by an
+  older collector (`cm-*`) is never reused; those are closed when the collector starts, and its own are closed when it
+  stops.
+
+Versions: ops-collector 0.12.1, ops-web 0.12.1, ops-agent 0.10.2, ops-core 0.10.2, ops-tui 0.1.12 (huddy-theme 0.2.0
+and Ops.app 0.11.0 unchanged). Install on AirHub with `paste-blocks/block-airhub-collector-ssh-0.12.1.zsh`, fetched and
+checked by `paste-blocks/wrapper-airhub-collector-ssh-0.12.1.zsh` (`paste-blocks/PASTE-BLOCKS.md`). Details:
+`docs/README-ops-collector.md`, `CHANGES.md`.
 
 The S24 description follows, unchanged.
 

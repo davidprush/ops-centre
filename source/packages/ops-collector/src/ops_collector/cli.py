@@ -8,12 +8,16 @@ map holds the Thunderbolt / Wi-Fi names) is honoured. Endpoints are tried Thunde
 S25 (0.12.0): ``run --real-fleet`` reads real-fleet.toml as the fleet source, reads the engine Mac locally and uses
 only the collector's own strict ssh settings. ``run`` logs to ``~/Library/Logs/ops-centre/collector.log`` (size
 rotation) unless collector.toml sets ``log_file``.
+
+S25 (0.12.1): ``run`` turns SIGTERM (launchctl stop, ``kickstart -k``) into a normal exit, so the collector's own ssh
+masters are closed on the way out instead of outliving it.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import signal
 import sys
 from collections.abc import Sequence
 from importlib.resources import files
@@ -38,6 +42,11 @@ def parser() -> argparse.ArgumentParser:
     return p
 
 
+def _stop_on_sigterm(signum: int, frame: object) -> None:
+    """launchd stops the collector with SIGTERM: leave through ``Collector.run``'s ``finally`` (closes ssh masters)."""
+    raise SystemExit(0)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
     from .config import load_config
@@ -53,6 +62,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             from .config import DEFAULT_LOG
 
             cfg.log_file = DEFAULT_LOG
+        signal.signal(signal.SIGTERM, _stop_on_sigterm)
         Collector(cfg, notifier=OsascriptNotifier() if cfg.notify else NullNotifier()).run(
             cycles=1 if args.once else args.cycles)
         return 0

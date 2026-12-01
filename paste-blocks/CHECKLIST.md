@@ -5,9 +5,9 @@ Blocks are in `paste-blocks/` (details: `PASTE-BLOCKS.md`).
 
 ## S25: collector ssh fix (AirHub, after F1 and S1)
 - [ ] Swap shows 0.00M in the pre-check (it stops otherwise).
-- [ ] `block-airhub-collector-ssh-0.12.0.zsh` -> type `APPROVE OPS-COLLECTOR 0.12.0 <sha8>` -> `ops-collector-ssh: PASS (0.12.0 running; airhub ok via local; every Mac shows an honest state; F1/S1 files untouched)`
+- [ ] Paste `wrapper-airhub-collector-ssh-0.12.1.zsh` (it fetches `block-airhub-collector-ssh-0.12.1.zsh` from BotMachine, checks its sha256 and runs it) -> type `APPROVE OPS-COLLECTOR 0.12.1 <sha8>` -> `ops-collector-ssh: PASS (0.12.1 running; this Mac ok via local; every Mac shows an honest state; F1/S1 files untouched)`
 - [ ] Each other Mac shows an honest state on the dashboard (ok, or Host key untrusted / Key refused / Name unresolved / Unreachable / Forced cmd not run), never "health reply invalid".
-- [ ] To go back: the same block with `OPS_UNDO=1`, type `APPROVE OPS-COLLECTOR UNDO 0.12.0`.
+- [ ] To go back: `export OPS_UNDO=1`, paste the wrapper again, type `APPROVE OPS-COLLECTOR UNDO 0.12.1` -> `ops-collector-ssh: UNDO PASS (...)`, then `unset OPS_UNDO`.
 
 The sections below are the S24 checklist, unchanged.
 

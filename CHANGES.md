@@ -1,4 +1,58 @@
-# Ops Centre S25 0.12.0: the permanent collector ssh fix. CHANGES
+# Ops Centre S25 0.12.1: the permanent collector ssh fix, fix round 2. CHANGES
+
+- **Brief:** fix round 2 (the last) of 4:48 PM ET Dec 1, 2026, relayed by the coordinator: the O2 stale-ssh block passed
+  on AirHub at about 4:40 PM ET and confirmed hypothesis A (a ControlMaster opened by an older collector, without the
+  forced command, was being reused). Delivered as a new release: tree `s25-collector-ssh-0.12.1/`, zip
+  `releases/ops-centre-s25-0.12.1.zip`, annotated tag `v0.12.1`, no remote. The `v0.12.0` tree, zip and tag and every
+  earlier tree and release are unchanged.
+- **Base:** `v0.12.0` (`9023d38`), cloned with its history. Progress log: `work/ops-s25-0.12.1/PROGRESS.md`. BotMachine
+  only (fake fleets of scratch sshd on loopback, throwaway keys and HOMEs, a stand-in launchctl); no other Mac was
+  contacted; NuzeHub and Second Brain untouched; no new `.s161test` launchd entries.
+
+| package | version | change |
+|---|---|---|
+| ops-collector | **0.12.1** | own ControlPath `<control dir>/s25-%C` (fits the 100-character socket limit); legacy `cm-*` sockets are never reused and are closed at start with `ssh -O exit` (logged as a count, no names or addresses); its own `s25-*` masters are closed on a normal stop, including launchd's SIGTERM (`kickstart -k`), which used to skip the cleanup; a `no-forced-command` result still never falls back to another endpoint (now pinned by a test) |
+| ops-core | **0.10.2** | version and `[test]` pins only |
+| ops-agent | **0.10.2** | version and `[test]` pins only; `test_relocate_live.py` lines 119 and 129 expect `excluded_secret_files == 5` (known_hosts counts as a secret file) |
+| ops-web | **0.12.1** | version and `[test]` pins only (test literals follow the version) |
+| ops-tui | **0.1.12** | version and `[test]` pins only (21 snapshots differ in the version text only) |
+| huddy-theme | 0.2.0 | unchanged (wheel and sdist byte-identical) |
+| Ops.app | 0.11.0 | unchanged |
+
+Every package with `[test]` extras pins `pytest==8.4.2`, `syrupy==4.8.0` and `pytest-textual-snapshot==1.1.0`. Pinning
+changes the wheel metadata, so each of those packages got a patch version (web/core/agent/tui have no code change).
+
+**Paste block:** `paste-blocks/block-airhub-collector-ssh-0.12.1.zsh`, run through the short fetch wrapper
+`paste-blocks/wrapper-airhub-collector-ssh-0.12.1.zsh` (scp from `david@botmachine.local` into `${TMPDIR:-/tmp}`, sha256
+pinned, then `zsh -f`). Upgrades from 0.12.0 (installed), 0.11.0 or 0.10.0; backup `venv-s24.before-s25.1` (the 0.12.0
+block's `venv-s24.before-s25` is left alone, so both undo chains stay sane); typed approval `APPROVE OPS-COLLECTOR 0.12.1
+<sha8>`; undo `OPS_UNDO=1` + `APPROVE OPS-COLLECTOR UNDO 0.12.1`. No `!` in the block or the wrapper (static test).
+Every helper and launchctl step is checked and STOPs with what failed and how to restore. The old 0.12.0 block is not in
+this tree (it stays in the `v0.12.0` tree and zip).
+
+## Fix round 2 (scope items)
+
+1. **ControlPath and legacy sockets:** see ops-collector above. Tests (`ops-collector/tests/test_collector_cm_s25.py`):
+   a planted legacy `cm-*` master without the forced command is closed at start and the Mac reads ok over the other
+   path; the same master is not reused even with the start-up close switched off; a start with no sockets is harmless
+   (a non-socket `cm-*` file is left alone); SIGTERM closes the collector's own masters.
+2. **No fallback on `no-forced-command`:** behaviour kept; pinned by a parametrized test (and a test that unreachable
+   still moves on to the next endpoint).
+3. **Block line 187 (cosmetic):** the 0.12.0 block has 166 lines and no Brainstorm notes about it are on disk, so the
+   exact line could not be identified. **Assumption:** the cosmetic issues are in the block's check output: the log
+   mode printed as `0o600` (now `600`), trailing blanks in the per-Mac table rows (now stripped) and the Ollama line
+   printing its local address (now "Ollama: answering" / "not answering"). All three are fixed.
+4. **STOP on helper / launchctl failure:** `launchctl kickstart -k` failure, no new cache within 90 s, and failures of
+   mktemp, scp, cp, shasum, ditto, pip, mv, the version re-check and the check helper each print `STOP: ...` with the
+   restore or undo instruction; no silent continue.
+5. **`test_relocate_live.py` 119 / 129:** expect 5 excluded secret files.
+6. **Fallback scp host:** `david@botmachine.local`, built as `BMH=david@botmachine` then `BMH=$BMH.local` (no literal
+   `.local"`); the same in the wrapper.
+7. **Test pins:** as above, in core, agent, collector, tui and web (huddy-theme has only dev extras).
+
+----
+
+## 0.12.0 (unchanged record of the 0.12.0 release)
 
 - **Brief:** the S25 assignment of 2:21 PM ET Dec 1, 2026 (approved by David at 2:20 PM ET Dec 1, verified in the
   coordinator's transcript). Read first: `Ops-Health-Reply-Invalid-Diagnosis-1.0.4.md` and the F1 / S1 blocks
@@ -26,14 +80,14 @@
 `venv-s24` with a `venv-s24.before-s25` copy, typed approval, rerun-safe, `OPS_UNDO=1` with its own phrase; F1/S1 files
 read, never written). Harness: `paste-blocks/test-blocks-s25.zsh` (`test-blocks.zsh --s25 ...`).
 
-## Fix rounds
+### 0.12.0 fix rounds
 
 - **Fix round 1:** `/partial` in connection states on the full demo measured up to 30,627 B (limit 28,672). A Mac in a
   connection state no longer renders empty metric bars, and the `conn:<mac>` alert is one short line (the per-endpoint
   detail stays on the card and in collector.log). After: largest 28,106 B in a connection state, 28,499 B overall (the
   ok state; S24 was 28,482 B).
 
-## Verification (BotMachine)
+### 0.12.0 verification (BotMachine)
 
 - **Fake fleet** (`source/tools/s25fleet.py`, scratch sshd on 127.0.0.1, throwaway keys, `PerSourcePenalties no`):
   every state proven end to end by `ops-collector/tests/test_collector_ssh_s25.py`: ok, `hostkey-untrusted` (wrong host
@@ -55,4 +109,10 @@ read, never written). Harness: `paste-blocks/test-blocks-s25.zsh` (`test-blocks.
   BotMachine swap is 469.44M, and the unchanged S24 v0.11.0 code fails the same tests today. Environmental, reported as
   a deviation; every other test passes.
 
-GO
+0.12.0 verdict: GO
+
+----
+
+## 0.12.1 verification (BotMachine)
+
+PENDING

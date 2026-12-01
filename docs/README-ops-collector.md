@@ -35,7 +35,7 @@ Thunderbolt link change, an app at warn or down, invalid or timed-out health, an
 (hard stop) from `usage_file`. Alerts are de-duplicated, timed in ET and acknowledgeable in the TUI. The notifier
 (macOS notification for red alerts) is on by default and can be turned off with `notify = false`.
 
-## SSH (0.12.0, S25)
+## SSH (0.12.0 / 0.12.1, S25)
 
 The collector reads only its own files; it never uses `~/.ssh/config`, the ssh agent or general keys.
 
@@ -68,8 +68,15 @@ The collector reads only its own files; it never uses `~/.ssh/config`, the ssh a
 - **Log:** `~/Library/Logs/ops-centre/collector.log` (0600), rotated by size (`log_max_bytes`, default 1 MiB;
   `log_backups`, default 3; `log_file = ""` turns it off). No key text, endpoint names, user@host or addresses are
   written to it.
+- **Connection sockets (0.12.1):** ssh connections are shared through `ControlPath=<control dir>/s25-%C` (the control
+  dir is `<state_dir>/cm`, or `/tmp/ops-centre-<uid>` when a socket path there would not fit the 100-character socket
+  limit). Sockets named `cm-*` belong to collectors before 0.12.1 and are never reused: at start the collector closes
+  them (`ssh -O exit`) and logs "ssh: closed N stale connection(s) left by an older collector (legacy cm-* sockets)"
+  (no names or addresses). On a normal stop (including launchd's SIGTERM) it closes its own `s25-*` connections.
+- **No fallback after a forced-command miss:** a `no-forced-command` result is final for that cycle; the collector does
+  not try the Mac's other path (connection failures such as unreachable still move on to the next path).
 
-The act engine (ops-agent 0.10.1) uses the same pins, `HostKeyAlias=ops-<mac>` and strict options (`-F /dev/null`); an
+The act engine (ops-agent 0.10.2) uses the same pins, `HostKeyAlias=ops-<mac>` and strict options (`-F /dev/null`); an
 untrusted host key stops it with "host key not trusted ...; nothing was sent".
 
 ## Config
