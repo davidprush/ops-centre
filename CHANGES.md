@@ -115,4 +115,23 @@ read, never written). Harness: `paste-blocks/test-blocks-s25.zsh` (`test-blocks.
 
 ## 0.12.1 verification (BotMachine)
 
-PENDING
+- **Final suite** from a clean `git archive` of `v0.12.1` (code commit `82d115d`; the commit after it changes this file
+  only), wheels built in the archive, a fresh Python 3.13.18 venv with the `[test]` extras (pytest 8.4.2, syrupy 4.8.0,
+  pytest-textual-snapshot 1.1.0), `OPS_SSHUSH_PYTHON` set (SSHush 1.1.2): ruff clean, mypy --strict clean (99 source
+  files). huddy-theme 88 passed; ops-core 339 passed; ops-collector 45 passed (8 new in `test_collector_cm_s25.py`);
+  ops-tui 36 passed; ops-agent 220 passed + 16 failed; ops-web 245 passed + 5 errors; 0 skipped.
+- **Known environment gate (21):** the 16 ops-agent failures and 5 ops-web fixture errors are the relocation live tests,
+  which need the target's swap at 0 MB (the relocation guard: "plan has failing requirement checks" / swap "not met").
+  BotMachine swap is 461.44M. It is the same set of tests as in the 0.12.0 final run; not bypassed. The two
+  `test_relocate_live.py` assertions changed by scope item 5 (lines 119 and 129) sit in two of these gated tests, so they
+  stop at the swap check before reaching the new `== 5`.
+- **Paste block:** `test-blocks.zsh --s25` against the 0.12.1 zip: 62 passed / 0 failed (static checks including no `!`
+  in the block or the wrapper and the wrapper pinned to the block's sha256; wrong Mac; swap STOP; missing / altered
+  zip; wrong phrase; launchctl failure STOPs on upgrade and rerun; the legacy `cm-*` master reproduced on 0.12.0 as a
+  forced-command miss and closed by 0.12.1 at start ("closed at start: 1"); upgrade from 0.12.0, 0.11.0 and 0.10.0;
+  rerun; undo to each; upgrade again; the wrapper with the right and an altered block; no address, endpoint name or key
+  text in any output; staging removed; launchd map unchanged).
+- **Secrets:** gitleaks finds the same 7 (files) / 16 (history) pre-existing test decoys as the 0.12.0 tree, none in
+  0.12.1 changes; trufflehog 0.
+
+GO
