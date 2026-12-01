@@ -35,6 +35,24 @@ read, never written). Harness: `paste-blocks/test-blocks-s25.zsh` (`test-blocks.
 
 ## Verification (BotMachine)
 
-RESULTS_PLACEHOLDER
+- **Fake fleet** (`source/tools/s25fleet.py`, scratch sshd on 127.0.0.1, throwaway keys, `PerSourcePenalties no`):
+  every state proven end to end by `ops-collector/tests/test_collector_ssh_s25.py`: ok, `hostkey-untrusted` (wrong host
+  key; no pin), `key-refused`, `no-dns`, `unreachable`, `no-forced-command` (a login without the forced command, where
+  `/usr/bin/sample` style output and exit 255 are not mistaken for a connection failure); the AirHub-local cycle; F1/S1
+  files honoured; generation from the SSHush pins; a poisoned `~/.ssh/config` and `SSH_AUTH_SOCK` in a throwaway HOME
+  ignored (the general key accepted only by a marker command is never used); log rotation with a no-secrets / no-address
+  grep. Act engine strictness: `ops-agent/tests/test_act_strict_s25.py`. Note: ssh expands `~` from the password
+  database, not `$HOME`, so the poisoned-HOME test proves the collector never reads it and always passes `-F`.
+- **Default look:** 0.11.0 vs 0.12.0 on the S24 web fixture, version text normalised: `/`, `/partial`, themes and
+  select identical except the one new health text; `ops.css`, `/grokbot`, `/grokbot/partial` byte-identical
+  (`evidence/default-look/`). TUI: 21 snapshots differ in the version text only, plus the new health text in the
+  alerts dialog (`evidence/tui/`).
+- **/partial** (limit 28,672 B), full demo, every state, with and without the model list: largest 28,499 B (ok),
+  28,106 B in a connection state; Grok Bot window 4,492 B (`evidence/partial-budget/`).
+- **Paste block:** `test-blocks.zsh --s25` against the candidate zip: 33 passed / 0 failed (upgrade from the 0.10.0 /
+  0.11.0 install, rerun, undo, re-upgrade, stops, no addresses, launchd map unchanged).
+- **Relocation live tests:** 16 tests and 5 fixture errors need the target swap at 0 MB (the relocation guard);
+  BotMachine swap is 469.44M, and the unchanged S24 v0.11.0 code fails the same tests today. Environmental, reported as
+  a deviation; every other test passes.
 
 GO
