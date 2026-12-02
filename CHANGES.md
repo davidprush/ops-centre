@@ -1,4 +1,58 @@
-# Ops Centre S25 0.12.1: the permanent collector ssh fix, fix round 2. CHANGES
+# Ops Centre S25 0.12.2: the offline view follows the session theme. CHANGES
+
+- **Brief:** David's go of 7:53 AM ET Dec 2, 2026 (t72u, relayed by Brainstorm): release the held Ops.app offline-theme
+  fix together with the held tests-only swap-skip hook, the swap-STOP-before-fetch wrapper and the two docs patches.
+  Delivered as a new release: tree `s25-offline-theme-0.12.2/`, zip `releases/ops-centre-s25-0.12.2.zip`, annotated tag
+  `v0.12.2`, no remote, no push. The `v0.12.1` tree, zip and tag and every earlier tree and release are unchanged.
+- **Base:** `v0.12.1` (`25a7155`), cloned with its history. Sources: `Ops-Prep-Offline-Theme` (branch
+  `prep-offline-theme`), `Ops-Prep-Test-Diagnosis` (`prep-test-swap-skip.patch`, sha256 abc87f65...), 
+  `Ops-Prep-Wrapper-SwapStop` (template + harness), `Ops-Prep-Docs-Audit` (`prep-ops-centre-readme-links.patch` 1c872ed6...,
+  `prep-ops-centre-stale-version-wording.patch` 1aafea4f...). Progress log: `work/ops-s25-0.12.2/`. BotMachine only; no
+  other Mac was contacted.
+
+| package | version | change |
+|---|---|---|
+| ops-agent | **0.10.3** | `local-view --theme slate` (official Slate tokens: background `#06090f`, accent `#78c8dc`, on-accent `#090e18`); CLI theme choices `huddy`, `github-dark`, `slate` |
+| ops-web | **0.12.2** | `ops.js` / `grokbot.js`: when the page is already Slate (including a saved theme applied by `boot.js`), the Slate toggle is inserted if missing and marked current; leaving Slate removes only that client-injected link. Default server HTML and `/partial` unchanged |
+| Ops.app | **0.11.1** | the retry page and window chrome follow the session theme; `local-view` gets `--theme slate` / `--theme github-dark` when that is the session theme (ad-hoc signed, arm64, macOS 14+) |
+| ops-collector | 0.12.1 | unchanged (wheel and sdist byte-identical) |
+| ops-core | 0.10.2 | unchanged (byte-identical) |
+| ops-tui | 0.1.12 | unchanged (byte-identical; one test literal follows ops-agent 0.10.3) |
+| huddy-theme | 0.2.0 | unchanged (byte-identical) |
+
+- **Tests only:** `source/conftest.py` (repo level, no product code) skips exactly the 21 live relocation drills (5
+  approval-expiry, 2 relocate-act-live, 9 relocate-live, 5 relocation-live-card) plus the 2 live-card tests that share
+  their fixture when the host's swap is above 0.00M, with a clear reason. `OPS_TEST_REQUIRE_ZERO_SWAP=1` turns the skip
+  into a failure (use on a 0.00M Mac). On a 0.00M Mac nothing changes.
+- **Docs:** the 4 + 4 dead ops-tui screenshot links are gone; package and docs READMEs name the current versions
+  (ops-agent 0.10.3, ops-web 0.12.2, Ops.app 0.11.1, the rest as above). The package READMEs of the unchanged packages are
+  updated in the source only; their wheels stay byte-identical until their next version.
+- **Paste block:** one universal block `paste-blocks/block-ops-0.12.2.zsh` for AirHub, AlphaPro and AirClient, run through
+  `paste-blocks/wrapper-ops-0.12.2.zsh`, which is the swap-STOP-before-fetch template: the pre-check (docked, Ollama,
+  swap STOP unless 0.00M) runs before mktemp / scp, then the pinned sha256, then `/bin/zsh -f`. Typed approval
+  `APPROVE OPS 0.12.2 <sha8>`, backups `venv-s24.before-s25.2` and `~/.local/share/ops-centre/Ops.app.before-s25.2`, undo
+  `OPS_UNDO=1` + `APPROVE OPS 0.12.2 UNDO`. No `!` in the block or the wrapper. AirHub needs ops-collector 0.12.1 first.
+  The 0.12.1 collector block, its wrapper and `test-blocks-s25.zsh` stay in the `v0.12.1` tree and zip.
+
+## Visual check (David, on a real Mac; Ghostty)
+
+After the block prints `PASS` on AirHub (Ops.app open, ops-web running):
+
+1. Ops.app, View > Theme > HUDdy Slate. The page turns Slate (near-black `#06090f` frame, soft blue `#78c8dc` accent).
+2. Stop ops-web in its Ghostty tab (Ctrl+C). Within about 5 s Ops.app shows the offline local view: it must stay Slate
+   (Slate background and blue accent, title bar dark), not HUDdy cyan. Then View > Theme > HUDdy: the offline view goes
+   back to HUDdy (`#080e19`, cyan `#5ee1ff`).
+3. Start ops-web again in Ghostty; the dashboard comes back in the session theme.
+4. In a browser: open `http://127.0.0.1:8090/?theme=slate` once, then `http://127.0.0.1:8090/` with no `?theme`: the page
+   is Slate and the Slate link in the header is highlighted. Click HUDdy: the Slate link disappears (default page).
+5. In Ghostty: `ops` (TUI) still starts in HUDdy, and `ops --theme slate` looks as in 0.12.1. The paste block output in
+   Ghostty shows no addresses.
+
+Anything off: undo with `OPS_UNDO=1` and send the output.
+
+----
+
+## 0.12.1 (unchanged record of the 0.12.1 release)
 
 - **Brief:** fix round 2 (the last) of 4:48 PM ET Dec 1, 2026, relayed by the coordinator: the O2 stale-ssh block passed
   on AirHub at about 4:40 PM ET and confirmed hypothesis A (a ControlMaster opened by an older collector, without the

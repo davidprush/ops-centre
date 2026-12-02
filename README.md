@@ -1,3 +1,23 @@
+# Ops Centre S25 0.12.2: the offline view follows the session theme
+
+A small follow-up to S25 0.12.1 (the collector ssh fix, unchanged):
+
+- **Ops.app 0.11.1:** when ops-web is not answering, the retry page, the window chrome and the offline local view follow
+  the session theme, including the opt-in HUDdy Slate. HUDdy stays the default.
+- **ops-agent 0.10.3:** `ops-agent local-view --theme slate` (official Slate tokens).
+- **ops-web 0.12.2:** a saved Slate theme now shows the highlighted Slate toggle (it was only drawn with `?theme=slate`).
+- Tests only: a repo-level `source/conftest.py` skips the 21 live relocation drills on a host whose swap is above 0.00M
+  (`OPS_TEST_REQUIRE_ZERO_SWAP=1` makes them fail instead). Docs: dead screenshot links removed, versions current.
+
+Versions: ops-agent 0.10.3, ops-web 0.12.2, Ops.app 0.11.1 (ops-collector 0.12.1, ops-core 0.10.2, ops-tui 0.1.12 and
+huddy-theme 0.2.0 unchanged, their wheels byte-identical). Install on AirHub, AlphaPro and AirClient with the one
+universal block `paste-blocks/block-ops-0.12.2.zsh`, fetched and checked by `paste-blocks/wrapper-ops-0.12.2.zsh`
+(`paste-blocks/PASTE-BLOCKS.md`). Details: `CHANGES.md`.
+
+The 0.12.1 description follows, unchanged.
+
+----
+
 # Ops Centre S25 0.12.1: the permanent collector ssh fix
 
 Stage S25 of the Ops Centre: the AirHub collector reads every Mac with its own ssh settings only, and says honestly
