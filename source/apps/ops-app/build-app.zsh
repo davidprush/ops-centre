@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Build Ops.app 0.11.2 on BotMachine: swiftc (Xcode toolchain), then ad-hoc sign and verify.
+# Build Ops.app 0.11.3 on BotMachine: swiftc (Xcode toolchain), then ad-hoc sign and verify.
 # Usage: build-app.zsh <out dir>   -> <out dir>/Ops.app
 set -e -o pipefail
 here=${0:A:h}
@@ -11,6 +11,9 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
   -o "$app/Contents/MacOS/Ops" "$here/main.swift"
 /bin/cp "$here/Info.plist" "$app/Contents/Info.plist"
 print -rn -- 'APPL????' > "$app/Contents/PkgInfo"
+icon_dir=$here/icon
+/bin/cp "$icon_dir/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
+/bin/cp "$icon_dir/Assets.car" "$app/Contents/Resources/Assets.car"
 /usr/bin/plutil -lint "$app/Contents/Info.plist"
 /usr/bin/codesign --force --deep --sign - "$app"
 /usr/bin/codesign --verify --deep --strict --verbose=2 "$app"

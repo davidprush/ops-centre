@@ -13,7 +13,6 @@
   BACKUP=$VENV.before-s28.2
   APP=$HOME/Applications/Ops.app
   APPBK=$HOME/.local/share/ops-centre/Ops.app.before-s28.2
-  WEBURL=${OPS_WEB_URL:-http://127.0.0.1:8090}
   BMH=david@botmachine
   BMH=$BMH.local
   here=${OPS_TEST_HOST:-${(L)$(/usr/sbin/scutil --get LocalHostName 2>/dev/null || /bin/hostname -s)}}
@@ -147,7 +146,7 @@
     if [[ $(iv $name) == $ver ]]; then :; else TODO+=("$w"); fi
   done
   appnow=$(av "$APP")
-  if (( ${#TODO} == 0 )) && [[ $appnow == 0.11.2 ]]; then
+  if (( ${#TODO} == 0 )) && [[ $appnow == 0.11.3 ]]; then
     print -r -- "step: already 0.13.2 here, nothing to install"
     hint="Nothing was installed by this run. Send me this output."
     if webloaded; then :; elif [[ -f $LA ]]; then
@@ -180,7 +179,7 @@
     print -r -- "step: plan"
     print -r -- "  keep a copy of venv-s24 as venv-s24.before-s28.2 and of Ops.app as ~/.local/share/ops-centre/Ops.app.before-s28.2 (undo puts both back)"
     for w in $TODO; do print -r -- "  install ${${w:t}%-py3-none-any.whl} into venv-s24 (offline, from the zip)"; done
-    print -r -- "  replace ~/Applications/Ops.app ($appnow) with Ops.app 0.11.2 (ad-hoc signed)"
+    print -r -- "  replace ~/Applications/Ops.app ($appnow) with Ops.app 0.11.3 (the new icon; ad-hoc signed)"
     print -r -- "  keep copies of ops-web-live.json, deploy-live.json, collector.toml and the ops-web LaunchAgent in ~/.local/share/ops-centre/config.before-s28.2 (undo puts them back)"
     print -r -- "  write ~/.config/ops-centre/ops-web-live.json and deploy-live.json for $MAC (live Deploy, Models and the card launchers on this Mac only; every change still needs its own preview and typed phrase)"
     if [[ -n $SSHUSH ]]; then print -r -- "  Keys card: your SSHush state, read through sshush; key changes stay SSHush's own preview and typed phrase"; else print -r -- "  Keys card: sshush not found, so it stays off"; fi
@@ -190,7 +189,7 @@
       print -r -- "  AirHub, mirror key: make a read-only key pair in ~/.config/ops-centre/mirror-export (AlphaPro and AirClient copy it from here), a one-line script ~/.local/share/ops-centre/bin/ops-cache-export, and add ONE line to ~/.ssh/authorized_keys: restrict,command=ops-cache-export. That key can run only that script, which prints the collector cache; it cannot open a shell, forward a port or read anything else. AirHub's ops-web stays on 127.0.0.1 and no listener is added. Undo removes the line (the file goes back byte for byte)"
       print -r -- "  AirHub, host map: when a Mac has no Thunderbolt Bridge address, look at bridge0 and write one only after that Mac's own pinned host key answers over ssh (never printed); name BotMachine botmachine.local; copies of the files it changes are kept for undo"
     else
-      print -r -- "  data: this Mac has no collector, so ops-web mirrors AirHub's cache (read-only, every 20 s) over ssh: the read-only mirror key is copied from AirHub ($AUSER@$AHOST) into ~/.config/ops-centre/mirror-ssh (private); the Thunderbolt Bridge is tried first, then $AHOST; ops-web stays on 127.0.0.1 only. (0.13.1 asked this Mac's own 127.0.0.1:8090, which is not AirHub)"
+      print -r -- "  data: this Mac has no collector, so ops-web mirrors AirHub's cache (read-only, every 20 s) over ssh: the read-only mirror key is copied from AirHub ($AUSER@$AHOST) into ~/.config/ops-centre/mirror-ssh (private); the Thunderbolt Bridge is tried first, then $AHOST; ops-web stays on 127.0.0.1 only. (0.13.1 asked this Mac's own loopback, which is not AirHub)"
     fi
     print -r -- "  Computer actions: plan and paste block on a scratch (dry-run) fleet in ~/.local/share/ops-centre/actions-fleet; running a live change from the page waits for S31 and your go"
     if [[ $MAC == airhub ]]; then print -r -- "  collector.toml: add the read-only keys feed (if sshush is here); restart the collector so the models / keys / tiles feeds start"; fi
@@ -224,7 +223,7 @@
       fi
     fi
     if /bin/rm -rf "$APP" && /usr/bin/ditto "$R/app/Ops.app" "$APP" && /usr/bin/codesign --verify --deep --strict "$APP" 2>/dev/null; then :; else
-      restore_all "copying Ops.app 0.11.2 into ~/Applications failed (ditto / codesign)"
+      restore_all "copying Ops.app 0.11.3 into ~/Applications failed (ditto / codesign)"
     fi
     for name ver in $WANT; do [[ $(iv $name) == $ver ]] || restore_all "after the install $name reports $(iv $name), not $ver"; done
     print -r -- "step: config (S26-S30)"
@@ -350,8 +349,10 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$AUSER" "$AH
   au=$("$VENV/bin/python" -c 'import sys; from importlib.metadata import metadata; print(metadata(sys.argv[1]).get("Author-email", ""))' ops-agent 2>/dev/null) || au=""
   if [[ $au == *"David P. Rush"* ]]; then :; else stop "the installed ops-agent does not name David P. Rush as its author. $hint"; fi
   print -r -- "  package author: David P. Rush (ops-agent metadata)"
-  [[ $(av "$APP") == 0.11.2 ]] && /usr/bin/codesign --verify --deep --strict "$APP" 2>/dev/null || stop "~/Applications/Ops.app is not a valid Ops.app 0.11.2. $hint"
-  print -r -- "  Ops.app 0.11.2: signature valid (ad-hoc)"
+  [[ $(av "$APP") == 0.11.3 ]] && /usr/bin/codesign --verify --deep --strict "$APP" 2>/dev/null || stop "~/Applications/Ops.app is not a valid Ops.app 0.11.3. $hint"
+  print -r -- "  Ops.app 0.11.3: signature valid (ad-hoc)"
+  if [[ -f $APP/Contents/Resources/AppIcon.icns && -f $APP/Contents/Resources/Assets.car && $(/usr/bin/plutil -extract CFBundleIconName raw "$APP/Contents/Info.plist" 2>/dev/null) == AppIcon ]]; then print -r -- "  Ops.app 0.11.3: icon AppIcon in place (AppIcon.icns and Assets.car, sealed by the signature)"; else stop "~/Applications/Ops.app has no icon files. $hint"; fi
+  /usr/bin/touch "$APP"
   [[ $(iv ops-web) == 0.13.2 ]] || stop "ops-web is not 0.13.2 in venv-s24. $hint"
   webloaded || stop "the ops-web LaunchAgent is not loaded. $hint"
   /usr/bin/grep -q '<string>127.0.0.1</string>' "$LA" || stop "the ops-web LaunchAgent does not bind 127.0.0.1. $hint"
@@ -422,5 +423,5 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$AUSER" "$AH
     print -r -- "  mirror path: ${via:-not fetched yet}"
   fi
   print -r -- "  page: / answers, data $pst, Computer actions panel on"
-  print -r -- "ops-0.13.2: PASS on $MAC (ops-agent 0.11.0, ops-web 0.13.2 on 127.0.0.1:$WEBPORT, page data $pst, Ops.app 0.11.2; next: the David test checklist)"
+  print -r -- "ops-0.13.2: PASS on $MAC (ops-agent 0.11.0, ops-web 0.13.2 on 127.0.0.1:$WEBPORT, page data $pst, Ops.app 0.11.3; next: the David test checklist)"
 )

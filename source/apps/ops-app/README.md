@@ -1,4 +1,4 @@
-# Ops.app 0.11.2
+# Ops.app 0.11.3
 
 A thin native macOS window (AppKit + WKWebView) around `ops-web`. Built on BotMachine with `swiftc` from the Xcode
 toolchain and ad-hoc signed (`codesign --force --deep --sign -`), per Decision 18.
@@ -16,6 +16,7 @@ toolchain and ad-hoc signed (`codesign --force --deep --sign -`), per Decision 1
 - 0.11.1 (S25 0.12.2): when ops-web is not answering, the retry page, the window chrome and the offline local view
   follow the session theme, including HUDdy Slate (`ops-agent local-view --theme slate`, ops-agent 0.10.3). HUDdy
   stays the default.
+- 0.11.3 (S29 0.13.2): the approved icon (AppIcon.icns for macOS 14+, Assets.car for the macOS 26 Light/Dark/Tinted/Clear looks), CFBundleIconFile and CFBundleIconName = AppIcon; sealed by the ad-hoc signature; no behaviour change.
 - 0.11.2 (S26 0.12.3): the copyright string names the holder (`Copyright (c) 2026 David P. Rush`); no behaviour change.
 
 Build: `zsh build-app.zsh <out dir>` (on BotMachine).

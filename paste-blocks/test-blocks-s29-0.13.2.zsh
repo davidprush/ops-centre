@@ -151,7 +151,7 @@ last() { local -a l; l=("${(@f)OUT}"); print -r -- "${l[-1]}" }
 ZSHA=$(/usr/bin/awk '{print $1}' "$ZIP.sha256"); P="APPROVE OPS 0.13.2 ${ZSHA[1,8]}"; U="APPROVE OPS 0.13.2 UNDO"
 NEW="0.11.0 0.11.0 0.13.2 0.13.2"
 CL=(OPS_AIRHUB_HOST=127.0.0.1 OPS_AIRHUB_USER="$USER" OPS_TEST_MIRROR_PORT="$SSHP")
-passline() { print -r -- "ops-0.13.2: PASS on $1 (ops-agent 0.11.0, ops-web 0.13.2 on 127.0.0.1:$2, page data live, Ops.app 0.11.2; next: the David test checklist)" }
+passline() { print -r -- "ops-0.13.2: PASS on $1 (ops-agent 0.11.0, ops-web 0.13.2 on 127.0.0.1:$2, page data live, Ops.app 0.11.3; next: the David test checklist)" }
 
 mkhome hub airhub 0.12.3 1; verdict "fixture AirHub: venv-s24 on 0.12.3 (ops-web 0.12.3), Ops.app 0.11.2" $?
 [[ $(ver) == "0.10.3 0.10.4 0.12.2 0.12.3" && $(appv) == 0.11.2 ]]; verdict "fixture AirHub: versions as after the 0.12.3b block" $?
@@ -191,7 +191,7 @@ rmdir "$V.before-s28.2"
 print -r -- "== AirHub: upgrade from 0.12.3 =="
 run_block hub-up OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156" OPS_TEST_SSHUSH="$FAKESSH" OPS_TYPED="$P"
 [[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" ]]; verdict "AirHub upgrade (swap 1.56M, info only): expected last line" $?
-[[ $(ver) == "$NEW" && $(appv) == 0.11.2 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub upgrade: ops-core/agent 0.11.0, collector/web 0.13.2, pip check clean" $?
+[[ $(ver) == "$NEW" && $(appv) == 0.11.3 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub upgrade: ops-core/agent 0.11.0, collector/web 0.13.2, pip check clean" $?
 [[ $OUT == *"ops-web: answering, 0.13.2 (deploy on, models on, keys on, launchers on)"* ]]; verdict "AirHub upgrade: the LaunchAgent's ops-web 0.13.2 answers healthz with deploy, models and keys on" $?
 answers 8090 && ! answers 8091; verdict "AirHub upgrade: ops-web answers on 127.0.0.1:8090 (the S9 route port), nothing on 8091" $?
 LA=$H/Library/LaunchAgents/net.secondbrain.ops-web.plist
@@ -204,6 +204,8 @@ verdict "AirHub upgrade: ops-web-live.json / deploy-live.json valid, 0600, this 
 verdict "AirHub upgrade: collector.toml gains the read-only keys feed; the collector is restarted" $?
 [[ $(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s28.2") == $HUBAPP && -d $V.before-s28.2 && $(fsha "$H/.local/share/ops-centre/config.before-s28.2/collector.toml") == $HUBTOML ]]; verdict "AirHub upgrade: backups of venv-s24, Ops.app and collector.toml" $?
 [[ $OUT == *"offline local view in Slate: OK"* && $OUT == *"ops-agent resolves in a clean zsh: ops-agent 0.11.0"* && $OUT == *"package author: David P. Rush (ops-agent metadata)"* ]]; verdict "AirHub upgrade: Slate local view, forced-command ops-agent, package author" $?
+AP=$H/Applications/Ops.app; RS=$AP/Contents/Resources
+[[ $(fsha "$RS/AppIcon.icns") == 8a047f127532530d4559051efcf1a4e0b97ab30166598daf043d30e0eb06cdf6 && $(fsha "$RS/Assets.car") == 4dfdde3b5d5a941ed05b65be47ca5176ac9eeaa1d84203754012b1b220c939ba && $(/usr/bin/plutil -extract CFBundleIconFile raw "$AP/Contents/Info.plist") == AppIcon && $(/usr/bin/plutil -extract CFBundleIconName raw "$AP/Contents/Info.plist") == AppIcon && $(/usr/bin/plutil -extract CFBundleShortVersionString raw "$AP/Contents/Info.plist") == 0.11.3 && $OUT == *"icon AppIcon in place"* ]] && /usr/bin/codesign --verify --deep --strict "$AP" 2>/dev/null && /usr/bin/assetutil -I "$RS/Assets.car" 2>/dev/null | /usr/bin/grep -q AppIcon; verdict "AirHub upgrade: Ops.app 0.11.3 carries the approved icon (icns and Assets.car sha256 as approved, both plist keys), signature valid, the icon resolves in the catalog" $?
 AKF=$H/.ssh/authorized_keys
 [[ -f $AKF && $(/usr/bin/grep -c . "$AKF") == 1 && $(<"$AKF") == 'restrict,command="/bin/sh '*'/.local/share/ops-centre/bin/ops-cache-export" ssh-ed25519 '*' ops-mirror-export' && $(stat -f %Lp "$AKF") == 600 && -s $H/.config/ops-centre/mirror-export/id_ed25519 && $(stat -f %Lp "$H/.config/ops-centre/mirror-export") == 700 && $OUT == *"authorized_keys: one line added"* && $OUT == *"mirror export: the forced command prints the collector cache: OK"* ]]; verdict "AirHub upgrade: one restrict,command line in authorized_keys, key pair 0700, the export prints the cache; ops-web still on 127.0.0.1 only" $?
 /usr/bin/grep -q '<string>127.0.0.1</string>' "$LA" && ! /usr/bin/grep -q '0.0.0.0' "$LA" && [[ $(/usr/sbin/lsof -nP -iTCP -sTCP:LISTEN -a -p $(<"$H/.lcstub/net.secondbrain.ops-web.pid") 2>/dev/null | /usr/bin/awk 'NR>1 {print $9}' | /usr/bin/sort -u | /usr/bin/tr '\n' ' ') == '127.0.0.1:8090 ' ]]; verdict "AirHub upgrade: no new listener (ops-web listens on 127.0.0.1:8090 and nothing else)" $?
@@ -231,7 +233,7 @@ mkhome hub121 airhub 0.12.1 1; verdict "fixture AirHub: venv-s24 on 0.12.1 (+ op
 v0=$(ver); a0=$(tree_fp "$H/Applications/Ops.app")
 [[ $v0 == "0.10.2 0.10.2 0.12.1 0.12.1" && $(appv) == 0.11.0 ]]; verdict "fixture AirHub 0.12.1: versions as after the 0.12.1 block" $?
 run_block hub121-up OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P"
-[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW" && $(appv) == 0.11.2 && $OUT == *"Keys card: sshush not found, so it stays off"* && $OUT == *"keys off"* ]] && "$V/bin/python" -m pip check >/dev/null 2>&1
+[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW" && $(appv) == 0.11.3 && $OUT == *"Keys card: sshush not found, so it stays off"* && $OUT == *"keys off"* ]] && "$V/bin/python" -m pip check >/dev/null 2>&1
 verdict "AirHub 0.12.1 -> 0.13.2: PASS, pip check clean; no sshush, so the Keys card stays off" $?
 run_block hub121-undo OPS_UNDO=1 OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"
 sleep 1
@@ -264,7 +266,7 @@ for spec in "alpha alphapro 0.10.0" "client airclient 0.12.2"; do
   startair
   : > "$DECOYLOG"
   run_block $nm-up "${CL[@]}" OPS_MIRROR_BUNDLE="$HUBH/.config/ops-centre/mirror-export" OPS_ZIP="$RZ" OPS_TEST_HOST=$mac OPS_TEST_SWAPUSAGE="$SW156" OPS_TYPED="$P"
-  [[ $RC -eq 0 && $(last) == "$(passline $mac 8091)" && $(ver) == "$NEW" && $(appv) == 0.11.2 && $OUT == *"deploy on, models on, keys off"* ]] && answers 8091
+  [[ $RC -eq 0 && $(last) == "$(passline $mac 8091)" && $(ver) == "$NEW" && $(appv) == 0.11.3 && $OUT == *"deploy on, models on, keys off"* ]] && answers 8091
   verdict "$mac upgrade (swap 1.56M, info only): PASS, collector $col -> 0.13.2, ops-web 0.13.2 on 127.0.0.1:8091" $?
   "$V/bin/python" -m pip check > /dev/null 2>&1; verdict "$mac upgrade: pip check clean" $?
   "$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d=={"schema":"ops-deploy-live/1","this_mac":sys.argv[2]}' "$H/.config/ops-centre/deploy-live.json" $mac; verdict "$mac: deploy-live.json names this Mac only" $?
