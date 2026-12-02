@@ -10,7 +10,7 @@
 | bumps, pins, dist | done | 9f27d12, aecf08a, c64760e, 7d245a6, 98ce466 |
 | paste block, wrapper, harness, docs | done, harness 77/0 | 4d477ea, 53200b8 |
 | final suite, scans | done (evidence/VERIFY-0.13.0.md) | |
-| zip, handover, archive, Roadmap 3.37.0 | see the next commit | |
+| zip, handover, archive, Roadmap 3.37.0 | done: zip 98afb62b, archive 86b7c30, Roadmap 440eaf92 | |
 | push | NOT done: waits for David's go | |
 | S31 relocation drill | NOT started: waits for David's go | |
 
