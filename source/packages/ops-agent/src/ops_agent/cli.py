@@ -135,7 +135,7 @@ def parser() -> argparse.ArgumentParser:
     lv = sub.add_parser("local-view", help="S16.1: offline local view page (own sample, OFFLINE banner, no actions)")
     lv.add_argument("--html", action="store_true", required=True)
     lv.add_argument("--last-seen", default=None, help="ISO time ops-web last answered (Ops.app passes it)")
-    lv.add_argument("--theme", choices=("huddy", "github-dark"), default="huddy")
+    lv.add_argument("--theme", choices=("huddy", "github-dark", "slate"), default="huddy")
     oc = sub.add_parser("opsact-check",
                         help="S16.1: read `sshush mesh ops-act --json` from stdin (noop / approve / done)")
     oc.add_argument("--mac", required=True, choices=("airhub", "alphapro", "airclient"))

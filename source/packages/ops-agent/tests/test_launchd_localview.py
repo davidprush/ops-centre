@@ -138,6 +138,9 @@ def test_offline_local_view_is_read_only_and_labelled_et() -> None:
 
 def test_offline_local_view_uses_the_theme_tokens() -> None:
     hud, gh = render(SAMPLE, None), render(SAMPLE, None, "github-dark")
+    slate = render(SAMPLE, None, "slate")
     assert "background:#080e19" in hud and ".bar{background:#5ee1ff;color:#080e19" in hud
     assert "background:#0d1117" in gh and ".bar{background:#4493f8;color:#0d1117" in gh
+    assert "background:#06090f" in slate and ".bar{background:#78c8dc;color:#090e18" in slate
+    assert "#ffffff" not in slate.lower() and "#fff;" not in slate.lower()
     assert render(SAMPLE, None, "nope") == hud

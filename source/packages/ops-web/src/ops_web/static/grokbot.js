@@ -7,8 +7,26 @@
   var root = document.documentElement;
   var KEY = 'ops-web-theme';
   var MAX = 25 * 1024 * 1024;
+  function ensureSlateToggle(t) {
+    var nav = document.querySelector('.theme-toggle');
+    if (!nav) { return; }
+    var existing = nav.querySelector('[data-theme-set="slate"]');
+    if (t === 'slate') {
+      if (!existing) {
+        var a = document.createElement('a');
+        a.setAttribute('href', '?theme=slate');
+        a.setAttribute('data-theme-set', 'slate');
+        a.setAttribute('data-theme-injected', 'true');
+        a.textContent = 'Slate';
+        nav.appendChild(a);
+      }
+      return;
+    }
+    if (existing && existing.getAttribute('data-theme-injected') === 'true') { existing.remove(); }
+  }
   function mark() {
     var t = root.getAttribute('data-theme');
+    ensureSlateToggle(t);
     var links = document.querySelectorAll('[data-theme-set]');
     for (var i = 0; i < links.length; i++) {
       if (links[i].getAttribute('data-theme-set') === t) { links[i].setAttribute('aria-current', 'true'); } else { links[i].removeAttribute('aria-current'); }

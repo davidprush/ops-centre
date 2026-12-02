@@ -1,6 +1,6 @@
 // Ops.app 0.11.0 - a thin native window around ops-web (read-only; offline local view). AppKit + WKWebView, ad-hoc signed on BotMachine.
 // URL: --url <url> or OPS_WEB_URL, default http://127.0.0.1:8090/. Dark #080e19 from the first frame (no white flash),
-// a dark HUDdy retry page while ops-web is not answering, Cmd+R reload, Cmd+Q quit, window frame remembered.
+// a dark retry page in the session theme while ops-web is not answering, Cmd+R reload, Cmd+Q quit, window frame remembered.
 // --measure-out <file> writes one JSON line of paint / load timings after the first page load, and --snapshot-out <png>
 // saves the web view's own rendering of that page (verification only; nothing is written without these flags).
 // 0.7.0 (S16.1): when ops-web cannot be reached, the window shows this Mac's offline local view instead of the bare
@@ -14,11 +14,42 @@
 // --windows-out <file> writes one JSON line listing the app's native windows (verification only).
 // 0.11.0 (S24): View > Theme picks HUDdy (default), GitHub Dark or the opt-in HUDdy Slate for this session (it reloads
 // both windows with ?theme=...); nothing is saved, so the next launch starts in the theme of --url (HUDdy by default).
+// Prep (held): the offline local view and retry page follow the session theme, including Slate.
 import AppKit
 import WebKit
 
 let opsBackground = NSColor(srgbRed: 8.0 / 255.0, green: 14.0 / 255.0, blue: 25.0 / 255.0, alpha: 1.0)
 let defaultURL = "http://127.0.0.1:8090/"
+let knownThemes: Set<String> = ["huddy", "github-dark", "slate"]
+
+func themeColor(_ theme: String) -> NSColor {
+    switch theme {
+    case "github-dark":
+        return NSColor(srgbRed: 13.0 / 255.0, green: 17.0 / 255.0, blue: 23.0 / 255.0, alpha: 1.0)
+    case "slate":
+        return NSColor(srgbRed: 6.0 / 255.0, green: 9.0 / 255.0, blue: 15.0 / 255.0, alpha: 1.0)
+    default:
+        return opsBackground
+    }
+}
+
+struct RetryTokens {
+    let bg, text, muted, panel, line, accent, onAccent, title: String
+}
+
+func retryTokens(_ theme: String) -> RetryTokens {
+    switch theme {
+    case "github-dark":
+        return RetryTokens(bg: "#0d1117", text: "#e6edf3", muted: "#8b949e", panel: "#161b22",
+                           line: "#30363d", accent: "#4493f8", onAccent: "#0d1117", title: "#e6edf3")
+    case "slate":
+        return RetryTokens(bg: "#06090f", text: "#d9e4f1", muted: "#7d93ad", panel: "#090e18",
+                           line: "#162139", accent: "#78c8dc", onAccent: "#090e18", title: "#e2ebf6")
+    default:
+        return RetryTokens(bg: "#080e19", text: "#c2cfdc", muted: "#93a8bf", panel: "#0d192c",
+                           line: "#275e6d", accent: "#5ee1ff", onAccent: "#080e19", title: "#d6e4f2")
+    }
+}
 
 struct Options {
     var url: URL
@@ -60,18 +91,19 @@ func htmlEscape(_ s: String) -> String {
         .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
 }
 
-func retryPage(_ url: String, _ reason: String) -> String {
+func retryPage(_ url: String, _ reason: String, _ theme: String = "huddy") -> String {
+    let c = retryTokens(theme)
     return """
-    <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="dark">
+    <!DOCTYPE html><html lang="en" data-theme="\(theme)"><head><meta charset="utf-8"><meta name="color-scheme" content="dark">
     <title>Ops Centre</title><style>
-    html,body{margin:0;height:100%;background:#080e19;color:#c2cfdc;font:14px -apple-system,"SF Pro Text",sans-serif}
+    html,body{margin:0;height:100%;background:\(c.bg);color:\(c.text);font:14px -apple-system,"SF Pro Text",sans-serif}
     .wrap{display:flex;align-items:center;justify-content:center;height:100%}
-    .panel{max-width:560px;padding:26px 30px;border:1px solid #275e6d;border-radius:14px;background:#0d192c}
-    .k{font:12px "SF Mono",Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#5ee1ff;margin-bottom:10px}
-    h1{margin:0 0 8px;font-size:22px;color:#d6e4f2;font-weight:600}
-    p{margin:6px 0;color:#93a8bf;line-height:1.5}
-    code{font:12px "SF Mono",Menlo,monospace;color:#c2cfdc}
-    .tag{display:inline-block;margin-top:12px;padding:3px 9px;border-radius:6px;background:#5ee1ff;color:#080e19;
+    .panel{max-width:560px;padding:26px 30px;border:1px solid \(c.line);border-radius:14px;background:\(c.panel)}
+    .k{font:12px "SF Mono",Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:\(c.accent);margin-bottom:10px}
+    h1{margin:0 0 8px;font-size:22px;color:\(c.title);font-weight:600}
+    p{margin:6px 0;color:\(c.muted);line-height:1.5}
+    code{font:12px "SF Mono",Menlo,monospace;color:\(c.text)}
+    .tag{display:inline-block;margin-top:12px;padding:3px 9px;border-radius:6px;background:\(c.accent);color:\(c.onAccent);
     font:600 11px "SF Mono",Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
     </style></head><body><div class="wrap"><div class="panel">
     <div class="k">Operations Centre &middot; Offline</div>
@@ -131,6 +163,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         window.setFrameAutosaveName("OpsCentreMainWindow")
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        applyChrome()
         load()
         if options.grokbot { openGrokBot(nil) }
     }
@@ -184,6 +217,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         }
         gbWindow = w
         gbWeb = gw
+        applyChrome()
         w.makeKeyAndOrderFront(nil)
         gw.load(URLRequest(url: grokbotURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5))
     }
@@ -230,7 +264,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func gbFailed(_ error: Error) {
-        gbWeb?.loadHTMLString(retryPage(grokbotURL.absoluteString, error.localizedDescription), baseURL: nil)
+        gbWeb?.loadHTMLString(retryPage(grokbotURL.absoluteString, error.localizedDescription, currentTheme), baseURL: nil)
         gbRetry?.invalidate()
         gbRetry = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -318,8 +352,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     // ---- S24: View > Theme (session only) ----
     var currentTheme: String {
-        URLComponents(url: options.url, resolvingAgainstBaseURL: false)?.queryItems?
+        let raw = URLComponents(url: options.url, resolvingAgainstBaseURL: false)?.queryItems?
             .first { $0.name == "theme" }?.value ?? "huddy"
+        return knownThemes.contains(raw) ? raw : "huddy"
+    }
+
+    func applyChrome() {
+        let color = themeColor(currentTheme)
+        window?.backgroundColor = color
+        window?.contentView?.layer?.backgroundColor = color.cgColor
+        web?.underPageBackgroundColor = color
+        gbWindow?.backgroundColor = color
+        gbWindow?.contentView?.layer?.backgroundColor = color.cgColor
+        gbWeb?.underPageBackgroundColor = color
     }
 
     @objc func pickTheme(_ sender: NSMenuItem) {
@@ -329,6 +374,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if tid != "huddy" { items.append(URLQueryItem(name: "theme", value: tid)) }
         c.queryItems = items.isEmpty ? nil : items
         options.url = c.url!
+        applyChrome()
         load()
         if let gw = gbWeb { gw.load(URLRequest(url: grokbotURL)) }
     }
@@ -343,16 +389,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     func showRetry(_ error: Error) {
         if showingRetry { return }
         showingRetry = true
-        let fallback = retryPage(options.url.absoluteString, error.localizedDescription)
+        let theme = currentTheme
+        let fallback = retryPage(options.url.absoluteString, error.localizedDescription, theme)
         let agent = options.agentPath
         let seen = UserDefaults.standard.string(forKey: "lastSeen") ?? ""
         if FileManager.default.isExecutableFile(atPath: agent) {
             let proc = Process()
             proc.executableURL = URL(fileURLWithPath: agent)
-            let dark = URLComponents(url: options.url, resolvingAgainstBaseURL: false)?.queryItems?
-                .contains { $0.name == "theme" && $0.value == "github-dark" } ?? false
             proc.arguments = ["local-view", "--html"] + (seen.isEmpty ? [] : ["--last-seen", seen])
-                + (dark ? ["--theme", "github-dark"] : [])
+                + (theme == "huddy" ? [] : ["--theme", theme])
             proc.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": NSHomeDirectory(), "LANG": "C.UTF-8"]
             let pipe = Pipe()
             proc.standardOutput = pipe

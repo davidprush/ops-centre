@@ -2,8 +2,9 @@
 
 ``ops-agent local-view --html [--last-seen ISO]`` renders this Mac's own agent sample as one self-contained page with
 an ``OFFLINE · last seen …`` banner (ET), and nothing actionable: no buttons, no forms, no scripts, no links out.
-Colours are the HUDdy Soft Contrast tokens (background ``#080e19``, accent ``#5ee1ff``, dark text on the accent) or,
-with ``--theme github-dark``, the GitHub Dark tokens; never ``#ffffff``.
+Colours are the HUDdy Soft Contrast tokens (background ``#080e19``, accent ``#5ee1ff``, dark text on the accent),
+with ``--theme github-dark`` the GitHub Dark tokens, or with ``--theme slate`` the opt-in HUDdy Slate tokens
+(background ``#06090f``, accent ``#78c8dc``, dark text on the accent); never ``#ffffff``.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ ET = ZoneInfo("America/New_York")
 THEMES = {  # (background, text, muted, hairline, accent, on_accent) from the huddy-theme tokens
     "huddy": ("#080e19", "#d6e4f2", "#7d93ad", "#1b2e41", "#5ee1ff", "#080e19"),
     "github-dark": ("#0d1117", "#e6edf3", "#8b949e", "#30363d", "#4493f8", "#0d1117"),
+    "slate": ("#06090f", "#d9e4f1", "#7d93ad", "#162139", "#78c8dc", "#090e18"),
 }
 CSS = ("body{{margin:0;background:{0};color:{1};font:14px -apple-system,BlinkMacSystemFont,sans-serif}}"
        ".bar{{background:{4};color:{5};font-weight:700;letter-spacing:.08em;padding:10px 18px}}"
