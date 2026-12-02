@@ -259,7 +259,7 @@ for spec in "alpha alphapro 0.10.0" "client airclient 0.12.2"; do
   [[ $RC -eq 0 && $(last) == "ops-0.13.1: UNDO PASS (back to ops-agent 0.10.4 and Ops.app 0.11.2 on $mac)" && $(ver) == "$v0" && $(tree_fp "$H/Applications/Ops.app") == $a0 && ! -e $H/Library/LaunchAgents/net.secondbrain.ops-web.plist ]] && ! answers 8091
   verdict "$mac undo: UNDO PASS, 0.12.3 packages and Ops.app back, LaunchAgent removed, ops-web stopped" $?
   if [[ $mac == airclient ]]; then
-    run_block client-nohub OPS_ZIP="$RZ" OPS_TEST_HOST=$mac OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P" OPS_TEST_WAITS=3 OPS_TEST_WAITS_DATA=4
+    /bin/rm -rf "$H/Library/Application Support/ops-centre/mirror"; run_block client-nohub OPS_ZIP="$RZ" OPS_TEST_HOST=$mac OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P" OPS_TEST_WAITS=3 OPS_TEST_WAITS_DATA=4
     [[ $RC -ne 0 && $OUT == *"does not answer at http://127.0.0.1:8090 from here yet"* && $OUT == *"shows the collector as offline or has no data"* && $OUT == *'"ok":false'* && $OUT != *"PASS on"* && $(last) == "STOP: ops-web 0.13.1 is installed and answering, but its page has no data (this is not a PASS)."* ]]
     verdict "$mac with no AirHub to mirror: FAIL (not a PASS), says the page has no data, shows the mirror note" $?
     run_block client-nohub-undo OPS_UNDO=1 OPS_TEST_HOST=$mac OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 1
