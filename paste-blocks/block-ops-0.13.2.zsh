@@ -187,6 +187,7 @@
     if [[ $MAC == airhub ]]; then
       print -r -- "  data: ops-web reads the collector's own cache folder (state_dir and hostmap from collector.toml, or what ops-web-live.json already names)"
       print -r -- "  AirHub, mirror key: make a read-only key pair in ~/.config/ops-centre/mirror-export (AlphaPro and AirClient copy it from here), a one-line script ~/.local/share/ops-centre/bin/ops-cache-export, and add ONE line to ~/.ssh/authorized_keys: restrict,command=ops-cache-export. That key can run only that script, which prints the collector cache; it cannot open a shell, forward a port or read anything else. AirHub's ops-web stays on 127.0.0.1 and no listener is added. Undo removes the line (the file goes back byte for byte)"
+      print -r -- "  AirHub, tiles: add minecraft_server (BotMachine, port 25565) to collector.toml so the Minecraft tile shows the server state, version and player count (a read-only status ping; undo puts the old file back)"
       print -r -- "  AirHub, host map: when a Mac has no Thunderbolt Bridge address, look at bridge0 and write one only after that Mac's own pinned host key answers over ssh (never printed); name BotMachine botmachine.local; copies of the files it changes are kept for undo"
     else
       print -r -- "  data: this Mac has no collector, so ops-web mirrors AirHub's cache (read-only, every 20 s) over ssh: the read-only mirror key is copied from AirHub ($AUSER@$AHOST) into ~/.config/ops-centre/mirror-ssh (private); the Thunderbolt Bridge is tried first, then $AHOST; ops-web stays on 127.0.0.1 only. (0.13.1 asked this Mac's own loopback, which is not AirHub)"
@@ -329,6 +330,15 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$AUSER" "$AH
           print -r -- "keys_sshush = \"$SSHUSH\"" >> "$CFG/collector.toml"
           print -r -- 'keys_state = "~/.local/share/sshush"' >> "$CFG/collector.toml"
         fi
+      fi
+    fi
+    if [[ $MAC == airhub && -f $CFG/collector.toml ]]; then
+      if /usr/bin/grep -q '^minecraft_server' "$CFG/collector.toml"; then :; elif /usr/bin/grep -q '^\[' "$CFG/collector.toml"; then
+        print -r -- "  collector.toml has [sections]; add minecraft_server = botmachine.local:25565 (in quotes) at its top by hand for the Minecraft tile"
+      else
+        if [[ -n $(/usr/bin/tail -c 1 "$CFG/collector.toml") ]]; then print -r -- "" >> "$CFG/collector.toml"; fi
+        print -r -- 'minecraft_server = "botmachine.local:25565"' >> "$CFG/collector.toml"
+        print -r -- "  collector.toml: minecraft_server added (the Minecraft tile pings that server read-only: version and player count)"
       fi
     fi
     if webloaded; then "$LCTL" bootout "gui/$UIDN/net.secondbrain.ops-web" >/dev/null 2>&1 || true; fi

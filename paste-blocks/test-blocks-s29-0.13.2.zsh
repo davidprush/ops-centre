@@ -202,6 +202,7 @@ lv=$H/.config/ops-centre/ops-web-live.json dl=$H/.config/ops-centre/deploy-live.
 verdict "AirHub upgrade: ops-web-live.json / deploy-live.json valid, 0600, this Mac only, state_dir from collector.toml, Computer actions on, no host" $?
 /usr/bin/grep -qx 'keys_sshush = "'"$FAKESSH"'"' "$H/.config/ops-centre/collector.toml" && /usr/bin/grep -qx 'keys_state = "~/.local/share/sshush"' "$H/.config/ops-centre/collector.toml" && /usr/bin/grep -q 'kickstart -k gui/.*/net.secondbrain.ops-collector' "$H/.lcstub/calls"
 verdict "AirHub upgrade: collector.toml gains the read-only keys feed; the collector is restarted" $?
+/usr/bin/grep -qx 'minecraft_server = "botmachine.local:25565"' "$H/.config/ops-centre/collector.toml" && [[ $OUT == *"collector.toml: minecraft_server added"* ]]; verdict "AirHub upgrade: collector.toml gains the Minecraft tile source (a read-only status ping of BotMachine)" $?
 [[ $(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s28.2") == $HUBAPP && -d $V.before-s28.2 && $(fsha "$H/.local/share/ops-centre/config.before-s28.2/collector.toml") == $HUBTOML ]]; verdict "AirHub upgrade: backups of venv-s24, Ops.app and collector.toml" $?
 [[ $OUT == *"offline local view in Slate: OK"* && $OUT == *"ops-agent resolves in a clean zsh: ops-agent 0.11.0"* && $OUT == *"package author: David P. Rush (ops-agent metadata)"* ]]; verdict "AirHub upgrade: Slate local view, forced-command ops-agent, package author" $?
 AP=$H/Applications/Ops.app; RS=$AP/Contents/Resources

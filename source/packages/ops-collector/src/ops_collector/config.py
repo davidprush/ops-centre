@@ -25,6 +25,11 @@ keys_state = ""               # SSHush state folder (the real one is allowed for
 library_dir = ""              # tiles.json Library vault folder; "" = ~/SecondBrain if it exists, "off" = never
                               # (read-only: newest-note age, a name/size/mtime checksum and a note count; no content)
 backup_status_file = ""       # tiles.json Backups: a restic status JSON if one exists (never invented)
+# 0.13.2 tile and route sources
+minecraft_server = ""         # tiles.json Minecraft: host[:port], read-only Server List Ping (version, count)
+dirlume_status_file = ""      # tiles.json Dirlume: a status JSON if one exists (state, pending, ...)
+dirlume_settings = ""         # Models routes: Dirlume settings.json (default ~/.config/dirlume/; off = never)
+routes_file = ""              # Models routes: optional JSON list of {app, model, from}
 ```
 """
 
@@ -66,6 +71,10 @@ class CollectorConfig:
     keys_state: str = ""
     library_dir: str = ""
     backup_status_file: str = ""
+    minecraft_server: str = ""
+    dirlume_status_file: str = ""
+    dirlume_settings: str = ""
+    routes_file: str = ""
     sources: dict[str, str] = field(default_factory=dict)
 
     @property

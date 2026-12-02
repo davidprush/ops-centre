@@ -27,8 +27,13 @@ AirClient copy the mirror key AirHub makes).
 ## 4. Ops.app icon
 - [ ] `open ~/Applications/Ops.app`: the Dock and Finder show the new icon (macOS 26: Light/Dark/Tinted/Clear follow the system). `codesign --verify --deep --strict ~/Applications/Ops.app` is silent. If Finder still shows the old glyph: `killall Dock Finder`.
 
-## 5. Still open (reported, not changed)
-- [ ] Drives card on AirHub (see CHANGES: diagnosis), Deploy for three Macs / themes, routes, tiles. Live Computer actions wait for S31.
+## 5. Tiles and routes
+- [ ] AirHub: the Minecraft tile shows `up` (version, player count) when the BotMachine server runs, `down` when it does not. `grep minecraft_server ~/.config/ops-centre/collector.toml` shows the one line the block added.
+- [ ] Dirlume and Backups tiles say `no data yet` (no status file exists yet; nothing is invented).
+- [ ] Models card: `Active route per app` lists Dirlume with its chosen model, or a dash when none is set.
 
-## 6. Undo (optional, any Mac)
+## 6. Still open (reported, not changed)
+- [ ] Drives card on AirHub (see CHANGES: diagnosis), Deploy for three Macs / the 1/6 themes (needs your wording). Live Computer actions wait for S31.
+
+## 7. Undo (optional, any Mac)
 - [ ] `OPS_UNDO=1`, type `APPROVE OPS 0.13.2 UNDO`: back to the state you updated from. AirHub: the authorized_keys line is removed (the file byte for byte), the key pair, exporter and host map copies are put back; AlphaPro / AirClient: the copied key is removed; Ops.app 0.11.2 returns.

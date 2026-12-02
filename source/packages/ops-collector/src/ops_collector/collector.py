@@ -206,8 +206,12 @@ class Collector:
         if not docs:
             return
         this = getattr(self.transport, "this", None) or getattr(self.source, "this", None) or "airhub"
+        from .tiles_extra import collect_routes
+
         write_json(self.state / "models.json", {"schema": "ops-models-fleet/1", "updated_at": _iso(now),
-                                                "this_mac": str(this), "hosts": [docs[k] for k in sorted(docs)]})
+                                                "this_mac": str(this), "hosts": [docs[k] for k in sorted(docs)],
+                                            "routes": collect_routes(self.cfg.routes_file, self.cfg.dirlume_settings,
+                                                                         str(this))})
 
     def poll_keys(self, now: float) -> None:
         """S26: ``keys.json`` from ``ops-agent keys --allow-real-read`` (sshush keys --json, metadata only)."""
@@ -238,7 +242,7 @@ class Collector:
         libcfg = self.cfg.library_dir or DEFAULT_LIBRARY_DIR
         if libcfg == "off":
             libcfg = ""
-        if not (libcfg or self.cfg.backup_status_file):
+        if not (libcfg or self.cfg.backup_status_file or self.cfg.minecraft_server or self.cfg.dirlume_status_file):
             return
         tiles = read_json(self.state / "tiles.json")
         tiles = tiles if isinstance(tiles, dict) else {}
@@ -273,6 +277,13 @@ class Collector:
                                     "check": str(bk.get("check") or "")[:16] or None}
             except ValueError:
                 pass
+        from .tiles_extra import dirlume_status, minecraft_status
+
+        if self.cfg.minecraft_server:
+            tiles["minecraft"] = minecraft_status(self.cfg.minecraft_server)
+        dl = dirlume_status(self.cfg.dirlume_status_file)
+        if dl:
+            tiles["dirlume"] = dl
         if tiles:
             write_json(self.state / "tiles.json", tiles)
 
