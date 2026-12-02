@@ -35,7 +35,8 @@ _UNIT = {"K": 1 / 1024, "M": 1.0, "G": 1024.0, "T": 1024.0 * 1024}
 
 def _host_swap_mb() -> float | None:
     try:
-        out = subprocess.run(["/usr/sbin/sysctl", "-n", "vm.swapusage"], capture_output=True, text=True, timeout=5).stdout
+        cmd = ["/usr/sbin/sysctl", "-n", "vm.swapusage"]
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=5).stdout
     except (OSError, subprocess.SubprocessError):
         return None
     m = re.search(r"used\s*=\s*([0-9.]+)([KMGT])", out or "")
