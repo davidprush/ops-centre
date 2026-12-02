@@ -30,7 +30,7 @@ def slate_block(css: str) -> dict[str, str]:
 
 
 def test_version_0_12_0() -> None:
-    assert __version__ == "0.13.0"
+    assert __version__ == "0.13.1"
 
 
 def test_slate_is_opt_in_only() -> None:
@@ -93,7 +93,7 @@ def test_scripts_accept_slate() -> None:
 def test_bind_refusal_names_0_12_2() -> None:
     from ops_web.server import NotLoopback, check_host
 
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.0 binds to loopback only"):
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.1 binds to loopback only"):
         check_host("0.0.0.0")
 
 

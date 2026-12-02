@@ -8,7 +8,7 @@ the ``ops_core`` scrubber. Importing it starts nothing and reads nothing.
 
 from __future__ import annotations
 
-__version__ = "0.13.0"
+__version__ = "0.13.1"
 SOURCE = f"ops-web {__version__}"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8090

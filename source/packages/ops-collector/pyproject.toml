@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ops-collector"
-version = "0.13.0"
+version = "0.13.1"
 description = "Ops Centre collector: polls agents over ssh (ControlMaster), keeps fleet state, health, history and alerts; no inbound port."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"

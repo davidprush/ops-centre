@@ -28,7 +28,7 @@ def digest(state) -> dict[str, str]:
 
 
 def test_versions_and_about():
-    assert ops_tui.__version__ == "0.1.14" == version("ops-tui")
+    assert ops_tui.__version__ == "0.1.15" == version("ops-tui")
     out = about()
     assert "ops-core 0.11.0" in out and "ops-agent 0.11.0" in out and "default theme HUDdy" in out
 
