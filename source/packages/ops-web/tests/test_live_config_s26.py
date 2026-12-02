@@ -63,3 +63,18 @@ def test_plist_port_for_alphapro_and_airclient(capsys):
     assert d["ProgramArguments"][-1] == "8091" and d["EnvironmentVariables"]["OPS_WEB_PORT"] == "8091"
     with pytest.raises(SystemExit):
         cli.plist_text(port=80)
+
+
+def test_a_bad_live_backend_falls_back_to_read_only(tmp_path, monkeypatch, capsys):
+    live = tmp_path / "live.json"
+    live.write_text(json.dumps({"schema": "ops-web-live/1", "deploy_fleet": str(tmp_path / "missing.json")}))
+    built = []
+
+    def no_listen(app, host, port, quiet=True):
+        built.append(app)
+        raise OSError("test: no socket")
+
+    monkeypatch.setattr(cli, "make_server", no_listen)
+    code = cli.main(["serve", "--live-config", str(live), "--state-dir", str(tmp_path), "--port", "18099"])
+    err = capsys.readouterr().err
+    assert code == 1 and "serving read-only" in err and built and built[0].deploy is None

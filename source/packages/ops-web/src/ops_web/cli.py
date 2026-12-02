@@ -246,7 +246,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write(plist_text(getattr(ns, "live_config", None), getattr(ns, "exe", None),
                                     getattr(ns, "port", DEFAULT_PORT)))
         return 0
-    app = build_app(ns)
+    try:
+        app = build_app(ns)
+    except SystemExit as exc:
+        if not getattr(ns, "live_config", None):
+            raise
+        # S26: a LaunchAgent with a live config never crash-loops on one bad backend: serve the read-only page
+        print(f"ops-web: live config: {exc}; serving read-only (live backends off) until it is fixed",
+              file=sys.stderr, flush=True)
+        ns = parser().parse_args(args)
+        ns.live_config = None
+        app = build_app(ns)
     if cmd == "selftest":
         return selftest(app)
     if cmd == "render":
