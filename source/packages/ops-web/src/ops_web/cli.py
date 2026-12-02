@@ -56,6 +56,8 @@ def parser() -> argparse.ArgumentParser:
                    "model URL, webhook) for Research-card jobs; read-only card when not given")
     s.add_argument("--grokbot-config", default=None, help="S19: grokbot.json (exchange root, status file, webhook, "
                    "Keychain service, download folder) for the Grok Bot window's actions; window off when not given")
+    s.add_argument("--models-agent", default=None, help="S28: the ops-agent executable for Pull / Unload on this Mac "
+                   "(typed phrase, swap guard on pulls); off when not given")
     s.add_argument("--live-config", default=None, help="S26: ops-web-live/1 JSON naming the live backends (the "
                    "LaunchAgent passes ~/.config/ops-centre/ops-web-live.json); flags given here win")
     _common(s)
@@ -71,7 +73,7 @@ def parser() -> argparse.ArgumentParser:
 
 
 LIVE_KEYS = ("actions_fleet", "keys_sshush", "keys_state", "keys_home", "deploy_fleet", "research_config",
-             "grokbot_config", "state_dir", "hostmap")
+             "grokbot_config", "state_dir", "hostmap", "models_agent")
 
 
 def apply_live_config(ns: argparse.Namespace) -> None:
@@ -155,7 +157,17 @@ def build_app(ns: argparse.Namespace) -> App:
             grokbot = GrokbotBackend(Path(ns.grokbot_config).expanduser())
         except GrokbotError as exc:
             raise SystemExit(f"ops-web: {exc}") from exc
+    models_actions = None
+    if getattr(ns, "models_agent", None):
+        from .actions import ActionError as ModelsError
+        from .models_actions import ModelsBackend
+
+        try:
+            models_actions = ModelsBackend(str(Path(ns.models_agent).expanduser()))
+        except ModelsError as exc:
+            raise SystemExit(f"ops-web: {exc}") from exc
     return App(reader, load_layout(ns.layout), actions=actions, keys=keys, deploy=deploy, research=research,
+               models_actions=models_actions,
                grokbot=grokbot)
 
 

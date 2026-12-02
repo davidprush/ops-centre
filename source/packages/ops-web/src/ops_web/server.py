@@ -96,8 +96,9 @@ class App:
 
     def __init__(self, reader: StateReader, layout: Layout | None = None,
                  clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None,
-                 deploy: Any = None, research: Any = None, grokbot: Any = None) -> None:
+                 deploy: Any = None, research: Any = None, grokbot: Any = None, models_actions: Any = None) -> None:
         self.reader = reader
+        self.models_actions = models_actions  # S28: ModelsBackend or None (Pull / Unload off)
         self.grokbot = grokbot  # GrokbotBackend or None (Grok Bot window off)
         self.research = research  # ResearchBackend or None (Research card read-only)
         self.deploy = deploy  # DeployBackend or None (Deploy card observe-off)
@@ -132,6 +133,12 @@ class App:
         rp = rb.get(action) if rb is not None and action.startswith("gr-") else None
         rv, _ = scrub_obj(research_view(snap.models, snap.hosts, rb, rrow[:16], rb.public(rp) if rp else None))
         v["research"] = rv
+        mb = self.models_actions
+        mp = mb.get(action) if mb is not None and action.startswith("gm-") else None
+        if mb is not None:
+            from .models_actions import strip
+
+            v["models_live"] = {"strip": strip(snap.models, mb.host), "pending": mb.public(mp) if mp else None}
         return v
 
     def gview(self, selected: str = "") -> dict[str, Any]:
@@ -305,6 +312,10 @@ class Handler(BaseHTTPRequestHandler):
         use_keys = (op == "plan" and kind.startswith("keys-")) or (op in ("approve", "execute", "cancel")
                                                                    and rid.startswith("gk-"))
         use_deploy = (op == "plan" and kind.startswith("deploy-")) or (op in DEPLOY_OPS and rid.startswith("gd-"))
+        if (op == "plan" and kind.startswith("models-")) or (op in RESEARCH_OPS and rid.startswith("gm-")):
+            if self.app.models_actions is None:
+                return 503, {"error": "Models actions are off (start ops-web with --models-agent)"}
+            return self._research(op, rid, req, self.app.models_actions)
         if (op == "plan" and kind.startswith("research-")) or (op in RESEARCH_OPS and rid.startswith("gr-")):
             if self.app.research is None:
                 return 503, {"error": "Research jobs are off (start ops-web with --research-config)"}
@@ -361,10 +372,10 @@ class Handler(BaseHTTPRequestHandler):
         clean, _ = scrub_obj(out)
         return 200, clean
 
-    def _research(self, op: str, rid: str, req: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    def _research(self, op: str, rid: str, req: dict[str, Any], backend: Any = None) -> tuple[int, dict[str, Any]]:
         from .actions import ActionError
 
-        b = self.app.research
+        b = backend if backend is not None else self.app.research
         try:
             if op == "plan":
                 out = b.plan(req)
@@ -446,7 +457,7 @@ class Handler(BaseHTTPRequestHandler):
             session = self._session()
             new = "" if session else os.urandom(16).hex()
             on = any(x is not None for x in (self.app.actions, self.app.keys, self.app.deploy, self.app.research,
-                                             self.app.grokbot))
+                                             self.app.grokbot, self.app.models_actions))
             csrf = self.app.csrf_for(session or new) if on else ""
             page = render.page(self.app.view(filt, plan, move, action, select, krow, drow, rrow), theme, csrf)
             self._send(200, page.encode("utf-8"), html, head, cookie=new or None)
@@ -473,7 +484,8 @@ class Handler(BaseHTTPRequestHandler):
                                "keys": "csrf-loopback" if self.app.keys is not None else "off",
                                "deploy": "csrf-loopback" if self.app.deploy is not None else "off",
                                "research": "csrf-loopback" if self.app.research is not None else "off",
-                               "grokbot": "csrf-loopback" if self.app.grokbot is not None else "off"}).encode()
+                               "grokbot": "csrf-loopback" if self.app.grokbot is not None else "off",
+                               "models": "csrf-loopback" if self.app.models_actions is not None else "off"}).encode()
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/static/ops.css":
             self._send(200, assets.stylesheet(), "text/css; charset=utf-8", head, cache="max-age=300")

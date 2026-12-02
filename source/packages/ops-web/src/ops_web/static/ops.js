@@ -189,9 +189,9 @@
         .catch(function () { cb.checked = !cb.checked; });
       return;
     }
-    var btn = ev.target.closest ? ev.target.closest('button[data-op], button[data-act], button[data-kact], button[data-dact], button[data-ract]') : null;
+    var btn = ev.target.closest ? ev.target.closest('button[data-op], button[data-act], button[data-kact], button[data-dact], button[data-ract], button[data-mact]') : null;
     if (btn) {
-      var op = btn.getAttribute('data-op') || (btn.getAttribute('data-kact') || btn.getAttribute('data-dact') || btn.getAttribute('data-ract') ? 'plan' : null);
+      var op = btn.getAttribute('data-op') || (btn.getAttribute('data-kact') || btn.getAttribute('data-dact') || btn.getAttribute('data-ract') || btn.getAttribute('data-mact') ? 'plan' : null);
       if (!op) {
         var f = document.querySelectorAll('.fields');
         for (var i = 0; i < f.length; i++) { f[i].hidden = f[i].getAttribute('data-for') !== btn.getAttribute('data-act'); }
@@ -216,6 +216,10 @@
         if (btn.getAttribute('data-dact') !== 'deploy-brew-diff') { delete dp.other; }
         if (['deploy-brew-install', 'deploy-brew-cleanup'].indexOf(btn.getAttribute('data-dact')) < 0) { delete dp.profile; }
         body = { kind: btn.getAttribute('data-dact'), via: 'deploy-card', params: dp };
+      } else if (op === 'plan' && btn.getAttribute('data-mact')) {
+        var mp = { model: btn.getAttribute('data-mp-model') || '' };
+        if (btn.getAttribute('data-mp-size')) { mp.size_gb = btn.getAttribute('data-mp-size'); }
+        body = { kind: btn.getAttribute('data-mact'), via: 'models-card', params: mp };
       } else if (op === 'plan' && btn.getAttribute('data-ract')) {
         var rp = { host: btn.getAttribute('data-rp-host') || '' };
         btn.closest('section').querySelectorAll('.rfld').forEach(function (f) {

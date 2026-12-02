@@ -160,8 +160,10 @@ def role_binding(placements: Mapping[str, Any]) -> str:
     return hashlib.sha256(canonical({ROLE: placements.get(ROLE)}).encode()).hexdigest()
 
 
-def plan_assign_role(machine: str, placements: Mapping[str, Any], now: datetime | None = None) -> dict[str, Any]:
-    """Give the ``research`` role to ``machine``. A live Mac is a preview only; an unknown id is refused."""
+def plan_assign_role(machine: str, placements: Mapping[str, Any], now: datetime | None = None,
+                     allow_live: bool = False) -> dict[str, Any]:
+    """Give the ``research`` role to ``machine``. A live Mac is a preview only unless ``allow_live`` (S28: the
+    research config's ``allow_live_role``, set once David says so); an unknown id is refused."""
     kind = machine_kind(machine)
     if kind == "unknown":
         raise ResearchRefused(f"{machine[:40]!r} is not a fleet machine (live Mac or fake-<name>)")
@@ -169,7 +171,7 @@ def plan_assign_role(machine: str, placements: Mapping[str, Any], now: datetime 
         raise ResearchRefused(f"{machine} never takes the research role")
     holder = placements.get(ROLE)
     b = _base("assign-role", machine, "")
-    b["preview_only"] = kind == "live"
+    b["preview_only"] = kind == "live" and not allow_live
     b["binding_sha256"] = role_binding(placements)
     b["preview"] = [f"research role: {holder or 'not assigned'} -> {machine}",
                     "the Research card's jobs default to this machine",

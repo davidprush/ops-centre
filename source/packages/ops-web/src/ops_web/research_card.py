@@ -128,7 +128,8 @@ class ResearchBackend:
         extra: dict[str, Any] = {}
         try:
             if kind == "research-role":
-                plan = r.plan_assign_role(host[:48], self.placements(), now)
+                plan = r.plan_assign_role(host[:48], self.placements(), now,
+                                          allow_live=bool(self.cfg.get("allow_live_role")))
             elif kind == "research-local":
                 live = r.machine_kind(host) == "live" and not self.cfg.get("allow_live")
                 plan = r.plan_local(host[:48], prm.get("question", ""), self._decision(host),

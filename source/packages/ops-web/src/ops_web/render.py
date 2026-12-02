@@ -295,6 +295,15 @@ def monitor(v: dict[str, Any], theme: str) -> str:
             '</section>')
 
 
+def models_live(ml: dict[str, Any] | None) -> str:
+    """S28: Pull / Unload on this Mac (buttons, then the typed-phrase approval card for a gm- plan)."""
+    if not ml:
+        return ""
+    from .research_card import approval as _approval
+
+    return str(ml.get("strip") or "") + (_approval(ml["pending"]) if ml.get("pending") else "")
+
+
 def tiles(v: dict[str, Any]) -> str:
     out = []
     for key, title in (("library", "Library"), ("backups", "Backups"), ("minecraft", "Minecraft"),
@@ -345,7 +354,7 @@ def body(v: dict[str, Any], theme: str) -> str:
     return (header(v, theme) + banner(v)
             + compact(f'<section class="fleet"><div class="fleet-main">{status}<div class="cards">{cards}</div>'
                       f'{link_strip(v)}</div>{actions_panel(v.get("actions"))}</section>', spans=True)
-            + compact(models_card.render(v["models"], theme), models=True)
+            + compact(models_card.render(v["models"], theme), models=True) + models_live(v.get("models_live"))
             + relocation_card.render(v["relocation"], theme) + monitor(v, theme) + tiles(v)
             + (keys_card.render(v["keys"], approval_card) if v.get("keys") else "")
             + (deploy_card.render(v["deploy"]) if v.get("deploy") else "")
