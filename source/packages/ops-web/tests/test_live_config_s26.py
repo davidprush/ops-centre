@@ -55,3 +55,11 @@ def test_plist_is_loopback_and_passes_the_live_config():
 def test_plist_cli(capsys):
     assert cli.main(["plist", "--live-config", "/c/live.json"]) == 0
     assert "/c/live.json" in capsys.readouterr().out
+
+
+def test_plist_port_for_alphapro_and_airclient(capsys):
+    assert cli.main(["plist", "--port", "8091"]) == 0
+    d = plistlib.loads(capsys.readouterr().out.encode())
+    assert d["ProgramArguments"][-1] == "8091" and d["EnvironmentVariables"]["OPS_WEB_PORT"] == "8091"
+    with pytest.raises(SystemExit):
+        cli.plist_text(port=80)

@@ -73,6 +73,8 @@ def parser() -> argparse.ArgumentParser:
     pl = sub.add_parser("plist", help="print a LaunchAgent plist for ops-web (not installed)")
     pl.add_argument("--live-config", default=None, help="S26: pass this ops-web-live/1 file to serve")
     pl.add_argument("--exe", default=None, help="S26: the ops-web executable (default: this Python -m ops_web)")
+    pl.add_argument("--port", type=int, default=DEFAULT_PORT, help="S26: loopback port (AirHub 8090; AlphaPro / "
+                    "AirClient 8091 so the S9 route to AirHub keeps 8090)")
     return p
 
 
@@ -220,15 +222,17 @@ def selftest(app: App) -> int:
     return 0 if failed == 0 else 1
 
 
-def plist_text(live_config: str | None = None, exe: str | None = None) -> str:
+def plist_text(live_config: str | None = None, exe: str | None = None, port: int = DEFAULT_PORT) -> str:
     logs = str(Path("~/Library/Logs/ops-centre/ops-web.log").expanduser())
     argv = [exe, "serve"] if exe else [sys.executable, "-m", "ops_web", "serve"]
-    argv += ["--host", DEFAULT_HOST, "--port", str(DEFAULT_PORT)]
+    if not 1024 <= int(port) <= 65535:
+        raise SystemExit("ops-web plist: port must be 1024-65535")
+    argv += ["--host", DEFAULT_HOST, "--port", str(int(port))]
     if live_config:
         argv += ["--live-config", str(Path(live_config).expanduser())]
     data = {"Label": LABEL, "ProgramArguments": argv, "RunAtLoad": True,
             "KeepAlive": True, "ProcessType": "Background", "StandardOutPath": logs, "StandardErrorPath": logs,
-            "EnvironmentVariables": {"OPS_WEB_HOST": DEFAULT_HOST, "OPS_WEB_PORT": str(DEFAULT_PORT)}}
+            "EnvironmentVariables": {"OPS_WEB_HOST": DEFAULT_HOST, "OPS_WEB_PORT": str(int(port))}}
     return plistlib.dumps(data).decode("utf-8")
 
 
@@ -239,7 +243,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     ns = parser().parse_args(args)
     cmd = str(ns.cmd)
     if cmd == "plist":
-        sys.stdout.write(plist_text(getattr(ns, "live_config", None), getattr(ns, "exe", None)))
+        sys.stdout.write(plist_text(getattr(ns, "live_config", None), getattr(ns, "exe", None),
+                                    getattr(ns, "port", DEFAULT_PORT)))
         return 0
     app = build_app(ns)
     if cmd == "selftest":
