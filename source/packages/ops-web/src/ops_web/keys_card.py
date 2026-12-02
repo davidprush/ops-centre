@@ -165,15 +165,17 @@ def render(kv: Mapping[str, Any], approval: Callable[[dict[str, Any]], str]) -> 
 
 # ---- backend -------------------------------------------------------------------------------------------------------
 class KeysBackend:
-    """Keys-card handoffs to a scratch / stub SSHush: plan (SSHush preview) -> typed approval -> execute (SSHush)."""
+    """Keys-card handoffs to SSHush: plan (SSHush preview) -> typed approval -> execute (SSHush). Scratch state by
+    default; S29 (0.13.0) ``allow_real`` (``--keys-real``) uses the real state with the same preview and phrase."""
 
     def __init__(self, sshush: str | Path, state: str | Path, home: str | Path | None = None,
                  journal_dir: str | Path | None = None, clock: Callable[[], datetime] | None = None,
-                 clipboard_dir: str | Path | None = None) -> None:
+                 clipboard_dir: str | Path | None = None, allow_real: bool = False) -> None:
         from ops_agent.keys import SshushCli
 
+        self.real = allow_real  # S29 (0.13.0): David's real SSHush state; every change is still SSHush's own preview
         try:
-            self.cli = SshushCli(sshush, state, home, clipboard_dir=clipboard_dir)
+            self.cli = SshushCli(sshush, state, home, allow_real=allow_real, clipboard_dir=clipboard_dir)
         except KeysRefused as exc:
             raise ActionError(str(exc)) from exc
         self.clock = clock or (lambda: datetime.now(UTC))

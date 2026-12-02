@@ -49,6 +49,10 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--keys-sshush", default=None, help="S16: the sshush executable the Keys card hands key changes to "
                    "(its own preview and typed approval); key actions are off when not given")
     s.add_argument("--keys-state", default=None, help="S16: scratch SSHush state folder (the real one is refused)")
+    s.add_argument("--keys-real", action="store_true", help="S29: allow the real SSHush state for the Keys card (every "
+                   "change still opens SSHush's own preview and typed phrase)")
+    s.add_argument("--actions-real-fleet", action="store_true", help="S29: plans and paste blocks for the three live "
+                   "Macs in the actions fleet; live execute stays refused (run the plan's paste block)")
     s.add_argument("--keys-home", default=None, help="S16: scratch HOME for sshush (default: the state's parent)")
     s.add_argument("--deploy-fleet", default=None, help="S17: scratch deploy-fleet.json (stub brew/defaults/killall in "
                    "scratch HOMEs) the Deploy card plans and applies on; off when not given")
@@ -76,6 +80,9 @@ LIVE_KEYS = ("actions_fleet", "keys_sshush", "keys_state", "keys_home", "deploy_
              "grokbot_config", "state_dir", "hostmap", "models_agent")
 
 
+LIVE_FLAGS = ("keys_real", "actions_real_fleet")  # S29: opt-ins (true / false only)
+
+
 def apply_live_config(ns: argparse.Namespace) -> None:
     """S26: fill unset backend flags from an ``ops-web-live/1`` file. Unknown keys, a wrong schema or a host/port
     key are refused: the listening address stays 127.0.0.1 from the flags/environment only."""
@@ -93,9 +100,15 @@ def apply_live_config(ns: argparse.Namespace) -> None:
         raise SystemExit(f"ops-web: live config {p.name} is not JSON") from exc
     if not isinstance(data, dict) or data.get("schema") != "ops-web-live/1":
         raise SystemExit("ops-web: live config needs schema ops-web-live/1")
-    extra = sorted(set(data) - set(LIVE_KEYS) - {"schema", "note"})
+    extra = sorted(set(data) - set(LIVE_KEYS) - set(LIVE_FLAGS) - {"schema", "note"})
     if extra:
         raise SystemExit(f"ops-web: live config: unknown key(s) {', '.join(extra)}")
+    for key in LIVE_FLAGS:
+        if key in data:
+            if data[key] not in (True, False):
+                raise SystemExit(f"ops-web: live config: {key} must be true or false")
+            if data[key]:
+                setattr(ns, key, True)
     for key in LIVE_KEYS:
         value = data.get(key)
         if value in (None, ""):
@@ -114,18 +127,20 @@ def build_app(ns: argparse.Namespace) -> App:
     if getattr(ns, "actions_fleet", None):
         from .actions import ActionsBackend
 
-        actions = ActionsBackend(Path(ns.actions_fleet).expanduser())
+        actions = ActionsBackend(Path(ns.actions_fleet).expanduser(),
+                                 real_fleet=bool(getattr(ns, "actions_real_fleet", False)))
     keys = None
     if getattr(ns, "keys_sshush", None):
         from .keys_card import KeysBackend
 
         if not getattr(ns, "keys_state", None):
-            raise SystemExit("ops-web: --keys-sshush needs --keys-state (a scratch SSHush state folder)")
+            raise SystemExit("ops-web: --keys-sshush needs --keys-state (an SSHush state folder)")
         from .actions import ActionError
 
         try:
             keys = KeysBackend(ns.keys_sshush, ns.keys_state, ns.keys_home,
-                               clipboard_dir=getattr(ns, "keys_clipboard_dir", None))
+                               clipboard_dir=getattr(ns, "keys_clipboard_dir", None),
+                               allow_real=bool(getattr(ns, "keys_real", False)))
         except ActionError as exc:
             raise SystemExit(f"ops-web: {exc}") from exc
         keys.refresh()

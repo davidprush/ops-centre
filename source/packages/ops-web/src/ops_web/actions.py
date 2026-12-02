@@ -148,6 +148,9 @@ class ActionsBackend:
         e = self._entry(aid)
         if e["approval"] is None or e["state"] != "approved":
             raise ActionError("approval card first: type the exact phrase before the engine runs")
+        if self.real_fleet and self._touches_live(e):
+            raise ActionError("live Mac: execute from here is not enabled (S29 is preview + paste block only; the "
+                              "first live relocation waits for S31 and David's go). Run the plan's paste block.")
         e["state"] = "running"
         try:
             if e["kind"] == "move":
@@ -165,6 +168,19 @@ class ActionsBackend:
             e["state"], e["error"] = "refused", str(exc)
             e["approval"] = None
         return self.public(e)
+
+    def _touches_live(self, e: Mapping[str, Any]) -> bool:
+        """True when a plan's machine, source or target is (or stands in for) one of the live Macs."""
+        hosts = self.fleet.hosts()
+        words = {str(v) for k, v in dict(e.get("plan") or {}).items() if k in ("machine", "source", "target", "host")
+                 and isinstance(v, str)} | {str(e.get("machine") or ""), str(e.get("target") or "")}
+        for w in words:
+            if w in REAL_HOSTS:
+                return True
+            hv = hosts.get(w)
+            if hv is not None and hv.stands_in_for in REAL_HOSTS:
+                return True
+        return False
 
     def cancel(self, aid: str) -> dict[str, Any]:
         e = self._entry(aid)
