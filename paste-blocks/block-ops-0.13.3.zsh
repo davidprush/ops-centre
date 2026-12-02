@@ -433,6 +433,7 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$AUSER" "$AH
   mj_err() { /usr/bin/grep -o '"error":"[^"]*"' "$MJ" 2>/dev/null | /usr/bin/head -1 || true; }
   ln_blocked() { if [[ $MAC == airhub ]]; then return 1; fi; if [[ -f $MJ ]]; then :; else return 1; fi; [[ $(mj_err) == *local-network-blocked* ]]; }
   state_live() { [[ $(/usr/bin/curl -fsS -m 3 "http://127.0.0.1:$WEBPORT/api/state" 2>/dev/null | /usr/bin/grep -o '"read_only":true,"status":"[a-z]*"' | /usr/bin/head -1 || true) == *'"live"' ]]; }
+  ln_cleared() { if [[ -f $MJ ]]; then /usr/bin/grep -q '"ok":true' "$MJ" 2>/dev/null; else return 1; fi; }
   wrapped() { [[ -f $LA && $(/usr/bin/plutil -extract ProgramArguments.0 raw "$LA" 2>/dev/null || true) == "$HEXE" ]]; }
   fgprobe() {
     local o
@@ -493,7 +494,7 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$AUSER" "$AH
       i=0
       kicked=0
       while (( i < LNWAIT )); do
-        if state_live; then break; fi
+        if state_live || ln_cleared; then break; fi
         /bin/sleep $LNSTEP
         i=$((i+LNSTEP))
         if (( i % 15 == 0 )); then print -r -- "  waiting for Allow (macOS prompt or the Local Network switch): $i s of $LNWAIT s"; fi
@@ -502,9 +503,9 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$AUSER" "$AH
           kicked=1
         fi
       done
-      if state_live; then
+      if state_live || ln_cleared; then
         print -r -- "  Local Network: allowed for Ops Web; the background ops-web now reads AirHub's cache"
-        pst=live
+        if state_live; then pst=live; else pst=stale; fi
         page=$(/usr/bin/curl -fsS -m 5 "http://127.0.0.1:$WEBPORT/" 2>/dev/null || true)
       else
         idents
