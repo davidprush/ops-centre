@@ -19,6 +19,7 @@ import ipaddress
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
@@ -106,7 +107,7 @@ def toml_set(text: str, mac: str, key: str, value: str, only_if: Callable[[str |
 
 
 def run(cfg: CollectorConfig, transport: Transport | None = None, dry: bool = False,
-        found: Callable[[], list[str]] = neighbours) -> list[str]:
+        found: Callable[[], list[str]] = neighbours, backup: Path | None = None) -> list[str]:
     """Do the work; the returned lines never hold an address."""
     out: list[str] = []
     hostmap = Path(cfg.hostmap).expanduser()
@@ -177,9 +178,18 @@ def run(cfg: CollectorConfig, transport: Transport | None = None, dry: bool = Fa
     if dry:
         out.append("dry run: nothing written")
         return out
+    toml_changed = bool(use_real and real_path and toml_new != toml_text)
+    if backup is not None and (changed_hm or toml_changed):
+        backup.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if changed_hm:
+            shutil.copy2(hostmap, backup / "hostmap.json.orig")
+            (backup / "hostmap.path").write_text(str(hostmap) + "\n", encoding="utf-8")
+        if toml_changed and real_path:
+            shutil.copy2(real_path, backup / "real-fleet.toml.orig")
+            (backup / "real-fleet.path").write_text(str(real_path) + "\n", encoding="utf-8")
     if changed_hm:
         _write_atomic(hostmap, json.dumps(hm, indent=2) + "\n")
-    if use_real and real_path and toml_new != toml_text:
+    if toml_changed and real_path:
         _write_atomic(real_path, toml_new)
     return out
 
@@ -188,12 +198,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m ops_collector.bridge", description=__doc__.split("\n")[0])
     ap.add_argument("--config", default=None, help="collector.toml (default: the collector's own)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--backup-dir", default=None, help="keep the originals of the files it changes here (for undo)")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     real = bool(cfg.real_fleet and Path(cfg.real_fleet).expanduser().is_file())
     cfg.loopback_only = not real
     try:
-        for line in run(cfg, dry=args.dry_run):
+        for line in run(cfg, dry=args.dry_run, backup=Path(args.backup_dir) if args.backup_dir else None):
             print(line)
     except (OSError, ValueError) as exc:
         print(f"bridge: {type(exc).__name__}: nothing changed")

@@ -92,3 +92,12 @@ def test_neighbours_reads_only_link_local_on_bridge0() -> None:
 
     assert neighbours(lambda *a, **k: R()) == ["169.254.77.2"]
     assert neighbours(lambda *a, **k: (_ for _ in ()).throw(OSError())) == []
+
+
+def test_the_originals_are_kept_for_undo_before_anything_is_written(tmp_path: Path) -> None:
+    cfg = cfg_for(tmp_path, machines(airhub="169.254.77.1", alphapro="169.254.77.2"))
+    before = Path(cfg.hostmap).read_bytes()
+    run(cfg, Probe("airclient", "169.254.77.3"), found=lambda: ["169.254.77.3"], backup=tmp_path / "bk")
+    assert (tmp_path / "bk" / "hostmap.json.orig").read_bytes() == before
+    assert (tmp_path / "bk" / "hostmap.path").read_text().strip() == cfg.hostmap
+    assert Path(cfg.hostmap).read_bytes() != before

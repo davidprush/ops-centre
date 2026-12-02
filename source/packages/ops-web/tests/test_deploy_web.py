@@ -272,7 +272,7 @@ def test_collector_writes_do_not_expire_a_pending_deploy_approval(dweb, fleet: t
 
 
 def test_bind_refusal_reports_080() -> None:
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.1 binds to loopback only"):  # S19: the current version
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.2 binds to loopback only"):  # S19: the current version
         check_host("0.0.0.0")
 
 

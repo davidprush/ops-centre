@@ -93,7 +93,7 @@ def test_scripts_accept_slate() -> None:
 def test_bind_refusal_names_0_12_2() -> None:
     from ops_web.server import NotLoopback, check_host
 
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.1 binds to loopback only"):
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.2 binds to loopback only"):
         check_host("0.0.0.0")
 
 
