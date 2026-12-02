@@ -67,6 +67,8 @@ def parser() -> argparse.ArgumentParser:
                    "(typed phrase, swap guard on pulls); off when not given")
     s.add_argument("--launch-agent", default=None, help="0.13.1: the ops-agent executable for the card btop / ops "
                    "launchers (this Mac only, typed phrase); off when not given")
+    s.add_argument("--mirror-source", default=None, help="0.13.1: http://127.0.0.1:PORT of AirHub's ops-web; its "
+                   "collector cache is mirrored (read-only, every ~20 s) into the state folder")
     s.add_argument("--live-config", default=None, help="S26: ops-web-live/1 JSON naming the live backends (the "
                    "LaunchAgent passes ~/.config/ops-centre/ops-web-live.json); flags given here win")
     _common(s)
@@ -86,6 +88,8 @@ def parser() -> argparse.ArgumentParser:
 LIVE_KEYS = ("actions_fleet", "keys_sshush", "keys_state", "keys_home", "deploy_fleet", "research_config",
              "grokbot_config", "state_dir", "hostmap", "models_agent", "launch_agent")
 
+
+LIVE_URLS = ("mirror_source",)  # 0.13.1: loopback URL only
 
 LIVE_FLAGS = ("keys_real", "actions_real_fleet")  # S29: opt-ins (true / false only)
 
@@ -107,7 +111,7 @@ def apply_live_config(ns: argparse.Namespace) -> None:
         raise SystemExit(f"ops-web: live config {p.name} is not JSON") from exc
     if not isinstance(data, dict) or data.get("schema") != "ops-web-live/1":
         raise SystemExit("ops-web: live config needs schema ops-web-live/1")
-    extra = sorted(set(data) - set(LIVE_KEYS) - set(LIVE_FLAGS) - {"schema", "note"})
+    extra = sorted(set(data) - set(LIVE_KEYS) - set(LIVE_FLAGS) - set(LIVE_URLS) - {"schema", "note"})
     if extra:
         raise SystemExit(f"ops-web: live config: unknown key(s) {', '.join(extra)}")
     for key in LIVE_FLAGS:
@@ -116,6 +120,16 @@ def apply_live_config(ns: argparse.Namespace) -> None:
                 raise SystemExit(f"ops-web: live config: {key} must be true or false")
             if data[key]:
                 setattr(ns, key, True)
+    url = data.get("mirror_source")
+    if url not in (None, ""):
+        from .mirror import check_source
+
+        try:
+            url = check_source(url)
+        except ValueError as exc:
+            raise SystemExit(f"ops-web: live config: {exc}") from exc
+        if not getattr(ns, "mirror_source", None):
+            ns.mirror_source = url
     for key in LIVE_KEYS:
         value = data.get(key)
         if value in (None, ""):
@@ -217,7 +231,7 @@ def build_app(ns: argparse.Namespace) -> App:
 
 def wants_live(ns: argparse.Namespace) -> bool:
     keys = ("actions_fleet", "keys_sshush", "deploy_fleet", "research_config", "grokbot_config", "models_agent",
-            "launch_agent")
+            "launch_agent", "mirror_source")
     return bool(getattr(ns, "live_config", None) or any(getattr(ns, k, None) for k in keys))
 
 
@@ -249,8 +263,10 @@ def live_parts(app: App) -> list[str]:
     """0.13.1: the live parts that are really on (what the startup line and the LaunchAgent log report)."""
     parts: list[str] = []
     if app.actions is not None:
-        parts.append("actions (fleet execute refused until S31)" if getattr(app.actions, "real_fleet", False)
-                     else "actions (demo fleet)")
+        parts.append("computer actions (plan + paste block; live execute waits for S31)"
+                     if getattr(app.actions, "real_fleet", False) else "actions (demo fleet)")
+    if getattr(app, "mirror", None) is not None:
+        parts.append("mirror of AirHub's cache (read-only)")
     if app.keys is not None:
         parts.append("keys (real SSHush state)" if getattr(app.keys, "real", False) else "keys (fixture state)")
     if app.deploy is not None:
@@ -264,6 +280,10 @@ def live_parts(app: App) -> list[str]:
     if app.grokbot is not None:
         parts.append("grokbot window")
     return parts
+
+
+def reader_state(app: App) -> Path:
+    return Path(app.reader.state)
 
 
 def startup_line(app: App, host: str, port: int) -> str:
@@ -373,6 +393,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"ops-web: cannot listen on {ns.host}:{ns.port}: {exc.strerror or exc}", file=sys.stderr)
         return 1
     host, port = str(srv.server_address[0]), int(srv.server_address[1])
+    if getattr(ns, "mirror_source", None):
+        from .mirror import Mirror
+
+        app.mirror = Mirror(str(ns.mirror_source), reader_state(app))
+        app.mirror.start()
     if lazy:
         print(f"ops-web {__version__}: listening on http://{host}:{port}/ (loopback only; the live parts are being "
               "prepared and stay off until the ready message follows)", flush=True)

@@ -89,6 +89,15 @@ class StateReader:
                     out[m["name"]] = {k: m.get(k) for k in ("lan_address", "thunderbolt_address", "local_name", "link")}
         return out
 
+    def _mirror_note(self) -> str:
+        """0.13.1: a short note when this cache is a mirror of AirHub's and the last fetch failed (never invented)."""
+        m = read_json(self.state / "mirror.json")
+        if not isinstance(m, dict) or m.get("schema") != "ops-mirror/1":
+            return ""
+        if m.get("ok") is False:
+            return "mirror: AirHub's ops-web did not answer the last fetch"
+        return "mirror of AirHub's cache"
+
     def _remember(self, when: datetime | None) -> datetime | None:
         with self._lock:
             if when is not None and (self._last_good is None or when > self._last_good):
@@ -110,6 +119,9 @@ class StateReader:
             prev = parse_time(seen.get("updated_at")) if isinstance(seen, dict) else None
             last = self._remember(prev)
             why = "no collector cache" if not (self.state / "fleet.json").exists() else "collector cache unreadable"
+            note = self._mirror_note()
+            if note:
+                why = f"{why} ({note})"
             return Snapshot(status="offline", reason=why, last_known=last, tiles=tiles, addresses=addresses,
                             models=models, relocation=reloc, keys=keys)
         updated = parse_time(fleet.get("updated_at"))
@@ -122,6 +134,9 @@ class StateReader:
             status, reason = "stale", "collector cache has no update time"
         elif (now - updated).total_seconds() > limit:
             status, reason = "stale", "collector has not updated its cache"
+            note = self._mirror_note()
+            if note:
+                reason = f"{reason} ({note})"
         health = read_json(self.state / "health.json")
         alerts = read_json(self.state / "alerts.json")
         hosts = [h for h in fleet["hosts"] if isinstance(h, dict)]

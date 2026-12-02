@@ -99,6 +99,7 @@ class App:
                  deploy: Any = None, research: Any = None, grokbot: Any = None, models_actions: Any = None,
                  launch_actions: Any = None) -> None:
         self.reader = reader
+        self.mirror: Any = None  # 0.13.1: Mirror of AirHub's cache (AlphaPro / AirClient) or None
         self.starting = False  # 0.13.1: live backends still being prepared (/healthz says so)
         self.launch_actions = launch_actions  # 0.13.1: LaunchBackend or None (launcher buttons off)
         self.models_actions = models_actions  # S28: ModelsBackend or None (Pull / Unload off)
@@ -489,6 +490,12 @@ class Handler(BaseHTTPRequestHandler):
             doc = self.app.view(filt, plan, move, action, select, krow, drow, rrow)
             data = json.dumps(doc, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
             self._send(200, data, "application/json; charset=utf-8", head)
+        elif path == "/api/cache":  # 0.13.1: the collector cache as JSON (read-only; the mirror on the other Macs)
+            from .mirror import export_cache
+
+            data = json.dumps(export_cache(Path(self.app.reader.state), self.app.reader.hostmap),
+                              separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/healthz":
             data = json.dumps({"app": "ops-web", "version": __version__, "read_only": True, "status": "ok",
                                "actions": "csrf-loopback" if self.app.actions is not None else "off",
@@ -498,6 +505,7 @@ class Handler(BaseHTTPRequestHandler):
                                "grokbot": "csrf-loopback" if self.app.grokbot is not None else "off",
                                "models": "csrf-loopback" if self.app.models_actions is not None else "off",
                                "launch": "csrf-loopback" if self.app.launch_actions is not None else "off",
+                               "mirror": "on" if self.app.mirror is not None else "off",
                                **({"starting": True} if self.app.starting else {})}).encode()
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/static/ops.css":
