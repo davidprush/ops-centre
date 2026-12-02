@@ -97,7 +97,7 @@ mkhome() {  # mkhome <name> <mac> <start: 0.12.3 | 0.12.1 | 0.11.0> <web 1|0>; s
     *) r=$R11; w=($(whl ops_core 0.10.0) $(whl ops_agent 0.10.0) $(whl ops_collector 0.10.0)); [[ $4 == 1 ]] && w+=($(whl huddy_theme 0.2.0) $(whl ops_web 0.11.0)) ;;
   esac
   "$PY" -m venv "$V" || rc=1
-  "$V/bin/python" -m pip install -q --disable-pip-version-check --no-index --no-deps $w > "$SAND/$1.pip.log" 2>&1 || rc=1
+  "$V/bin/python" -m pip install -q --disable-pip-version-check $w > "$SAND/$1.pip.log" 2>&1 || rc=1
   for e in ops-agent ops-collector ops-web; do [[ -x $V/bin/$e ]] && ln -sfn "$V/bin/$e" "$H/.local/bin/$e"; done
   print -r -- "host = \"$2\"" > "$H/.config/ops-centre/agent.toml"
   /usr/bin/ditto "$r/app/Ops.app" "$H/Applications/Ops.app" || rc=1
