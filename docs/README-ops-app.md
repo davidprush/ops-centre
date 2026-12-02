@@ -1,4 +1,4 @@
-# Ops.app 0.1.0
+# Ops.app 0.11.0
 
 A thin native macOS window (AppKit + WKWebView) around `ops-web`. Built on BotMachine with `swiftc` from the Xcode
 toolchain and ad-hoc signed (`codesign --force --deep --sign -`), per Decision 18.

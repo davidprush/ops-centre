@@ -1,10 +1,10 @@
-# ops-tui 0.1.0 (`ops`)
+# ops-tui 0.1.12 (`ops`)
 
 The Ops Centre fleet view in the terminal. Read-only: it reads the collector cache and never changes a machine.
 HUDdy is the default theme; GitHub Dark is the alternative (`t` switches).
 
-Requires Python 3.11 to 3.13, `textual>=8.2,<9`, `rich>=14,<15`, `huddy-theme[tui]==0.1.0`, `ops-core>=0.1.1,<0.2`,
-`ops-agent>=0.1.0,<0.2`.
+Requires Python 3.11 to 3.13, `textual>=8.2,<9`, `rich>=14,<15`, `huddy-theme[tui]>=0.2,<0.3`, `ops-core>=0.1.1,<0.11`,
+`ops-agent>=0.1.0,<0.11`.
 
 ```zsh
 ops                      # the TUI

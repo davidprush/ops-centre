@@ -1,10 +1,10 @@
-# ops-agent 0.1.2
+# ops-agent 0.10.2
 
 The Ops Centre machine agent. It samples one Mac every 5 seconds into a 10-minute in-memory ring and answers two
 read-only questions: `sample` (an `ops-machine/1` document) and `health` (the `ops-health/1` reports of the apps it is
 told about). It has **no listening port** and **no actions**: `ops-agent act` always refuses in 0.1.x.
 
-Requires Python 3.11 to 3.13, `ops-core>=0.1.1,<0.2`. Textual is not needed.
+Requires Python 3.11 to 3.13, `ops-core>=0.10.1,<0.11`. Textual is not needed.
 
 ```zsh
 ops-agent sample --json      # one sample now

@@ -1,7 +1,7 @@
-# ops-web 0.1.0
+# ops-web 0.12.1
 
 The read-only Ops Centre fleet page (Spec 2.1 stage S8). One HTML page in the infographic's layout, built from the
-`ops-collector` 0.1.0 cache:
+`ops-collector` 0.12.1 cache:
 
 - five machine cards (AirHub, AlphaPro, AirClient, BotMachine, MediaServer observe-only) with model, health badge,
   LAN / Thunderbolt (or Ethernet) addresses from the host map, CPU / RAM / swap / temp bars, uptime, role chips (class
@@ -26,7 +26,7 @@ The read-only Ops Centre fleet page (Spec 2.1 stage S8). One HTML page in the in
 ## Look
 
 HUDdy Soft Contrast by default, GitHub Dark as the second theme (toggle in the header, remembered in the browser).
-`/static/ops.css` starts with `huddy_theme.export.css_all()` from `huddy-theme` 0.1.0, byte for byte; the layout uses
+`/static/ops.css` starts with `huddy_theme.export.css_all()` from `huddy-theme` 0.2.0, byte for byte; the layout uses
 only those variables (no colour literals, no `#ffffff`), and the selected toggle / filter uses dark text on the accent.
 
 ## Use

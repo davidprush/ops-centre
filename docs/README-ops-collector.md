@@ -1,10 +1,10 @@
-# ops-collector 0.1.0
+# ops-collector 0.12.1
 
 The Ops Centre collector. It reaches every fleet member's `ops-agent` over ssh with the restricted `ops-read` key
 (ControlMaster, one connection per member), writes the fleet cache the `ops` TUI reads, and raises de-duplicated
 alerts. It has **no listening port** and performs **no actions**.
 
-Requires Python 3.11 to 3.13, `ops-core>=0.1.1,<0.2`. Textual is not needed.
+Requires Python 3.11 to 3.13, `ops-core>=0.10.1,<0.11`. Textual is not needed.
 
 ```zsh
 ops-collector run              # the LaunchAgent loop (net.secondbrain.ops-collector)
