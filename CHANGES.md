@@ -50,6 +50,10 @@ After the block prints `PASS` on AirHub (Ops.app open, ops-web running):
 
 Anything off: undo with `OPS_UNDO=1` and send the output.
 
+## Licence and identity (added after the 0.12.2 release zip was built)
+
+From David's instruction of Dec 2, 2026 (8:28 AM ET): MIT licence, `Copyright (c) 2026 David P. Rush`, and the git identity `David P. Rush` for every published commit. The ten 0.12.2 commits and the `v0.12.2` tag were re-authored before the first push (same trees, new commit ids), so the short commit ids written in the verification section below are the pre-push ids. One further commit, "Adopt MIT license (David P. Rush)", changes only LICENSE files, README / docs copyright lines and the `authors` field in each package's `pyproject.toml`; no code changed. The released zip `ops-centre-s25-0.12.2.zip` was built from the earlier commit and is not modified; the wheels inside it still carry the older author text in their metadata (no functional effect).
+
 ## 0.12.2 verification (BotMachine)
 
 - **Final suite** (job `j20261202-080507-1fb81f`, finished 8:09 AM ET) from a clean `git archive` of the code commit

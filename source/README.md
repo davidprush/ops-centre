@@ -58,4 +58,4 @@ collector and read-key tests and removes them at the end.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Copyright (c) 2026 David Rush.
+MIT. See [LICENSE](LICENSE). Copyright (c) 2026 David P. Rush.

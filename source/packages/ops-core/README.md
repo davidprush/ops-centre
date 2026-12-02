@@ -71,4 +71,4 @@ d.backend, d.host, d.reason       # ("ollama", "airhub", "ollama on airhub (loca
 
 ## License
 
-MIT, Copyright (c) 2026 David Rush.
+MIT, Copyright (c) 2026 David P. Rush.

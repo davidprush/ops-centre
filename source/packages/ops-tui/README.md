@@ -36,4 +36,4 @@ needs to preset `COLORTERM`.
 - See-through menu, HUDdy, 80x24 (screenshot kept in the release evidence bundle, not in this repository)
 - Real Ghostty over ssh (screenshot kept in the release evidence bundle, not in this repository)
 
-MIT licence. Copyright (c) 2026 David Rush.
+MIT licence. Copyright (c) 2026 David P. Rush.

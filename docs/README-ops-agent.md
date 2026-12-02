@@ -72,4 +72,4 @@ restrict,command="ops-agent read-only" ssh-ed25519 AAAA... ops-read
 else (a shell, `act`, chained commands, scp) is refused with exit 3. `restrict` also turns off the pty and all
 forwarding. The `ops-act` key is refuse-only in 0.1.x (`command="ops-agent act-gate"`).
 
-MIT licence. Copyright (c) 2026 David Rush.
+MIT licence. Copyright (c) 2026 David P. Rush.

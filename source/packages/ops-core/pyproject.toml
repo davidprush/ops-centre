@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "David Rush" }]
+authors = [{ name = "David P. Rush" }]
 keywords = ["ops", "schema", "health", "scrubber"]
 classifiers = [
     "Programming Language :: Python :: 3",

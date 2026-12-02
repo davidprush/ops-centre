@@ -105,4 +105,4 @@ HUDdy files of the 1.1 set are byte-identical to HUDdy Themes 1.1.
 
 ## License
 
-MIT, Copyright (c) 2026 David Rush. The palettes, fallback maps and `force_truecolor()` are carried over from NuzeHub TUI 0.2.3 (same author, same license).
+MIT, Copyright (c) 2026 David P. Rush. The palettes, fallback maps and `force_truecolor()` are carried over from NuzeHub TUI 0.2.3 (same author, same license).

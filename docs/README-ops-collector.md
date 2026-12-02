@@ -87,4 +87,4 @@ untrusted host key stops it with "host key not trusted ...; nothing was sent".
 `log_file`, `log_max_bytes`, `log_backups`. Unknown keys are refused. `loopback_only = true` (the
 default in this release) refuses any endpoint that `ssh -G` does not resolve to 127.0.0.1 or ::1, before connecting.
 
-MIT licence. Copyright (c) 2026 David Rush.
+MIT licence. Copyright (c) 2026 David P. Rush.

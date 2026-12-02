@@ -42,4 +42,4 @@ Thunderbolt link change, an app at warn or down, invalid or timed-out health, an
 `usage_hard_pct`, `notify`, `swap_warn_mb`, `swap_stop_mb`. Unknown keys are refused. `loopback_only = true` (the
 default in this release) refuses any endpoint that `ssh -G` does not resolve to 127.0.0.1 or ::1, before connecting.
 
-MIT licence. Copyright (c) 2026 David Rush.
+MIT licence. Copyright (c) 2026 David P. Rush.
