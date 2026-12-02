@@ -34,7 +34,7 @@ from .palette import (
 )
 from .terminal import force_truecolor, kitty_env, truecolor
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 SOURCE = f"huddy-theme {__version__}"
 
 __all__ = [

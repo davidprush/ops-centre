@@ -229,7 +229,7 @@ def test_bind_refusal_reports_the_current_version() -> None:
         with pytest.raises(NotLoopback) as ei:
             check_host(bad)
         msg = str(ei.value)
-        assert "ops-web 0.12.2" in msg and all(old not in msg for old in ("0.1.0", "0.7.0", "0.8.0", "0.9.0", "0.11.0", "0.12.0", "0.12.1"))
+        assert "ops-web 0.12.3" in msg and all(old not in msg for old in ("0.1.0", "0.7.0", "0.8.0", "0.9.0", "0.11.0", "0.12.0", "0.12.1", "0.12.2"))
 
 
 def test_partial_budget_and_no_white_with_actions(gui) -> None:

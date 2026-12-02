@@ -1,6 +1,6 @@
 """Colour helpers: hex parsing, mixing, WCAG contrast and HSL hue. Pure functions, no I/O.
 
-``mix`` and ``contrast_ratio`` are the NuzeHub TUI 0.2.3 ``themes.py`` versions (MIT, David Rush), copied unchanged
+``mix`` and ``contrast_ratio`` are the NuzeHub TUI 0.2.3 ``themes.py`` versions (MIT, David P. Rush), copied unchanged
 so every app measures contrast the same way.
 """
 

@@ -1,4 +1,4 @@
-# ops-collector 0.12.1
+# ops-collector 0.12.2
 
 The Ops Centre collector. It reaches every fleet member's `ops-agent` over ssh with the restricted `ops-read` key
 (ControlMaster, one connection per member), writes the fleet cache the `ops` TUI reads, and raises de-duplicated

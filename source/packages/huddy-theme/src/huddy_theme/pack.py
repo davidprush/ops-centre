@@ -26,7 +26,7 @@ from typing import Any
 PACK_VERSION = "1.2"
 _WHITE = (255, 255, 255)  # mix target only (bright ANSI and one 1.0 gradient end), never a theme colour
 _DERIVE_BG = "#03060b"  # 1.0 background: decorative derived tokens keep their 1.0 values (Soft Contrast Spec §4.2)
-AUTHOR = "MIT, David Rush."
+AUTHOR = "MIT, David P. Rush."
 
 
 def _rgb(c: str) -> tuple[int, int, int]:
@@ -147,7 +147,7 @@ def _data(name: str) -> str:
 # ---------------------------------------------------------------- the 1.1 exporters, now with a Slate variant ----
 def ghostty(p: PackPalette) -> str:
     if _is_default(p):
-        head = ["# HUDdy for Ghostty 1.1 — HUDdy Soft Contrast Spec 1.0. MIT, David Rush.",
+        head = ["# HUDdy for Ghostty 1.1 — HUDdy Soft Contrast Spec 1.0. MIT, David P. Rush.",
                 "# Install: ~/.config/ghostty/themes/HUDdy, then `theme = HUDdy` in your Ghostty config."]
     else:
         head = [f"# {p.name} for Ghostty {PACK_VERSION} — HUDdy Themes {PACK_VERSION}, an opt-in alternate "
@@ -186,7 +186,7 @@ def top_theme(p: PackPalette, prog: str) -> str:
     if prog == "btop":
         grads.append(("process", (p.ok, p.warn, p.err), "Process cpu usage"))
     if _is_default(p):
-        head = f"#HUDdy theme for {prog} 1.1 — HUDdy Soft Contrast Spec 1.0. MIT, David Rush."
+        head = f"#HUDdy theme for {prog} 1.1 — HUDdy Soft Contrast Spec 1.0. MIT, David P. Rush."
     else:
         head = f"#{p.name} theme for {prog} {PACK_VERSION} — HUDdy Themes {PACK_VERSION}, an opt-in alternate. {AUTHOR}"
     out = [head, ""]
@@ -203,7 +203,7 @@ def obsidian_css(p: PackPalette) -> str:
     cols = {"red": p.err, "orange": p.warn, "yellow": bright(p.warn), "green": p.ok, "cyan": p.accent,
             "blue": p.midnight, "purple": p.magenta, "pink": bright(p.err)}
     if _is_default(p):
-        head = "/* HUDdy for Obsidian 1.1.0 — HUDdy Soft Contrast Spec 1.0. MIT, David Rush."
+        head = "/* HUDdy for Obsidian 1.1.0 — HUDdy Soft Contrast Spec 1.0. MIT, David P. Rush."
     else:
         head = f"/* {p.name} for Obsidian {PACK_VERSION}.0 — HUDdy Themes {PACK_VERSION}, an opt-in alternate. {AUTHOR}"
     values: dict[str, object] = dict(p.roles())
@@ -216,7 +216,7 @@ def obsidian_css(p: PackPalette) -> str:
 
 def obsidian_manifest(p: PackPalette) -> str:
     version = "1.1.0" if _is_default(p) else f"{PACK_VERSION}.0"
-    return json.dumps({"name": p.name, "version": version, "minAppVersion": "1.0.0", "author": "David Rush",
+    return json.dumps({"name": p.name, "version": version, "minAppVersion": "1.0.0", "author": "David P. Rush",
                        "authorUrl": "https://davidprush.com"}, indent=2) + "\n"
 
 
@@ -252,7 +252,7 @@ def vscode_package(p: PackPalette) -> str:
         pkg: dict[str, Any] = {
             "name": "huddy-theme", "publisher": "davidprush", "displayName": "HUDdy",
             "description": "HUDdy: the dark heads-up-display theme from NuzeHub, Dirlume and SSHush",
-            "version": "1.0.1", "license": "MIT", "author": {"name": "David Rush"},
+            "version": "1.0.1", "license": "MIT", "author": {"name": "David P. Rush"},
             "homepage": "https://davidprush.com", "icon": "icon-huddy.png",
             "galleryBanner": {"color": p.bg, "theme": "dark"}, "engines": {"vscode": "^1.103.0"},
             "categories": ["Themes"],
@@ -264,7 +264,7 @@ def vscode_package(p: PackPalette) -> str:
         pkg = {
             "name": f"{p.slug}-theme", "publisher": "davidprush", "displayName": p.name,
             "description": f"{p.name}: the quieter, steel-cyan opt-in alternate to HUDdy",
-            "version": f"{PACK_VERSION}.0", "license": "MIT", "author": {"name": "David Rush"},
+            "version": f"{PACK_VERSION}.0", "license": "MIT", "author": {"name": "David P. Rush"},
             "homepage": "https://davidprush.com",
             "galleryBanner": {"color": p.bg, "theme": "dark"}, "engines": {"vscode": "^1.103.0"},
             "categories": ["Themes"], "keywords": ["theme", "dark theme", "hud", "huddy", "slate", "color theme"],
@@ -296,7 +296,7 @@ def bat_theme(p: PackPalette) -> str:
             "gutter": p.bg, "gutterForeground": p.inactive, "lineDiffAdded": p.ok, "lineDiffModified": p.warn,
             "lineDiffDeleted": p.err, "findHighlight": p.warn, "findHighlightForeground": p.on_accent,
             "guide": p.hairline, "activeGuide": p.pane, "bracketsForeground": p.accent}
-    doc = {"name": p.stem, "author": "David Rush", "comment": f"{p.name}, HUDdy Themes {PACK_VERSION}. MIT.",
+    doc = {"name": p.stem, "author": "David P. Rush", "comment": f"{p.name}, HUDdy Themes {PACK_VERSION}. MIT.",
            "semanticClass": f"theme.dark.{p.slug}", "colorSpaceName": "sRGB",
            "settings": [{"settings": glob}, *rules]}
     return plistlib.dumps(doc, sort_keys=False).decode("utf-8")
@@ -465,7 +465,7 @@ def yazi_flavor(p: PackPalette) -> str:
 
 
 def yazi_readme(p: PackPalette) -> str:
-    return (f"# {p.name} for yazi\n\nPart of HUDdy Themes {PACK_VERSION} (MIT, David Rush), generated by huddy-theme. "
+    return (f"# {p.name} for yazi\n\nPart of HUDdy Themes {PACK_VERSION} (MIT, David P. Rush), generated by huddy-theme. "
             f"`flavor.toml` holds the UI colours; `tmtheme.xml` is the bat theme `{p.stem}` for code previews.\n")
 
 

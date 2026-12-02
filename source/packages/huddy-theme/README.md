@@ -1,4 +1,4 @@
-# huddy-theme 0.2.0
+# huddy-theme 0.2.1
 
 This package is the single source of the **HUDdy Soft Contrast** and **GitHub Dark** design tokens. It follows App Design Template 1.1 and matches NuzeHub TUI 0.2.3.
 
@@ -14,8 +14,8 @@ One palette definition feeds every output:
 ## Install
 
 ```zsh
-pip install huddy_theme-0.2.0-py3-none-any.whl            # tokens, CSS, TCSS, terminal maps (no Textual)
-pip install 'huddy_theme-0.2.0-py3-none-any.whl[tui]'     # + Textual / Rich for Palette.textual()
+pip install huddy_theme-0.2.1-py3-none-any.whl            # tokens, CSS, TCSS, terminal maps (no Textual)
+pip install 'huddy_theme-0.2.1-py3-none-any.whl[tui]'     # + Textual / Rich for Palette.textual()
 ```
 
 Python 3.11 to 3.13. The `tui` extra pins `textual>=8.2,<9` and `rich>=14,<15`.

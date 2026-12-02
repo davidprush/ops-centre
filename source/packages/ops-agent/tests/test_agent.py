@@ -24,10 +24,10 @@ WORK = "/Volumes/" + "Work"
 
 
 def test_versions_and_installed_wheel(agent_bin):
-    assert ops_agent.__version__ == "0.10.3" == version("ops-agent")
+    assert ops_agent.__version__ == "0.10.4" == version("ops-agent")
     assert "site-packages" in ops_agent.__file__
     out = subprocess.run([agent_bin, "--version"], capture_output=True, text=True, check=True).stdout.strip()
-    assert out == "0.10.3"
+    assert out == "0.10.4"
 
 
 def test_sample_validates_and_never_invents(cfg_file):

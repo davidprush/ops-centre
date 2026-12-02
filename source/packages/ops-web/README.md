@@ -1,4 +1,4 @@
-# ops-web 0.12.2
+# ops-web 0.12.3
 
 The read-only Ops Centre fleet page (Spec 2.1 stage S8). One HTML page in the infographic's layout, built from the
 `ops-collector` 0.12.1 cache:

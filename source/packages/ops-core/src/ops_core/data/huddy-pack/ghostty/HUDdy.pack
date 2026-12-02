@@ -1,4 +1,4 @@
-# HUDdy for Ghostty 1.1 — HUDdy Soft Contrast Spec 1.0. MIT, David Rush.
+# HUDdy for Ghostty 1.1 — HUDdy Soft Contrast Spec 1.0. MIT, David P. Rush.
 # Install: ~/.config/ghostty/themes/HUDdy, then `theme = HUDdy` in your Ghostty config.
 palette = 0=#2e3744
 palette = 1=#ff5470

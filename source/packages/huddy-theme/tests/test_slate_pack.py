@@ -42,7 +42,7 @@ def files() -> dict[str, str]:
 def test_version_0_2_0():
     from importlib.metadata import version
 
-    assert ht.__version__ == "0.2.0" == version("huddy-theme")
+    assert ht.__version__ == "0.2.1" == version("huddy-theme")
 
 
 def test_slate_tokens_exactly_section_2():
