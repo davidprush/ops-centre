@@ -33,6 +33,18 @@ reported by the install block; it never stops on it. Order: AirHub, then AlphaPr
 - [ ] `tail -3 ~/Library/Logs/ops-centre/ops-web.log` shows `listening ... (loopback only; the live parts are being prepared ...)`, then
       `live parts ready after N s: deploy, models, launchers, ...` (not `read-only, GET/HEAD only`).
 
-## 6. Undo (optional, any Mac)
+## 7. Screenshot defects fixed in this release (new items)
+- [ ] Alerts card: no negative or future ages (a skewed clock reads `just now`).
+- [ ] Metrics / Models: swap of a few hundred MB is not flagged; from 1 GB it says `over 1 GB`.
+- [ ] Models card: LM Studio down while Ollama is up reads `not used`, not a fault.
+- [ ] Link strip: with both Thunderbolt segments up it reads `AirHub — AirClient via AlphaPro (Thunderbolt Bridge)`;
+      if one is down, it says the bridge is not confirmed and the path uses Wi-Fi. No addresses appear.
+- [ ] AirClient card still says `Via Wi-Fi` until AirHub's `hostmap.json` has a `thunderbolt_address` for airclient (your data
+      change; the collector prefers it as soon as it is there). Known, not a regression.
+
+## 8. Known open (reported, not changed here)
+- [ ] Drives card, tiles, duplicate sections, BotMachine name, routes: see CHANGES. Live Computer actions wait for S31.
+
+## 9. Undo (optional, any Mac)
 - [ ] Paste with `OPS_UNDO=1`, type `APPROVE OPS 0.13.1 UNDO`: back to the 0.13.0 (or 0.12.3) state you updated from; the live
       config and LaunchAgent are put back byte for byte; the scratch fleet this run wrote is removed.

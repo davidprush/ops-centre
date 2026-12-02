@@ -49,6 +49,20 @@ the page, so nothing could notice. 0.13.1 fixes the cause, and the check and har
 - **Upgrade paths:** 0.13.0 (including David's hand-hotfixed live config) and 0.12.3 on all three Macs, each with undo.
 - **Paste block:** `docs/PASTE-BLOCKS-0.13.1.md`; checklist (new items only): `docs/CHECKLIST-0.13.1.md`.
 - **Not done:** live Computer actions from the page and S31 (wait for David's go); no push.
+- **Defects from David's screenshots (ops-web view only, each with a test in `tests/test_defects_s28.py`):**
+  alert times in the future (clock skew) are clamped to `now` instead of printing a negative age; the Metrics tone and the
+  Models card flag swap from 1 GB (warn) and 4 GB (down) instead of 300 MB; the Models card says LM Studio is "not used" when
+  it is down while Ollama is up (not a fault); the link strip names the Thunderbolt Bridge route, `AirHub — AirClient via
+  AlphaPro (Thunderbolt Bridge)`, when both Thunderbolt segments are up, and says that the bridge is not confirmed and the
+  path uses Wi-Fi when a segment is down. No addresses are printed.
+- **Defects diagnosed, not changed (need data or other packages):** drives card empty (needs the ops-agent probe and a
+  TCC / path check on the Mac); tiles sources unknown; duplicate sections (not reproducible from the server, client-side
+  suspected); AirClient card `Via Wi-Fi` and Thunderbolt `—`: the collector already prefers the Thunderbolt endpoint, but
+  AirHub's `hostmap.json` has no `thunderbolt_address` for AirClient, so that is a data change on AirHub (David), plus the
+  ssh host-trust for that address; BotMachine card name (needs the hostmap / LAN name); Deploy shows AirHub only by design;
+  no routes source; CSS items 8 and 9 not examined.
+- **Future roadmap test (not in 0.13.1):** an "Add computer" flow: add MediaServer with a Jellyfin card, and add BotMachine
+  properly (hostmap entry, collector target, card).
 - **Verification:** `evidence/VERIFY-0.13.1.md`.
 
 # Ops Centre 0.13.0: live Ops Centre (S26-S30). CHANGES
