@@ -1,3 +1,25 @@
+# Ops Centre 0.13.0: live Ops Centre (S26-S30). CHANGES
+
+- **Brief:** David's go t83u (Dec 2, 2026): build S26-S30 in sequence as one release 0.13.0; S31 (the real relocation
+  drill) waits for his go; no push. Tree `s27-live-0.13.0/` (branch release-0.13.0 from main 59dd839), zip
+  `releases/ops-centre-s27-0.13.0.zip`. MIT, David P. Rush.
+
+| package | version | change |
+|---|---|---|
+| ops-core | **0.11.0** | S28 `plan_assign_role(allow_live=)`; S30 `launch.py` (btop / ops launchers, three Macs only) |
+| ops-agent | **0.11.0** | S26 forced command answers `models --json`; `keys --allow-real-read`; `launchd --which web/all`; S27 `ops-deploy-live/1` (this Mac only); S30 `launch` |
+| ops-collector | **0.13.0** | S26 models, keys and tiles feeds (Library, Backups; never invents a backup) |
+| ops-web | **0.13.0** | S26 `--live-config` + LaunchAgent plist (127.0.0.1 only); a bad live backend falls back to the read-only page; S27 live Deploy; S28 Models Pull / Unload; S29 real Keys (opt-in), fleet execute refused until S31 |
+| ops-tui | **0.1.14** | S30 Library tab from tiles, honest m / D, L btop, O ops |
+| huddy-theme | 0.2.1 | unchanged |
+| Ops.app | 0.11.2 | unchanged |
+
+- **Safety:** every live change is preview, typed phrase, undo or backup; loopback only; no wildcard bind; the swap guard
+  stays for model and test runs; install blocks report swap only. Research live stays opt-in in research.json.
+- **Paste block:** see `docs/PASTE-BLOCKS-0.13.0.md`; David's checklist `docs/CHECKLIST-0.13.0.md`.
+- **Not done:** web machine-card launcher buttons (the TUI and `ops-agent launch` cover them); S31.
+- **Verification:** `evidence/VERIFY-0.13.0.md`.
+
 # Ops Centre S26 0.12.3: author metadata (David P. Rush). CHANGES
 
 - **Brief:** David's approval t78u (Dec 2, 2026, relayed by Brainstorm): rebuild Ops Centre as 0.12.3 so the built
