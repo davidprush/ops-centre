@@ -1,11 +1,11 @@
-# ops-core 0.10.3
+# ops-core 0.11.0
 
 The plain library behind the Ops Centre contracts. Importing it starts nothing: no threads, no listeners, no network and no files written. The only dependency is `jsonschema` (draft 2020-12).
 
 ## Install
 
 ```zsh
-pip install ops_core-0.10.3-py3-none-any.whl
+pip install ops_core-0.11.0-py3-none-any.whl
 ```
 
 ## Contracts (JSON Schemas ship in `ops_core/schemas/`)

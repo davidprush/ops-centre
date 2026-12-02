@@ -30,7 +30,7 @@ def slate_block(css: str) -> dict[str, str]:
 
 
 def test_version_0_12_0() -> None:
-    assert __version__ == "0.12.3"
+    assert __version__ == "0.13.0"
 
 
 def test_slate_is_opt_in_only() -> None:

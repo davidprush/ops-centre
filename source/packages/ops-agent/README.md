@@ -1,4 +1,4 @@
-# ops-agent 0.10.4
+# ops-agent 0.11.0
 
 The Ops Centre machine agent. It samples one Mac every 5 seconds into a 10-minute in-memory ring and answers two
 read-only questions: `sample` (an `ops-machine/1` document) and `health` (the `ops-health/1` reports of the apps it is
