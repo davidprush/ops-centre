@@ -1,3 +1,59 @@
+# Ops Centre 0.13.2: the mirror over ssh (replaces the 0.13.1 loopback mirror), bridge addresses, card fixes, the new Ops.app icon. CHANGES
+
+- **Brief:** David's AlphaPro run of the 0.13.1 block (Dec 2, 2026, 4:38 PM ET) ended in the block's STOP: the mirror asked
+  `http://127.0.0.1:8090` (AlphaPro's own loopback), reported `URLError`, and the page had no data. Tree `s29-mirror-0.13.2/`
+  (branch release-0.13.2 from release-0.13.1 a2d99fe), zip `releases/ops-centre-s29-0.13.2.zip`. MIT, David P. Rush. The
+  0.13.0 and 0.13.1 trees, zips, archive entries and Roadmap 3.37.1 are unchanged. No push.
+
+## Root cause of the 0.13.1 failure
+
+AirHub's ops-web binds `127.0.0.1` only (on purpose). On AlphaPro and AirClient, `127.0.0.1:8090` is **that Mac's own**
+loopback, not AirHub's, so the 0.13.1 mirror could never reach AirHub. The 0.13.1 test harness ran all three Macs on one host,
+where 127.0.0.1:8090 really was AirHub's ops-web, so it passed. The harness never separated hosts. The block's STOP (no data,
+not a PASS) was correct.
+
+## The corrected design
+
+- **Mirror over ssh, read-only.** The client Mac runs `ssh ... ops-cache-export` to AirHub and reads the collector cache
+  (`ops-cache-export/1`, the same data the collector wrote) every 20 s into `~/Library/Application Support/ops-centre/mirror/`.
+  Candidates, in order: the last good address, AirHub's Thunderbolt Bridge address (from the host map, else discovered on
+  `bridge0`), then `airhub.local` over Wi-Fi/LAN. `mirror.json` says which one answered (`via`: thunderbolt or lan). No address
+  is printed or stored in it. Strict ssh options (own known_hosts, pinned host key, IdentitiesOnly, no agent, no forwarding).
+- **A new dedicated key, not ops-read.** The existing ops-read key is the collector's key on AirHub (wrong direction for
+  AlphaPro to AirHub). The AirHub branch of the universal block makes `~/.config/ops-centre/mirror-export/id_ed25519` and adds
+  ONE line to AirHub's `~/.ssh/authorized_keys`: `restrict,command="/bin/sh ~/.local/share/ops-centre/bin/ops-cache-export" ssh-ed25519 ... ops-mirror-export`.
+  `restrict` turns off shell, pty, port, agent and X11 forwarding; the forced command only prints the cache. Plan line, typed
+  approval, and undo (the file comes back byte for byte; if it changed since, only that line is removed).
+- **No new listener on AirHub.** ops-web stays on 127.0.0.1. AlphaPro and AirClient copy the key and AirHub's host key line
+  from AirHub with scp (David's normal ssh trust) into `~/.config/ops-centre/mirror-ssh/` (0700, files 0600). If that copy
+  fails the block STOPs before any change.
+- **Honest staleness** as in 0.13.1. The note names the reason without addresses: `key not accepted`, `host key not trusted`,
+  `name does not resolve`, `unreachable`, and so on.
+- **Upgrades.** From 0.13.1 (including AlphaPro's failed-mirror state: `mirror_source` is dropped, `mirror_ssh` written) and from the
+  hotfixed 0.13.0 on AirHub. Undo is byte-identical (authorized_keys, host map, real-fleet.toml, live config, LaunchAgent, Ops.app).
+
+## Defects folded in
+
+| # | Defect | Status |
+|---|---|---|
+| 8 | stray uptime line on the AlphaPro card | fixed (`uptime_span`: nothing is drawn for an empty or dash value; the chips do not wrap) |
+| 9 | BotMachine's name truncated by its badge | fixed (card CSS: name takes the remaining width and wraps; chips do not shrink) |
+| 10 | BotMachine resolved via botmachine.local | fixed (host map step names it `botmachine.local` when missing or a bare address; nothing printed) |
+| 7 | AirClient's thunderbolt_address in AirHub's host map | fixed (AirHub only: probes link-local `bridge0` neighbours with the strict collector ssh; writes the address only when that Mac's pinned host key answers and the sample host name matches; never printed; copies kept for undo) |
+| 1 | Drives card on AirHub | diagnosed, not changed: the agent treats an empty `work_volume`/`models_volume` as absent, and a launchd TCC `os.access` misreport is possible. ops-agent stays 0.11.0 (the LaunchAgent label and the `fc` check pin it), so no fix without a new agent |
+| 11, 12, 2 | Deploy for three Macs / 1/6 themes, routes, Backups-Minecraft-Dirlume tiles | not done (need data from David's Macs or an ops-agent change) |
+| 3 | duplicate sections | dropped (overlapping screenshots) |
+
+## Ops.app 0.11.3 (David approved the icon, Dec 2, 5:04 PM ET)
+
+`AppIcon.icns` (sha256 8a047f12...) and `Assets.car` (4dfdde3b..., compiled from AppIcon.icon) are copied into
+`Contents/Resources` by `build-app.zsh` before codesign; `CFBundleIconFile` and `CFBundleIconName` are `AppIcon`. The block
+replaces Ops.app 0.11.2 with 0.11.3, checks the signature and that the icon files and plist keys are in place. Undo puts 0.11.2 back.
+
+## Not in this release
+
+S31 (live Computer actions stay refused until S31 and David's go). ops-agent, ops-core, ops-tui, huddy-theme unchanged.
+
 # Ops Centre 0.13.1: polish and the empty-page fix. CHANGES
 
 - **Brief:** David's go t84u (Dec 2, 2026): clean up the three 0.13.0 gaps as 0.13.1 while he tests, plus two field
