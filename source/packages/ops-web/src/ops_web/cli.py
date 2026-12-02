@@ -89,7 +89,7 @@ LIVE_KEYS = ("actions_fleet", "keys_sshush", "keys_state", "keys_home", "deploy_
              "grokbot_config", "state_dir", "hostmap", "models_agent", "launch_agent")
 
 
-LIVE_URLS = ("mirror_source",)  # 0.13.1: loopback URL only
+LIVE_URLS = ("mirror_source", "mirror_ssh")  # 0.13.1: loopback URL only; 0.13.2: mirror_ssh (AirHub over ssh)
 
 LIVE_FLAGS = ("keys_real", "actions_real_fleet")  # S29: opt-ins (true / false only)
 
@@ -130,6 +130,16 @@ def apply_live_config(ns: argparse.Namespace) -> None:
             raise SystemExit(f"ops-web: live config: {exc}") from exc
         if not getattr(ns, "mirror_source", None):
             ns.mirror_source = url
+    spec = data.get("mirror_ssh")
+    if spec not in (None, "", {}):
+        from .mirror import check_ssh
+
+        if url not in (None, ""):
+            raise SystemExit("ops-web: live config: use mirror_ssh or mirror_source, not both")
+        try:
+            ns.mirror_ssh = check_ssh(spec)
+        except ValueError as exc:
+            raise SystemExit(f"ops-web: live config: {exc}") from exc
     for key in LIVE_KEYS:
         value = data.get(key)
         if value in (None, ""):
@@ -231,7 +241,7 @@ def build_app(ns: argparse.Namespace) -> App:
 
 def wants_live(ns: argparse.Namespace) -> bool:
     keys = ("actions_fleet", "keys_sshush", "deploy_fleet", "research_config", "grokbot_config", "models_agent",
-            "launch_agent", "mirror_source")
+            "launch_agent", "mirror_source", "mirror_ssh")
     return bool(getattr(ns, "live_config", None) or any(getattr(ns, k, None) for k in keys))
 
 
@@ -266,7 +276,8 @@ def live_parts(app: App) -> list[str]:
         parts.append("computer actions (plan + paste block; live execute waits for S31)"
                      if getattr(app.actions, "real_fleet", False) else "actions (demo fleet)")
     if getattr(app, "mirror", None) is not None:
-        parts.append("mirror of AirHub's cache (read-only)")
+        parts.append("mirror of AirHub's cache over ssh (read-only)" if getattr(app.mirror, "ssh", None) is not None
+                     else "mirror of AirHub's cache (read-only)")
     if app.keys is not None:
         parts.append("keys (real SSHush state)" if getattr(app.keys, "real", False) else "keys (fixture state)")
     if app.deploy is not None:
@@ -393,7 +404,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"ops-web: cannot listen on {ns.host}:{ns.port}: {exc.strerror or exc}", file=sys.stderr)
         return 1
     host, port = str(srv.server_address[0]), int(srv.server_address[1])
-    if getattr(ns, "mirror_source", None):
+    if getattr(ns, "mirror_ssh", None):
+        from .mirror import Mirror, SshSource
+
+        dest = reader_state(app)
+        app.mirror = Mirror("ssh", dest, ssh=SshSource(ns.mirror_ssh, dest))
+        app.mirror.start()
+    elif getattr(ns, "mirror_source", None):
         from .mirror import Mirror
 
         app.mirror = Mirror(str(ns.mirror_source), reader_state(app))

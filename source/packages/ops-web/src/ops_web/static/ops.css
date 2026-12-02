@@ -513,3 +513,12 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
 .launch-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 .launch-row .lbtn { font-size: 12.5px; }
 .launch-row .lbtn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* 0.13.2: a long badge never cuts the name (BotMachine); the uptime stays on the path row (AlphaPro) */
+.ident, .idt { flex: 1 1 0; }
+.chips, .cps { flex: 0 0 auto; }
+.chip { white-space: nowrap; }
+.card-name, .cna { overflow-wrap: anywhere; }
+.pathrow, .pth { flex-wrap: nowrap; }
+.peers { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linkchip, .lch, .uptime, .upt { flex: 0 0 auto; white-space: nowrap; }

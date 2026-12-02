@@ -1,12 +1,21 @@
-"""0.13.1: a read-only mirror of AirHub's collector cache for the Macs that have no collector of their own.
+"""0.13.2: a read-only mirror of AirHub's collector cache for the Macs that have no collector of their own.
 
-AirHub's ops-web answers ``GET /api/cache`` (``ops-cache-export/1``: the collector's own cache files, as JSON). On
-AlphaPro and AirClient the existing loopback route to AirHub's ops-web (127.0.0.1:8090) is fetched every ~20 s by a
-thread inside the local ops-web (no second LaunchAgent, no new key, no new listener, no ssh, loopback only) and
-written, file by file, into the local cache folder that ops-web reads like any other collector cache. Nothing is
-invented: ``fleet.json`` keeps the collector's own ``updated_at``, so when the mirror (or AirHub) stops, the page turns
-stale and then says so. ``mirror.json`` records the last fetch (``ops-mirror/1``). Only the named cache files are
-written, only inside the cache folder, only from a loopback source.
+0.13.1 fetched AirHub's ops-web over the Mac's own 127.0.0.1:8090. That is wrong: AirHub's ops-web listens on
+AirHub's loopback only, so on AlphaPro and AirClient 127.0.0.1:8090 is their own loopback. 0.13.2 reads the cache
+over ssh instead: ``ssh -T <user>@<airhub> ops-cache-export`` with a dedicated read-only key. AirHub accepts that
+key for ONE forced command (``restrict,command=...``) that prints ``ops-cache-export/1`` (the cache files as JSON) and
+nothing else, so AirHub's ops-web stays loopback only and no listener is added there.
+
+Path order: the Thunderbolt Bridge first (AirHub's ``thunderbolt_address`` from the host map, else a neighbour on
+``bridge0``), then the LAN name (``airhub.local``). The host key is checked strictly against the one known_hosts
+file that came with the key (``HostKeyAlias``), so the address that answered does not matter. Addresses are used,
+never printed or stored in ``mirror.json`` (only ``via``: ``thunderbolt`` or ``lan``).
+
+Nothing is invented: ``fleet.json`` keeps the collector's own ``updated_at``, so when AirHub or the mirror stops,
+the page turns stale and says why. ``mirror.json`` records the last fetch (``ops-mirror/1``).
+
+The 0.13.1 loopback HTTP source (``mirror_source``) is kept for tests and for a Mac that really can reach a loopback
+ops-web (for example through an ``ssh -L`` tunnel you set up yourself).
 """
 
 from __future__ import annotations
@@ -14,13 +23,17 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
+import sys
 import threading
 import urllib.error
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from ops_core.sshtrust import FAILURE_LABEL, classify_failure, strict_options
 
 from .state import read_json
 
@@ -32,6 +45,21 @@ FILES: tuple[str, ...] = ("fleet.json", "health.json", "alerts.json", "tiles.jso
 MAX_BYTES = 8 * 1024 * 1024
 EVERY_S = 20.0
 TIMEOUT_S = 5.0
+SSH = "/usr/bin/ssh"
+ARP = "/usr/sbin/arp"
+SSH_TIMEOUT_S = 12.0
+SSH_CONNECT_S = 3
+SSH_COMMAND = "ops-cache-export"  # ignored by the forced command; a login without one runs nothing useful
+HOST_RE = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9.-]{0,61}[A-Za-z0-9])?$")
+USER_RE = re.compile(r"^[A-Za-z0-9._][A-Za-z0-9._-]{0,31}$")
+ALIAS_RE = re.compile(r"^ops-[a-z0-9][a-z0-9-]{0,40}$")
+NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,30}$")
+LINK_LOCAL_RE = re.compile(r"^169\.254\.[0-9]{1,3}\.[0-9]{1,3}$")
+SSH_KEYS = frozenset({"user", "identity", "known_hosts", "lan", "alias", "name", "port"})
+
+
+class MirrorError(ValueError):
+    """A fetch that failed for a reason worth saying (never contains an address)."""
 
 
 def check_source(url: str) -> str:
@@ -39,6 +67,32 @@ def check_source(url: str) -> str:
     if not isinstance(url, str) or not SOURCE_RE.match(url):
         raise ValueError("mirror_source must be http://127.0.0.1:PORT (loopback only)")
     return url.rstrip("/")
+
+
+def check_ssh(spec: Any) -> dict[str, Any]:
+    """A validated ``mirror_ssh`` object (see ``SshSource``), or ``ValueError``."""
+    if not isinstance(spec, dict):
+        raise ValueError("mirror_ssh must be an object")
+    extra = sorted(set(spec) - SSH_KEYS)
+    if extra:
+        raise ValueError(f"mirror_ssh: unknown key(s) {', '.join(extra)}")
+    out: dict[str, Any] = {}
+    for key, rx in (("user", USER_RE), ("lan", HOST_RE), ("alias", ALIAS_RE), ("name", NAME_RE)):
+        v = spec.get(key, "airhub" if key == "name" else None)
+        if not isinstance(v, str) or not rx.match(v):
+            raise ValueError(f"mirror_ssh.{key} is missing or not valid")
+        out[key] = v
+    for key in ("identity", "known_hosts"):
+        v = spec.get(key)
+        if not isinstance(v, str) or not v or any(c in v for c in '"\n\r\0'):
+            raise ValueError(f"mirror_ssh.{key} must be a path")
+        out[key] = v
+    port = spec.get("port")
+    if port is not None:
+        if not isinstance(port, int) or isinstance(port, bool) or not 1 <= port <= 65535:
+            raise ValueError("mirror_ssh.port must be a port number")
+        out["port"] = port
+    return out
 
 
 def export_cache(state: Path, hostmap: Path | None) -> dict[str, Any]:
@@ -60,10 +114,100 @@ def _write(path: Path, doc: dict[str, Any]) -> None:
     os.replace(tmp, path)
 
 
+def _clean_env() -> dict[str, str]:
+    return {k: v for k, v in os.environ.items() if k not in ("SSH_AUTH_SOCK", "SSH_AGENT_PID")}
+
+
+class SshSource:
+    """Fetch AirHub's ``ops-cache-export/1`` over ssh with the dedicated read-only mirror key."""
+
+    def __init__(self, spec: Mapping[str, Any], dest: Path, runner: Callable[..., Any] | None = None) -> None:
+        self.spec = check_ssh(dict(spec))
+        self.dest = Path(dest)
+        self.runner = runner or subprocess.run
+        self.last_via: str | None = None
+        self._good: tuple[str, str] | None = None
+
+    # ---- where to connect (addresses are used, never printed or stored) -----------------------------------------
+    def _hostmap_tb(self) -> str | None:
+        hm = read_json(self.dest / "hostmap.json")
+        for m in hm.get("machines", []) if isinstance(hm, dict) and isinstance(hm.get("machines"), list) else []:
+            if isinstance(m, dict) and m.get("name") == self.spec["name"]:
+                v = m.get("thunderbolt_address")
+                if isinstance(v, str) and (LINK_LOCAL_RE.match(v) or HOST_RE.match(v)):
+                    return v
+        return None
+
+    def _bridge_neighbours(self) -> list[str]:
+        """Link-local neighbours on bridge0 (``arp -an -i bridge0``): the Thunderbolt Bridge peers, when the host map
+        has no address for AirHub yet. At most three."""
+        try:
+            out = self.runner([ARP, "-an", "-i", "bridge0"], capture_output=True, text=True, timeout=3, check=False)
+        except (OSError, subprocess.SubprocessError):
+            return []
+        found: list[str] = []
+        for m in re.finditer(r"\(([0-9.]+)\)", str(getattr(out, "stdout", ""))):
+            if LINK_LOCAL_RE.match(m.group(1)) and m.group(1) not in found:
+                found.append(m.group(1))
+        return found[:3]
+
+    def candidates(self) -> list[tuple[str, str]]:
+        order: list[tuple[str, str]] = []
+        if self._good is not None:
+            order.append(self._good)
+        tb = self._hostmap_tb()
+        for addr in ([tb] if tb else self._bridge_neighbours()):
+            if ("thunderbolt", addr) not in order:
+                order.append(("thunderbolt", addr))
+        lan = ("lan", str(self.spec["lan"]))
+        if lan not in order:
+            order.append(lan)
+        return order
+
+    def argv(self, host: str) -> list[str]:
+        s = self.spec
+        known = str(Path(str(s["known_hosts"])).expanduser())
+        ident = str(Path(str(s["identity"])).expanduser())
+        argv = [SSH, "-F", "/dev/null", *strict_options(known, str(s["alias"]), ident),
+                "-o", f"ConnectTimeout={SSH_CONNECT_S}", "-o", "LogLevel=ERROR", "-T", "-l", str(s["user"])]
+        if s.get("port"):
+            argv += ["-p", str(s["port"])]
+        return [*argv, host, SSH_COMMAND]
+
+    def fetch(self) -> bytes:
+        failed: list[str] = []
+        for via, host in self.candidates():
+            try:
+                out = self.runner(self.argv(host), capture_output=True, timeout=SSH_TIMEOUT_S, check=False,
+                                  env=_clean_env(), stdin=subprocess.DEVNULL)
+            except subprocess.TimeoutExpired:
+                failed.append("no answer in time")
+                continue
+            except OSError:
+                raise MirrorError("ssh is not runnable here") from None
+            stdout: bytes = out.stdout or b""
+            if out.returncode == 255:
+                failed.append(FAILURE_LABEL.get(classify_failure(out.stderr or b""), "unreachable"))
+                continue
+            if stdout.lstrip()[:1] != b"{":
+                raise MirrorError("AirHub accepted the key but did not run the export (is 0.13.2 set up on AirHub?)")
+            if len(stdout) > MAX_BYTES:
+                raise MirrorError("too big")
+            self._good = (via, host)
+            self.last_via = via
+            return stdout
+        # the most useful reason wins: a refused key or a changed host key beats "unreachable"
+        for label in ("key not accepted", "host key not trusted"):
+            if label in failed:
+                raise MirrorError(label)
+        raise MirrorError(failed[-1] if failed else "no path to AirHub")
+
+
 class Mirror:
     def __init__(self, source: str, dest: Path, every_s: float = EVERY_S,
-                 fetch: Callable[[str], bytes] | None = None) -> None:
-        self.source = check_source(source)
+                 fetch: Callable[[str], bytes] | None = None, ssh: SshSource | None = None) -> None:
+        self.ssh = ssh
+        self.source = "ssh" if ssh is not None else check_source(source)
         self.dest = Path(dest)
         self.every_s = every_s
         self._fetch = fetch or self._http
@@ -83,6 +227,8 @@ class Mirror:
     def _note(self, ok: bool) -> None:
         doc = {"schema": MIRROR_SCHEMA, "source": self.source, "ok": ok, "error": self.error,
                "last_ok": self.last_ok, "checked_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        if self.ssh is not None:
+            doc["via"] = self.ssh.last_via
         try:
             _write(self.dest / "mirror.json", doc)
         except OSError:
@@ -92,10 +238,11 @@ class Mirror:
         """One fetch: True when the source's export was valid and its files were written."""
         try:
             self.dest.mkdir(parents=True, exist_ok=True, mode=0o700)
-            data = json.loads(self._fetch(self.source + "/api/cache"))
+            raw = self.ssh.fetch() if self.ssh is not None else self._fetch(self.source + "/api/cache")
+            data = json.loads(raw)
             if (not isinstance(data, dict) or data.get("schema") != EXPORT_SCHEMA
                     or not isinstance(data.get("files"), dict)):
-                raise ValueError("not an ops-cache-export/1 document (is AirHub on ops-web 0.13.1?)")
+                raise ValueError("not an ops-cache-export/1 document (is AirHub on ops-web 0.13.2?)")
             files: dict[str, Any] = data["files"]
             for name in FILES:
                 doc = files.get(name)
@@ -122,3 +269,25 @@ class Mirror:
 
     def stop(self) -> None:
         self._stop.set()
+
+
+def export_main(argv: list[str]) -> int:
+    """``python -m ops_web.mirror export --live ops-web-live.json``: print ``ops-cache-export/1`` for AirHub's cache
+    (the forced command behind the mirror key). Reads two folders' JSON files; writes nothing; takes no other input."""
+    if len(argv) != 2 or argv[0] != "--live":
+        print("usage: python -m ops_web.mirror export --live <ops-web-live.json>", file=sys.stderr)
+        return 2
+    live = read_json(Path(argv[1]).expanduser())
+    if not isinstance(live, dict):
+        print("ops-cache-export: the live config is not readable", file=sys.stderr)
+        return 1
+    state = Path(str(live.get("state_dir") or "~/Library/Application Support/ops-centre")).expanduser()
+    hm = live.get("hostmap")
+    hostmap = Path(str(hm)).expanduser() if hm else None
+    sys.stdout.write(json.dumps(export_cache(state, hostmap), separators=(",", ":")))
+    sys.stdout.flush()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(export_main(sys.argv[2:]) if sys.argv[1:2] == ["export"] else 2)

@@ -339,4 +339,4 @@ def test_page_render_without_backends_keeps_the_card_honest() -> None:
 
     html = drender(deploy_view(None))
     assert "Deploy is off" in html and "<table" not in html
-    assert render.legend().startswith('<footer class="legend">') and "ops-web 0.13.1" in render.legend()
+    assert render.legend().startswith('<footer class="legend">') and "ops-web 0.13.2" in render.legend()

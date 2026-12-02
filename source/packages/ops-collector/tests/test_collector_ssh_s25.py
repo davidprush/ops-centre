@@ -180,7 +180,7 @@ def matrix(fleet: s25fleet.S25Fleet, tmp_path: Path, monkeypatch: pytest.MonkeyP
 
 def test_every_alert_state_and_airhub_local(matrix: dict[str, Any]) -> None:
     by = {h["id"]: h for h in matrix["fleet"]["hosts"]}
-    assert matrix["fleet"]["collector"] == "0.13.1"
+    assert matrix["fleet"]["collector"] == "0.13.2"
     assert by["airhub"]["state"] == "ok" and by["airhub"]["endpoint"] == "local"  # AirHub-local cycle
     assert by["alphapro"]["state"] == "ok" and by["alphapro"]["endpoint"] == "wifi"  # tb dead, wifi good
     assert by["airclient"]["state"] == "no-forced-command" and "not ops-agent" in by["airclient"]["reason"]
@@ -236,7 +236,7 @@ def test_agent_general_keys_and_dot_ssh_are_ignored(matrix: dict[str, Any]) -> N
 
 def test_log_rotates_and_never_holds_addresses_or_secrets(matrix: dict[str, Any], tmp_path: Path) -> None:
     text = matrix["log"].read_text()
-    assert "ops-collector 0.13.1 started: fleet from real-fleet.toml" in text
+    assert "ops-collector 0.13.2 started: fleet from real-fleet.toml" in text
     assert "botmachine: new -> key-refused via thunderbolt" in text and "airhub: new -> ok via local" in text
     assert not IPV4.search(text) and "s25-nohost.invalid" not in text and getpass.getuser() + "@" not in text
     # rotation, with planted addresses, key text and a secret-shaped value in the messages

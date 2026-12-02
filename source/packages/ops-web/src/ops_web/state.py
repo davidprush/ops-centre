@@ -95,6 +95,9 @@ class StateReader:
         if not isinstance(m, dict) or m.get("schema") != "ops-mirror/1":
             return ""
         if m.get("ok") is False:
+            if m.get("source") == "ssh":
+                why = str(m.get("error") or "no answer")[:80]
+                return f"mirror: AirHub did not answer over ssh ({why})"
             return "mirror: AirHub's ops-web did not answer the last fetch"
         return "mirror of AirHub's cache"
 

@@ -165,10 +165,15 @@ def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = 
         f'<div class="card-model">{e(c["model"])}</div></div></div><div class="chips">{chips}</div></div>'
         f'<div class="ips">{addr}</div>'
         f'<div class="pathrow"><span class="linkchip {e(c["link_tone"])}">{e(c["link"])}</span>{peers}'
-        f'<span class="uptime">{e(c["uptime"])}</span></div>{reason}'
+        f'{uptime_span(c["uptime"])}</div>{reason}'
         f'<div class="metrics">{mets}</div>'
         f'<div class="section-label">Roles</div><div class="roles">{roles}</div>{drives}{apps}'
         f'{launcher_row(c["id"], launch_host) if launch_host else ""}</article>')
+
+
+def uptime_span(value: str) -> str:
+    """0.13.2: the uptime on the path row; nothing at all when there is none (a lone dash was the stray line)."""
+    return "" if value in ("", "\u2014") else f'<span class="uptime">{e(value)}</span>'
 
 
 def link_strip(v: dict[str, Any]) -> str:
