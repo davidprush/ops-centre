@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Harness for the Ops Centre S25 0.12.3 universal block (block-ops-0.12.3.zsh) and its swap-STOP-first fetch wrapper
+# Harness for the Ops Centre S26 0.12.3 universal block (block-ops-0.12.3.zsh) and its swap-STOP-first fetch wrapper
 # (wrapper-ops-0.12.3.zsh). BotMachine only; never contacts another host. Throwaway HOMEs under ${TMPDIR:-/tmp}:
 # AirHub on 0.12.1 (the installed S25 state), AirHub on 0.11.0 (collector too old: must STOP), AlphaPro on 0.11.0 and
 # AirClient on 0.12.1 packages (without ops-web), each with ~/.local/bin/ops-agent and ~/Applications/Ops.app 0.11.0 from
