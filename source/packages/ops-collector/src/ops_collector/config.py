@@ -19,6 +19,11 @@ agent = ""                    # ops-agent for the engine Mac's own reading (defa
 log_file = ""                 # run defaults it to ~/Library/Logs/ops-centre/collector.log; "" here = no log file
 log_max_bytes = 1048576
 log_backups = 3
+# S26 (0.13.0) feeds: models.json from each Mac (ops-read key, models --json); keys.json (AirHub, read-only)
+keys_sshush = ""              # sshush executable; "" = no keys feed
+keys_state = ""               # SSHush state folder (the real one is allowed for this read-only listing)
+library_dir = ""              # tiles.json Library: this Mac's vault folder (age + listing checksum, names only)
+backup_status_file = ""       # tiles.json Backups: a restic status JSON if one exists (never invented)
 ```
 """
 
@@ -56,6 +61,10 @@ class CollectorConfig:
     log_file: str = ""
     log_max_bytes: int = 1048576
     log_backups: int = 3
+    keys_sshush: str = ""
+    keys_state: str = ""
+    library_dir: str = ""
+    backup_status_file: str = ""
     sources: dict[str, str] = field(default_factory=dict)
 
     @property

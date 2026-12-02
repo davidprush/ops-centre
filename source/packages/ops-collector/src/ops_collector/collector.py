@@ -101,6 +101,7 @@ class Collector:
         prev = read_json(self.state / "fleet.json") or {}
         self.hosts: dict[str, dict[str, Any]] = {h["id"]: h for h in prev.get("hosts", []) if "id" in h}
         self.health: dict[str, Any] = (read_json(self.state / "health.json") or {}).get("hosts", {})
+        self.models: dict[str, Any] = {}
         self.grokbot: dict[str, Any] = prev.get("grokbot") or {"state": "unknown", "checked_at": None}
 
     # ---- inputs ------------------------------------------------------------------------------------------------
@@ -186,6 +187,85 @@ class Collector:
         self.health[hid] = {"checked_at": _iso(now), "state": state, "apps": apps}
         self.book.health(hid, state, apps, now)
 
+    def poll_models(self, m: dict[str, Any], now: float) -> None:
+        """S26: one Mac's ``ops-models/1`` (``models --json`` over the ops-read key); kept only when valid and clean."""
+        hid = m["name"]
+        reply = self.transport.call(m, "models --json")
+        data = parse_json(reply.stdout) if reply.status == "ok" else None
+        if isinstance(data, dict) and data.get("schema") == "ops-models/1" and not scan_obj(
+                json.dumps(data)):
+            data["host"] = hid
+            self.models[hid] = data
+        elif reply.status != "ok":
+            self.models.pop(hid, None)
+
+    def write_models(self, now: float) -> None:
+        docs = self.models
+        if not docs:
+            return
+        this = getattr(self.transport, "this", None) or getattr(self.source, "this", None) or "airhub"
+        write_json(self.state / "models.json", {"schema": "ops-models-fleet/1", "updated_at": _iso(now),
+                                                "this_mac": str(this), "hosts": [docs[k] for k in sorted(docs)]})
+
+    def poll_keys(self, now: float) -> None:
+        """S26: ``keys.json`` from ``ops-agent keys --allow-real-read`` (sshush keys --json, metadata only)."""
+        if not (self.cfg.keys_sshush and self.cfg.keys_state):
+            return
+        import subprocess
+        from pathlib import Path
+
+        argv = [agent_path(self.cfg), "keys", "--sshush", str(Path(self.cfg.keys_sshush).expanduser()),
+                "--sshush-state", str(Path(self.cfg.keys_state).expanduser()), "--allow-real-read",
+                "--out", str(self.state / "keys.json")]
+        try:
+            r = subprocess.run(argv, capture_output=True, timeout=max(5.0, self.cfg.command_timeout_s * 2),
+                               check=False, stdin=subprocess.DEVNULL)
+            if r.returncode not in (0, 1):
+                self.log.info("keys feed: ops-agent keys exit %d", r.returncode)
+        except (OSError, subprocess.TimeoutExpired):
+            self.log.info("keys feed: ops-agent keys did not answer")
+
+    def poll_tiles(self, now: float) -> None:
+        """S26: ``tiles.json`` Library (this Mac's vault: newest change age and a checksum of the name/size/mtime
+        listing; no file content is read) and Backups (only from a restic status file that exists). Other tile
+        sections already in the file are kept."""
+        import hashlib
+        from datetime import datetime as _dt
+        from pathlib import Path
+
+        if not (self.cfg.library_dir or self.cfg.backup_status_file):
+            return
+        tiles = read_json(self.state / "tiles.json")
+        tiles = tiles if isinstance(tiles, dict) else {}
+        this = str(getattr(self.transport, "this", None) or getattr(self.source, "this", None) or "airhub")
+        lib = Path(self.cfg.library_dir).expanduser() if self.cfg.library_dir else None
+        if lib is not None and lib.is_dir():
+            h = hashlib.sha256()
+            newest = 0.0
+            for i, p in enumerate(sorted(lib.rglob("*.md"))):
+                if i >= 200000:
+                    break
+                try:
+                    st = p.stat()
+                except OSError:
+                    continue
+                newest = max(newest, st.st_mtime)
+                h.update(f"{p.relative_to(lib)}\0{st.st_size}\0{int(st.st_mtime)}\n".encode())
+            if newest:
+                tiles["library"] = {"primary": {"host": this, "age_s": max(0, int(now - newest)),
+                                                "checksum": h.hexdigest()[:12]}, "replicas": []}
+        bfile = Path(self.cfg.backup_status_file).expanduser() if self.cfg.backup_status_file else None
+        bk = read_json(bfile) if bfile is not None and bfile.is_file() else None
+        if isinstance(bk, dict) and isinstance(bk.get("last_snapshot_at"), str):
+            try:
+                when = _dt.fromisoformat(bk["last_snapshot_at"].replace("Z", "+00:00")).timestamp()
+                tiles["backups"] = {"last_snapshot_age_s": max(0, int(now - when)), "tool": "restic",
+                                    "check": str(bk.get("check") or "")[:16] or None}
+            except ValueError:
+                pass
+        if tiles:
+            write_json(self.state / "tiles.json", tiles)
+
     def poll_status(self, now: float) -> None:
         """S19: read ``grokbot-status.json`` (every 5 min) with the shared ``ops_core.status`` loader and cache the
         summary the Grok Bot window shows: usage, reset (ET), cap state, stage, roster size and the file's age. A
@@ -220,8 +300,13 @@ class Collector:
                 self.poll_machine(m, t)
             if "health" in due:
                 self.poll_health(m, t)
+                self.poll_models(m, t)
         if "status" in due:
             self.poll_status(t)
+        if "health" in due:
+            self.write_models(t)
+            self.poll_keys(t)
+            self.poll_tiles(t)
         self.book.usage(self.usage_pct(), self.cfg.usage_warn_pct, self.cfg.usage_hard_pct, t)
         for task in due:
             self.cadence.mark(task, t)

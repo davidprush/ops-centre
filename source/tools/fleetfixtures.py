@@ -70,6 +70,10 @@ class FakeTransport:
         endpoint = "wifi" if b == "undocked" else "thunderbolt"
         if command.startswith("health"):
             return Reply("ok", json.dumps(fake_health(host)).encode(), endpoint)
+        if command.startswith("models"):  # S26: the models --json feed
+            return Reply("ok", json.dumps({"schema": "ops-models/1", "host": host, "ollama": {"state": "running",
+                         "models": [{"name": "qwen3:8b", "loaded": False}]}, "lmstudio": {"state": "absent"}}).encode(),
+                         endpoint)
         s = self.samples.get(host) or fake_sample(host, tb="down" if b == "undocked" else "up")
         return Reply("ok", json.dumps(s).encode(), endpoint)
 

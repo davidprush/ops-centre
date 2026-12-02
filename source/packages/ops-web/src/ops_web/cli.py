@@ -56,17 +56,56 @@ def parser() -> argparse.ArgumentParser:
                    "model URL, webhook) for Research-card jobs; read-only card when not given")
     s.add_argument("--grokbot-config", default=None, help="S19: grokbot.json (exchange root, status file, webhook, "
                    "Keychain service, download folder) for the Grok Bot window's actions; window off when not given")
+    s.add_argument("--live-config", default=None, help="S26: ops-web-live/1 JSON naming the live backends (the "
+                   "LaunchAgent passes ~/.config/ops-centre/ops-web-live.json); flags given here win")
     _common(s)
     t = sub.add_parser("selftest", help="check read-only behaviour on an ephemeral loopback port")
     _common(t)
     r = sub.add_parser("render", help="print the page HTML")
     r.add_argument("--theme", choices=render.THEME_IDS, default="huddy")
     _common(r)
-    sub.add_parser("plist", help="print a LaunchAgent plist for ops-web (not installed)")
+    pl = sub.add_parser("plist", help="print a LaunchAgent plist for ops-web (not installed)")
+    pl.add_argument("--live-config", default=None, help="S26: pass this ops-web-live/1 file to serve")
+    pl.add_argument("--exe", default=None, help="S26: the ops-web executable (default: this Python -m ops_web)")
     return p
 
 
+LIVE_KEYS = ("actions_fleet", "keys_sshush", "keys_state", "keys_home", "deploy_fleet", "research_config",
+             "grokbot_config", "state_dir", "hostmap")
+
+
+def apply_live_config(ns: argparse.Namespace) -> None:
+    """S26: fill unset backend flags from an ``ops-web-live/1`` file. Unknown keys, a wrong schema or a host/port
+    key are refused: the listening address stays 127.0.0.1 from the flags/environment only."""
+    import json
+
+    path = getattr(ns, "live_config", None)
+    if not path:
+        return
+    p = Path(path).expanduser()
+    if not p.is_file():
+        raise SystemExit(f"ops-web: live config {p.name} not found")
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise SystemExit(f"ops-web: live config {p.name} is not JSON") from exc
+    if not isinstance(data, dict) or data.get("schema") != "ops-web-live/1":
+        raise SystemExit("ops-web: live config needs schema ops-web-live/1")
+    extra = sorted(set(data) - set(LIVE_KEYS) - {"schema", "note"})
+    if extra:
+        raise SystemExit(f"ops-web: live config: unknown key(s) {', '.join(extra)}")
+    for key in LIVE_KEYS:
+        value = data.get(key)
+        if value in (None, ""):
+            continue
+        if not isinstance(value, str):
+            raise SystemExit(f"ops-web: live config: {key} must be a path string")
+        if getattr(ns, key, None) in (None, ""):
+            setattr(ns, key, str(Path(value).expanduser()))
+
+
 def build_app(ns: argparse.Namespace) -> App:
+    apply_live_config(ns)
     hostmap = Path(ns.hostmap).expanduser() if ns.hostmap else Path(DEFAULT_HOSTMAP).expanduser()
     reader = StateReader(state_dir(ns.state_dir), hostmap if hostmap.is_file() else None, ns.stale_after)
     actions = None
@@ -154,9 +193,13 @@ def selftest(app: App) -> int:
     return 0 if failed == 0 else 1
 
 
-def plist_text() -> str:
+def plist_text(live_config: str | None = None, exe: str | None = None) -> str:
     logs = str(Path("~/Library/Logs/ops-centre/ops-web.log").expanduser())
-    data = {"Label": LABEL, "ProgramArguments": [sys.executable, "-m", "ops_web", "serve"], "RunAtLoad": True,
+    argv = [exe, "serve"] if exe else [sys.executable, "-m", "ops_web", "serve"]
+    argv += ["--host", DEFAULT_HOST, "--port", str(DEFAULT_PORT)]
+    if live_config:
+        argv += ["--live-config", str(Path(live_config).expanduser())]
+    data = {"Label": LABEL, "ProgramArguments": argv, "RunAtLoad": True,
             "KeepAlive": True, "ProcessType": "Background", "StandardOutPath": logs, "StandardErrorPath": logs,
             "EnvironmentVariables": {"OPS_WEB_HOST": DEFAULT_HOST, "OPS_WEB_PORT": str(DEFAULT_PORT)}}
     return plistlib.dumps(data).decode("utf-8")
@@ -169,7 +212,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ns = parser().parse_args(args)
     cmd = str(ns.cmd)
     if cmd == "plist":
-        sys.stdout.write(plist_text())
+        sys.stdout.write(plist_text(getattr(ns, "live_config", None), getattr(ns, "exe", None)))
         return 0
     app = build_app(ns)
     if cmd == "selftest":

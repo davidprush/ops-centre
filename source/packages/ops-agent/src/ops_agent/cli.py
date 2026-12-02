@@ -75,7 +75,7 @@ from pathlib import Path  # noqa: E402
 from . import LABEL, __version__  # noqa: E402
 
 REFUSE_ACT = "ops-agent act-gate: refused. This key runs nothing (Spec 2.1 §14.3); approved steps use 'ops-agent act'."
-ALLOWED = {("sample",), ("sample", "--json"), ("health",), ("health", "--json")}
+ALLOWED = {("sample",), ("sample", "--json"), ("health",), ("health", "--json"), ("models", "--json")}
 EXIT_REFUSED = 3
 
 
@@ -132,6 +132,8 @@ def parser() -> argparse.ArgumentParser:
     k.add_argument("--sshush-state", required=True, help="scratch SSHush state folder (the real one is refused)")
     k.add_argument("--sshush-home", default=None, help="scratch HOME for sshush (default: the state's parent)")
     k.add_argument("--out", default=None, help="write the ops-keys/1 record here (atomic, 0600), e.g. keys.json")
+    k.add_argument("--allow-real-read", action="store_true",
+                   help="S26: allow the real SSHush state for this read-only listing (the collector's keys feed)")
     lv = sub.add_parser("local-view", help="S16.1: offline local view page (own sample, OFFLINE banner, no actions)")
     lv.add_argument("--html", action="store_true", required=True)
     lv.add_argument("--last-seen", default=None, help="ISO time ops-web last answered (Ops.app passes it)")
@@ -140,9 +142,9 @@ def parser() -> argparse.ArgumentParser:
                         help="S16.1: read `sshush mesh ops-act --json` from stdin (noop / approve / done)")
     oc.add_argument("--mac", required=True, choices=("airhub", "alphapro", "airclient"))
     oc.add_argument("--command", dest="want", choices=("act", "act-gate"), default="act")
-    ld = sub.add_parser("launchd", help="S16.1: the two LaunchAgents (write, load, unload, kill switch, uninstall)")
+    ld = sub.add_parser("launchd", help="S16.1/S26: the Ops Centre LaunchAgents (write, load, unload, kill, uninstall)")
     ld.add_argument("verb", choices=("write", "load", "unload", "kill", "uninstall", "status"))
-    ld.add_argument("--which", choices=("agent", "collector", "both"), default="agent")
+    ld.add_argument("--which", choices=("agent", "collector", "both", "web", "all"), default="agent")
     ld.add_argument("--from", dest="from_file", default=None, help="write: plist file to install (collector)")
     ld.add_argument("--dry-run", action="store_true", help="print what would run; change nothing")
     ld.add_argument("--plist-dir", default=None, help=argparse.SUPPRESS)
@@ -227,8 +229,18 @@ def read_only(original: str | None, config: str | None = None) -> tuple[int, str
     if words[:1] == ("ops-agent",):
         words = words[1:]
     if words not in ALLOWED:
-        return EXIT_REFUSED, "ops-agent read-only: refused. This key runs only 'sample' and 'health'."
+        return EXIT_REFUSED, "ops-agent read-only: refused. This key runs only 'sample', 'health' and 'models --json'."
+    if words[0] == "models":
+        return 0, _models_json(config)
     return 0, _sample(config) if words[0] == "sample" else _health(config)
+
+
+def _models_json(config: str | None) -> str:
+    """S26 (0.13.0): this Mac's ops-models/1 inventory for the collector's models.json feed (read-only, loopback)."""
+    from . import broker
+    from .config import load_config
+
+    return json.dumps(broker.inventory(load_config(config), broker.settings()), separators=(",", ":"))
 
 
 def plist_text() -> str:
@@ -309,7 +321,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         from .keys import SshushCli, collect
 
         try:
-            cli = SshushCli(args.sshush, args.sshush_state, args.sshush_home)
+            cli = SshushCli(args.sshush, args.sshush_state, args.sshush_home,
+                           allow_real=bool(getattr(args, "allow_real_read", False)))
         except KeysRefused as exc:
             print(f"ops-agent keys: {exc}", file=sys.stderr)
             return EXIT_REFUSED
@@ -354,17 +367,19 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def launchd_cmd(args: argparse.Namespace) -> int:
-    from .launchd import AGENT_LABEL, COLLECTOR_LABEL, Launchctl, agent_plist
+    from .launchd import AGENT_LABEL, COLLECTOR_LABEL, WEB_LABEL, Launchctl, agent_plist
 
     lc = Launchctl(args.plist_dir, dry_run=args.dry_run, **({"launchctl": args.launchctl} if args.launchctl else {}))
-    names = {"agent": (AGENT_LABEL,), "collector": (COLLECTOR_LABEL,), "both": (AGENT_LABEL, COLLECTOR_LABEL)}
+    names = {"agent": (AGENT_LABEL,), "collector": (COLLECTOR_LABEL,), "both": (AGENT_LABEL, COLLECTOR_LABEL),
+             "web": (WEB_LABEL,), "all": (AGENT_LABEL, COLLECTOR_LABEL, WEB_LABEL)}
     labels = tuple(lb + args.label_suffix for lb in names[args.which])
     try:
         if args.verb == "write":
             for lb in labels:
-                if lb.startswith(COLLECTOR_LABEL):
+                if lb.startswith(COLLECTOR_LABEL) or lb.startswith(WEB_LABEL):
                     if not args.from_file:
-                        raise ValueError("collector: pass --from <plist> (from 'ops-collector plist --real-fleet')")
+                        raise ValueError("collector/web: pass --from <plist> (from 'ops-collector plist --real-fleet' "
+                                         "or 'ops-web plist --live-config FILE')")
                     text = Path(args.from_file).read_text(encoding="utf-8")
                 else:
                     text = Path(args.from_file).read_text(encoding="utf-8") if args.from_file else agent_plist(

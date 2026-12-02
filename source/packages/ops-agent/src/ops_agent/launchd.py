@@ -3,6 +3,7 @@
 * ``net.secondbrain.ops-agent``: ``ops-agent run`` (5 s sampler, memory-only ring, Nice 10, LowPriorityIO,
   Background, no port), every Mac.
 * ``net.secondbrain.ops-collector``: ``ops-collector run --real-fleet`` (AirHub only).
+* ``net.secondbrain.ops-web`` (S26): ``ops-web serve --live-config FILE`` on 127.0.0.1 only (every Mac).
 
 ``Launchctl`` wraps ``/bin/launchctl`` for one domain (``gui/<uid>``) and one plist folder, so tests can use a
 scratch label and a scratch plist folder. Installs go beside the existing apps: only these two labels are ever
@@ -20,8 +21,9 @@ from pathlib import Path
 
 AGENT_LABEL = "net.secondbrain.ops-agent"
 COLLECTOR_LABEL = "net.secondbrain.ops-collector"
-LABELS = (AGENT_LABEL, COLLECTOR_LABEL)
-LABEL_RE = re.compile(r"^net\.secondbrain\.ops-(agent|collector)(\.s161test-[a-z0-9]{4,12})?$")
+WEB_LABEL = "net.secondbrain.ops-web"  # S26 (0.13.0): ops-web on 127.0.0.1 only
+LABELS = (AGENT_LABEL, COLLECTOR_LABEL)  # the kill switch pair; ops-web is managed with --which web
+LABEL_RE = re.compile(r"^net\.secondbrain\.ops-(agent|collector|web)(\.s161test-[a-z0-9]{4,12})?$")
 LAUNCHCTL = "/bin/launchctl"
 PLUTIL = "/usr/bin/plutil"
 

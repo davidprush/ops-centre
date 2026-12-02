@@ -32,7 +32,7 @@ def _gui_ok() -> bool:
 
 def test_only_the_ops_labels_are_managed(tmp_path: Path) -> None:
     lc = Launchctl(tmp_path, dry_run=True)
-    for bad in ("com.apple.Finder", "net.secondbrain.ops-agentx", "net.secondbrain.ops-web", "homebrew.mxcl.ollama",
+    for bad in ("com.apple.Finder", "net.secondbrain.ops-agentx", "net.secondbrain.ops-webx", "homebrew.mxcl.ollama",
                 "net.secondbrain.ops-agent.s161test-x", "net.secondbrain.ops-agent; id"):
         with pytest.raises(ValueError):
             lc.check_label(bad)

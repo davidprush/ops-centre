@@ -79,6 +79,7 @@ def test_cli_keys_prints_and_writes(tmp_path: Path, capsys: pytest.CaptureFixtur
 
 
 def test_ops_read_still_runs_only_sample_and_health() -> None:
-    assert cli.ALLOWED == {("sample",), ("sample", "--json"), ("health",), ("health", "--json")}
+    # S26 (0.13.0) adds exactly one read-only verb: models --json (the models.json feed); keys stay refused
+    assert cli.ALLOWED == {("sample",), ("sample", "--json"), ("health",), ("health", "--json"), ("models", "--json")}
     code, text = cli.read_only("ops-agent keys --json")
-    assert code == cli.EXIT_REFUSED and "only 'sample' and 'health'" in text
+    assert code == cli.EXIT_REFUSED and "only 'sample', 'health' and 'models --json'" in text

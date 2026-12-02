@@ -101,7 +101,7 @@ def test_act_refuses_without_the_exact_forced_command(capsys, monkeypatch, tmp_p
                                  "health && id", "scp -t /tmp", "ops-agent act", "'unterminated"])
 def test_read_only_key_refuses_everything_else(cmd):
     code, text = cli.read_only(cmd)
-    assert code == cli.EXIT_REFUSED and "runs only 'sample' and 'health'" in text
+    assert code == cli.EXIT_REFUSED and "runs only 'sample', 'health' and 'models --json'" in text
 
 
 @pytest.mark.parametrize("cmd", ["sample", "sample --json", "health --json", "ops-agent sample --json"])
