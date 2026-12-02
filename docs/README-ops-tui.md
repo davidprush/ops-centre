@@ -31,9 +31,9 @@ needs to preset `COLORTERM`.
 
 ## Screenshots
 
-- [Fleet, HUDdy, 120x40](../../s3-0.1.0/evidence/snapshots/fleet-huddy-120x40.png)
-- [Detail, GitHub Dark, 120x40](../../s3-0.1.0/evidence/snapshots/detail-github-dark-120x40.png)
-- [See-through menu, HUDdy, 80x24](../../s3-0.1.0/evidence/snapshots/menu-huddy-80x24.png)
-- [Real Ghostty over ssh](../../s3-0.1.0/evidence/ghostty/)
+- Fleet, HUDdy, 120x40 (screenshot kept in the release evidence bundle, not in this repository)
+- Detail, GitHub Dark, 120x40 (screenshot kept in the release evidence bundle, not in this repository)
+- See-through menu, HUDdy, 80x24 (screenshot kept in the release evidence bundle, not in this repository)
+- Real Ghostty over ssh (screenshot kept in the release evidence bundle, not in this repository)
 
 MIT licence. Copyright (c) 2026 David Rush.
