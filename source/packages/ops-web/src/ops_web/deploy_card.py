@@ -53,7 +53,8 @@ def et(iso: str) -> str:
 
 # ---- backend -------------------------------------------------------------------------------------------------------
 class DeployBackend:
-    """Deploy plans on the scratch fleet: plan (dry-run) -> per-item ack -> typed approval -> execute -> Undo."""
+    """Deploy plans on the scratch fleet, or (S27, ``ops-deploy-live/1``) live on this Mac only: plan (dry-run) ->
+    per-item ack -> typed approval -> execute -> Undo."""
 
     def __init__(self, fleet: str | Path, clock: Callable[[], datetime] | None = None) -> None:
         from ops_agent.deploy_cli import fleet_hosts
@@ -145,7 +146,7 @@ class DeployBackend:
         prm = {str(k)[:16]: str(v)[:96] for k, v in (raw or {}).items() if isinstance(v, str)}
         host = prm.get("host", "")
         if host not in self.hosts:
-            raise ActionError(f"unknown scratch host {host!r} (live Macs are preview only)")
+            raise ActionError(f"unknown host {host!r} (live Macs are preview only; S27 live is this Mac only)")
         live = prm.get("live") == "1"
         if kind in WRITES and self.meta[host].get("observe_only") and not live:
             raise ActionError(f"{host} is observe-only: no Deploy changes")
@@ -308,7 +309,7 @@ def deploy_view(
     ]
     sel = next((r for r in rows if r["selected"]), None)
     return {
-        "enabled": True,
+        "enabled": True, "live_this_mac": bool(backend.cfg.get("live")),
         "rows": rows,
         "manual": manual,
         "pending": dict(pending) if pending else None,
@@ -432,8 +433,9 @@ def approval(p: Mapping[str, Any]) -> str:
 def render(dv: Mapping[str, Any]) -> str:
     head = (
         '<section class="keys" id="deploy" aria-label="Deploy"><div class="kh"><h2>Deploy</h2>'
-        '<span class="ro">Homebrew \u00b7 settings \u00b7 HUDdy themes \u00b7 dry-run first \u00b7 scratch fleet'
-        "</span></div>"
+        '<span class="ro">Homebrew \u00b7 settings \u00b7 HUDdy themes \u00b7 dry-run first \u00b7 '
+        + ("live: this Mac only" if dv.get("live_this_mac") else "scratch fleet")
+        + "</span></div>"
     )
     manual = (
         '<p class="knote">Manual only (never automated): '

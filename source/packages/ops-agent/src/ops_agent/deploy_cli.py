@@ -2,6 +2,8 @@
 
 * ``--fleet <deploy-fleet.json>``: the scratch fleet (stub tools in scratch HOMEs), the only place apply runs here.
 * ``--local``: this Mac, real HOME and real Homebrew; the block David runs himself (dry-run first, then his phrase).
+* S27 (0.13.0): ``--fleet <deploy-live.json>`` (``ops-deploy-live/1``) is the same live this-Mac host for ops-web's
+  Deploy card: plan, acks, typed phrase and Undo all unchanged.
 Live-fleet plans (``--preview-live``) are preview only: they can never be applied.
 """
 
@@ -70,8 +72,10 @@ def fleet_hosts(cfg_path: str | Path) -> tuple[dict[str, Any], dict[str, DeployH
     from .deploy import DeployHost
 
     cfg = json.loads(Path(cfg_path).read_text(encoding="utf-8"))
+    if cfg.get("schema") == "ops-deploy-live/1":
+        return live_hosts(cfg)
     if cfg.get("schema") != "ops-deploy-scratch-fleet/1":
-        raise d.DeployRefused("not an ops-deploy-scratch-fleet/1 file")
+        raise d.DeployRefused("not an ops-deploy-scratch-fleet/1 or ops-deploy-live/1 file")
     hosts = {}
     for h in cfg["hosts"]:
         hosts[h["id"]] = DeployHost(
@@ -86,6 +90,49 @@ def fleet_hosts(cfg_path: str | Path) -> tuple[dict[str, Any], dict[str, DeployH
             journal_dir=Path(cfg["journal"]) / h["id"],
         )
     return cfg, hosts
+
+
+LIVE_NAMES = {"airhub": "AirHub", "alphapro": "AlphaPro", "airclient": "AirClient"}
+LIVE_KEYS = {"schema", "this_mac", "profiles", "journal", "brew", "defaults", "killall", "vault", "note"}
+
+
+def live_hosts(cfg: dict[str, Any]) -> tuple[dict[str, Any], dict[str, DeployHost]]:
+    """S27 (0.13.0): live Deploy for THIS Mac only (real HOME, real Homebrew/defaults), from ``ops-deploy-live/1``::
+
+        {"schema": "ops-deploy-live/1", "this_mac": "airhub",
+         "profiles": "~/.config/ops-centre/deploy/profiles",
+         "journal": "~/Library/Application Support/ops-centre/deploy-journal"}
+
+    Each Mac's own ops-web deploys only to itself (no remote apply); every apply keeps the dry-run plan, the per-row
+    acks, the typed phrase and the Undo record. MediaServer and BotMachine are refused (enrolment deferred)."""
+    from ops_core import deploy as d
+
+    from .deploy import DeployHost
+
+    extra = sorted(set(cfg) - LIVE_KEYS)
+    if extra:
+        raise d.DeployRefused(f"ops-deploy-live/1: unknown key(s) {', '.join(extra)}")
+    this = str(cfg.get("this_mac") or "")
+    if this not in LIVE_NAMES:
+        raise d.DeployRefused(f"ops-deploy-live/1: this_mac must be one of {', '.join(LIVE_NAMES)}")
+    home = Path.home()
+    profiles = Path(str(cfg.get("profiles") or "~/.config/ops-centre/deploy/profiles")).expanduser()
+    journal = Path(str(cfg.get("journal") or "~/Library/Application Support/ops-centre/deploy-journal")).expanduser()
+    host = DeployHost(
+        this,
+        home,
+        brew=str(cfg.get("brew") or shutil.which("brew") or "/opt/homebrew/bin/brew"),
+        defaults=str(cfg.get("defaults") or "/usr/bin/defaults"),
+        killall=str(cfg.get("killall") or "/usr/bin/killall"),
+        vault=str(cfg.get("vault") or "Obsidian"),
+        profiles=profiles,
+        journal_dir=journal / this,
+        real_home=home,
+    )
+    out = {"schema": "ops-deploy-live/1", "profiles": str(profiles), "journal": str(journal), "live": True,
+           "hosts": [{"id": this, "name": LIVE_NAMES[this], "stands_in_for": this, "live": True,
+                      "observe_only": False}]}
+    return out, {this: host}
 
 
 def _hosts(args: argparse.Namespace) -> tuple[dict[str, Any], dict[str, DeployHost]]:
