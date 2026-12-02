@@ -102,7 +102,7 @@ def test_pull_swap_over_guard_refused(fleet: tuple[Path, Path]) -> None:
         srv.shutdown()
         srv.server_close()
     assert 'class="plan refused"' in html and "Refused: swap 300 MB over guard 0 MB." in html
-    assert "swap 300.00M over guard" in section(html)
+    assert "swap 300.00M" in section(html) and "swap 300.00M over guard" not in section(html)  # 0.13.1: card flags from 1 GB
 
 
 def test_unload_plan_is_keep_alive_zero(mclient: Client) -> None:

@@ -184,8 +184,7 @@ def link_strip(v: dict[str, Any]) -> str:
                      f'{"" if s["kind"] == "lan" else DOT + e(s["state"])}</span>')
     dots = "".join(f'<span class="node" style="left:{x:g}%"></span>' for x in sorted(nodes))
     return (f'<div class="link-strip" aria-label="Link paths">{"".join(parts)}{dots}'
-            '<span class="link-note">No direct AirHub \u2014 AirClient Thunderbolt link: that path uses Wi-Fi'
-            '</span></div>')
+            + (f'<span class="link-note">{e(v["link_note"])}</span>' if v.get("link_note") else "") + '</div>')
 
 
 FIELDS = {"rename": (("new_name", "New name"),),

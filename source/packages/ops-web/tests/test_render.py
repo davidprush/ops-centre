@@ -72,7 +72,7 @@ def test_link_badges_and_topology(client: Client) -> None:
     assert html.count('class="seg tb ') == 2
     assert pairs == {("airhub", "alphapro"), ("alphapro", "airclient")}
     assert ("airhub", "airclient") not in pairs and ("airclient", "airhub") not in pairs
-    assert "No direct AirHub \u2014 AirClient Thunderbolt link" in html
+    assert "AirHub \u2014 AirClient: the Thunderbolt Bridge via AlphaPro is not confirmed, so that path uses Wi-Fi" in html
     assert 'class="seg lan lan"' in html
     lay = default_layout()
     assert set(map(frozenset, lay.thunderbolt)) == {frozenset({"alphapro", "airhub"}),

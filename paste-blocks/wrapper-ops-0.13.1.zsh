@@ -9,7 +9,7 @@
   if SWAPLINE=${OPS_TEST_SWAPUSAGE:-$(/usr/sbin/sysctl -n vm.swapusage)}; then :; else SWAPLINE=; fi
   if [[ -n $SWAPLINE ]]; then print -r -- "swap: $SWAPLINE (info only; this install or update does not stop on swap)"; else print -r -- "swap: could not read (sysctl vm.swapusage failed; info only, this install or update does not stop on swap)"; fi
   N=block-ops-0.13.1.zsh
-  WANT=d063e9e68bf4124960074f1d9a770c4640fad3c9a0a1e2d602a89163a0ec9fa2
+  WANT=d406bc0d4b3731c6907d486e321879ffae470f405a96e0aa26d275b13ed9d66c
   H=david@botmachine
   H=$H.local
   if D=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/ops-s281-wrap.XXXXXX"); then :; else stop "could not make a staging folder (mktemp). Nothing changed."; fi

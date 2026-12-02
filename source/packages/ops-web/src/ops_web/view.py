@@ -66,6 +66,10 @@ def age(seconds: Any) -> str:
     return f"{s // 86400}d ago"
 
 
+SWAP_WARN_MB = 1024.0  # 0.13.1: amber from 1 GB of swap, red from 4 GB (1.56 MB is normal, not a warning)
+SWAP_DOWN_MB = 4096.0
+
+
 def swap_label(mb: float) -> str:
     return f"{mb / 1024:.2f}G" if mb >= 1024 else f"{mb:.2f}M"
 
@@ -102,7 +106,7 @@ def metrics(sample: dict[str, Any] | None) -> list[dict[str, Any]]:
     if swap is None:
         rows.append({"label": "Swap", **dash})
     else:
-        tone = "down" if swap > 1024 else "warn" if swap > 0 else "ok"
+        tone = "down" if swap >= SWAP_DOWN_MB else "warn" if swap >= SWAP_WARN_MB else "ok"
         rows.append({"label": "Swap", "width": round(min(100.0, swap / 10.24)), "value": swap_label(swap),
                      "tone": tone})
     temp = _dict(sample.get("temperature"))
@@ -220,12 +224,35 @@ def link_segments(layout: Layout, samples: dict[str, dict[str, Any] | None], sna
     return segs
 
 
+def bridge_note(layout: Layout, segs: list[dict[str, Any]], names: dict[str, str]) -> str:
+    """0.13.1: two Macs with no cable of their own but a Thunderbolt Bridge hub in common (AirHub and AirClient through
+    AlphaPro) are on one bridge network: the route is via the hub, Wi-Fi only when a segment is not confirmed."""
+    state = {frozenset((str(s["from"]), str(s["to"]))): str(s["state"]) for s in segs if s["kind"] == "tb"}
+    notes: list[str] = []
+    for hub in (m.id for m in layout.machines):
+        ends = sorted((p for p in layout.tb_peers(hub)), key=layout.index)
+        for i, a in enumerate(ends):
+            for b in ends[i + 1:]:
+                if frozenset((a, b)) in state:
+                    continue
+                up = state.get(frozenset((hub, a))) == "up" and state.get(frozenset((hub, b))) == "up"
+                pair = f"{names[a]} \u2014 {names[b]}"
+                notes.append(f"{pair} via {names[hub]} (Thunderbolt Bridge)" if up else
+                             f"{pair}: the Thunderbolt Bridge via {names[hub]} is not confirmed, "
+                             "so that path uses Wi-Fi")
+    return " \u00b7 ".join(notes)
+
+
 def alert_rows(snap: Snapshot, segs: list[dict[str, Any]], names: dict[str, str]) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for a in snap.alerts:
         level = "red" if a.get("level") == "red" else "warn"
         last = parse_time(a.get("last_seen"))
         first = parse_time(a.get("first_seen"))
+        if snap.updated_at is not None:  # 0.13.1: a check time can never be later than the cache's own update time
+            last = min(last, snap.updated_at) if last is not None else None
+        if first is not None and last is not None:
+            first = min(first, last)
         host = str(a.get("host") or "")
         rows.append({"level": level, "tag": "Red" if level == "red" else "Warn", "text": str(a.get("text") or "")[:160],
                      "host": names.get(host, host)[:32], "when": f"{et_time(first)} \u00b7 last {et_time(last)}",
@@ -358,6 +385,7 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
         live.append({"id": m.id, "name": m.name, "tone": tone, "state": label if host else "offline", "uptime": up})
     segs = link_segments(layout, samples, snap)
     alerts = alert_rows(snap, segs, names)
+    link_note = bridge_note(layout, segs, names)
     counts = {"all": len(alerts), "red": sum(a["level"] == "red" for a in alerts),
               "warn": sum(a["level"] == "warn" for a in alerts)}
     filt = alerts_filter if alerts_filter in ALERT_FILTERS else "all"
@@ -379,7 +407,7 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
                    "subtitle": "Fleet overview \u00b7 read-only", "fleet": f"Fleet \u00b7 {total} computers",
                    "online": f"{online} of {total} online" if snap.status != "offline" else f"\u2014 of {total} online",
                    "last_check": et_time(snap.updated_at) if snap.updated_at else "never"},
-        "cards": cards, "links": segs, "live": live,
+        "cards": cards, "links": segs, "link_note": link_note, "live": live,
         "alerts": {"filter": filt, "counts": counts, "items": shown},
         "oversight": {"last_check": et_time(snap.updated_at) if snap.updated_at else "never",
                       "fleet_uptime": f"{online} of {total} online",

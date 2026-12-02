@@ -41,11 +41,16 @@ def _gb(v: Any) -> str:
     return f"{float(v):g} GB" if isinstance(v, (int, float)) and not isinstance(v, bool) else DASH
 
 
+SWAP_FLAG_MB = 1024.0
+
+
 def _swap(mb: Any, guard: float) -> tuple[str, str]:
     if not isinstance(mb, (int, float)) or isinstance(mb, bool):
         return f"swap {DASH}", "muted"
     label = f"swap {mb / 1024:.2f}G" if mb >= 1024 else f"swap {mb:.2f}M"
-    return (label, "ok") if mb <= guard else (label + " over guard", "warn")
+    # 0.13.1: the card only flags swap from 1 GB up (ops-core's 0 MB guard still decides whether a Pull is allowed)
+    limit = max(guard, SWAP_FLAG_MB)
+    return (label, "ok") if mb <= limit else (label + " (over 1 GB)", "warn")
 
 
 def _href(theme: str, **q: str) -> str:
@@ -91,7 +96,8 @@ def models_view(data: dict[str, Any], names: dict[str, str], offline: bool, plan
         machines.append({
             "id": hid, "name": names.get(hid, hid), "ollama": str(o.get("state")),
             "ollama_tone": "ok" if o.get("state") == "up" else "muted",
-            "lmstudio": DASH if lm_state in ("absent", "disabled") else lm_state,
+            "lmstudio": DASH if lm_state in ("absent", "disabled") else "not used"
+            if lm_state == "down" and o.get("state") == "up" else lm_state,
             "lm_tone": "ok" if lm_state == "up" else "muted",
             "free": f"{_gb(free)} free" + (f" of {float(total):g}" if isinstance(total, (int, float)) else ""),
             "pct": pct, "tone": "ok" if headroom is not None and headroom >= 8 else "mid" if headroom and headroom > 0

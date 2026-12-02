@@ -309,7 +309,7 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$MIRROR_SRC"
   page=""
   while (( i < WAITS )); do
     page=$(/usr/bin/curl -fsS -m 5 "http://127.0.0.1:$WEBPORT/" 2>/dev/null || true)
-    if [[ -n $page ]]; then if [[ ${(L)page} == *"actions are off"* ]]; then :; else break; fi; fi
+    if [[ -n $page ]]; then if [[ ${(L)page} == *"no --actions-fleet"* ]]; then :; else break; fi; fi
     i=$((i+1))
     /bin/sleep 1
   done
@@ -320,7 +320,7 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$MIRROR_SRC"
     if [[ -f $MJ ]]; then print -r -- "  mirror: $(/bin/cat "$MJ")"; fi
     stop "ops-web 0.13.1 is installed and answering, but its page has no data (this is not a PASS). $hint"
   fi
-  if [[ ${(L)page} == *"actions are off"* ]]; then
+  if [[ ${(L)page} == *"no --actions-fleet"* ]]; then
     stop "ops-web 0.13.1 is installed, but the Computer actions panel is off (this is not a PASS). $hint"
   fi
   if [[ $pst == stale ]]; then print -r -- "  WARN: the page shows the cache as stale (the collector, or AirHub's cache for the mirror, has not updated lately); the install itself is fine"; fi
