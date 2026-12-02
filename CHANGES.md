@@ -1,3 +1,64 @@
+# Ops Centre 0.13.3: macOS Local Network privacy (the AirClient mirror), a named Ops Web app. CHANGES
+
+- **Brief:** David ran 0.13.2: PASS on AirHub and AlphaPro, STOP on AirClient (the mirror said `unreachable`, no data). The
+  read-only diagnostic (`s29-diag-0.13.2`) then showed it: from a Terminal every TCP 22 connection to `airhub.local`'s five
+  addresses works and the export returns; from the ops-web LaunchAgent every address answers `No route to host` (EHOSTUNREACH).
+  Tree `s30-localnet-0.13.3/` (branch release-0.13.3 from release-0.13.2 e6454ae), zip `releases/ops-centre-s30-0.13.3.zip`.
+  MIT, David P. Rush. The 0.13.0, 0.13.1 and 0.13.2 trees, zips and archive entries are unchanged. No push.
+
+## Root cause
+
+macOS Local Network privacy is decided per program. A LaunchAgent that runs a bare command line tool (the venv python, an
+ad-hoc signed `python3.13` that is not inside any app) is not an app: macOS shows no prompt, lists no entry in System Settings,
+and answers its connections to the LAN with EHOSTUNREACH. David's AirClient had `Python.app` enabled, but the LaunchAgent
+runs the venv's `python3.13` (inside `Python.framework/Versions/3.13/bin`), a different program. There is no ops-web entry on
+AirHub or AlphaPro either, so what let AlphaPro through is not known from here (a different grant history or macOS state);
+the diagnostic and the new check step print the program identities to settle that.
+
+## What changed (ops-web 0.13.3 only; every other package is byte-for-byte 0.13.2)
+
+- **(a) The mirror says it.** Under launchd (`XPC_SERVICE_NAME` is a job label, not `0` or `application.*`), when the last path
+  answers `No route to host` and no path failed in a worse way (host key, key, name, closed), `mirror.json` records
+  `local-network-blocked`. A real key or host key problem still wins. Outside launchd the same failure stays `unreachable`.
+  The page and `/api/state` show a banner `Local Network is off for ops-web` with the instruction: System Settings >
+  Privacy & Security > Local Network, switch on the entry for Ops Web (or Python), then restart ops-web or paste the block
+  again. It shows for the offline and the stale states, never when the data is live. No address is in it.
+- **A named app for the background job.** `Ops Web.app` (bundle id `net.secondbrain.ops-web-helper`, display name Ops Web, the
+  Ops icon, `NSLocalNetworkUsageDescription`, ad-hoc signed, built by `source/apps/ops-web-helper/build-helper.zsh`) holds one
+  program, `ops-web-launch`, which starts the program it is given as a child, forwards launchd's signals, waits and exits
+  with the child's status. It reads, writes and connects to nothing itself. Run through it, the job is a named app, the child
+  python inherits that identity, and macOS asks once and lists `Ops Web` under Local Network.
+- **(b) The installer's check step.** On AlphaPro and AirClient, when the page has no live data and `mirror.json` says
+  `local-network-blocked`, the block runs the mirror's own ssh command once from the Terminal. If that works: it says the
+  cause is Local Network privacy, prints the program identities (resolved python path, its code signature identifier, what the
+  LaunchAgent starts; home folder shown as ~), then, with its own typed phrase `APPROVE OPS 0.13.3 LOCAL NETWORK` (not asked
+  again when the install plan already named it), puts `Ops Web.app` in `~/Applications` (verified signature), starts the ops-web
+  LaunchAgent through it (plist edited on a copy: the launcher first in ProgramArguments, `AssociatedBundleIdentifiers`), prints
+  the exact System Settings path and a re-check line, then waits up to 90 s (kicking the agent again at half time) for the page
+  to turn live. PASS, or a STOP that says which switch, and to paste the wrapper again (a safe re-apply). If the Terminal
+  probe fails too it says it is not Local Network. If the agent already runs through Ops Web.app it just restarts it and waits.
+- **(c) AirHub and AlphaPro.** AirHub has no mirror: the step never runs, no plan line, no helper. A Mac that is not blocked
+  gets exactly the 0.13.2 behaviour (no Ops Web.app, the LaunchAgent starts ops-web directly). A re-paste on an installed Mac
+  changes nothing unless the mirror is blocked.
+- **Nothing is granted for you.** There is no way to pre-grant a Local Network entry, and none is attempted: the user clicks
+  Allow, or switches Ops Web on in System Settings. Undo (`OPS_UNDO=1`, `APPROVE OPS 0.13.3 UNDO`) puts the earlier LaunchAgent
+  back and removes `Ops Web.app` when this block put it there.
+- **Backups** use new names (`venv-s24.before-s30.3`, `Ops.app.before-s30.3`, `config.before-s30.3`) so the 0.13.2 backups
+  on AirClient do not block the upgrade.
+
+## Not verified here
+
+The harness models macOS (a flag file and a hook in the ops-web python: a bare python is never asked, a program started through
+Ops Web.app is asked once, a blocked ssh answers No route to host). It proves the block's mechanics, the classification and the
+pages. It cannot prove that real macOS attributes the child python to Ops Web.app and shows the prompt; that is the AirClient
+run. If it does not, the STOP prints the identities for the next step.
+
+## Tests
+
+See `evidence/VERIFY-0.13.3.md`.
+
+---
+
 # Ops Centre 0.13.2: the mirror over ssh (replaces the 0.13.1 loopback mirror), bridge addresses, card fixes, the new Ops.app icon. CHANGES
 
 - **Brief:** David's AlphaPro run of the 0.13.1 block (Dec 2, 2026, 4:38 PM ET) ended in the block's STOP: the mirror asked

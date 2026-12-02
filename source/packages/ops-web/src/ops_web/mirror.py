@@ -14,6 +14,11 @@ never printed or stored in ``mirror.json`` (only ``via``: ``thunderbolt`` or ``l
 Nothing is invented: ``fleet.json`` keeps the collector's own ``updated_at``, so when AirHub or the mirror stops,
 the page turns stale and says why. ``mirror.json`` records the last fetch (``ops-mirror/1``).
 
+0.13.3: macOS Local Network privacy can stop a LaunchAgent (this ops-web) from reaching AirHub while a Terminal still
+can: every path then fails with ``No route to host`` (EHOSTUNREACH). Under launchd that is recorded as
+``local-network-blocked`` in ``mirror.json``, and the page says which System Settings entry to switch on. Nothing is
+bypassed: the entry is the user's to grant (System Settings > Privacy & Security > Local Network).
+
 The 0.13.1 loopback HTTP source (``mirror_source``) is kept for tests and for a Mac that really can reach a loopback
 ops-web (for example through an ``ssh -L`` tunnel you set up yourself).
 """
@@ -35,7 +40,7 @@ from typing import Any
 
 from ops_core.sshtrust import FAILURE_LABEL, classify_failure, strict_options
 
-from .state import read_json
+from .state import LOCAL_NETWORK, read_json
 
 SOURCE_RE = re.compile(r"^http://(127\.0\.0\.1|localhost):[0-9]{2,5}/?$")
 EXPORT_SCHEMA = "ops-cache-export/1"
@@ -55,7 +60,18 @@ USER_RE = re.compile(r"^[A-Za-z0-9._][A-Za-z0-9._-]{0,31}$")
 ALIAS_RE = re.compile(r"^ops-[a-z0-9][a-z0-9-]{0,40}$")
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,30}$")
 LINK_LOCAL_RE = re.compile(r"^169\.254\.[0-9]{1,3}\.[0-9]{1,3}$")
+NO_ROUTE = b"no route to host"  # EHOSTUNREACH: what macOS Local Network privacy answers a blocked LaunchAgent
 SSH_KEYS = frozenset({"user", "identity", "known_hosts", "lan", "alias", "name", "port"})
+
+
+def under_launchd(environ: Mapping[str, str] | None = None) -> bool:
+    """True when this process is a launchd job (a LaunchAgent such as ops-web), not a Terminal shell or an app.
+
+    launchd sets ``XPC_SERVICE_NAME`` to the job's label; a Terminal shell has ``0`` and an app ``application.*``.
+    Local Network privacy (a per-program setting) is what can block a job like this while a Terminal still works.
+    """
+    name = (os.environ if environ is None else environ).get("XPC_SERVICE_NAME", "")
+    return bool(name) and name != "0" and not name.startswith("application.")
 
 
 class MirrorError(ValueError):
@@ -121,7 +137,9 @@ def _clean_env() -> dict[str, str]:
 class SshSource:
     """Fetch AirHub's ``ops-cache-export/1`` over ssh with the dedicated read-only mirror key."""
 
-    def __init__(self, spec: Mapping[str, Any], dest: Path, runner: Callable[..., Any] | None = None) -> None:
+    def __init__(self, spec: Mapping[str, Any], dest: Path, runner: Callable[..., Any] | None = None,
+                 launchd: Callable[[], bool] | None = None) -> None:
+        self.launchd = launchd or under_launchd
         self.spec = check_ssh(dict(spec))
         self.dest = Path(dest)
         self.runner = runner or subprocess.run
@@ -176,18 +194,23 @@ class SshSource:
 
     def fetch(self) -> bytes:
         failed: list[str] = []
+        kinds: list[str] = []  # per failed path: timeout | noroute | other
         for via, host in self.candidates():
             try:
                 out = self.runner(self.argv(host), capture_output=True, timeout=SSH_TIMEOUT_S, check=False,
                                   env=_clean_env(), stdin=subprocess.DEVNULL)
             except subprocess.TimeoutExpired:
                 failed.append("no answer in time")
+                kinds.append("timeout")
                 continue
             except OSError:
                 raise MirrorError("ssh is not runnable here") from None
             stdout: bytes = out.stdout or b""
             if out.returncode == 255:
-                failed.append(FAILURE_LABEL.get(classify_failure(out.stderr or b""), "unreachable"))
+                err = out.stderr or b""
+                failed.append(FAILURE_LABEL.get(classify_failure(err), "unreachable"))
+                low = (err if isinstance(err, bytes) else str(err).encode("utf-8", "replace")).lower()
+                kinds.append("noroute" if NO_ROUTE in low else "timeout" if b"timed out" in low else "other")
                 continue
             if stdout.lstrip()[:1] != b"{":
                 raise MirrorError("AirHub accepted the key but did not run the export (is 0.13.2 set up on AirHub?)")
@@ -200,6 +223,10 @@ class SshSource:
         for label in ("key not accepted", "host key not trusted"):
             if label in failed:
                 raise MirrorError(label)
+        # 0.13.3: under launchd, "No route to host" on the last path (and nothing worse on the others) is macOS Local
+        # Network privacy blocking this program, not a missing route: a Terminal reaches AirHub with the same key
+        if kinds and kinds[-1] == "noroute" and all(k in ("noroute", "timeout") for k in kinds) and self.launchd():
+            raise MirrorError(LOCAL_NETWORK)
         raise MirrorError(failed[-1] if failed else "no path to AirHub")
 
 
@@ -242,7 +269,7 @@ class Mirror:
             data = json.loads(raw)
             if (not isinstance(data, dict) or data.get("schema") != EXPORT_SCHEMA
                     or not isinstance(data.get("files"), dict)):
-                raise ValueError("not an ops-cache-export/1 document (is AirHub on ops-web 0.13.2?)")
+                raise ValueError("not an ops-cache-export/1 document (is AirHub on ops-web 0.13.3?)")
             files: dict[str, Any] = data["files"]
             for name in FILES:
                 doc = files.get(name)

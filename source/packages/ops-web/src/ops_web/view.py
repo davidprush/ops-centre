@@ -18,7 +18,7 @@ from . import __version__
 from .layout import Layout, Machine
 from .models_card import models_view
 from .relocation_card import relocation_view, replica_rows
-from .state import Snapshot, parse_time
+from .state import LOCAL_NETWORK_HELP, LOCAL_NETWORK_TITLE, Snapshot, parse_time
 
 ET = ZoneInfo("America/New_York")
 ONLINE_STATES = ("ok", "undocked")
@@ -391,7 +391,11 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
     filt = alerts_filter if alerts_filter in ALERT_FILTERS else "all"
     shown = [a for a in alerts if filt == "all" or a["level"] == filt][:MAX_ALERTS]
     banner = None
-    if snap.status == "offline":
+    if snap.mirror_blocked and snap.status in ("offline", "stale"):
+        since = (f"Last known {et_stamp(snap.last_known)}." if snap.status == "offline"
+                 else f"Last update {et_stamp(snap.updated_at)}; showing last-known values.")
+        banner = {"kind": snap.status, "title": LOCAL_NETWORK_TITLE, "text": f"{LOCAL_NETWORK_HELP} {since}"}
+    elif snap.status == "offline":
         banner = {"kind": "offline", "title": "Collector offline",
                   "text": f"Last known {et_stamp(snap.last_known)} \u00b7 {snap.reason} \u00b7 showing the layout "
                           "only; nothing is lost, and this page keeps checking."}

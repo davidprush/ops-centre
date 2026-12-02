@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>ops-web-launch</string>
+	<key>CFBundleIdentifier</key>
+	<string>net.secondbrain.ops-web-helper</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Ops Web</string>
+	<key>CFBundleDisplayName</key>
+	<string>Ops Web</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.13.3</string>
+	<key>CFBundleVersion</key>
+	<string>0.13.3</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Ops Web reads the Ops Centre fleet cache from AirHub over ssh on your local network (read-only).</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>MIT License. Author David P. Rush.</string>
+</dict>
+</plist>

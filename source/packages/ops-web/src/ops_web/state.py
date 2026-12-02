@@ -26,6 +26,12 @@ from ops_core.keys import load_cached
 DEFAULT_STATE = "~/Library/Application Support/ops-centre"
 DEFAULT_HOSTMAP = "~/.config/ops-centre/hostmap.json"
 STALE_AFTER_S = 180.0
+# 0.13.3: the mirror error code for macOS Local Network privacy (a LaunchAgent that may not talk to the LAN)
+LOCAL_NETWORK = "local-network-blocked"
+LOCAL_NETWORK_TITLE = "Local Network is off for ops-web"
+LOCAL_NETWORK_HELP = ("macOS is stopping the background ops-web from reaching AirHub. Open System Settings > Privacy & "
+                      "Security > Local Network, turn on the entry for Ops Web (or Python, if that is what is listed), "
+                      "then restart ops-web (or paste the Ops 0.13.3 block again; it checks and waits for the change).")
 MAX_FILE_BYTES = 4 * 1024 * 1024
 
 
@@ -67,6 +73,7 @@ class Snapshot:
     models: dict[str, Any] = field(default_factory=dict)
     relocation: dict[str, Any] = field(default_factory=dict)
     keys: dict[str, Any] = field(default_factory=dict)
+    mirror_blocked: bool = False  # 0.13.3: the mirror says macOS Local Network blocks ops-web
 
 
 class StateReader:
@@ -89,6 +96,11 @@ class StateReader:
                     out[m["name"]] = {k: m.get(k) for k in ("lan_address", "thunderbolt_address", "local_name", "link")}
         return out
 
+    def _mirror_blocked(self) -> bool:
+        m = read_json(self.state / "mirror.json")
+        return (isinstance(m, dict) and m.get("schema") == "ops-mirror/1" and m.get("ok") is False
+                and m.get("error") == LOCAL_NETWORK)
+
     def _mirror_note(self) -> str:
         """0.13.1: a short note when this cache is a mirror of AirHub's and the last fetch failed (never invented)."""
         m = read_json(self.state / "mirror.json")
@@ -96,6 +108,9 @@ class StateReader:
             return ""
         if m.get("ok") is False:
             if m.get("source") == "ssh":
+                if m.get("error") == LOCAL_NETWORK:
+                    return ("mirror: macOS Local Network is blocking ops-web "
+                            "(System Settings > Privacy & Security > Local Network)")
                 why = str(m.get("error") or "no answer")[:80]
                 return f"mirror: AirHub did not answer over ssh ({why})"
             return "mirror: AirHub's ops-web did not answer the last fetch"
@@ -126,7 +141,7 @@ class StateReader:
             if note:
                 why = f"{why} ({note})"
             return Snapshot(status="offline", reason=why, last_known=last, tiles=tiles, addresses=addresses,
-                            models=models, relocation=reloc, keys=keys)
+                            models=models, relocation=reloc, keys=keys, mirror_blocked=self._mirror_blocked())
         updated = parse_time(fleet.get("updated_at"))
         last = self._remember(updated)
         cadence = fleet.get("cadence_s")
@@ -140,6 +155,7 @@ class StateReader:
             note = self._mirror_note()
             if note:
                 reason = f"{reason} ({note})"
+        blocked = status != "live" and self._mirror_blocked()
         health = read_json(self.state / "health.json")
         alerts = read_json(self.state / "alerts.json")
         hosts = [h for h in fleet["hosts"] if isinstance(h, dict)]
@@ -148,4 +164,4 @@ class StateReader:
             health=health["hosts"] if isinstance(health, dict) and isinstance(health.get("hosts"), dict) else {},
             alerts=[a for a in alerts.get("alerts", []) if isinstance(a, dict)]
             if isinstance(alerts, dict) and isinstance(alerts.get("alerts"), list) else [],
-            tiles=tiles, addresses=addresses, models=models, relocation=reloc, keys=keys)
+            tiles=tiles, addresses=addresses, models=models, relocation=reloc, keys=keys, mirror_blocked=blocked)

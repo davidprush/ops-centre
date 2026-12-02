@@ -1,6 +1,7 @@
-# Resume notes, 0.13.2 (Dec 2, 2026)
+# Resume notes, 0.13.3 (Dec 2, 2026)
 
-- Tree s29-mirror-0.13.2 (release-0.13.2 from a2d99fe). Generators in work/ops-s29-0.13.2: mkblock132.py, mkwrapper132.zsh, mkharness132.py,
-  builddist.zsh, make-release.zsh, final-suite0132.zsh, icon133.py. The block is generated from the 0.13.1 block text.
-- Harness: test-blocks-s29-0.13.2.zsh simulates separate hosts (a real user-level sshd is AirHub; a decoy on the Mac's own 8090 must stay silent).
-- Open: items 1, 11, 12, 2 (see CHANGES). S31 not included. FUTURE: the "Add computer" test (MediaServer with a Jellyfin card; BotMachine added properly).
+- Tree s30-localnet-0.13.3 (release-0.13.3 from e6454ae). Generators in work/ops-s30-0.13.3: mkblock133.py, mkharness133.py (with
+  h133-section.zsh, h133-sitecustomize.py), mkwrapper133.zsh, bump133.py, p1.py, p3.py, p4.py, docs133.py, builddist133.zsh,
+  make-release133.zsh, final-suite0133.zsh, archive133.zsh.
+- Only ops-web moves (0.13.2 -> 0.13.3). Ops.app stays 0.11.3. New: app/Ops Web.app 0.13.3 (source/apps/ops-web-helper).
+- Open: whether real macOS attributes the child python to Ops Web.app (needs AirClient). The harness models it.

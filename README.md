@@ -1,3 +1,5 @@
+> **0.13.3** names the AirClient failure (macOS Local Network privacy blocks the background ops-web) on the page and in `mirror.json`, and the installer runs ops-web through a small named app (Ops Web) so macOS asks once and lists it. See CHANGES.md.
+
 > **0.13.2** replaces the 0.13.1 mirror (which asked the Mac's own loopback) with a read-only mirror over ssh, folds in the card fixes and the Ops.app 0.11.3 icon. See CHANGES.md.
 
 # Ops Centre 0.13.1: polish and the empty-page fix
