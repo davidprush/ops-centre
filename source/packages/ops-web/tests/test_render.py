@@ -234,7 +234,7 @@ def test_stale_banner(fleet: tuple[Path, Path]) -> None:
 
 def test_api_state_shape(client: Client) -> None:
     v = json.loads(client.get("/api/state"))
-    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.12.1" and v["read_only"] is True
+    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.12.2" and v["read_only"] is True
     assert [c["id"] for c in v["cards"]] == IDS
     assert v["status"] == "live" and v["banner"] is None
 

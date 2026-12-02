@@ -1,4 +1,4 @@
-# Ops.app 0.2.0
+# Ops.app 0.11.1
 
 A thin native macOS window (AppKit + WKWebView) around `ops-web`. Built on BotMachine with `swiftc` from the Xcode
 toolchain and ad-hoc signed (`codesign --force --deep --sign -`), per Decision 18.
@@ -13,5 +13,8 @@ toolchain and ad-hoc signed (`codesign --force --deep --sign -`), per Decision 1
 
 - 0.11.0 (S24): **View > Theme** (HUDdy (default) / GitHub Dark / HUDdy Slate (opt-in)) for this session only; it
   reloads both windows with `?theme=`. With no theme picked the app looks exactly as 0.10.0.
+- 0.11.1 (S25 0.12.2): when ops-web is not answering, the retry page, the window chrome and the offline local view
+  follow the session theme, including HUDdy Slate (`ops-agent local-view --theme slate`, ops-agent 0.10.3). HUDdy
+  stays the default.
 
 Build: `zsh build-app.zsh <out dir>` (on BotMachine).

@@ -1,4 +1,4 @@
-// Ops.app 0.11.0 - a thin native window around ops-web (read-only; offline local view). AppKit + WKWebView, ad-hoc signed on BotMachine.
+// Ops.app 0.11.1 - a thin native window around ops-web (read-only; offline local view). AppKit + WKWebView, ad-hoc signed on BotMachine.
 // URL: --url <url> or OPS_WEB_URL, default http://127.0.0.1:8090/. Dark #080e19 from the first frame (no white flash),
 // a dark retry page in the session theme while ops-web is not answering, Cmd+R reload, Cmd+Q quit, window frame remembered.
 // --measure-out <file> writes one JSON line of paint / load timings after the first page load, and --snapshot-out <png>
@@ -14,7 +14,8 @@
 // --windows-out <file> writes one JSON line listing the app's native windows (verification only).
 // 0.11.0 (S24): View > Theme picks HUDdy (default), GitHub Dark or the opt-in HUDdy Slate for this session (it reloads
 // both windows with ?theme=...); nothing is saved, so the next launch starts in the theme of --url (HUDdy by default).
-// Prep (held): the offline local view and retry page follow the session theme, including Slate.
+// 0.11.1 (S25 0.12.2): the offline local view, the retry page and the window chrome follow the session theme,
+// including Slate (`ops-agent local-view --theme slate`).
 import AppKit
 import WebKit
 

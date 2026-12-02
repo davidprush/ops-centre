@@ -76,7 +76,7 @@ The collector reads only its own files; it never uses `~/.ssh/config`, the ssh a
 - **No fallback after a forced-command miss:** a `no-forced-command` result is final for that cycle; the collector does
   not try the Mac's other path (connection failures such as unreachable still move on to the next path).
 
-The act engine (ops-agent 0.10.2) uses the same pins, `HostKeyAlias=ops-<mac>` and strict options (`-F /dev/null`); an
+The act engine (ops-agent 0.10.2 and later) uses the same pins, `HostKeyAlias=ops-<mac>` and strict options (`-F /dev/null`); an
 untrusted host key stops it with "host key not trusted ...; nothing was sent".
 
 ## Config
