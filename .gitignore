@@ -7,3 +7,4 @@ __pycache__/
 build/
 .venv*/
 .DS_Store
+snapshot_report.html
