@@ -50,6 +50,29 @@ After the block prints `PASS` on AirHub (Ops.app open, ops-web running):
 
 Anything off: undo with `OPS_UNDO=1` and send the output.
 
+## 0.12.2 verification (BotMachine)
+
+- **Final suite** (job `j20261202-080507-1fb81f`, finished 8:09 AM ET) from a clean `git archive` of the code commit
+  `29219ad` (the commit after it changes this file only), wheels built in the archive, a fresh Python 3.13.18 venv with the
+  `[test]` extras (pytest 8.4.2, syrupy 4.8.0, pytest-textual-snapshot 1.1.0), `OPS_SSHUSH_PYTHON` set (SSHush 1.1.2):
+  ruff clean, mypy --strict clean (99 source files). huddy-theme 88 passed; ops-core 339 passed; ops-agent 220 passed,
+  16 skipped; ops-collector 45 passed; ops-tui 36 passed; ops-web 245 passed, 7 skipped. **973 passed, 23 skipped,
+  0 failed, 0 errors** (0.12.1 plus the 3 new saved-Slate toggle tests). The 23 skips are the swap-gated live relocation
+  drills (16 + 5) and the 2 live-card tests sharing their fixture; BotMachine swap 461.44M (the documented residual).
+  A first run on an earlier commit found a ruff E501 in the new conftest and 3 ops-web bind-refusal tests still matching
+  `0\.12\.1`; both fixed before this run.
+- **Paste block:** `test-blocks.zsh --s25` (`test-blocks-s25-0.12.2.zsh`) against the candidate zip: **57 passed / 0
+  failed**. Prep wrapper harness (`Ops-Prep-Wrapper-SwapStop/test-wrapper-swapstop.zsh`, template): 10 passed / 0 failed.
+- **Ops.app 0.11.1:** rebuilt with `build-app.zsh` (swiftc, arm64, macOS 14+), ad-hoc signed, `codesign --verify --deep
+  --strict` OK, CFBundleShortVersionString 0.11.1.
+- **dist:** ops-agent 0.10.3 and ops-web 0.12.2 rebuilt (wheel + sdist + `.sha256`); ops-core 0.10.2, ops-collector
+  0.12.1, ops-tui 0.1.12 and huddy-theme 0.2.0 byte-identical to 0.12.1 (sidecars OK).
+- **Secrets and house values:** gitleaks tree 7 / history 9 (the documented pre-existing test decoys), **0 in the 0.12.2
+  commits**; trufflehog 0 verified (tree and history); house scan (house Wi-Fi and Thunderbolt ranges, house user path,
+  MAC addresses, key URLs) 0 in the tree and in the 0.12.2 commits; history counts identical to v0.12.1.
+
+GO
+
 ----
 
 ## 0.12.1 (unchanged record of the 0.12.1 release)
