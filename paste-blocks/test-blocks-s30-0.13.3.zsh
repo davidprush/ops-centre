@@ -186,9 +186,9 @@ run_block() {  # run_block <label> [env...]; sets OUT, RC
 }
 last() { local -a l; l=("${(@f)OUT}"); print -r -- "${l[-1]}" }
 ZSHA=$(/usr/bin/awk '{print $1}' "$ZIP.sha256"); P="APPROVE OPS 0.13.3 ${ZSHA[1,8]}"; U="APPROVE OPS 0.13.3 UNDO"
-NEW="0.11.0 0.11.0 0.13.2 0.13.3"
+NEW="0.11.0 0.11.1 0.13.3 0.13.3"
 CL=(OPS_AIRHUB_HOST=127.0.0.1 OPS_AIRHUB_USER="$USER" OPS_TEST_MIRROR_PORT="$SSHP")
-passline() { print -r -- "ops-0.13.3: PASS on $1 (ops-agent 0.11.0, ops-web 0.13.3 on 127.0.0.1:$2, page data live, Ops.app 0.11.3; next: the David test checklist)" }
+passline() { print -r -- "ops-0.13.3: PASS on $1 (ops-agent 0.11.1, ops-web 0.13.3 on 127.0.0.1:$2, page data live, Ops.app 0.11.3; next: the David test checklist)" }
 
 mkhome hub airhub 0.12.3 1; verdict "fixture AirHub: venv-s24 on 0.12.3 (ops-web 0.12.3), Ops.app 0.11.2" $?
 [[ $(ver) == "0.10.3 0.10.4 0.12.2 0.12.3" && $(appv) == 0.11.2 ]]; verdict "fixture AirHub: versions as after the 0.12.3b block" $?
@@ -208,8 +208,8 @@ verdict "live swap is reported as info only; proceeds to the approval prompt" $?
 run_block swap-156 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SSHUSH="$FAKESSH" OPS_TEST_SWAPUSAGE="$SW156"
 [[ $OUT == *"used = 1.56M"* && $OUT == *"does not stop on swap"* && $OUT == *"this Mac: airhub"* && $OUT == *"To go ahead, type exactly:  $P"* && $(last) == "STOP: the phrase did not match. Nothing changed." && $(ver) == "0.10.3 0.10.4 0.12.2 0.12.3" && ! -e $H/.config/ops-centre/ops-web-live.json ]]
 verdict "swap 1.56M: reported as info only, reaches the approval prompt, nothing changed" $?
-[[ $OUT == *"install ops_core-0.11.0"* && $OUT == *"install ops_agent-0.11.0"* && $OUT == *"install ops_collector-0.13.2"* && $OUT == *"install ops_web-0.13.3"* && $OUT != *"install huddy_theme"* && $OUT == *"ops-web LaunchAgent (net.secondbrain.ops-web) on 127.0.0.1:8090 only"* && $OUT == *"Keys card: your SSHush state"* ]]
-verdict "AirHub plan: core/agent 0.11.0, collector 0.13.2, web 0.13.3, huddy-theme already current, LaunchAgent on 127.0.0.1:8090, Keys card" $?
+[[ $OUT == *"install ops_core-0.11.0"* && $OUT == *"install ops_agent-0.11.1"* && $OUT == *"install ops_collector-0.13.3"* && $OUT == *"install ops_web-0.13.3"* && $OUT != *"install huddy_theme"* && $OUT == *"ops-web LaunchAgent (net.secondbrain.ops-web) on 127.0.0.1:8090 only"* && $OUT == *"Keys card: your SSHush state"* ]]
+verdict "AirHub plan: core/agent 0.11.0, collector/web 0.13.3, huddy-theme already current, LaunchAgent on 127.0.0.1:8090, Keys card" $?
 run_block missing-zip OPS_ZIP="$SAND/none.zip" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP"
 [[ $RC -ne 0 && $(last) == "STOP: missing release zip"*"david@botmachine.local"* ]]; verdict "missing zip: STOP (names david@botmachine.local)" $?
 mkdir -p "$SAND/tamper"; cp "$RZ" "$SAND/tamper/"; print -r -- "0000000000000000000000000000000000000000000000000000000000000000  ${ZIP:t}" > "$SAND/tamper/${ZIP:t}.sha256"
@@ -228,7 +228,7 @@ rmdir "$V.before-s30.3"
 print -r -- "== AirHub: upgrade from 0.12.3 =="
 run_block hub-up OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156" OPS_TEST_SSHUSH="$FAKESSH" OPS_TYPED="$P"
 [[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" ]]; verdict "AirHub upgrade (swap 1.56M, info only): expected last line" $?
-[[ $(ver) == "$NEW" && $(appv) == 0.11.3 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub upgrade: ops-core/agent 0.11.0, collector 0.13.2, web 0.13.3, pip check clean" $?
+[[ $(ver) == "$NEW" && $(appv) == 0.11.3 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub upgrade: ops-core/agent 0.11.0, collector/web 0.13.3, pip check clean" $?
 [[ $OUT == *"ops-web: answering, 0.13.3 (deploy on, models on, keys on, launchers on)"* ]]; verdict "AirHub upgrade: the LaunchAgent's ops-web 0.13.3 answers healthz with deploy, models and keys on" $?
 answers 8090 && ! answers 8091; verdict "AirHub upgrade: ops-web answers on 127.0.0.1:8090 (the S9 route port), nothing on 8091" $?
 LA=$H/Library/LaunchAgents/net.secondbrain.ops-web.plist
@@ -241,7 +241,7 @@ verdict "AirHub upgrade: ops-web-live.json / deploy-live.json valid, 0600, this 
 verdict "AirHub upgrade: collector.toml gains the read-only keys feed; the collector is restarted" $?
 /usr/bin/grep -qx 'minecraft_server = "botmachine.local:25565"' "$H/.config/ops-centre/collector.toml" && [[ $OUT == *"collector.toml: minecraft_server added"* ]]; verdict "AirHub upgrade: collector.toml gains the Minecraft tile source (a read-only status ping of BotMachine)" $?
 [[ $(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.3") == $HUBAPP && -d $V.before-s30.3 && $(fsha "$H/.local/share/ops-centre/config.before-s30.3/collector.toml") == $HUBTOML ]]; verdict "AirHub upgrade: backups of venv-s24, Ops.app and collector.toml" $?
-[[ $OUT == *"offline local view in Slate: OK"* && $OUT == *"ops-agent resolves in a clean zsh: ops-agent 0.11.0"* && $OUT == *"package author: David P. Rush (ops-agent metadata)"* ]]; verdict "AirHub upgrade: Slate local view, forced-command ops-agent, package author" $?
+[[ $OUT == *"offline local view in Slate: OK"* && $OUT == *"ops-agent resolves in a clean zsh: ops-agent 0.11.1"* && $OUT == *"package author: David P. Rush (ops-agent metadata)"* ]]; verdict "AirHub upgrade: Slate local view, forced-command ops-agent, package author" $?
 [[ $("$V/bin/python" -c 'from ops_agent.probes import volume_path; print(volume_path("NoSuchVolumeXyzzy", None))' 2>/dev/null) == None ]] && \
   "$V/bin/python" -c 'from ops_collector.tiles_extra import dirlume_installed, timemachine_status' >/dev/null 2>&1 && \
   [[ $("$V/bin/ops-agent" --version 2>/dev/null) == 0.11.1 ]]; verdict "AirHub upgrade: ops-agent 0.11.1 finds drives (Work, Models, an smb Work); ops-collector 0.13.3 has the Dirlume and Time Machine writers" $?
@@ -308,7 +308,7 @@ for spec in "alpha alphapro 0.10.0" "client airclient 0.12.2"; do
   : > "$DECOYLOG"
   run_block $nm-up "${CL[@]}" OPS_MIRROR_BUNDLE="$HUBH/.config/ops-centre/mirror-export" OPS_ZIP="$RZ" OPS_TEST_HOST=$mac OPS_TEST_SWAPUSAGE="$SW156" OPS_TYPED="$P"
   [[ $RC -eq 0 && $(last) == "$(passline $mac 8091)" && $(ver) == "$NEW" && $(appv) == 0.11.3 && $OUT == *"deploy on, models on, keys off"* ]] && answers 8091
-  verdict "$mac upgrade (swap 1.56M, info only): PASS, collector $col -> 0.13.2, ops-web 0.13.3 on 127.0.0.1:8091" $?
+  verdict "$mac upgrade (swap 1.56M, info only): PASS, collector $col -> 0.13.3, ops-web 0.13.3 on 127.0.0.1:8091" $?
   "$V/bin/python" -m pip check > /dev/null 2>&1; verdict "$mac upgrade: pip check clean" $?
   "$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d=={"schema":"ops-deploy-live/1","this_mac":sys.argv[2]}' "$H/.config/ops-centre/deploy-live.json" $mac; verdict "$mac: deploy-live.json names this Mac only" $?
   ! /usr/bin/grep -q 'kickstart' "$H/.lcstub/calls"; verdict "$mac: no collector restart (AirHub only)" $?
