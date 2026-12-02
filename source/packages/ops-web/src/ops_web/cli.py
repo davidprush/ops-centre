@@ -14,8 +14,11 @@ import http.client
 import os
 import plistlib
 import sys
+import threading
+import time
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from . import DEFAULT_HOST, DEFAULT_PORT, SOURCE, __version__, render
 from .layout import load_layout
@@ -123,10 +126,17 @@ def apply_live_config(ns: argparse.Namespace) -> None:
             setattr(ns, key, str(Path(value).expanduser()))
 
 
-def build_app(ns: argparse.Namespace) -> App:
-    apply_live_config(ns)
+def base_parts(ns: argparse.Namespace) -> tuple[StateReader, Any]:
     hostmap = Path(ns.hostmap).expanduser() if ns.hostmap else Path(DEFAULT_HOSTMAP).expanduser()
     reader = StateReader(state_dir(ns.state_dir), hostmap if hostmap.is_file() else None, ns.stale_after)
+    return reader, load_layout(ns.layout)
+
+
+BACKEND_ATTRS = ("actions", "keys", "deploy", "research", "grokbot", "models_actions", "launch_actions")
+
+
+def build_backends(ns: argparse.Namespace) -> dict[str, Any]:
+    """The slow part (each backend probes its tool once): 0.13.1 runs it after the socket is listening."""
     actions = None
     if getattr(ns, "actions_fleet", None):
         from .actions import ActionsBackend
@@ -195,9 +205,44 @@ def build_app(ns: argparse.Namespace) -> App:
                                            host=str(getattr(models_actions, "host", "") or ""))
         except LaunchError as exc:
             raise SystemExit(f"ops-web: {exc}") from exc
-    return App(reader, load_layout(ns.layout), actions=actions, keys=keys, deploy=deploy, research=research,
-               models_actions=models_actions, launch_actions=launch_actions,
-               grokbot=grokbot)
+    return {"actions": actions, "keys": keys, "deploy": deploy, "research": research, "grokbot": grokbot,
+            "models_actions": models_actions, "launch_actions": launch_actions}
+
+
+def build_app(ns: argparse.Namespace) -> App:
+    apply_live_config(ns)
+    reader, layout = base_parts(ns)
+    return App(reader, layout, **build_backends(ns))
+
+
+def wants_live(ns: argparse.Namespace) -> bool:
+    keys = ("actions_fleet", "keys_sshush", "deploy_fleet", "research_config", "grokbot_config", "models_agent",
+            "launch_agent")
+    return bool(getattr(ns, "live_config", None) or any(getattr(ns, k, None) for k in keys))
+
+
+def finish_live(app: App, ns: argparse.Namespace, args: list[str]) -> None:
+    """Prepare the live backends after the socket is up, then say which are on (never leaves ops-web stuck)."""
+    t0 = time.monotonic()
+    parts: dict[str, Any] = {}
+    try:
+        parts = build_backends(ns)
+    except BaseException as exc:  # noqa: BLE001 - a bad backend must leave the read-only page up
+        print(f"ops-web: live config: {exc}; serving read-only (live backends off) until it is fixed",
+              file=sys.stderr, flush=True)
+        try:
+            ns2 = parser().parse_args(args)
+            ns2.live_config = None
+            parts = build_backends(ns2)
+        except BaseException:  # noqa: BLE001
+            parts = {}
+    for k in BACKEND_ATTRS:
+        setattr(app, k, parts.get(k))
+    app.starting = False
+    on = live_parts(app)
+    print(f"ops-web {__version__}: live parts ready after {time.monotonic() - t0:.1f} s: "
+          f"{', '.join(on) if on else 'none (all backends off)'} (loopback only; every change needs its own preview "
+          "and typed phrase)", flush=True)
 
 
 def live_parts(app: App) -> list[str]:
@@ -287,19 +332,32 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write(plist_text(getattr(ns, "live_config", None), getattr(ns, "exe", None),
                                     getattr(ns, "port", DEFAULT_PORT)))
         return 0
+    lazy = False
     if cmd == "serve":
-        print(f"ops-web {__version__}: starting (reading the live config and probing the backends)", flush=True)
-    try:
-        app = build_app(ns)
-    except SystemExit as exc:
-        if not getattr(ns, "live_config", None):
-            raise
-        # S26: a LaunchAgent with a live config never crash-loops on one bad backend: serve the read-only page
-        print(f"ops-web: live config: {exc}; serving read-only (live backends off) until it is fixed",
-              file=sys.stderr, flush=True)
-        ns = parser().parse_args(args)
-        ns.live_config = None
-        app = build_app(ns)
+        print(f"ops-web {__version__}: starting (reading the live config)", flush=True)
+        try:
+            apply_live_config(ns)
+        except SystemExit as exc:
+            print(f"ops-web: live config: {exc}; serving read-only (live backends off) until it is fixed",
+                  file=sys.stderr, flush=True)
+            ns = parser().parse_args(args)
+            ns.live_config = None
+        lazy = wants_live(ns)
+    if lazy:
+        reader, layout = base_parts(ns)
+        app = App(reader, layout)
+        app.starting = True  # 0.13.1: /healthz answers at once; the live backends are prepared in the background
+    else:
+        try:
+            app = build_app(ns)
+        except SystemExit as exc:
+            if not getattr(ns, "live_config", None):
+                raise
+            print(f"ops-web: live config: {exc}; serving read-only (live backends off) until it is fixed",
+                  file=sys.stderr, flush=True)
+            ns = parser().parse_args(args)
+            ns.live_config = None
+            app = build_app(ns)
     if cmd == "selftest":
         return selftest(app)
     if cmd == "render":
@@ -315,7 +373,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"ops-web: cannot listen on {ns.host}:{ns.port}: {exc.strerror or exc}", file=sys.stderr)
         return 1
     host, port = str(srv.server_address[0]), int(srv.server_address[1])
-    print(startup_line(app, host, port), flush=True)
+    if lazy:
+        print(f"ops-web {__version__}: listening on http://{host}:{port}/ (loopback only; the live parts are being "
+              "prepared and stay off until the ready message follows)", flush=True)
+        threading.Thread(target=finish_live, args=(app, ns, args), daemon=True).start()
+    else:
+        print(startup_line(app, host, port), flush=True)
     try:
         srv.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:

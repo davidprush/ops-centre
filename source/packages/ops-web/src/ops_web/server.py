@@ -99,6 +99,7 @@ class App:
                  deploy: Any = None, research: Any = None, grokbot: Any = None, models_actions: Any = None,
                  launch_actions: Any = None) -> None:
         self.reader = reader
+        self.starting = False  # 0.13.1: live backends still being prepared (/healthz says so)
         self.launch_actions = launch_actions  # 0.13.1: LaunchBackend or None (launcher buttons off)
         self.models_actions = models_actions  # S28: ModelsBackend or None (Pull / Unload off)
         self.grokbot = grokbot  # GrokbotBackend or None (Grok Bot window off)
@@ -496,7 +497,8 @@ class Handler(BaseHTTPRequestHandler):
                                "research": "csrf-loopback" if self.app.research is not None else "off",
                                "grokbot": "csrf-loopback" if self.app.grokbot is not None else "off",
                                "models": "csrf-loopback" if self.app.models_actions is not None else "off",
-                               "launch": "csrf-loopback" if self.app.launch_actions is not None else "off"}).encode()
+                               "launch": "csrf-loopback" if self.app.launch_actions is not None else "off",
+                               **({"starting": True} if self.app.starting else {})}).encode()
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/static/ops.css":
             self._send(200, assets.stylesheet(), "text/css; charset=utf-8", head, cache="max-age=300")

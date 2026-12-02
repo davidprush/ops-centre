@@ -65,16 +65,81 @@ def test_plist_port_for_alphapro_and_airclient(capsys):
         cli.plist_text(port=80)
 
 
+class FakeServer:
+    """Stands in for the socket: records the app's state when it "starts listening", then waits for the live parts."""
+
+    server_address = ("127.0.0.1", 18099)
+
+    def __init__(self, app, seen):
+        self.app, self.seen = app, seen
+        seen["starting_at_listen"] = app.starting
+
+    def serve_forever(self, poll_interval=0.5):
+        import time
+
+        for _ in range(100):
+            if not self.app.starting:
+                break
+            time.sleep(0.05)
+        self.seen["starting_at_end"] = self.app.starting
+
+    def server_close(self):
+        pass
+
+
 def test_a_bad_live_backend_falls_back_to_read_only(tmp_path, monkeypatch, capsys):
     live = tmp_path / "live.json"
     live.write_text(json.dumps({"schema": "ops-web-live/1", "deploy_fleet": str(tmp_path / "missing.json")}))
+    seen: dict = {}
     built = []
 
-    def no_listen(app, host, port, quiet=True):
+    def fake_make(app, host, port, quiet=True):
         built.append(app)
-        raise OSError("test: no socket")
+        return FakeServer(app, seen)
 
-    monkeypatch.setattr(cli, "make_server", no_listen)
+    monkeypatch.setattr(cli, "make_server", fake_make)
     code = cli.main(["serve", "--live-config", str(live), "--state-dir", str(tmp_path), "--port", "18099"])
-    err = capsys.readouterr().err
-    assert code == 1 and "serving read-only" in err and built and built[0].deploy is None
+    cap = capsys.readouterr()
+    assert code == 0 and built[0].deploy is None and seen["starting_at_end"] is False
+    assert "serving read-only" in cap.err and "live parts ready" in cap.out and "none (all backends off)" in cap.out
+
+
+def test_live_parts_are_prepared_after_the_socket_is_listening(tmp_path, monkeypatch, capsys):
+    live = tmp_path / "live.json"
+    live.write_text(json.dumps({"schema": "ops-web-live/1", "deploy_fleet": "x"}))
+    seen: dict = {}
+
+    def slow_backends(ns):
+        import time
+
+        time.sleep(0.3)  # a slow Ollama / sshush probe must not delay /healthz
+        return {"deploy": object(), "models_actions": object()}
+
+    monkeypatch.setattr(cli, "build_backends", slow_backends)
+    monkeypatch.setattr(cli, "make_server", lambda app, host, port, quiet=True: FakeServer(app, seen))
+    assert cli.main(["serve", "--live-config", str(live), "--state-dir", str(tmp_path)]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert seen["starting_at_listen"] is True and seen["starting_at_end"] is False
+    listening = next(i for i, ln in enumerate(out) if "listening on" in ln)
+    ready = next(i for i, ln in enumerate(out) if "live parts ready" in ln)
+    assert listening < ready and "read-only" not in out[listening] and "deploy, models" in out[ready]
+
+
+def test_healthz_says_starting_until_the_live_parts_are_ready(tmp_path):
+    from test_actions_web import Sess
+    from webhelpers import LIVE_NOW, build_state
+
+    from ops_web.server import app_for, serve_in_thread
+
+    state, hm = build_state(tmp_path)
+    app = app_for(state, hm, clock=lambda: LIVE_NOW)
+    app.starting = True
+    srv, _ = serve_in_thread(app, "127.0.0.1", 0)
+    try:
+        s = Sess(int(srv.server_address[1]))
+        assert json.loads(s.req("GET", "/healthz")[2]).get("starting") is True
+        app.starting = False
+        assert "starting" not in json.loads(s.req("GET", "/healthz")[2])
+    finally:
+        srv.shutdown()
+        srv.server_close()
