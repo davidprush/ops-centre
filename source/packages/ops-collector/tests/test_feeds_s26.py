@@ -14,6 +14,7 @@ from ops_collector.transport import Reply
 
 def test_models_feed_is_written_per_mac(state, hostmap_path, clock, ff):
     tr = ff.FakeTransport()
+    tr.models_feed = True
     col = ff.make_collector(str(state), hostmap_path, clock, transport=tr)
     col.cycle()
     doc = json.loads((state / "models.json").read_text())
@@ -21,6 +22,12 @@ def test_models_feed_is_written_per_mac(state, hostmap_path, clock, ff):
     assert all(h["schema"] == "ops-models/1" for h in doc["hosts"])
     assert stat.S_IMODE((state / "models.json").stat().st_mode) == 0o600
     assert any(c == "models --json" for _, c in tr.calls)
+
+
+def test_models_feed_ignores_a_non_models_reply(state, hostmap_path, clock, ff):
+    col = ff.make_collector(str(state), hostmap_path, clock)  # an older agent answers with a sample: ignored
+    col.cycle()
+    assert not (state / "models.json").exists()
 
 
 def test_models_feed_drops_secret_like_or_wrong_schema(state, hostmap_path, clock, ff):

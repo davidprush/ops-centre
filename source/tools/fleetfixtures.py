@@ -50,6 +50,7 @@ class FakeTransport:
         self.behaviour = dict(behaviour or {h: b for h, _, _, _, b in MEMBERS})
         self.samples: dict[str, dict[str, Any]] = {}
         self.calls: list[tuple[str, str]] = []
+        self.models_feed = False  # S26: answer models --json with an ops-models/1 doc (off: older fixtures unchanged)
 
     def call(self, machine: Mapping[str, Any], command: str) -> Any:
         from ops_collector.transport import Reply
@@ -70,7 +71,7 @@ class FakeTransport:
         endpoint = "wifi" if b == "undocked" else "thunderbolt"
         if command.startswith("health"):
             return Reply("ok", json.dumps(fake_health(host)).encode(), endpoint)
-        if command.startswith("models"):  # S26: the models --json feed
+        if command.startswith("models") and self.models_feed:  # S26: the models --json feed
             return Reply("ok", json.dumps({"schema": "ops-models/1", "host": host, "ollama": {"state": "running",
                          "models": [{"name": "qwen3:8b", "loaded": False}]}, "lmstudio": {"state": "absent"}}).encode(),
                          endpoint)
