@@ -1,4 +1,42 @@
-# Ops Centre S25 0.12.2: the offline view follows the session theme. CHANGES
+# Ops Centre S26 0.12.3: author metadata (David P. Rush). CHANGES
+
+- **Brief:** David's approval t78u (Dec 2, 2026, relayed by Brainstorm): rebuild Ops Centre as 0.12.3 so the built
+  package author metadata and any other author fields read `David P. Rush <davidprush@gmail.com>`. Standing rule (t73u):
+  MIT, `Copyright (c) 2026 David P. Rush`, git identity `David P. Rush <davidprush@gmail.com>`. Delivered as a new
+  release: tree `s26-author-0.12.3/`, zip `releases/ops-centre-s26-0.12.3.zip`, annotated tag `v0.12.3`. The `v0.12.2` tree,
+  zip and tag and every earlier tree and release are unchanged.
+- **Base:** `main` `5fd760c` (v0.12.2 plus the licence commit), cloned with its history. Progress log:
+  `work/ops-s26-0.12.3/`. BotMachine only; no other Mac was contacted.
+
+| package | version | change |
+|---|---|---|
+| ops-core | **0.10.3** | `pyproject` authors `David P. Rush <davidprush@gmail.com>`; the packaged HUDdy theme-pack copies (`data/huddy-pack/*`) say `David P. Rush` |
+| ops-agent | **0.10.4** | author metadata only |
+| ops-collector | **0.12.2** | author metadata only |
+| ops-tui | **0.1.13** | author metadata only |
+| ops-web | **0.12.3** | author metadata only |
+| huddy-theme | **0.2.1** | author metadata; the generated theme-pack text (`pack.py`, `colour.py`) and its test fixtures say `David P. Rush` (the `RELEASE` stamp and the generated CSS / TCSS data files stay at the generator release 0.2.0) |
+| Ops.app | **0.11.2** | `NSHumanReadableCopyright` now reads `Ops Centre 0.11.2 - read-only. MIT licence. Copyright (c) 2026 David P. Rush.`; no behaviour change (ad-hoc signed, arm64, macOS 14+) |
+
+- **Why every package is bumped:** the wheel metadata of all six changed, and a different wheel under an unchanged version
+  would not be reinstalled by pip. Code is untouched: the only edits are versions, author text, the stale-version tests and
+  the READMEs that name a version.
+- **Wheel metadata:** each of the six wheels has `Author-email: "David P. Rush" <davidprush@gmail.com>`, `License-Expression: MIT`
+  and a LICENSE file naming David P. Rush (the sdists too).
+- **Not changed:** the 0.12.2 zip and its wheels (they still name the old author); the HUDdy Themes theme files in the
+  separate `huddy-themes` repository (their headers still say `MIT, David Rush`; optional follow-up there).
+- **Paste block:** one universal block `paste-blocks/block-ops-0.12.3.zsh` for AirHub, AlphaPro and AirClient, run through
+  `paste-blocks/wrapper-ops-0.12.3.zsh` (the swap-STOP-before-fetch template: pre-check before mktemp / scp, then the
+  pinned sha256, then `/bin/zsh -f`). It installs from 0.12.1 or 0.12.2 and replaces every installed Ops Centre package
+  (an AirHub needs ops-collector 0.12.1 or 0.12.2 first; an older collector, such as 0.10.0 on AlphaPro, is left alone).
+  Typed approval `APPROVE OPS 0.12.3 <sha8>`, backups `venv-s24.before-s26.1` and
+  `~/.local/share/ops-centre/Ops.app.before-s26.1`, undo `OPS_UNDO=1` + `APPROVE OPS 0.12.3 UNDO`. The check also confirms the
+  installed ops-agent metadata names David P. Rush. No `!` in the block or the wrapper.
+- **Visual check:** unchanged from 0.12.2 (see the "Visual check" section in the 0.12.2 record below).
+
+----
+
+## 0.12.2 (record of the 0.12.2 release; the same text as in its zip, plus the licence note added after it)
 
 - **Brief:** David's go of 7:53 AM ET Dec 2, 2026 (t72u, relayed by Brainstorm): release the held Ops.app offline-theme
   fix together with the held tests-only swap-skip hook, the swap-STOP-before-fetch wrapper and the two docs patches.

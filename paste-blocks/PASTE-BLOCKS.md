@@ -1,17 +1,20 @@
-# Ops Centre S25 0.12.2 - paste blocks
+# Ops Centre S26 0.12.3 - paste blocks
 
-## S25 (0.12.2): offline view follows the session theme (AirHub, AlphaPro, AirClient: one block, one wrapper)
+## S26 (0.12.3): author metadata (AirHub, AlphaPro, AirClient: one block, one wrapper)
 
-`block-ops-0.12.2.zsh` - **one universal block** for **AirHub, AlphaPro and AirClient**. It finds the Mac by its local
+`block-ops-0.12.3.zsh` - **one universal block** for **AirHub, AlphaPro and AirClient**. It finds the Mac by its local
 host name (any other Mac: `STOP ... Nothing changed.`, exit 2). Paste the short **wrapper** below on each of the three
 Macs, one at a time: it runs the pre-check first (docked, Ollama, **STOP unless swap is 0.00M**), and only then copies the
 block from BotMachine, checks its pinned sha256 and runs it with `/bin/zsh -f`. A Mac with swap in use is stopped before
 anything is fetched.
 
-It upgrades in place: **ops-agent 0.10.3** (and ops-core 0.10.2 where older) in `venv-s24` on every Mac, **ops-web 0.12.2**
-on AirHub, and **Ops.app 0.11.1** in `~/Applications` on every Mac. AirHub must already run ops-collector 0.12.1 (the
-0.12.1 collector wrapper; it stays in the `v0.12.1` tree and zip). Nothing else changes: no LaunchAgent is restarted,
-`~/.config/ops-centre` is not touched, the collector is not reinstalled.
+It upgrades in place, from 0.12.1 or from 0.12.2 (it replaces what is installed, so either start works): **ops-core
+0.10.3** and **ops-agent 0.10.4** in `venv-s24` on every Mac; on AirHub also **ops-web 0.12.3** and **ops-collector
+0.12.2**; ops-tui 0.1.13, huddy-theme 0.2.1 and (on AlphaPro / AirClient) ops-web where they are already installed; and
+**Ops.app 0.11.2** in `~/Applications` on every Mac. The only change is the package author metadata (David P. Rush) and the
+Ops.app copyright string; the 0.12.2 offline-theme fix is carried over. AirHub must already run ops-collector 0.12.1 or
+0.12.2 (the 0.12.1 collector wrapper; it stays in the `v0.12.1` tree and zip). An older collector (for example 0.10.0 on
+AlphaPro) is left alone. Nothing else changes: no LaunchAgent is restarted, `~/.config/ops-centre` is not touched.
 
 Wrapper (paste as is; no `!` anywhere, so zsh history expansion cannot touch it):
 
@@ -32,53 +35,54 @@ Wrapper (paste as is; no `!` anywhere, so zsh history expansion cannot touch it)
     print -r -- "STOP: swap in use is ${SWAP}M (the limit for this step is 0.00M). Close something heavy or restart, then paste again. Nothing changed."
     exit 2
   fi
-  N=block-ops-0.12.2.zsh
-  WANT=675115812ca474aada3603f53c08f49c44cec60f58d5f531c2ccd8dbee1f20cf
+  N=block-ops-0.12.3.zsh
+  WANT=b8a2cd3d40ed2f8a2e777c2aa14bae589b72cdf2d47a17f768582cbdc39e1701
   H=david@botmachine
   H=$H.local
-  if D=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/ops-s252-wrap.XXXXXX"); then :; else stop "could not make a staging folder (mktemp). Nothing changed."; fi
+  if D=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/ops-s261-wrap.XXXXXX"); then :; else stop "could not make a staging folder (mktemp). Nothing changed."; fi
   trap '/bin/rm -rf "$D"' EXIT
-  if /usr/bin/scp -q "$H:/Users/Shared/GrokProjects/ops-centre/s25-offline-theme-0.12.2/paste-blocks/$N" "$D/$N"; then :; else stop "could not copy $N from BotMachine ($H). Nothing changed."; fi
+  if /usr/bin/scp -q "$H:/Users/Shared/GrokProjects/ops-centre/s26-author-0.12.3/paste-blocks/$N" "$D/$N"; then :; else stop "could not copy $N from BotMachine ($H). Nothing changed."; fi
   GOT=$(/usr/bin/shasum -a 256 "$D/$N" | /usr/bin/awk '{print $1}')
   if [[ $GOT == "$WANT" ]]; then :; else stop "$N does not match its sha256. Nothing changed."; fi
   /bin/zsh -f "$D/$N"
 )
 ```
 
-It stages in `${TMPDIR:-/tmp}/ops-s252-wrap.*` (removed when it ends) and fetches from `david@botmachine.local`.
+It stages in `${TMPDIR:-/tmp}/ops-s261-wrap.*` (removed when it ends) and fetches from `david@botmachine.local`.
 
 What the block does:
 
 - `( set -e -o pipefail`, `cd ~`, the same pre-check again, then the Mac check (AirHub / AlphaPro / AirClient).
-- Staging is `${TMPDIR:-/tmp}/ops-s252-block.*`, removed when the block ends. Nothing goes to `~/Desktop` or the Work SSD.
-- The zip comes from `~/Downloads/ops-centre-s25-0.12.2.zip` (or `OPS_ZIP`), else from BotMachine by scp
-  (`david@botmachine.local:.../releases/ops-centre-s25-0.12.2.zip` and its `.sha256`); the zip sha256, MANIFEST and the
+- Staging is `${TMPDIR:-/tmp}/ops-s261-block.*`, removed when the block ends. Nothing goes to `~/Desktop` or the Work SSD.
+- The zip comes from `~/Downloads/ops-centre-s26-0.12.3.zip` (or `OPS_ZIP`), else from BotMachine by scp
+  (`david@botmachine.local:.../releases/ops-centre-s26-0.12.3.zip` and its `.sha256`); the zip sha256, MANIFEST and the
   Ops.app signature are checked before anything changes.
 - **Ops.app must be closed** (`STOP: Ops.app is open. Quit it (Cmd+Q), then paste again. Nothing changed.`).
-- **Typed approval:** `APPROVE OPS 0.12.2 <first 8 of the zip sha256>` (or `OPS_TYPED=...`). A wrong phrase changes
-  nothing. Then `venv-s24` is copied to `venv-s24.before-s25.2` and Ops.app to
-  `~/.local/share/ops-centre/Ops.app.before-s25.2`; only the packages whose version differs are installed (offline,
-  `--no-index --no-deps`, then `pip check`); Ops.app 0.11.1 replaces the old one. Any failure puts both back and STOPs.
-- **Check:** `~/.local/bin/ops-agent --version` is 0.10.3 in a clean zsh (the forced-command path), `ops-agent local-view
-  --theme slate` renders with the Slate colours, Ops.app 0.11.1 passes `codesign --verify`; on AirHub ops-web 0.12.2 is
-  installed and, if ops-web is answering, its `/healthz` version is shown (an older running ops-web gets a restart hint).
-- **Rerun:** already 0.12.2: nothing is installed; the checks run again. Safe to paste twice.
-- **Undo:** quit Ops.app, `export OPS_UNDO=1`, paste the wrapper, type `APPROVE OPS 0.12.2 UNDO`, then `unset OPS_UNDO`:
+- **Typed approval:** `APPROVE OPS 0.12.3 <first 8 of the zip sha256>` (or `OPS_TYPED=...`). A wrong phrase changes
+  nothing. Then `venv-s24` is copied to `venv-s24.before-s26.1` and Ops.app to
+  `~/.local/share/ops-centre/Ops.app.before-s26.1`; only the packages whose version differs are installed (offline,
+  `--no-index --no-deps`, then `pip check`); Ops.app 0.11.2 replaces the old one. Any failure puts both back and STOPs.
+- **Check:** `~/.local/bin/ops-agent --version` is 0.10.4 in a clean zsh (the forced-command path), `ops-agent local-view
+  --theme slate` renders with the Slate colours, the installed ops-agent metadata names David P. Rush, Ops.app 0.11.2
+  passes `codesign --verify`; on AirHub ops-web 0.12.3 is installed and, if ops-web is answering, its `/healthz` version is
+  shown (an older running ops-web gets a restart hint).
+- **Rerun:** already 0.12.3: nothing is installed; the checks run again. Safe to paste twice.
+- **Undo:** quit Ops.app, `export OPS_UNDO=1`, paste the wrapper, type `APPROVE OPS 0.12.3 UNDO`, then `unset OPS_UNDO`:
   both backups go back.
-- Last line: `ops-0.12.2: PASS on <mac> (ops-agent 0.10.3[, ops-web 0.12.2], Ops.app 0.11.1; open Ops.app for the
-  Ghostty / Slate check)` or `ops-0.12.2: UNDO PASS (...)`.
+- Last line: `ops-0.12.3: PASS on <mac> (ops-agent 0.10.4[, ops-web 0.12.3], Ops.app 0.11.2; open Ops.app for the
+  Ghostty / Slate check)` or `ops-0.12.3: UNDO PASS (...)`.
 
-Tested on BotMachine with `test-blocks.zsh --s25 <python 3.13> ops-centre-s25-0.12.2.zip ops-centre-s25-0.12.1.zip
-ops-centre-s24-0.11.0.zip` (`test-blocks-s25-0.12.2.zsh`): static rules for the block and the wrapper (syntax, opener,
-no `!`, no Desktop / Work SSD, pre-check before any staging or fetch, pinned sha256, `/bin/zsh -f`); throwaway HOMEs as
-AirHub on 0.12.1, AirHub on 0.11.0 (collector too old: STOP), AlphaPro on 0.11.0 and AirClient on 0.12.1; the stops
-(another Mac, BotMachine itself, live and stubbed swap, missing and altered zip, wrong or no phrase, undo with no backup,
-a leftover backup); upgrade, rerun, undo (byte-identical Ops.app back), upgrade again; the wrapper with swap 0.00M,
-swap 461.44M (STOP before the fetch) and an altered block; no address or key text in any output; staging removed;
-launchd map and BotMachine's own Ops.app unchanged.
+Tested on BotMachine with `test-blocks.zsh --s26 <python 3.13> ops-centre-s26-0.12.3.zip ops-centre-s25-0.12.2.zip
+ops-centre-s25-0.12.1.zip ops-centre-s24-0.11.0.zip` (`test-blocks-s26-0.12.3.zsh`): static rules for the block and the
+wrapper (syntax, opener, no `!`, no Desktop / Work SSD, pre-check before any staging or fetch, pinned sha256, `/bin/zsh -f`);
+throwaway HOMEs as AirHub on 0.12.1, AirHub on 0.12.2, AirHub on 0.11.0 (collector too old: STOP), AlphaPro on 0.11.0 and
+AirClient on 0.12.1; the stops (another Mac, BotMachine itself, live and stubbed swap, missing and altered zip, wrong or no
+phrase, undo with no backup, a leftover backup); upgrade, rerun, undo (byte-identical Ops.app back), upgrade again; the
+wrapper with swap 0.00M, swap 461.44M (STOP before the fetch) and an altered block; no address or key text in any output;
+staging removed; launchd map and BotMachine's own Ops.app unchanged.
 
-The 0.12.1 collector block (`block-airhub-collector-ssh-0.12.1.zsh`), its wrapper and `test-blocks-s25.zsh` are in the
-`v0.12.1` tree and zip (not changed).
+The 0.12.2 block, wrapper and harness stay in the `v0.12.2` tree and zip, and the 0.12.1 collector block (`block-airhub-collector-ssh-0.12.1.zsh`),
+its wrapper and `test-blocks-s25.zsh` stay in the `v0.12.1` tree and zip (not changed).
 
 The other blocks below are the S24 0.11.0 blocks, unchanged; they install from `ops-centre-s24-0.11.0.zip`.
 

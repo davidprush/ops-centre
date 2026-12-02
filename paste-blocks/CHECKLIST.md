@@ -3,12 +3,12 @@
 One Mac at a time. A block that prints `STOP` changed nothing: fix what it says and paste the same block again.
 Blocks are in `paste-blocks/` (details: `PASTE-BLOCKS.md`).
 
-## S25 0.12.2: offline view follows the theme (AirHub, AlphaPro, AirClient; one Mac at a time)
-- [ ] AirHub already shows ops-collector 0.12.1 (the 0.12.1 collector wrapper ran; the block stops otherwise).
+## S26 0.12.3: author metadata (AirHub, AlphaPro, AirClient; one Mac at a time)
+- [ ] AirHub already shows ops-collector 0.12.1 or 0.12.2 (the 0.12.1 collector wrapper ran; the block stops otherwise).
 - [ ] Quit Ops.app. Swap shows 0.00M in the pre-check (the wrapper stops before fetching otherwise).
-- [ ] Paste `wrapper-ops-0.12.2.zsh` (the wrapper text in `PASTE-BLOCKS.md`) -> type `APPROVE OPS 0.12.2 <sha8>` -> `ops-0.12.2: PASS on <mac> (...)`
-- [ ] Ghostty / Slate check (see CHANGES.md, "Visual check").
-- [ ] To go back: quit Ops.app, `export OPS_UNDO=1`, paste the wrapper again, type `APPROVE OPS 0.12.2 UNDO` -> `ops-0.12.2: UNDO PASS (...)`, then `unset OPS_UNDO`.
+- [ ] Paste `wrapper-ops-0.12.3.zsh` (the wrapper text in `PASTE-BLOCKS.md`) -> type `APPROVE OPS 0.12.3 <sha8>` -> `ops-0.12.3: PASS on <mac> (...)`
+- [ ] Ghostty / Slate check (see CHANGES.md, "Visual check"; unchanged from 0.12.2).
+- [ ] To go back: quit Ops.app, `export OPS_UNDO=1`, paste the wrapper again, type `APPROVE OPS 0.12.3 UNDO` -> `ops-0.12.3: UNDO PASS (...)`, then `unset OPS_UNDO`.
 
 The sections below are the S24 checklist, unchanged.
 
