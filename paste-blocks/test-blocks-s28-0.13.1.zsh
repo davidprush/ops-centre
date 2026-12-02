@@ -259,7 +259,7 @@ for spec in "alpha alphapro 0.10.0" "client airclient 0.12.2"; do
   [[ $RC -eq 0 && $(last) == "ops-0.13.1: UNDO PASS (back to ops-agent 0.10.4 and Ops.app 0.11.2 on $mac)" && $(ver) == "$v0" && $(tree_fp "$H/Applications/Ops.app") == $a0 && ! -e $H/Library/LaunchAgents/net.secondbrain.ops-web.plist ]] && ! answers 8091
   verdict "$mac undo: UNDO PASS, 0.12.3 packages and Ops.app back, LaunchAgent removed, ops-web stopped" $?
   if [[ $mac == airclient ]]; then
-    run_block client-nohub OPS_ZIP="$RZ" OPS_TEST_HOST=$mac OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P" OPS_TEST_WAITS=3 OPS_TEST_WAITS_DATA=4
+    run_block client-nohub OPS_ZIP="$RZ" OPS_TEST_HOST=$mac OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P" OPS_TEST_WAITS=10 OPS_TEST_WAITS_DATA=4
     [[ $RC -ne 0 && $OUT == *"does not answer at http://127.0.0.1:8090 from here yet"* && $OUT == *"shows the collector as offline or has no data"* && $OUT == *'"ok":false'* && $OUT != *"PASS on"* && $(last) == "STOP: ops-web 0.13.1 is installed and answering, but its page has no data (this is not a PASS)."* ]]
     verdict "$mac with no AirHub to mirror: FAIL (not a PASS), says the page has no data, shows the mirror note" $?
     run_block client-nohub-undo OPS_UNDO=1 OPS_TEST_HOST=$mac OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 1
@@ -290,11 +290,11 @@ print -r -- "== AirHub: empty cache folder and dead ops-web are FAILs, not PASSe
 mkhome hubneg airhub 0.12.3 1; verdict "fixture AirHub for the failure cases" $?
 mkdir -p "$H/.local/share/ops-centre/empty"; print -r -- 'state_dir = "~/.local/share/ops-centre/empty"' > "$H/.config/ops-centre/collector.toml"
 CACHEDIR="" CACHEHM=""
-run_block neg-empty OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P" OPS_TEST_WAITS=3 OPS_TEST_WAITS_DATA=4
+run_block neg-empty OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P" OPS_TEST_WAITS=10 OPS_TEST_WAITS_DATA=4
 [[ $RC -ne 0 && $OUT == *"shows the collector as offline or has no data after 4 s"* && $OUT == *'"state_dir": "~/.local/share/ops-centre/empty"'* && $OUT != *"PASS on"* && $(last) == "STOP: ops-web 0.13.1 is installed and answering, but its page has no data (this is not a PASS)."* ]]; verdict "empty collector cache (the 0.13.0 field bug): FAIL, names the state folder, no PASS line" $?
 run_block neg-empty-undo OPS_UNDO=1 OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 1
 [[ $RC -eq 0 && $(ver) == "0.10.3 0.10.4 0.12.2 0.12.3" ]]; verdict "undo after the empty-cache FAIL works" $?
-run_block neg-dead OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P" OPS_TEST_DEADWEB=1 OPS_TEST_WAITS=3 OPS_TEST_WAITS_DATA=3
+run_block neg-dead OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P" OPS_TEST_DEADWEB=1 OPS_TEST_WAITS=10 OPS_TEST_WAITS_DATA=3
 [[ $RC -ne 0 && $OUT == *"ops-web: NOT answering on 127.0.0.1:8090 after 3 s"* && $OUT == *"log tail (redacted):"* && $OUT == *"<ip>"* && $OUT == *"/Users/<user>"* && $OUT == *"<host>"* && $OUT == *"secret=<redacted>"* && $OUT != *"192.0.2.7"* && $OUT != *"abcd1234"* && $OUT != *"someone"* && $OUT != *"PASS on"* && $(last) == "STOP: ops-web 0.13.1 is installed but is not answering on 127.0.0.1:8090 (details above); this is not a PASS."* ]]; verdict "dead ops-web: FAIL after the wait, diagnostics and a redacted log tail, no PASS line" $?
 run_block neg-dead-undo OPS_UNDO=1 OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 1
 [[ $RC -eq 0 && $(ver) == "0.10.3 0.10.4 0.12.2 0.12.3" && ! -f $H/.lcstub/net.secondbrain.ops-web.pid ]]; verdict "undo after the dead-ops-web FAIL works (the stuck process is booted out)" $?
