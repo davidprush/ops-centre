@@ -15,7 +15,7 @@ runs the venv's `python3.13` (inside `Python.framework/Versions/3.13/bin`), a di
 AirHub or AlphaPro either, so what let AlphaPro through is not known from here (a different grant history or macOS state);
 the diagnostic and the new check step print the program identities to settle that.
 
-## What changed (ops-web 0.13.3 only; every other package is byte-for-byte 0.13.2)
+## What changed (ops-web 0.13.3 only for this fix; see the Drives and writers section for ops-agent 0.11.1 and ops-collector 0.13.3; ops-core, ops-tui and huddy-theme are unchanged)
 
 - **(a) The mirror says it.** Under launchd (`XPC_SERVICE_NAME` is a job label, not `0` or `application.*`), when the last path
   answers `No route to host` and no path failed in a worse way (host key, key, name, closed), `mirror.json` records
@@ -45,6 +45,27 @@ the diagnostic and the new check step print the program identities to settle tha
   back and removes `Ops Web.app` when this block put it there.
 - **Backups** use new names (`venv-s24.before-s30.3`, `Ops.app.before-s30.3`, `config.before-s30.3`) so the 0.13.2 backups
   on AirClient do not block the upgrade.
+
+## Added at David's request: the Drives card, and the Dirlume and Backups status writers (read only)
+
+- **ops-agent 0.11.1, the Drives card.** The sample used to report Work and Models only when the agent config named a path,
+  so the card said `absent` or an unlabelled state. The agent now finds them itself: `/Volumes/Work` and `/Volumes/Models`,
+  macOS's `-1` suffix when a second mount took the name (an smb share), then the system mount table (`/sbin/mount`, read only).
+  A configured path still wins. The sample's existing `volumes` states and `disks` rows carry it (the Work and Models free
+  space is added to `disks` as `Work` / `Models`); the `ops-machine/1` schema and ops-core are unchanged.
+- **ops-web, the Drives card.** Shows what is real per Mac: AirHub Work and Models (SSD), AlphaPro Work (SMB, an smb mount of
+  AirHub's Work), AirClient none. Each pill says kind, a true state word (`mounted`, `read-only`, `absent`, `unknown`; the old
+  card showed the cut-off `mounted-writ`) and the free space when mounted. `layout.json` drives take an optional `kind`.
+- **ops-collector 0.13.3, the status writers** (on the Mac the collector runs on, AirHub today; each can be turned off with
+  `timemachine = "off"` or `dirlume_probe = "off"` in collector.toml; slow probes are cached 300 s and 600 s):
+  - **Dirlume tile:** the installed version from `dirlume --version` (`~/.local/bin`, Homebrew places), else the version in the
+    pipx venv's package metadata (nothing is run for that). A status file, if configured, still supplies the rest and the
+    version row is added to it. Not installed on that Mac: the tile stays `no data yet`.
+  - **Backups tile:** Time Machine's latest backup from `tmutil latestbackup` (one read-only command) when no restic status
+    file is configured: `Last snapshot` is its age and `Tool` is `Time Machine`. Without Full Disk Access the Check row says
+    `no access`, with no backup yet `no backup`; no age is ever invented. A restic status file, if present, wins.
+  - If Dirlume or the Time Machine disk is on another Mac than the collector's, that tile will not see it (a collector or a
+    status file there would be the next step; nothing about it is guessed).
 
 ## Not verified here
 

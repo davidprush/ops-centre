@@ -30,6 +30,9 @@ minecraft_server = ""         # tiles.json Minecraft: host[:port], read-only Ser
 dirlume_status_file = ""      # tiles.json Dirlume: a status JSON if one exists (state, pending, ...)
 dirlume_settings = ""         # Models routes: Dirlume settings.json (default ~/.config/dirlume/; off = never)
 routes_file = ""              # Models routes: optional JSON list of {app, model, from}
+# 0.13.3 status writers (read-only, on the Mac the collector runs on; "off" turns one off)
+timemachine = ""              # tiles.json Backups: Time Machine (tmutil latestbackup) if no status file
+dirlume_probe = ""            # tiles.json Dirlume: the installed version (dirlume --version, else the pipx venv)
 ```
 """
 
@@ -75,6 +78,8 @@ class CollectorConfig:
     dirlume_status_file: str = ""
     dirlume_settings: str = ""
     routes_file: str = ""
+    timemachine: str = ""
+    dirlume_probe: str = ""
     sources: dict[str, str] = field(default_factory=dict)
 
     @property

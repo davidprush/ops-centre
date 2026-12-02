@@ -231,6 +231,16 @@ class Collector:
         except (OSError, subprocess.TimeoutExpired):
             self.log.info("keys feed: ops-agent keys did not answer")
 
+    def _cached(self, key: str, ttl: float, now: float, fn: Callable[[], Any]) -> Any:
+        """0.13.3: a slow read-only probe (tmutil, dirlume) runs at most every ``ttl`` seconds."""
+        cache: dict[str, tuple[float, Any]] = self.__dict__.setdefault("_probe_cache", {})
+        hit = cache.get(key)
+        if hit is not None and 0 <= now - hit[0] < ttl:
+            return hit[1]
+        val = fn()
+        cache[key] = (now, val)
+        return val
+
     def poll_tiles(self, now: float) -> None:
         """S26: ``tiles.json`` Library (this Mac's vault: newest change age and a checksum of the name/size/mtime
         listing; no file content is read) and Backups (only from a restic status file that exists). Other tile
@@ -242,7 +252,9 @@ class Collector:
         libcfg = self.cfg.library_dir or DEFAULT_LIBRARY_DIR
         if libcfg == "off":
             libcfg = ""
-        if not (libcfg or self.cfg.backup_status_file or self.cfg.minecraft_server or self.cfg.dirlume_status_file):
+        probes_on = self.cfg.timemachine != "off" or self.cfg.dirlume_probe != "off"
+        if not (libcfg or self.cfg.backup_status_file or self.cfg.minecraft_server or self.cfg.dirlume_status_file
+                or probes_on):
             return
         tiles = read_json(self.state / "tiles.json")
         tiles = tiles if isinstance(tiles, dict) else {}
@@ -277,11 +289,22 @@ class Collector:
                                     "check": str(bk.get("check") or "")[:16] or None}
             except ValueError:
                 pass
-        from .tiles_extra import dirlume_status, minecraft_status
+        from .tiles_extra import dirlume_installed, dirlume_status, minecraft_status, timemachine_status
+
+        if not (isinstance(bk, dict) and isinstance(bk.get("last_snapshot_at"), str)) and self.cfg.timemachine != "off":
+            tm = self._cached("timemachine", 300.0, now, lambda: timemachine_status(now))
+            if tm:
+                tiles["backups"] = tm
 
         if self.cfg.minecraft_server:
             tiles["minecraft"] = minecraft_status(self.cfg.minecraft_server)
         dl = dirlume_status(self.cfg.dirlume_status_file)
+        if self.cfg.dirlume_probe != "off":
+            ver = self._cached("dirlume", 600.0, now, dirlume_installed)
+            if ver:
+                dl = dict(dl or {})
+                dl["version"] = ver
+                dl.setdefault("state", "installed")
         if dl:
             tiles["dirlume"] = dl
         if tiles:

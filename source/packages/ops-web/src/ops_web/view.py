@@ -198,7 +198,18 @@ def app_rows(health: dict[str, Any], host_id: str) -> list[dict[str, str]]:
 
 def drive_rows(m: Machine, sample: dict[str, Any] | None) -> list[dict[str, str]]:
     vols = _dict(sample.get("volumes")) if isinstance(sample, dict) else {}
-    return [{"name": d.name, "state": str(vols.get(d.volume, "unknown"))[:12]} for d in m.drives]
+    raw = sample.get("disks") if isinstance(sample, dict) else None
+    disks: list[Any] = raw if isinstance(raw, list) else []
+    free = {str(x.get("volume")): x.get("free_gb") for x in disks if isinstance(x, dict)}
+    words = {"mounted-writable": "mounted", "mounted-readonly": "read-only", "absent": "absent"}
+    rows = []
+    for d in m.drives:
+        state = words.get(str(vols.get(d.volume, "unknown")), "unknown")
+        gb = free.get(d.volume.capitalize())
+        known = isinstance(gb, (int, float)) and not isinstance(gb, bool)
+        note = f"{gb:.0f} GB free" if state != "absent" and known else ""
+        rows.append({"name": d.name, "state": state, "kind": d.kind, "free": note})
+    return rows
 
 
 def link_segments(layout: Layout, samples: dict[str, dict[str, Any] | None], snap: Snapshot) -> list[dict[str, Any]]:
@@ -317,7 +328,7 @@ def tiles_view(tiles: dict[str, Any], names: dict[str, str]) -> dict[str, list[d
     dl = sect("dirlume")
     if dl:
         approved = dl.get("plan_approved")
-        out["dirlume"] = [
+        out["dirlume"] = ([{"k": "Version", "v": str(dl["version"])[:16], "tone": ""}] if dl.get("version") else []) + [
             {"k": "State", "v": str(dl.get("state") or "unknown")[:16], "tone": "warn" if dl.get("state") == "paused"
              else ""},
             {"k": "Index", "v": age(dl.get("index_age_s")), "tone": ""},

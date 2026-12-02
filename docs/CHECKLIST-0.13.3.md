@@ -21,3 +21,13 @@ only. **Order: AirClient first (the Mac that failed), then AlphaPro, then AirHub
 
 ## 3. Undo (optional, any Mac)
 - [ ] `OPS_UNDO=1`, type `APPROVE OPS 0.13.3 UNDO`: back to 0.13.2. AirClient: `Ops Web.app: removed from ~/Applications`.
+
+## 4. Drives card, Dirlume tile, Backups tile (after the PASS on each Mac; the page refreshes by itself)
+- [ ] AirHub card, Drives: `SSD Work mounted <n> GB free` and `SSD Models mounted <n> GB free` (if a drive is unplugged the pill says `absent`).
+- [ ] AlphaPro card, Drives: `SMB Work mounted <n> GB free` when the Work share is mounted (Finder > Connect to Server), else `absent`.
+- [ ] AirClient card: no Drives row (it has none).
+- [ ] Backups tile (AirHub's collector): `Last snapshot <age>`, `Tool Time Machine`. If the Check row says `no access`, give the
+      collector's python Full Disk Access (System Settings > Privacy & Security > Full Disk Access), or put a restic status file
+      in `backup_status_file`; `no backup` means Time Machine has not made one.
+- [ ] Dirlume tile: `Version <x>` if Dirlume is installed on AirHub (`dirlume --version` or the pipx venv). If Dirlume lives only on AlphaPro the
+      tile stays `no data yet`: tell me and I will add a status file or a collector there.

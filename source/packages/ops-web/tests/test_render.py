@@ -56,7 +56,9 @@ def test_card_contents(client: Client) -> None:
     assert ">Work<" in ah.replace('<svg', '<').replace("</svg>", "") or "Work" in ah
     assert "Models" in ah and 'class=dpl' in ah
     assert "sample-notes" in ah and "1.0.0" in ah
-    assert 'class=dpl' not in card(html, "alphapro")
+    ap = card(html, "alphapro")  # 0.13.3: AlphaPro's Work is an smb mount of AirHub's Work
+    assert ap.count('class=dpl') == 1 and "SMB" in ap and "Work" in ap and "Models" not in ap
+    assert 'class=dpl' not in card(html, "airclient")
     assert "Minecraft server" in card(html, "botmachine")
     assert "media serving" in card(html, "mediaserver")
     assert "\u25c6" in ah and "\u25cf" in ah  # class glyphs: pinned-policy, service

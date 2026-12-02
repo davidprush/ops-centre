@@ -125,6 +125,13 @@ def collect(cfg: AgentConfig, shared: dict[str, Any] | None = None, now: float |
         load = [round(x, 2) for x in os.getloadavg()]
     except OSError:
         pass
+    wpath = probes.volume_path("Work", cfg.work_volume)
+    mpath = probes.volume_path("Models", cfg.models_volume)
+    disks = copy.deepcopy(slow["disks"])
+    have = {str(d.get("volume")) for d in disks if isinstance(d, dict)}
+    for row in probes.volume_disks({"Work": wpath, "Models": mpath}):
+        if row["volume"] not in have and len(disks) < 16:
+            disks.append(row)
     sample: dict[str, Any] = {
         "schema": "ops-machine/1",
         "host": cfg.host,
@@ -134,8 +141,8 @@ def collect(cfg: AgentConfig, shared: dict[str, Any] | None = None, now: float |
         "ram": {"used_mb": ram[0], "total_mb": ram[1]} if ram else {"used_mb": 0, "total_mb": 1},
         "swap_used_mb": r.get("swap") or 0.0,
         "temperature": {"state": "unknown"},
-        "disks": copy.deepcopy(slow["disks"]),
-        "volumes": {"work": probes.volume_state(cfg.work_volume), "models": probes.volume_state(cfg.models_volume)},
+        "disks": disks,
+        "volumes": {"work": probes.volume_state(wpath), "models": probes.volume_state(mpath)},
         "uptime_s": r.get("uptime") or 0,
         "power": dict(slow["power"]),
         "network": {

@@ -20,7 +20,7 @@
        {"name": "Ollama", "class": "capability"},
        {"name": "media production", "class": "label"}
      ],
-     "drives": []},
+     "drives": [{"name": "Work", "volume": "work", "kind": "SMB"}]},
     {"id": "airclient", "name": "AirClient", "glyph": "AC", "model": "MacBook Air M5 24GB", "link": "thunderbolt",
      "observe_only": false,
      "roles": [

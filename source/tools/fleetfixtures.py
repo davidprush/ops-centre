@@ -84,6 +84,8 @@ def make_collector(state_dir: str, hostmap_path: str, clock: Callable[[], float]
     from ops_collector.collector import Collector
     from ops_collector.config import CollectorConfig
 
+    cfg.setdefault("timemachine", "off")  # 0.13.3: tests never read this host's Time Machine or Dirlume
+    cfg.setdefault("dirlume_probe", "off")
     c = CollectorConfig(hostmap=hostmap_path, state_dir=state_dir, notify=True, **cfg)
     return Collector(c, transport=transport or FakeTransport(), clock=clock, notifier=notifier)
 

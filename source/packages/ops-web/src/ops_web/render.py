@@ -142,8 +142,9 @@ def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = 
                   f'<span class="rname">{e(drag["role"])}</span></div>')
     drives = ""
     if c["drives"]:
-        pills = "".join(f'<span class="drive-pill"><span>SSD</span>{e(d["name"])}{LOCK}'
-                        f'<em class="{"ok" if d["state"] == "mounted" else "muted"}">{e(d["state"])}</em></span>'
+        pills = "".join(f'<span class="drive-pill"><span>{e(d.get("kind", "SSD"))}</span>{e(d["name"])}{LOCK}'
+                        f'<em class="{"ok" if d["state"] == "mounted" else "muted"}">{e(d["state"])}</em>'
+                        f'{("<small> " + e(d["free"]) + "</small>") if d.get("free") else ""}</span>'
                         for d in c["drives"])
         drives = ('<div class="drives"><div class="section-label">Drives</div>'
                   f'<div class="drive-list">{pills}</div></div>')

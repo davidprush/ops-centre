@@ -185,6 +185,50 @@ def volume_state(path: str | None) -> str:
     return "mounted-writable" if os.access(path, os.W_OK) else "mounted-readonly"
 
 
+def mounted_paths() -> list[str]:
+    """Mount points from the system mount table (``/sbin/mount``, read only). Empty when it cannot be read."""
+    try:
+        r = subprocess.run(["/sbin/mount"], capture_output=True, text=True, timeout=5, check=False,
+                           stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    out = []
+    for line in r.stdout.splitlines():
+        m = re.match(r"^.+? on (/.*?) \([a-z0-9_]+[,)]", line)
+        if m:
+            out.append(m.group(1))
+    return out
+
+
+def volume_path(name: str, configured: str | None) -> str | None:
+    """The mount path for the Work / Models drive: the configured path when there is one, else the volume that macOS
+    mounts under /Volumes (``Work``, or ``Work-1`` when a second mount took the name; a network share counts)."""
+    if configured:
+        return configured
+    base = f"/Volumes/{name}"
+    if os.path.ismount(base):
+        return base
+    pat = re.compile(rf"/Volumes/{re.escape(name)}(-[0-9]+)?", re.IGNORECASE)
+    for p in mounted_paths():
+        if pat.fullmatch(p) and os.path.ismount(p):
+            return p
+    return None
+
+
+def volume_disks(paths: dict[str, str | None]) -> list[dict[str, Any]]:
+    """Free space of the mounted Work / Models volumes as ``disks`` rows labelled ``Work`` / ``Models``."""
+    out = []
+    for label, path in paths.items():
+        if not path or not os.path.ismount(path):
+            continue
+        try:
+            free = shutil.disk_usage(path).free
+        except OSError:
+            continue
+        out.append({"volume": label, "free_gb": round(free / 1e9, 1)})
+    return out
+
+
 def disk_label(mount: str) -> str:
     name = "root" if mount == "/" else Path(mount).name
     label = re.sub(r"[^A-Za-z0-9 ._-]", "-", name)[:40]

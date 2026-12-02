@@ -29,14 +29,14 @@
   av() { /usr/bin/plutil -extract CFBundleShortVersionString raw "$1/Contents/Info.plist" 2>/dev/null || print -r -- unknown; }
   running() { /usr/bin/pgrep -u "$(/usr/bin/id -u)" -f "$APP/Contents/MacOS/Ops" >/dev/null 2>&1; }
   col=$(iv ops-collector)
-  WANT=(ops-core 0.11.0 ops-agent 0.11.0 huddy-theme 0.2.1 ops-web 0.13.3)
+  WANT=(ops-core 0.11.0 ops-agent 0.11.1 huddy-theme 0.2.1 ops-web 0.13.3)
   if [[ $MAC == airhub ]]; then
     if [[ $col == 0.12.1 || $col == 0.12.2 || $col == 0.13.0 || $col == 0.13.1 || $col == 0.13.2 || $col == 0.13.3 ]]; then :; else stop "AirHub runs ops-collector $col; 0.13.3 needs the 0.12.1 collector first (paste the 0.12.1 collector wrapper). Nothing changed."; fi
     WEBPORT=8090
   else
     WEBPORT=8091
   fi
-  if [[ $col == absent ]]; then :; else WANT+=(ops-collector 0.13.2); fi
+  if [[ $col == absent ]]; then :; else WANT+=(ops-collector 0.13.3); fi
   if [[ $(iv ops-tui) == absent ]]; then :; else WANT+=(ops-tui 0.1.15); fi
   LCTL=${OPS_TEST_LAUNCHCTL:-/bin/launchctl}
   UIDN=$(/usr/bin/id -u)
@@ -203,6 +203,7 @@
       print -r -- "  data: this Mac has no collector, so ops-web mirrors AirHub's cache (read-only, every 20 s) over ssh: the read-only mirror key is copied from AirHub ($AUSER@$AHOST) into ~/.config/ops-centre/mirror-ssh (private); the Thunderbolt Bridge is tried first, then $AHOST; ops-web stays on 127.0.0.1 only. (0.13.1 asked this Mac's own loopback, which is not AirHub)"
     fi
     print -r -- "  Computer actions: plan and paste block on a scratch (dry-run) fleet in ~/.local/share/ops-centre/actions-fleet; running a live change from the page waits for S31 and your go"
+    print -r -- "  Drives and tiles (read only): ops-agent 0.11.1 reports the Work and Models drives it finds (also an smb Work); on AirHub the collector 0.13.3 adds the Dirlume version (dirlume --version or the pipx venv) and the Time Machine latest backup (tmutil latestbackup) to the tiles"
     if [[ $MAC == airhub ]]; then print -r -- "  collector.toml: add the read-only keys feed (if sshush is here); restart the collector so the models / keys / tiles feeds start"; fi
     typed_ok "APPROVE OPS 0.13.3 ${zsha[1,8]}"
     LNOK=1
@@ -362,7 +363,7 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$AUSER" "$AH
   fi
   print -r -- "step: check"
   fc=$(/usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/zsh -f -c '"$HOME/.local/bin/ops-agent" --version' 2>&1) || true
-  [[ $fc == 0.11.0 ]] || stop "~/.local/bin/ops-agent does not report 0.11.0 under the forced-command PATH (got: ${fc[1,80]}). $hint"
+  [[ $fc == 0.11.1 ]] || stop "~/.local/bin/ops-agent does not report 0.11.1 under the forced-command PATH (got: ${fc[1,80]}). $hint"
   print -r -- "  ~/.local/bin/ops-agent resolves in a clean zsh: ops-agent $fc"
   if "$VENV/bin/ops-agent" local-view --html --theme slate >"$WORK/lv.html" 2>"$WORK/lv.err"; then :; else stop "ops-agent local-view --theme slate failed: $(/usr/bin/head -c 160 "$WORK/lv.err"). $hint"; fi
   /usr/bin/grep -q '#06090f' "$WORK/lv.html" && /usr/bin/grep -qi '#78c8dc' "$WORK/lv.html" || stop "the Slate offline view does not use the Slate colours. $hint"
@@ -530,5 +531,5 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$AUSER" "$AH
     print -r -- "  mirror path: ${via:-not fetched yet}"
   fi
   print -r -- "  page: / answers, data $pst, Computer actions panel on"
-  print -r -- "ops-0.13.3: PASS on $MAC (ops-agent 0.11.0, ops-web 0.13.3 on 127.0.0.1:$WEBPORT, page data $pst, Ops.app 0.11.3; next: the David test checklist)"
+  print -r -- "ops-0.13.3: PASS on $MAC (ops-agent 0.11.1, ops-web 0.13.3 on 127.0.0.1:$WEBPORT, page data $pst, Ops.app 0.11.3; next: the David test checklist)"
 )

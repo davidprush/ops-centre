@@ -59,3 +59,12 @@ def real_fleet(tmp_path_factory):
     yield fleet
     fakefleet.stop(root)
     shutil.rmtree(root, ignore_errors=True)
+
+
+@pytest.fixture(autouse=True)
+def _inert_status_probes(monkeypatch):
+    """0.13.3: the Time Machine and Dirlume probes read this host; tests that want them patch their own."""
+    from ops_collector import tiles_extra
+
+    monkeypatch.setattr(tiles_extra, "timemachine_status", lambda now, run=None: None)
+    monkeypatch.setattr(tiles_extra, "dirlume_installed", lambda home=None, run=None: None)

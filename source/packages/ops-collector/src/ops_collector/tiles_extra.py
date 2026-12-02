@@ -10,8 +10,12 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import socket
+import subprocess
+import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -105,7 +109,7 @@ def dirlume_status(path: str) -> dict[str, Any] | None:
     if not isinstance(d, dict):
         return None
     out: dict[str, Any] = {}
-    for k in ("state", "work_ssd"):
+    for k in ("state", "work_ssd", "version"):
         if isinstance(d.get(k), str):
             out[k] = d[k][:16]
     for k in ("index_age_s", "pending", "undo_journals"):
@@ -133,3 +137,60 @@ def collect_routes(routes_file: str, dirlume_settings: str, this: str) -> list[d
             out.append({"app": str(r.get("app") or "app")[:40], "model": r["model"].strip()[:60],
                         "from": str(r.get("from") or this)[:40]})
     return out
+
+
+_VERSION = re.compile(r"(?<![0-9.])([0-9]+(?:\.[0-9]+){1,3}(?:(?:a|b|rc)[0-9]+)?(?:\.post[0-9]+)?)(?![0-9])")
+_TM_STAMP = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})-([0-9]{6})(?:\.backup)?/*$")
+
+
+def dirlume_installed(home: str | None = None, run: Callable[..., Any] = subprocess.run) -> str | None:
+    """The installed Dirlume version, read only: ``dirlume --version`` from the usual install places, else the
+    version in the pipx venv's package metadata (nothing is run for that). None when Dirlume is not found."""
+    h = Path(home or "~").expanduser()
+    for exe in (h / ".local/bin/dirlume", Path("/opt/homebrew/bin/dirlume"), Path("/usr/local/bin/dirlume")):
+        if not (exe.is_file() and os.access(exe, os.X_OK)):
+            continue
+        try:
+            r = run([str(exe), "--version"], capture_output=True, text=True, timeout=8, check=False,
+                    stdin=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        m = _VERSION.search(f"{r.stdout or ''} {r.stderr or ''}") if r.returncode == 0 else None
+        if m:
+            return m.group(1)
+    roots = [Path(os.environ["PIPX_HOME"]).expanduser()] if os.environ.get("PIPX_HOME") else []
+    roots += [h / ".local/pipx", h / "Library/Application Support/pipx"]
+    for root in roots:
+        for meta in sorted((root / "venvs" / "dirlume").glob("lib/python*/site-packages/dirlume-*.dist-info/METADATA")):
+            try:
+                head = meta.read_text(encoding="utf-8", errors="replace")[:4000]
+            except OSError:
+                continue
+            for line in head.splitlines():
+                if line.startswith("Version:"):
+                    m = _VERSION.search(line.split(":", 1)[1])
+                    if m:
+                        return m.group(1)
+    return None
+
+
+def timemachine_status(now: float, run: Callable[..., Any] = subprocess.run) -> dict[str, Any] | None:
+    """The Backups tile from ``tmutil latestbackup`` (read only). Without Full Disk Access, or with no backup yet, the
+    tile says so in its Check row instead of inventing an age. None when tmutil is not there."""
+    try:
+        r = run(["/usr/bin/tmutil", "latestbackup"], capture_output=True, text=True, timeout=15, check=False,
+                stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    err = f"{r.stdout or ''} {r.stderr or ''}"
+    lines = [x for x in (r.stdout or "").strip().splitlines() if x.strip()]
+    if r.returncode != 0:
+        return {"tool": "Time Machine", "check": "no access" if "full disk access" in err.lower() else "no backup"}
+    m = _TM_STAMP.search(lines[-1].strip()) if lines else None
+    if not m:
+        return {"tool": "Time Machine", "check": "no backup"}
+    try:
+        when = time.mktime((int(m[1]), int(m[2]), int(m[3]), int(m[4][:2]), int(m[4][2:4]), int(m[4][4:]), 0, 0, -1))
+    except (ValueError, OverflowError):
+        return {"tool": "Time Machine", "check": "no backup"}
+    return {"last_snapshot_age_s": max(0, int(now - when)), "tool": "Time Machine", "check": None}

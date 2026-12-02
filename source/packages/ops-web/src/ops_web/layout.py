@@ -48,6 +48,7 @@ class Role:
 class Drive:
     name: str
     volume: str
+    kind: str = "SSD"
 
 
 @dataclass(frozen=True)
@@ -107,7 +108,8 @@ def parse(data: Any, source: str = "built-in") -> Layout:
         for j, d in enumerate(m.get("drives") or []):
             if not isinstance(d, dict):
                 raise LayoutError(f"{where}.drives[{j}]: must be an object")
-            drives.append(Drive(_str(d, "name", f"{where}.drives[{j}]"), _str(d, "volume", f"{where}.drives[{j}]")))
+            drives.append(Drive(_str(d, "name", f"{where}.drives[{j}]"), _str(d, "volume", f"{where}.drives[{j}]"),
+                                str(d.get("kind") or "SSD")[:6].upper()))
         machines.append(Machine(id=_str(m, "id", where), name=_str(m, "name", where), glyph=_str(m, "glyph", where)[:2],
                                 model=str(m.get("model") or ""), link=link, observe_only=bool(m.get("observe_only")),
                                 roles=tuple(roles), drives=tuple(drives)))
