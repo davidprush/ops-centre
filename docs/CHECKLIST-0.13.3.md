@@ -28,6 +28,6 @@ only. **Order: AirClient first (the Mac that failed), then AlphaPro, then AirHub
 - [ ] AirClient card: no Drives row (it has none).
 - [ ] Backups tile (AirHub's collector): `Last snapshot <age>`, `Tool Time Machine`. If the Check row says `no access`, give the
       collector's python Full Disk Access (System Settings > Privacy & Security > Full Disk Access), or put a restic status file
-      in `backup_status_file`; `no backup` means Time Machine has not made one.
+      in `backup_status_file`; `no backup` means Time Machine has not made one, `not mounted` means the backup disk is not attached.
 - [ ] Dirlume tile: `Version <x>` if Dirlume is installed on AirHub (`dirlume --version` or the pipx venv). If Dirlume lives only on AlphaPro the
       tile stays `no data yet`: tell me and I will add a status file or a collector there.

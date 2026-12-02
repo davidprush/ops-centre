@@ -186,6 +186,8 @@ def timemachine_status(now: float, run: Callable[..., Any] = subprocess.run) -> 
     lines = [x for x in (r.stdout or "").strip().splitlines() if x.strip()]
     if r.returncode != 0:
         return {"tool": "Time Machine", "check": "no access" if "full disk access" in err.lower() else "no backup"}
+    if not lines and "mount" in err.lower():  # tmutil: "Failed to mount backup destination" (the disk is not attached)
+        return {"tool": "Time Machine", "check": "not mounted"}
     m = _TM_STAMP.search(lines[-1].strip()) if lines else None
     if not m:
         return {"tool": "Time Machine", "check": "no backup"}

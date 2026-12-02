@@ -86,6 +86,8 @@ def test_timemachine_without_access_or_backups_says_so_and_invents_nothing() -> 
     assert fda == {"tool": "Time Machine", "check": "no access"}
     none = timemachine_status(1.0, run=lambda a, **k: _R(0, ""))
     assert none == {"tool": "Time Machine", "check": "no backup"}
+    off = timemachine_status(1.0, run=lambda a, **k: _R(0, "", "Failed to mount backup destination, error: x"))
+    assert off == {"tool": "Time Machine", "check": "not mounted"}  # the real tmutil answer when the disk is away
     odd = timemachine_status(1.0, run=lambda a, **k: _R(0, "not a backup path"))
     assert odd == {"tool": "Time Machine", "check": "no backup"}
     assert "last_snapshot_age_s" not in fda

@@ -63,7 +63,7 @@ the diagnostic and the new check step print the program identities to settle tha
     version row is added to it. Not installed on that Mac: the tile stays `no data yet`.
   - **Backups tile:** Time Machine's latest backup from `tmutil latestbackup` (one read-only command) when no restic status
     file is configured: `Last snapshot` is its age and `Tool` is `Time Machine`. Without Full Disk Access the Check row says
-    `no access`, with no backup yet `no backup`; no age is ever invented. A restic status file, if present, wins.
+    `no access`, with the backup disk away `not mounted`, with no backup yet `no backup`; no age is ever invented. A restic status file, if present, wins.
   - If Dirlume or the Time Machine disk is on another Mac than the collector's, that tile will not see it (a collector or a
     status file there would be the next step; nothing about it is guessed).
 
