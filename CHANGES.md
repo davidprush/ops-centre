@@ -33,6 +33,24 @@
   `~/.local/share/ops-centre/Ops.app.before-s26.1`, undo `OPS_UNDO=1` + `APPROVE OPS 0.12.3 UNDO`. The check also confirms the
   installed ops-agent metadata names David P. Rush. No `!` in the block or the wrapper.
 - **Visual check:** unchanged from 0.12.2 (see the "Visual check" section in the 0.12.2 record below).
+- **Pins that followed the text changes:** the 21 ops-tui SVG snapshots carry the version text (`ops 0.1.13`, the Settings
+  snapshot also `huddy-theme 0.2.1`); `themes-1.1.sha256` (huddy-theme fixtures) and `PACK.sha256` (ops-core vendored pack)
+  were regenerated from the corrected files; one over-long line in `pack.py` was wrapped (same output string).
+
+## 0.12.3 verification (Dec 2, 2026, ET; BotMachine only)
+
+- **Suite** (clean `git archive` of the tagged commit, wheels built there, fresh Python 3.13 venv with the `[test]` extras):
+  ruff clean, `mypy --strict` clean (99 source files); pytest **973 passed, 23 skipped, 0 failed** (huddy-theme 88, ops-core 339,
+  ops-agent 220 + 16 skipped, ops-collector 45, ops-tui 36, ops-web 245 + 7 skipped), the same counts as 0.12.2. The 23 skips
+  are the unchanged opt-in and host-dependent tests.
+- **Paste-block harness** (`test-blocks-s26-0.12.3.zsh`, fake HOME and fake `$PATH`, no real Mac touched): all checks pass,
+  including the new AirHub-on-0.12.2 case and the wrapper checks (pre-check before any fetch, pinned sha256, no `!`).
+- **Wheel and sdist metadata:** six of six wheels and six of six sdists say `Author-email: "David P. Rush" <davidprush@gmail.com>`,
+  `License-Expression: MIT`, and ship a LICENSE naming David P. Rush.
+- **Scans before the push:** gitleaks (tree and history), trufflehog, the house-network inventory (counts only), the Wikipedia
+  path check and the LICENSE / README MIT check: no new findings against the `v0.12.2` baseline.
+
+**GO** (BotMachine only; no other Mac was touched).
 
 ----
 
