@@ -90,10 +90,10 @@ def test_scripts_accept_slate() -> None:
     assert "t === 'slate'" in (js / "boot.js").read_text()
 
 
-def test_bind_refusal_names_0_12_1() -> None:
+def test_bind_refusal_names_0_12_2() -> None:
     from ops_web.server import NotLoopback, check_host
 
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.12\.1 binds to loopback only"):
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.12\.2 binds to loopback only"):
         check_host("0.0.0.0")
 
 

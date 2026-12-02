@@ -307,7 +307,7 @@ def test_research_off_is_503_and_read_only_card(fleet: tuple[Path, Path]) -> Non
 
 
 def test_bind_refusal_reports_090() -> None:
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.12\.1 binds to loopback only"):
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.12\.2 binds to loopback only"):
         check_host("0.0.0.0")
     assert "ops-web 0.12.2" in render.legend()
 
