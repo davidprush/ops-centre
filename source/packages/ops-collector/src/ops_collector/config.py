@@ -22,7 +22,8 @@ log_backups = 3
 # S26 (0.13.0) feeds: models.json from each Mac (ops-read key, models --json); keys.json (AirHub, read-only)
 keys_sshush = ""              # sshush executable; "" = no keys feed
 keys_state = ""               # SSHush state folder (the real one is allowed for this read-only listing)
-library_dir = ""              # tiles.json Library: this Mac's vault folder (age + listing checksum, names only)
+library_dir = ""              # tiles.json Library vault folder; "" = ~/SecondBrain if it exists, "off" = never
+                              # (read-only: newest-note age, a name/size/mtime checksum and a note count; no content)
 backup_status_file = ""       # tiles.json Backups: a restic status JSON if one exists (never invented)
 ```
 """

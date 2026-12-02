@@ -60,8 +60,9 @@ def library_text(tiles: dict[str, Any], names: dict[str, str] | None = None) -> 
     for label, r in rows[:5]:
         host = str(r.get("host") or "?")
         mark = "  (does not match)" if r.get("match") is False else ""
+        notes = f" \u00b7 {r['notes']} notes" if isinstance(r.get("notes"), int) else ""
         lines.append(f"{label} \u00b7 {names.get(host, host)}: {age(r.get('age_s'))} \u00b7 "
-                     f"{str(r.get('checksum') or dash)[:12]}{mark}")
+                     f"{str(r.get('checksum') or dash)[:12]}{notes}{mark}")
     bk: dict[str, Any] = tiles["backups"] if isinstance(tiles.get("backups"), dict) else {}
     if bk:
         lines.append(f"Backups \u00b7 {str(bk.get('tool') or 'restic')[:16]}: last snapshot "

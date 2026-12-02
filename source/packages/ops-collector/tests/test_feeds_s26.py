@@ -87,7 +87,48 @@ def test_tiles_feed_library_and_backups(state, hostmap_path, clock, ff, tmp_path
     assert "body never read" not in (state / "tiles.json").read_text()
 
 
-def test_tiles_feed_never_invents_a_backup(state, hostmap_path, clock, ff, tmp_path):
+def test_tiles_feed_never_invents_a_backup(state, hostmap_path, clock, ff, tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path / "nohome"))  # 0.13.1: no ~/SecondBrain here either
     col = ff.make_collector(str(state), hostmap_path, clock, backup_status_file=str(tmp_path / "none.json"))
     col.cycle()
+    assert not (state / "tiles.json").exists()
+
+
+def _vault(home: Path) -> Path:
+    v = home / "SecondBrain"
+    (v / "daily").mkdir(parents=True)
+    (v / "daily" / "a.md").write_text("note body never read")
+    (v / "b.md").write_text("x")
+    (v / ".obsidian").mkdir()
+    (v / ".obsidian" / "workspace.md").write_text("not a note")
+    return v
+
+
+def test_library_defaults_to_the_secondbrain_vault_when_it_exists(state, hostmap_path, clock, ff, tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    _vault(home)
+    monkeypatch.setenv("HOME", str(home))
+    ff.make_collector(str(state), hostmap_path, clock).cycle()  # library_dir not set anywhere
+    prim = json.loads((state / "tiles.json").read_text())["library"]["primary"]
+    assert prim["notes"] == 2 and len(prim["checksum"]) == 12  # counts only; .obsidian is not a note
+    assert "never read" not in (state / "tiles.json").read_text()
+
+
+def test_library_absent_vault_gives_no_tile_so_the_card_says_no_data(state, hostmap_path, clock, ff, tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path / "empty-home"))
+    ff.make_collector(str(state), hostmap_path, clock).cycle()
+    assert not (state / "tiles.json").exists()
+
+
+def test_library_dir_overrides_and_off_disables(state, hostmap_path, clock, ff, tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    _vault(home)
+    monkeypatch.setenv("HOME", str(home))
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "only.md").write_text("y")
+    ff.make_collector(str(state), hostmap_path, clock, library_dir=str(other)).cycle()
+    assert json.loads((state / "tiles.json").read_text())["library"]["primary"]["notes"] == 1
+    (state / "tiles.json").unlink()
+    ff.make_collector(str(state), hostmap_path, clock, library_dir="off").cycle()
     assert not (state / "tiles.json").exists()

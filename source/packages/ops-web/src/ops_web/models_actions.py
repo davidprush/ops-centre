@@ -24,9 +24,12 @@ MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,95}$")
 Runner = Callable[[list[str]], tuple[int, str]]
 
 
-def _run(argv: list[str]) -> tuple[int, str]:
+PROBE_TIMEOUT_S = 30.0  # 0.13.1: the start-up "who am I" probe of this Mac's agent is bounded
+
+
+def _run(argv: list[str], timeout: float = 3600) -> tuple[int, str]:
     try:
-        r = subprocess.run(argv, capture_output=True, text=True, timeout=3600, check=False, stdin=subprocess.DEVNULL)
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, check=False, stdin=subprocess.DEVNULL)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 1, json.dumps({"status": "error", "reason": type(exc).__name__})
     return r.returncode, (r.stdout or r.stderr or "").strip()
@@ -35,12 +38,16 @@ def _run(argv: list[str]) -> tuple[int, str]:
 class ModelsBackend:
     """Pull / Unload on this Mac: plan -> typed phrase -> run (``gm-`` ids)."""
 
-    def __init__(self, agent: str, runner: Runner | None = None) -> None:
+    def __init__(self, agent: str, runner: Runner | None = None, host: str = "") -> None:
         self.agent = agent
         self.runner = runner or _run
         self.pending: dict[str, dict[str, Any]] = {}
         self._lock = threading.Lock()
-        code, out = self.runner([agent, "models", "--json"])
+        if host:  # 0.13.1: a second backend reuses the name the first one already learned (one probe, not two)
+            self.host = host
+            return
+        probe = self.runner if runner is not None else (lambda argv: _run(argv, PROBE_TIMEOUT_S))
+        code, out = probe([agent, "models", "--json"])
         try:
             doc = json.loads(out) if code == 0 else {}
         except ValueError:

@@ -509,3 +509,7 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
    the default themes never match this selector. Colours are the Slate variables (no literals). */
 [data-theme="slate"] .approval { background: var(--glass); -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter); }
+
+.launch-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.launch-row .lbtn { font-size: 12.5px; }
+.launch-row .lbtn:disabled { opacity: .45; cursor: not-allowed; }

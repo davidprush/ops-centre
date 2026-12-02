@@ -62,6 +62,8 @@ def parser() -> argparse.ArgumentParser:
                    "Keychain service, download folder) for the Grok Bot window's actions; window off when not given")
     s.add_argument("--models-agent", default=None, help="S28: the ops-agent executable for Pull / Unload on this Mac "
                    "(typed phrase, swap guard on pulls); off when not given")
+    s.add_argument("--launch-agent", default=None, help="0.13.1: the ops-agent executable for the card btop / ops "
+                   "launchers (this Mac only, typed phrase); off when not given")
     s.add_argument("--live-config", default=None, help="S26: ops-web-live/1 JSON naming the live backends (the "
                    "LaunchAgent passes ~/.config/ops-centre/ops-web-live.json); flags given here win")
     _common(s)
@@ -79,7 +81,7 @@ def parser() -> argparse.ArgumentParser:
 
 
 LIVE_KEYS = ("actions_fleet", "keys_sshush", "keys_state", "keys_home", "deploy_fleet", "research_config",
-             "grokbot_config", "state_dir", "hostmap", "models_agent")
+             "grokbot_config", "state_dir", "hostmap", "models_agent", "launch_agent")
 
 
 LIVE_FLAGS = ("keys_real", "actions_real_fleet")  # S29: opt-ins (true / false only)
@@ -183,9 +185,48 @@ def build_app(ns: argparse.Namespace) -> App:
             models_actions = ModelsBackend(str(Path(ns.models_agent).expanduser()))
         except ModelsError as exc:
             raise SystemExit(f"ops-web: {exc}") from exc
+    launch_actions = None
+    if getattr(ns, "launch_agent", None):
+        from .actions import ActionError as LaunchError
+        from .launch_actions import LaunchBackend
+
+        try:
+            launch_actions = LaunchBackend(str(Path(ns.launch_agent).expanduser()),
+                                           host=str(getattr(models_actions, "host", "") or ""))
+        except LaunchError as exc:
+            raise SystemExit(f"ops-web: {exc}") from exc
     return App(reader, load_layout(ns.layout), actions=actions, keys=keys, deploy=deploy, research=research,
-               models_actions=models_actions,
+               models_actions=models_actions, launch_actions=launch_actions,
                grokbot=grokbot)
+
+
+def live_parts(app: App) -> list[str]:
+    """0.13.1: the live parts that are really on (what the startup line and the LaunchAgent log report)."""
+    parts: list[str] = []
+    if app.actions is not None:
+        parts.append("actions (fleet execute refused until S31)" if getattr(app.actions, "real_fleet", False)
+                     else "actions (demo fleet)")
+    if app.keys is not None:
+        parts.append("keys (real SSHush state)" if getattr(app.keys, "real", False) else "keys (fixture state)")
+    if app.deploy is not None:
+        parts.append("deploy")
+    if app.models_actions is not None:
+        parts.append("models")
+    if app.launch_actions is not None:
+        parts.append("launchers")
+    if app.research is not None:
+        parts.append("research")
+    if app.grokbot is not None:
+        parts.append("grokbot window")
+    return parts
+
+
+def startup_line(app: App, host: str, port: int) -> str:
+    parts = live_parts(app)
+    if not parts:
+        return f"ops-web {__version__}: read-only, listening on http://{host}:{port}/ (GET/HEAD only; Ctrl-C stops)"
+    return (f"ops-web {__version__}: listening on http://{host}:{port}/ (loopback only; live: {', '.join(parts)}; "
+            "every change needs its own preview and typed phrase; Ctrl-C stops)")
 
 
 def selftest(app: App) -> int:
@@ -246,6 +287,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write(plist_text(getattr(ns, "live_config", None), getattr(ns, "exe", None),
                                     getattr(ns, "port", DEFAULT_PORT)))
         return 0
+    if cmd == "serve":
+        print(f"ops-web {__version__}: starting (reading the live config and probing the backends)", flush=True)
     try:
         app = build_app(ns)
     except SystemExit as exc:
@@ -272,8 +315,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"ops-web: cannot listen on {ns.host}:{ns.port}: {exc.strerror or exc}", file=sys.stderr)
         return 1
     host, port = str(srv.server_address[0]), int(srv.server_address[1])
-    print(f"ops-web {__version__}: read-only, listening on http://{host}:{port}/ (GET/HEAD only; Ctrl-C stops)",
-          flush=True)
+    print(startup_line(app, host, port), flush=True)
     try:
         srv.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:

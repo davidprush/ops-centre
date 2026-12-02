@@ -45,6 +45,8 @@ CONN_STATES = {"hostkey": "hostkey-untrusted", "auth": "key-refused", "dns": "no
                "forced": "no-forced-command"}
 
 
+DEFAULT_LIBRARY_DIR = "~/SecondBrain"  # 0.13.1: David's Obsidian vault (used only if the folder exists)
+
 class Refused(Exception):
     """An action request was refused; the message says why."""
 
@@ -233,18 +235,25 @@ class Collector:
         from datetime import datetime as _dt
         from pathlib import Path
 
-        if not (self.cfg.library_dir or self.cfg.backup_status_file):
+        libcfg = self.cfg.library_dir or DEFAULT_LIBRARY_DIR
+        if libcfg == "off":
+            libcfg = ""
+        if not (libcfg or self.cfg.backup_status_file):
             return
         tiles = read_json(self.state / "tiles.json")
         tiles = tiles if isinstance(tiles, dict) else {}
         this = str(getattr(self.transport, "this", None) or getattr(self.source, "this", None) or "airhub")
-        lib = Path(self.cfg.library_dir).expanduser() if self.cfg.library_dir else None
+        lib = Path(libcfg).expanduser() if libcfg else None
         if lib is not None and lib.is_dir():
             h = hashlib.sha256()
             newest = 0.0
+            notes = 0
             for i, p in enumerate(sorted(lib.rglob("*.md"))):
                 if i >= 200000:
                     break
+                if any(part.startswith(".") for part in p.relative_to(lib).parts):
+                    continue  # .obsidian, .trash: not notes
+                notes += 1
                 try:
                     st = p.stat()
                 except OSError:
@@ -253,7 +262,8 @@ class Collector:
                 h.update(f"{p.relative_to(lib)}\0{st.st_size}\0{int(st.st_mtime)}\n".encode())
             if newest:
                 tiles["library"] = {"primary": {"host": this, "age_s": max(0, int(now - newest)),
-                                                "checksum": h.hexdigest()[:12]}, "replicas": []}
+                                                "checksum": h.hexdigest()[:12], "notes": notes},
+                                    "replicas": []}
         bfile = Path(self.cfg.backup_status_file).expanduser() if self.cfg.backup_status_file else None
         bk = read_json(bfile) if bfile is not None and bfile.is_file() else None
         if isinstance(bk, dict) and isinstance(bk.get("last_snapshot_at"), str):

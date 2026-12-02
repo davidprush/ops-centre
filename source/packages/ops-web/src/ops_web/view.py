@@ -259,7 +259,9 @@ def tiles_view(tiles: dict[str, Any], names: dict[str, str]) -> dict[str, list[d
     prim = lib.get("primary") if isinstance(lib.get("primary"), dict) else None
     if prim:
         rows.append({"k": f"Primary \u00b7 {names.get(str(prim.get('host')), str(prim.get('host', '?')))}",
-                     "v": f"{age(prim.get('age_s'))} \u00b7 {str(prim.get('checksum') or DASH)[:12]}", "tone": ""})
+                     "v": f"{age(prim.get('age_s'))} \u00b7 {str(prim.get('checksum') or DASH)[:12]}"
+                              + (f" \u00b7 {int(prim['notes'])} notes" if isinstance(prim.get("notes"), int) else ""),
+                     "tone": ""})
     for r in lib.get("replicas", []) if isinstance(lib.get("replicas"), list) else []:
         if isinstance(r, dict):
             rows.append({"k": f"Replica \u00b7 {names.get(str(r.get('host')), str(r.get('host', '?')))}",

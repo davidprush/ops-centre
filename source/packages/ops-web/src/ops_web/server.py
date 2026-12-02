@@ -96,8 +96,10 @@ class App:
 
     def __init__(self, reader: StateReader, layout: Layout | None = None,
                  clock: Callable[[], datetime] | None = None, actions: Any = None, keys: Any = None,
-                 deploy: Any = None, research: Any = None, grokbot: Any = None, models_actions: Any = None) -> None:
+                 deploy: Any = None, research: Any = None, grokbot: Any = None, models_actions: Any = None,
+                 launch_actions: Any = None) -> None:
         self.reader = reader
+        self.launch_actions = launch_actions  # 0.13.1: LaunchBackend or None (launcher buttons off)
         self.models_actions = models_actions  # S28: ModelsBackend or None (Pull / Unload off)
         self.grokbot = grokbot  # GrokbotBackend or None (Grok Bot window off)
         self.research = research  # ResearchBackend or None (Research card read-only)
@@ -139,6 +141,10 @@ class App:
             from .models_actions import strip
 
             v["models_live"] = {"strip": strip(snap.models, mb.host), "pending": mb.public(mp) if mp else None}
+        lb = self.launch_actions
+        lp = lb.get(action) if lb is not None and action.startswith("gl-") else None
+        if lb is not None:
+            v["launch_live"] = {"host": lb.host, "pending": lb.public(lp) if lp else None}
         return v
 
     def gview(self, selected: str = "") -> dict[str, Any]:
@@ -312,6 +318,10 @@ class Handler(BaseHTTPRequestHandler):
         use_keys = (op == "plan" and kind.startswith("keys-")) or (op in ("approve", "execute", "cancel")
                                                                    and rid.startswith("gk-"))
         use_deploy = (op == "plan" and kind.startswith("deploy-")) or (op in DEPLOY_OPS and rid.startswith("gd-"))
+        if (op == "plan" and kind.startswith("launch-")) or (op in RESEARCH_OPS and rid.startswith("gl-")):
+            if self.app.launch_actions is None:
+                return 503, {"error": "Launchers are off (start ops-web with --launch-agent)"}
+            return self._research(op, rid, req, self.app.launch_actions)
         if (op == "plan" and kind.startswith("models-")) or (op in RESEARCH_OPS and rid.startswith("gm-")):
             if self.app.models_actions is None:
                 return 503, {"error": "Models actions are off (start ops-web with --models-agent)"}
@@ -457,7 +467,7 @@ class Handler(BaseHTTPRequestHandler):
             session = self._session()
             new = "" if session else os.urandom(16).hex()
             on = any(x is not None for x in (self.app.actions, self.app.keys, self.app.deploy, self.app.research,
-                                             self.app.grokbot, self.app.models_actions))
+                                             self.app.grokbot, self.app.models_actions, self.app.launch_actions))
             csrf = self.app.csrf_for(session or new) if on else ""
             page = render.page(self.app.view(filt, plan, move, action, select, krow, drow, rrow), theme, csrf)
             self._send(200, page.encode("utf-8"), html, head, cookie=new or None)
@@ -485,7 +495,8 @@ class Handler(BaseHTTPRequestHandler):
                                "deploy": "csrf-loopback" if self.app.deploy is not None else "off",
                                "research": "csrf-loopback" if self.app.research is not None else "off",
                                "grokbot": "csrf-loopback" if self.app.grokbot is not None else "off",
-                               "models": "csrf-loopback" if self.app.models_actions is not None else "off"}).encode()
+                               "models": "csrf-loopback" if self.app.models_actions is not None else "off",
+                               "launch": "csrf-loopback" if self.app.launch_actions is not None else "off"}).encode()
             self._send(200, data, "application/json; charset=utf-8", head)
         elif path == "/static/ops.css":
             self._send(200, assets.stylesheet(), "text/css; charset=utf-8", head, cache="max-age=300")

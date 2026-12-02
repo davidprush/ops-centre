@@ -117,7 +117,8 @@ def _role(r: dict[str, Any], drag: dict[str, str], live: bool = True) -> str:
             f'<span class="hdot {e(r["tone"])}"></span></div>')
 
 
-def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = "", live: bool = True) -> str:
+def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = "", live: bool = True,
+         launch_host: str = "") -> str:
     drag = drag or {}
     cls = ["card", f"tone-{c['tone']}"]
     if c["observe_only"]:
@@ -167,7 +168,7 @@ def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = 
         f'<span class="uptime">{e(c["uptime"])}</span></div>{reason}'
         f'<div class="metrics">{mets}</div>'
         f'<div class="section-label">Roles</div><div class="roles">{roles}</div>{drives}{apps}'
-        '</article>')
+        f'{launcher_row(c["id"], launch_host) if launch_host else ""}</article>')
 
 
 def link_strip(v: dict[str, Any]) -> str:
@@ -295,6 +296,9 @@ def monitor(v: dict[str, Any], theme: str) -> str:
             '</section>')
 
 
+from .launch_actions import card_row as launcher_row  # noqa: E402
+
+
 def models_live(ml: dict[str, Any] | None) -> str:
     """S28: Pull / Unload on this Mac (buttons, then the typed-phrase approval card for a gm- plan)."""
     if not ml:
@@ -302,6 +306,15 @@ def models_live(ml: dict[str, Any] | None) -> str:
     from .research_card import approval as _approval
 
     return str(ml.get("strip") or "") + (_approval(ml["pending"]) if ml.get("pending") else "")
+
+
+def launch_live(ll: dict[str, Any] | None) -> str:
+    """0.13.1: the typed-phrase approval card for a gl- launcher plan (the buttons sit on the machine cards)."""
+    if not ll or not ll.get("pending"):
+        return ""
+    from .research_card import approval as _approval
+
+    return str(_approval(ll["pending"]))
 
 
 def tiles(v: dict[str, Any]) -> str:
@@ -345,7 +358,8 @@ def body(v: dict[str, Any], theme: str) -> str:
     drag = _drag(v)
     sel = str((v.get("actions") or {}).get("selected") or "")
     live = bool((v.get("actions") or {}).get("enabled"))
-    cards = "".join(card(c, drag, sel, live) for c in v["cards"])
+    lhost = str((v.get("launch_live") or {}).get("host") or "")
+    cards = "".join(card(c, drag, sel, live, lhost) for c in v["cards"])
     status = ""
     if drag:
         status = (f'<div class="drag-pill" role="status">{e(drag["role"])} \u00b7 drag in progress \u2192 plan opened'
@@ -355,6 +369,7 @@ def body(v: dict[str, Any], theme: str) -> str:
             + compact(f'<section class="fleet"><div class="fleet-main">{status}<div class="cards">{cards}</div>'
                       f'{link_strip(v)}</div>{actions_panel(v.get("actions"))}</section>', spans=True)
             + compact(models_card.render(v["models"], theme), models=True) + models_live(v.get("models_live"))
+            + launch_live(v.get("launch_live"))
             + relocation_card.render(v["relocation"], theme) + monitor(v, theme) + tiles(v)
             + (keys_card.render(v["keys"], approval_card) if v.get("keys") else "")
             + (deploy_card.render(v["deploy"]) if v.get("deploy") else "")
