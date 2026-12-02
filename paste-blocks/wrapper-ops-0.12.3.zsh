@@ -14,13 +14,13 @@
     print -r -- "STOP: swap in use is ${SWAP}M (the limit for this step is 0.00M). Close something heavy or restart, then paste again. Nothing changed."
     exit 2
   fi
-  N=block-ops-0.12.2.zsh
-  WANT=675115812ca474aada3603f53c08f49c44cec60f58d5f531c2ccd8dbee1f20cf
+  N=block-ops-0.12.3.zsh
+  WANT=b8a2cd3d40ed2f8a2e777c2aa14bae589b72cdf2d47a17f768582cbdc39e1701
   H=david@botmachine
   H=$H.local
-  if D=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/ops-s252-wrap.XXXXXX"); then :; else stop "could not make a staging folder (mktemp). Nothing changed."; fi
+  if D=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/ops-s261-wrap.XXXXXX"); then :; else stop "could not make a staging folder (mktemp). Nothing changed."; fi
   trap '/bin/rm -rf "$D"' EXIT
-  if /usr/bin/scp -q "$H:/Users/Shared/GrokProjects/ops-centre/s25-offline-theme-0.12.2/paste-blocks/$N" "$D/$N"; then :; else stop "could not copy $N from BotMachine ($H). Nothing changed."; fi
+  if /usr/bin/scp -q "$H:/Users/Shared/GrokProjects/ops-centre/s26-author-0.12.3/paste-blocks/$N" "$D/$N"; then :; else stop "could not copy $N from BotMachine ($H). Nothing changed."; fi
   GOT=$(/usr/bin/shasum -a 256 "$D/$N" | /usr/bin/awk '{print $1}')
   if [[ $GOT == "$WANT" ]]; then :; else stop "$N does not match its sha256. Nothing changed."; fi
   /bin/zsh -f "$D/$N"

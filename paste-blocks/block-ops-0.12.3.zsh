@@ -14,11 +14,11 @@
     print -r -- "STOP: swap in use is ${SWAP}M (the limit for this step is 0.00M). Close something heavy or restart, then paste again. Nothing changed."
     exit 2
   fi
-  N=ops-centre-s25-0.12.2
+  N=ops-centre-s26-0.12.3
   VENV=$HOME/.local/share/ops-centre/venv-s24
-  BACKUP=$VENV.before-s25.2
+  BACKUP=$VENV.before-s26.1
   APP=$HOME/Applications/Ops.app
-  APPBK=$HOME/.local/share/ops-centre/Ops.app.before-s25.2
+  APPBK=$HOME/.local/share/ops-centre/Ops.app.before-s26.1
   WEBURL=${OPS_WEB_URL:-http://127.0.0.1:8090}
   BMH=david@botmachine
   BMH=$BMH.local
@@ -35,15 +35,19 @@
   iv() { "$VENV/bin/python" -c 'import sys; from importlib.metadata import version; print(version(sys.argv[1]))' "$1" 2>/dev/null || print -r -- absent; }
   av() { /usr/bin/plutil -extract CFBundleShortVersionString raw "$1/Contents/Info.plist" 2>/dev/null || print -r -- unknown; }
   running() { /usr/bin/pgrep -u "$(/usr/bin/id -u)" -f "$APP/Contents/MacOS/Ops" >/dev/null 2>&1; }
+  col=$(iv ops-collector)
+  WANT=(ops-core 0.10.3 ops-agent 0.10.4)
   if [[ $MAC == airhub ]]; then
-    WANT=(ops-core 0.10.2 ops-agent 0.10.3 ops-web 0.12.2)
-    col=$(iv ops-collector)
-    [[ $col == 0.12.1 ]] || stop "AirHub runs ops-collector $col; 0.12.2 needs the 0.12.1 collector first (paste the 0.12.1 collector wrapper). Nothing changed."
+    if [[ $col == 0.12.1 || $col == 0.12.2 ]]; then :; else stop "AirHub runs ops-collector $col; 0.12.3 needs the 0.12.1 collector first (paste the 0.12.1 collector wrapper). Nothing changed."; fi
+    WANT+=(ops-web 0.12.3)
   else
-    WANT=(ops-core 0.10.2 ops-agent 0.10.3)
+    if [[ $(iv ops-web) == absent ]]; then :; else WANT+=(ops-web 0.12.3); fi
   fi
-  print -r -- "installed now: ops-core $(iv ops-core), ops-agent $(iv ops-agent)$( [[ $MAC == airhub ]] && print -r -- ", ops-web $(iv ops-web), ops-collector $col" ), Ops.app $(av "$APP")"
-  if WORK=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/ops-s252-block.XXXXXX"); then :; else stop "could not make a staging folder in ${TMPDIR:-/tmp} (mktemp). Nothing changed."; fi
+  if [[ $col == 0.12.1 || $col == 0.12.2 ]]; then WANT+=(ops-collector 0.12.2); fi
+  if [[ $(iv ops-tui) == absent ]]; then :; else WANT+=(ops-tui 0.1.13); fi
+  if [[ $(iv huddy-theme) == absent ]]; then :; else WANT+=(huddy-theme 0.2.1); fi
+  print -r -- "installed now: ops-core $(iv ops-core), ops-agent $(iv ops-agent), ops-collector $col, ops-web $(iv ops-web), ops-tui $(iv ops-tui), huddy-theme $(iv huddy-theme), Ops.app $(av "$APP")"
+  if WORK=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/ops-s261-block.XXXXXX"); then :; else stop "could not make a staging folder in ${TMPDIR:-/tmp} (mktemp). Nothing changed."; fi
   trap '/bin/rm -rf "$WORK"' EXIT
   typed_ok() {
     print -r -- "To go ahead, type exactly:  $1"
@@ -53,20 +57,20 @@
   }
   quit_first() { if running; then stop "Ops.app is open. Quit it (Cmd+Q), then paste again. Nothing changed."; fi; }
   if [[ ${OPS_UNDO:-0} == 1 ]]; then
-    print -r -- "step: undo, put the packages and Ops.app from before 0.12.2 back"
-    [[ -d $BACKUP && -d $APPBK ]] || stop "there is no venv-s24.before-s25.2 / Ops.app.before-s25.2 backup, so there is nothing to undo. Nothing changed."
+    print -r -- "step: undo, put the packages and Ops.app from before 0.12.3 back"
+    [[ -d $BACKUP && -d $APPBK ]] || stop "there is no venv-s24.before-s26.1 / Ops.app.before-s26.1 backup, so there is nothing to undo. Nothing changed."
     quit_first
     print -r -- "will restore: ops-agent $("$BACKUP/bin/python" -c 'from importlib.metadata import version; print(version("ops-agent"))' 2>/dev/null || print -r -- unknown) and Ops.app $(av "$APPBK") from the backups"
-    typed_ok "APPROVE OPS 0.12.2 UNDO"
+    typed_ok "APPROVE OPS 0.12.3 UNDO"
     if /bin/mv "$VENV" "$WORK/venv-s24-replaced"; then :; else stop "moving venv-s24 aside failed (mv). Nothing changed."; fi
     if /bin/mv "$BACKUP" "$VENV"; then :; else
       /bin/mv "$WORK/venv-s24-replaced" "$VENV" || print -r -- "  and putting it back failed too: run  mv \"$WORK/venv-s24-replaced\" ~/.local/share/ops-centre/venv-s24  before closing this window"
-      stop "restoring venv-s24.before-s25.2 failed (mv); 0.12.2 is back in place. Send me this output."
+      stop "restoring venv-s24.before-s26.1 failed (mv); 0.12.3 is back in place. Send me this output."
     fi
     if /bin/mv "$APP" "$WORK/Ops.app-replaced" && /bin/mv "$APPBK" "$APP"; then :; else
-      stop "the packages are restored, but putting Ops.app back failed (mv). Restore by hand: mv ~/.local/share/ops-centre/Ops.app.before-s25.2 ~/Applications/Ops.app"
+      stop "the packages are restored, but putting Ops.app back failed (mv). Restore by hand: mv ~/.local/share/ops-centre/Ops.app.before-s26.1 ~/Applications/Ops.app"
     fi
-    print -r -- "ops-0.12.2: UNDO PASS (back to ops-agent $(iv ops-agent) and Ops.app $(av "$APP") on $MAC)"
+    print -r -- "ops-0.12.3: UNDO PASS (back to ops-agent $(iv ops-agent) and Ops.app $(av "$APP") on $MAC)"
     exit 0
   fi
   print -r -- "step: stage"
@@ -96,31 +100,31 @@
     if [[ $(iv $name) == $ver ]]; then :; else TODO+=("$w"); fi
   done
   appnow=$(av "$APP")
-  if (( ${#TODO} == 0 )) && [[ $appnow == 0.11.1 ]]; then
-    print -r -- "step: already 0.12.2 here, nothing to install"
+  if (( ${#TODO} == 0 )) && [[ $appnow == 0.11.2 ]]; then
+    print -r -- "step: already 0.12.3 here, nothing to install"
     hint="Nothing was installed by this run. Send me this output."
   else
-    if [[ -e $BACKUP || -e $APPBK ]]; then stop "venv-s24.before-s25.2 or Ops.app.before-s25.2 already exists but 0.12.2 is not fully installed. Move them aside and paste again, or send me this output. Nothing changed."; fi
+    if [[ -e $BACKUP || -e $APPBK ]]; then stop "venv-s24.before-s26.1 or Ops.app.before-s26.1 already exists but 0.12.3 is not fully installed. Move them aside and paste again, or send me this output. Nothing changed."; fi
     quit_first
     print -r -- "step: plan"
-    print -r -- "  keep a copy of venv-s24 as venv-s24.before-s25.2 and of Ops.app as ~/.local/share/ops-centre/Ops.app.before-s25.2 (undo puts both back)"
+    print -r -- "  keep a copy of venv-s24 as venv-s24.before-s26.1 and of Ops.app as ~/.local/share/ops-centre/Ops.app.before-s26.1 (undo puts both back)"
     for w in $TODO; do print -r -- "  install ${${w:t}%-py3-none-any.whl} into venv-s24 (offline, from the zip)"; done
-    print -r -- "  replace ~/Applications/Ops.app ($appnow) with Ops.app 0.11.1 (ad-hoc signed)"
+    print -r -- "  replace ~/Applications/Ops.app ($appnow) with Ops.app 0.11.2 (ad-hoc signed)"
     print -r -- "  no LaunchAgent is restarted; your settings in ~/.config/ops-centre are not touched"
-    typed_ok "APPROVE OPS 0.12.2 ${zsha[1,8]}"
+    typed_ok "APPROVE OPS 0.12.3 ${zsha[1,8]}"
     if /usr/bin/ditto "$VENV" "$BACKUP"; then :; else
       /bin/rm -rf "$BACKUP"
-      stop "copying venv-s24 to venv-s24.before-s25.2 failed (ditto). Nothing changed (the partial copy was removed)."
+      stop "copying venv-s24 to venv-s24.before-s26.1 failed (ditto). Nothing changed (the partial copy was removed)."
     fi
     if /usr/bin/ditto "$APP" "$APPBK"; then :; else
       /bin/rm -rf "$BACKUP" "$APPBK"
-      stop "copying Ops.app to Ops.app.before-s25.2 failed (ditto). Nothing changed (the partial copies were removed)."
+      stop "copying Ops.app to Ops.app.before-s26.1 failed (ditto). Nothing changed (the partial copies were removed)."
     fi
     restore_all() {
       if /bin/mv "$VENV" "$WORK/venv-s24-failed" && /bin/mv "$BACKUP" "$VENV" && /bin/rm -rf "$APP" && /bin/mv "$APPBK" "$APP"; then
         stop "$1; the previous packages and Ops.app are back in place."
       fi
-      stop "$1, and restoring failed too. Restore by hand: rm -rf ~/.local/share/ops-centre/venv-s24; mv ~/.local/share/ops-centre/venv-s24.before-s25.2 ~/.local/share/ops-centre/venv-s24; rm -rf ~/Applications/Ops.app; mv ~/.local/share/ops-centre/Ops.app.before-s25.2 ~/Applications/Ops.app"
+      stop "$1, and restoring failed too. Restore by hand: rm -rf ~/.local/share/ops-centre/venv-s24; mv ~/.local/share/ops-centre/venv-s24.before-s26.1 ~/.local/share/ops-centre/venv-s24; rm -rf ~/Applications/Ops.app; mv ~/.local/share/ops-centre/Ops.app.before-s26.1 ~/Applications/Ops.app"
     }
     if (( ${#TODO} > 0 )); then
       if "$VENV/bin/python" -m pip install -q --disable-pip-version-check --no-index --no-deps --force-reinstall $TODO >"$WORK/pip.log" 2>&1 && "$VENV/bin/python" -m pip check >>"$WORK/pip.log" 2>&1; then :; else
@@ -129,27 +133,30 @@
       fi
     fi
     if /bin/rm -rf "$APP" && /usr/bin/ditto "$R/app/Ops.app" "$APP" && /usr/bin/codesign --verify --deep --strict "$APP" 2>/dev/null; then :; else
-      restore_all "copying Ops.app 0.11.1 into ~/Applications failed (ditto / codesign)"
+      restore_all "copying Ops.app 0.11.2 into ~/Applications failed (ditto / codesign)"
     fi
     for name ver in $WANT; do [[ $(iv $name) == $ver ]] || restore_all "after the install $name reports $(iv $name), not $ver"; done
-    hint="Undo: paste again with OPS_UNDO=1 (puts the packages and Ops.app from before 0.12.2 back)."
+    hint="Undo: paste again with OPS_UNDO=1 (puts the packages and Ops.app from before 0.12.3 back)."
   fi
   print -r -- "step: check"
   fc=$(/usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/zsh -f -c '"$HOME/.local/bin/ops-agent" --version' 2>&1) || true
-  [[ $fc == 0.10.3 ]] || stop "~/.local/bin/ops-agent does not report 0.10.3 under the forced-command PATH (got: ${fc[1,80]}). $hint"
+  [[ $fc == 0.10.4 ]] || stop "~/.local/bin/ops-agent does not report 0.10.4 under the forced-command PATH (got: ${fc[1,80]}). $hint"
   print -r -- "  ~/.local/bin/ops-agent resolves in a clean zsh: ops-agent $fc"
   if "$VENV/bin/ops-agent" local-view --html --theme slate >"$WORK/lv.html" 2>"$WORK/lv.err"; then :; else stop "ops-agent local-view --theme slate failed: $(/usr/bin/head -c 160 "$WORK/lv.err"). $hint"; fi
   /usr/bin/grep -q '#06090f' "$WORK/lv.html" && /usr/bin/grep -qi '#78c8dc' "$WORK/lv.html" || stop "the Slate offline view does not use the Slate colours. $hint"
   print -r -- "  offline local view in Slate: OK (Slate background and accent)"
-  [[ $(av "$APP") == 0.11.1 ]] && /usr/bin/codesign --verify --deep --strict "$APP" 2>/dev/null || stop "~/Applications/Ops.app is not a valid Ops.app 0.11.1. $hint"
-  print -r -- "  Ops.app 0.11.1: signature valid (ad-hoc)"
+  au=$("$VENV/bin/python" -c 'import sys; from importlib.metadata import metadata; print(metadata(sys.argv[1]).get("Author-email", ""))' ops-agent 2>/dev/null) || au=""
+  if [[ $au == *"David P. Rush"* ]]; then :; else stop "the installed ops-agent does not name David P. Rush as its author. $hint"; fi
+  print -r -- "  package author: David P. Rush (ops-agent metadata)"
+  [[ $(av "$APP") == 0.11.2 ]] && /usr/bin/codesign --verify --deep --strict "$APP" 2>/dev/null || stop "~/Applications/Ops.app is not a valid Ops.app 0.11.2. $hint"
+  print -r -- "  Ops.app 0.11.2: signature valid (ad-hoc)"
   if [[ $MAC == airhub ]]; then
-    [[ $(iv ops-web) == 0.12.2 ]] || stop "ops-web is not 0.12.2 in venv-s24. $hint"
+    [[ $(iv ops-web) == 0.12.3 ]] || stop "ops-web is not 0.12.3 in venv-s24. $hint"
     if hz=$(/usr/bin/curl -fsS -m 2 "$WEBURL/healthz" 2>/dev/null); then
-      if [[ $hz == *'"version": "0.12.2"'* ]]; then print -r -- "  ops-web: answering, 0.12.2"; else
-        print -r -- "  ops-web: still answering with the old version; stop it and start it again the way you usually do (for example ~/.local/bin/ops-web serve --state-dir \"\$HOME/Library/Application Support/ops-centre/collector\") so pages get 0.12.2"
+      if [[ $hz == *'"version": "0.12.3"'* ]]; then print -r -- "  ops-web: answering, 0.12.3"; else
+        print -r -- "  ops-web: still answering with the old version; stop it and start it again the way you usually do (for example ~/.local/bin/ops-web serve --state-dir \"\$HOME/Library/Application Support/ops-centre/collector\") so pages get 0.12.3"
       fi
-    else print -r -- "  ops-web: not answering now (start it as usual; it will be 0.12.2)"; fi
+    else print -r -- "  ops-web: not answering now (start it as usual; it will be 0.12.3)"; fi
   fi
-  print -r -- "ops-0.12.2: PASS on $MAC (ops-agent 0.10.3$( [[ $MAC == airhub ]] && print -r -- ', ops-web 0.12.2' ), Ops.app 0.11.1; open Ops.app for the Ghostty / Slate check)"
+  print -r -- "ops-0.12.3: PASS on $MAC (ops-agent 0.10.4$( [[ $MAC == airhub ]] && print -r -- ', ops-web 0.12.3' ), Ops.app 0.11.2; open Ops.app for the Ghostty / Slate check)"
 )
