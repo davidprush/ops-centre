@@ -45,3 +45,14 @@ def test_launchd_all_dry_run_names_three_labels(tmp_path, capsys):
 def test_keys_parser_has_the_read_only_opt_in():
     ns = cli.parser().parse_args(["keys", "--sshush", "s", "--sshush-state", "d", "--allow-real-read"])
     assert ns.allow_real_read is True
+
+
+def test_s30_launch_dry_run_prints_the_argv(tmp_path, capsys):
+    code = cli.main(["launch", "--mac", "alphapro", "--tool", "btop", "--dry-run", "--hostmap", str(tmp_path / "x")])
+    out = json.loads(capsys.readouterr().out)
+    assert code == 0 and out["dry_run"] is True and out["argv"][-1] == "btop"
+
+
+def test_s30_launch_refuses_other_tools():
+    with pytest.raises(SystemExit):
+        cli.main(["launch", "--mac", "alphapro", "--tool", "bash", "--dry-run"])

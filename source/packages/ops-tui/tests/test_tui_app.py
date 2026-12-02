@@ -103,16 +103,19 @@ async def test_settings_and_library_tabs(state, make_app):
         s = text(app, "#settings-text")
         assert "SETTINGS (read-only)" in s and "--state-dir" in s and "from default" in s
         await pilot.press("4")
-        assert "not onboarded" in text(app, "#library-text")
+        assert "Library: no data yet" in text(app, "#library-text")
 
 
 async def test_reserved_keys_change_nothing(state, make_app):
     before = digest(state)
     app = make_app(state)
     async with app.run_test(size=(120, 40)) as pilot:
-        for key in ("m", "L", "D"):
+        calls: list[list[str]] = []
+        app.launcher = calls.append
+        for key, want in (("m", "the TUI never moves roles"), ("D", "Deploy card"), ("L", "Launch")):
             await pilot.press(key)
-            assert "actions arrive in a later stage" in text(app, "#activity")
+            assert want in text(app, "#activity")
+        assert all(c[0] == "/usr/bin/open" for c in calls)
         await pilot.press("r")
     assert digest(state) == before
 

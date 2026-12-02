@@ -150,6 +150,12 @@ def parser() -> argparse.ArgumentParser:
     ld.add_argument("--plist-dir", default=None, help=argparse.SUPPRESS)
     ld.add_argument("--label-suffix", default="", help=argparse.SUPPRESS)  # tests: scratch .s161test-xxxx labels
     ld.add_argument("--launchctl", default=None, help=argparse.SUPPRESS)  # tests: a stub launchctl
+    la = sub.add_parser("launch", help="S30: open btop or ops for a Mac in a new Ghostty window (HUDdy, ssh)")
+    la.add_argument("--mac", required=True, choices=("airhub", "alphapro", "airclient"))
+    la.add_argument("--tool", required=True, choices=("btop", "ops"))
+    la.add_argument("--theme", choices=("huddy", "slate"), default="huddy")
+    la.add_argument("--hostmap", default="~/.config/ops-centre/hostmap.json")
+    la.add_argument("--dry-run", action="store_true", help="print the argv; open nothing")
     sub.add_parser("read-only", help=argparse.SUPPRESS)
     sub.add_parser("act-gate", help=argparse.SUPPRESS)
     return p
@@ -336,6 +342,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if cmd == "launchd":
         return launchd_cmd(args)
+    if cmd == "launch":
+        import subprocess
+
+        from ops_core.launch import LaunchRefused, launch_argv
+
+        from .config import load_config
+
+        try:
+            argv = launch_argv(args.mac, args.tool, args.theme, args.hostmap, local=load_config(args.config).host)
+        except LaunchRefused as exc:
+            print(f"ops-agent launch: refused: {exc}", file=sys.stderr)
+            return EXIT_REFUSED
+        print(json.dumps({"argv": argv, "dry_run": bool(args.dry_run)}))
+        if not args.dry_run:
+            subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+        return 0
     if cmd == "opsact-check":
         from .opsactcheck import interpret
 

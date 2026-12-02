@@ -35,6 +35,18 @@ ASCII = {ON: "*", OFF: "+", SQUARE: "x", EMPTY: ".", "·": "|", "—": "-", "↑
 TABS = ("fleet", "detail", "settings", "library")
 FALLBACK_SYSTEMS = ("256", "standard")
 RESERVED = {"m": "Move", "L": "Launch", "D": "Deploy"}
+HONEST = {  # S30: what the TUI does for each reserved key (no moves or deploys from the TUI)
+    "m": "Move: drag the role in Ops.app (plan, typed phrase); the TUI never moves roles. Nothing was changed.",
+    "D": "Deploy: use Ops.app's Deploy card (dry-run, acks, typed phrase) or 'ops-agent deploy --local'. "
+         "Nothing was changed.",
+}
+
+
+def _spawn(argv: list[str]) -> None:
+    import subprocess
+
+    subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
 STATE_LABEL = {"ok": "UP", "undocked": "UNDOCKED", "timeout": "TIMEOUT", "unknown": "UNKNOWN", "invalid": "INVALID",
                "silent": "SILENT",
                "unreachable": "NO LINK", "hostkey-untrusted": "HOST KEY", "key-refused": "KEY REFUSED",
@@ -223,7 +235,7 @@ class OpsApp(App[None]):
         Binding("a", "alerts", "Alerts"),
         Binding("r", "refresh", "Refresh"),
         Binding("m", "reserved('m')", show=False), Binding("L", "reserved('L')", show=False),
-        Binding("D", "reserved('D')", show=False),
+        Binding("D", "reserved('D')", show=False), Binding("O", "launch('ops')", show=False),
         Binding("q", "quit", "Quit"),
     ]
     ENABLE_COMMAND_PALETTE = False
@@ -248,6 +260,7 @@ class OpsApp(App[None]):
         self.local_sample = local_sample if local_sample is not None else fleetdata.agent_sample
         self.env_seen = env_seen
         self.data = fleetdata.FleetData()
+        self.launcher: Any = _spawn  # S30: btop / ops launchers (tests pass a recorder)
         self.refreshed: datetime | None = None
         self.activity = "ready"
         self.acked: set[str] = set()
@@ -330,9 +343,6 @@ class OpsApp(App[None]):
                                   ("temp", "TEMP", 4), ("link", "LINK", 5)):
             table.add_column(label, key=key.strip() or "mark", width=width)
         table.add_column("NOTE", key="note")
-        self.query_one("#library-text", Static).update(self.t(
-            f"{SQUARE} Library: not onboarded\n\nNo app library data in 0.1.0. Apps join the library when they are "
-            "onboarded (later stages); nothing here is invented."))
         self.reload()
         table.focus()
         if self.select is not None:
@@ -360,6 +370,7 @@ class OpsApp(App[None]):
                 fleetdata.remember(self.state, self.data)
             except OSError:
                 pass
+        self.query_one("#library-text", Static).update(self.t(f"{SQUARE} " + fleetdata.library_text(self.data.tiles)))
         self.redraw()
 
     def redraw(self) -> None:
@@ -604,6 +615,23 @@ class OpsApp(App[None]):
         self.reload()
 
     def action_reserved(self, key: str) -> None:
-        name = RESERVED.get(key, key)
-        self.activity = f"{name}: actions arrive in a later stage. Nothing was changed."
+        if key == "L":
+            self.action_launch("btop")
+            return
+        self.activity = HONEST.get(key, f"{RESERVED.get(key, key)}: not available in the TUI. Nothing was changed.")
+        self.query_one("#activity", Static).update(self.t(self.activity))
+
+    def action_launch(self, tool: str) -> None:
+        """S30 (Spec 6.1): open btop (L) or ops (O) for the selected Mac in a new Ghostty window (HUDdy)."""
+        from ops_core.launch import LaunchRefused, launch_argv
+
+        h = self.selected_host() or {}
+        mac = str(h.get("id") or "")
+        name = str(h.get("display_name") or mac)
+        try:
+            argv = launch_argv(mac, tool, "slate" if "slate" in self.theme else "huddy")
+            self.launcher(argv)
+            self.activity = f"Launch: {tool} on {name} in Ghostty (ssh, read-only). Nothing else changed."
+        except (LaunchRefused, OSError) as exc:
+            self.activity = f"Launch refused: {str(exc)[:90]}"
         self.query_one("#activity", Static).update(self.t(self.activity))
