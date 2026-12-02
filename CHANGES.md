@@ -1,3 +1,56 @@
+# Ops Centre 0.13.1: polish and the empty-page fix. CHANGES
+
+- **Brief:** David's go t84u (Dec 2, 2026): clean up the three 0.13.0 gaps as 0.13.1 while he tests, plus two field
+  results from his 0.13.0 test (see Root cause). Tree `s28-polish-0.13.1/` (branch release-0.13.1 from release-0.13.0
+  1778b70), zip `releases/ops-centre-s28-0.13.1.zip`. MIT, David P. Rush. 0.13.0 tree and zip are unchanged. No push.
+
+## Root cause of the empty page on 0.13.0 (David's screenshot)
+
+The screenshot showed `COLLECTOR OFFLINE: last known never, no collector cache`, every card `NO DATA`, and
+`Computer actions: Actions are off (no --actions-fleet)`. The 0.13.0 block wrote `ops-web-live.json` **without** `state_dir`,
+`hostmap` or `actions_fleet`. The LaunchAgent ops-web therefore read the default cache folder
+(`~/Library/Application Support/ops-centre`), while AirHub's collector writes to the `state_dir` named in `collector.toml`
+(David always served with `--state-dir` pointing at it). AlphaPro and AirClient have no collector at all, so their local
+ops-web had no data source. The block's PASS only checked `/healthz`, and the 0.13.0 harness never filled a cache or fetched
+the page, so nothing could notice. 0.13.1 fixes the cause, and the check and harness now look at the page.
+
+| package | version | change |
+|---|---|---|
+| ops-web | **0.13.1** | card launcher buttons; Library vault default; startup line lists the live parts; background start (healthz at once, `starting`); `GET /api/cache` export; read-only mirror of AirHub's cache; honest mirror reasons |
+| ops-collector | **0.13.1** | Library tile defaults to `~/SecondBrain` (counts only), `library_dir = "off"` turns it off |
+| ops-tui | **0.1.15** | Library line shows the notes count |
+| ops-core, ops-agent | 0.11.0 | unchanged |
+| huddy-theme | 0.2.1 | unchanged |
+| Ops.app | 0.11.2 | unchanged |
+
+- **Data (the fix):** on AirHub the block now writes `state_dir` and `hostmap` into `ops-web-live.json`, read from
+  `collector.toml` (else what the file already names, which keeps a hand hotfix; else the default). On AlphaPro and AirClient
+  ops-web mirrors AirHub's cache: every ~20 s a thread inside the same ops-web fetches `GET /api/cache` from AirHub's ops-web
+  through the existing loopback route (`http://127.0.0.1:8090`) and writes the named cache files into
+  `~/Library/Application Support/ops-centre/mirror`. No second LaunchAgent, no new key, no new listener, no ssh, loopback
+  only (any other URL is refused). `fleet.json` keeps the collector's own `updated_at`, so when AirHub or the mirror stops,
+  the page turns stale and says `mirror: AirHub's ops-web did not answer the last fetch`; nothing is invented.
+  Why not ssh with the read-only key: AirHub's ops-web is loopback only, so a remote read needs a tunnel or a new forced
+  command; the loopback route is already there and adds no trust. AirHub must be on 0.13.1 first (the plan says so).
+- **Computer actions panel:** `actions_fleet` (a scratch, dry-run fleet written by `ops-agent relocate demo-fleet` into
+  `~/.local/share/ops-centre/actions-fleet`, removed again by undo) and `actions_real_fleet: true`: plans and paste blocks for
+  the three Macs. Running a live change from the page stays refused until S31 and David's go (the S29 rule); this release
+  does not add a live execute.
+- **Check (never PASS without data):** waits up to 30 s for ops-web (healthz, 0.13.1, not `starting`); then up to 60 s for
+  the page to have data. No answer: FAIL with listener, launchctl state, import check and a redacted log tail (HOME, user names,
+  IPs, host names, key / token / secret values removed), no PASS line. Page offline or no data: FAIL naming the state folder or
+  the mirror note. Stale data: PASS with a WARN. A port already used by another program stops the block before any change.
+- **Launcher buttons:** btop and `ops` in Ghostty on this Mac's card (`ops-agent launch`): plan (dry-run), typed phrase
+  `open <tool> on <host>`, CSRF, loopback. Other Macs' cards show the buttons disabled with a pointer to the TUI (L / O).
+- **Library tile:** `~/SecondBrain` if it exists (read-only; folder, note and file counts; hidden folders skipped);
+  override or `off` in `collector.toml`; muted `no data` when absent.
+- **Startup line:** lists the live parts that are on instead of `read-only, GET/HEAD only` when actions are enabled.
+- **Slow start (AlphaPro, 0.13.0):** the live backends now start after the socket listens; healthz answers at once.
+- **Upgrade paths:** 0.13.0 (including David's hand-hotfixed live config) and 0.12.3 on all three Macs, each with undo.
+- **Paste block:** `docs/PASTE-BLOCKS-0.13.1.md`; checklist (new items only): `docs/CHECKLIST-0.13.1.md`.
+- **Not done:** live Computer actions from the page and S31 (wait for David's go); no push.
+- **Verification:** `evidence/VERIFY-0.13.1.md`.
+
 # Ops Centre 0.13.0: live Ops Centre (S26-S30). CHANGES
 
 - **Brief:** David's go t83u (Dec 2, 2026): build S26-S30 in sequence as one release 0.13.0; S31 (the real relocation

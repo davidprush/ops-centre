@@ -1,3 +1,12 @@
+# Ops Centre 0.13.1: polish and the empty-page fix
+
+Release 0.13.1 fixes the empty page of 0.13.0 (AirHub now reads its collector cache; AlphaPro and AirClient mirror AirHub read-only),
+turns on the Computer actions panel (plan + paste block), adds the card launcher buttons and the Library vault tile, lists the live
+parts at startup, and makes the install check wait and fail honestly. Install: `docs/PASTE-BLOCKS-0.13.1.md`. Test: `docs/CHECKLIST-0.13.1.md`.
+Changes: `CHANGES.md`. MIT, Copyright (c) 2026 David P. Rush.
+
+## Previous release notes
+
 # Ops Centre 0.13.0: live Ops Centre (S26-S30)
 
 Release 0.13.0 turns the read-only Ops Centre live on this Mac, safely: ops-web runs as a LaunchAgent on 127.0.0.1;
