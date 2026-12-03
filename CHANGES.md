@@ -1,3 +1,49 @@
+# Ops Centre 0.13.8: three small fixes from the 0.13.7 review. CHANGES
+
+- **Brief:** Brainstorm, Dec 3, 4:06 PM ET, approved by David ("Go ahead and fix the three small things", 4:05 PM ET). Tree
+  `s30f-fixes-0.13.8/` (branch release-0.13.8 from 088f765, the v0.13.7 head), zip `releases/ops-centre-s30-0.13.8.zip`,
+  annotated tag `v0.13.8`. MIT, David P. Rush. The 0.13.7 tree, zip and archive entry and every earlier tree and release are
+  untouched. No remote, no push.
+- **What moves:** ops-web 0.13.7 to 0.13.8, nothing else. Unchanged, with their `dist/` files byte-identical to 0.13.7's: ops-core
+  0.11.0, ops-agent 0.11.2, ops-collector 0.13.6, huddy-theme 0.2.1 (HUDdy theme files untouched), ops-tui 0.1.16 (paused, excluded),
+  Ops.app 0.12.0 and Ops Web.app (same files, bundle id and signature, so macOS does not ask again).
+
+## Fixes
+
+1. **The key-not-installed alert row was red while its badge was amber.** ops-collector 0.13.6 already raises the
+   `key-refused` alert as `warn`, but its alert book never lowers the level of an alert it already holds, so a red stored by
+   0.13.5 stayed red. ops-web 0.13.8 shows every key-not-installed alert (rule `key-refused`, or the text "ops-read key not
+   installed") as amber with the **Warn** tag, matching the "Key not installed" badge, and the Red / Warn filter counts follow.
+   Other red alerts (for example an untrusted host key) stay red. Tests: `test_s30f_web.py` (the rows, the tag, the rendered feed).
+2. **Computer actions buttons cut by the bottom of the Ops.app window (1440x900, HUDdy and Slate).** Below 1600 px the actions
+   panel is a compact bar under the cards; at 1440x900 its button row started at y = 894 of 900. The whole bar is now
+   `position: sticky; bottom: 0` inside the fleet section: while its own place is below the window it sits whole at the bottom
+   edge, on the page background with a soft shadow above it, and once its place scrolls into view it rests there. (A first try
+   that made only the button row sticky could not rise above the panel's own top, and the geometry sweep caught it.) Tests: the
+   CSS rule and the panel's place in the fleet section; the geometry sweep below.
+3. **"Second Brain Wikipedia li…" in the 5-column cards.** A role's name now wraps at spaces (`white-space: normal`, no
+   ellipsis, `word-break` and `overflow-wrap` normal, so never inside a word). Tests: the CSS rule and the role markup with the
+   full name.
+
+## Visual evidence
+
+- `evidence/visual-0.13.8/` (INDEX.md, REVIEW.md): the alerts feed, the 5-column cards and Computer actions (scratch actions
+  fleet off and on), in HUDdy and Slate at 1024, 1280 and 1440 px, and the real Ops.app 0.12.0 window (1440x900) online in HUDdy
+  and Slate against ops-web 0.13.8.
+- Geometry sweep (`geo138.mjs`): every 10 px of scroll from the top to the bottom of the page, no Computer actions button may
+  cross the window's bottom edge. 0.13.8: 0 crossings. A control run with the first-try CSS (only the button row sticky) finds
+  the cut: at 1440x900 the buttons sit just below the window at rest and are cut after 10 px of scroll.
+- Checks on every capture: 0 words split across lines, 0 pure-white (`#ffffff`) elements, contrast at least 4.5:1, no clipped
+  or ellipsised text, no horizontal scroll.
+
+## Checklist
+
+- `docs/CHECKLIST-0.13.8.md`: item 6 now says the key-not-installed alert row is amber and tagged **Warn**, like the badge.
+
+**GO** for David's test (AirHub first, then AlphaPro, then AirClient): ops-web 0.13.8; ops-agent 0.11.2, ops-collector 0.13.6,
+Ops.app 0.12.0 unchanged; ops-tui paused at 0.1.16; Ops Web.app byte-identical. Harness, suite and scans are in
+`evidence/VERIFY-0.13.8.md`.
+
 # Ops Centre 0.13.7: David's 0.13.6 review (items 2-15) on 0.13.6. CHANGES
 
 - **Brief:** Brainstorm, Dec 3, 12:46 PM ET, approved by David ("Yes, send all four", 12:43 PM ET). Tree `s30e-fixes-0.13.7/`
