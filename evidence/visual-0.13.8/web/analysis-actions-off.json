@@ -1,0 +1,2402 @@
+[
+ {
+  "tag": "web-actions-off-huddy-1440x900",
+  "status": 200,
+  "dims": {
+   "sw": 1440,
+   "sh": 2395,
+   "cw": 1440,
+   "th": "huddy"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2,
+     "w": 158
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1,
+     "w": 158
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1,
+     "w": 158
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1,
+     "w": 158
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1,
+     "w": 158
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1,
+     "w": 158
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    828,
+    900
+   ],
+   "pos": "sticky",
+   "cols": 5
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 458,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 309,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 12,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 458,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 155,
+   "covered": 4,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 7,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-off-huddy-1280x800",
+  "status": 200,
+  "dims": {
+   "sw": 1280,
+   "sh": 2443,
+   "cw": 1280,
+   "th": "huddy"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2,
+     "w": 126
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1,
+     "w": 126
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1,
+     "w": 126
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1,
+     "w": 126
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 2,
+     "w": 126
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1,
+     "w": 126
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    728,
+    800
+   ],
+   "pos": "sticky",
+   "cols": 5
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 458,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 309,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 12,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 458,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 150,
+   "covered": 5,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 7,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-off-huddy-1024x768",
+  "status": 200,
+  "dims": {
+   "sw": 1024,
+   "sh": 3471,
+   "cw": 1024,
+   "th": "huddy"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    668,
+    768
+   ],
+   "pos": "sticky",
+   "cols": 3
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 442,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 305,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 12,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 442,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 106,
+   "covered": 10,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 5,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-off-huddy-1680x1050",
+  "status": 200,
+  "dims": {
+   "sw": 1680,
+   "sh": 2286,
+   "cw": 1680,
+   "th": "huddy"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2,
+     "w": 153
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1,
+     "w": 153
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1,
+     "w": 153
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1,
+     "w": 153
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1,
+     "w": 153
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1,
+     "w": 153
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    136,
+    859
+   ],
+   "pos": "relative",
+   "cols": 5
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 467,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 310,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 12,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 467,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 188,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 9,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-off-huddy-1920x1080",
+  "status": 200,
+  "dims": {
+   "sw": 1920,
+   "sh": 2239,
+   "cw": 1920,
+   "th": "huddy"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    136,
+    828
+   ],
+   "pos": "relative",
+   "cols": 5
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 467,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 310,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 12,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 467,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 188,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 9,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-off-slate-1440x900",
+  "status": 200,
+  "dims": {
+   "sw": 1440,
+   "sh": 2395,
+   "cw": 1440,
+   "th": "slate"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2,
+     "w": 158
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1,
+     "w": 158
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1,
+     "w": 158
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1,
+     "w": 158
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1,
+     "w": 158
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1,
+     "w": 158
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1,
+     "w": 176
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    828,
+    900
+   ],
+   "pos": "sticky",
+   "cols": 5
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 459,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 310,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 12,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 459,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 156,
+   "covered": 4,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 7,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-off-slate-1280x800",
+  "status": 200,
+  "dims": {
+   "sw": 1280,
+   "sh": 2443,
+   "cw": 1280,
+   "th": "slate"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2,
+     "w": 126
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1,
+     "w": 126
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1,
+     "w": 126
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1,
+     "w": 126
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 2,
+     "w": 126
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1,
+     "w": 126
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1,
+     "w": 144
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    728,
+    800
+   ],
+   "pos": "sticky",
+   "cols": 5
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 459,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 310,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 12,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 459,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 151,
+   "covered": 5,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 7,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-off-slate-1024x768",
+  "status": 200,
+  "dims": {
+   "sw": 1024,
+   "sh": 3471,
+   "cw": 1024,
+   "th": "slate"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1,
+     "w": 203
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1,
+     "w": 221
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    668,
+    768
+   ],
+   "pos": "sticky",
+   "cols": 3
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 443,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 306,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 12,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 443,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 107,
+   "covered": 10,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 5,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-off-slate-1680x1050",
+  "status": 200,
+  "dims": {
+   "sw": 1680,
+   "sh": 2286,
+   "cw": 1680,
+   "th": "slate"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2,
+     "w": 153
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1,
+     "w": 153
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1,
+     "w": 153
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1,
+     "w": 153
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1,
+     "w": 153
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1,
+     "w": 153
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1,
+     "w": 171
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    136,
+    859
+   ],
+   "pos": "relative",
+   "cols": 5
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 468,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 311,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 12,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 468,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 189,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 9,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-off-slate-1920x1080",
+  "status": 200,
+  "dims": {
+   "sw": 1920,
+   "sh": 2239,
+   "cw": 1920,
+   "th": "slate"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1,
+     "w": 201
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1,
+     "w": 219
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    136,
+    828
+   ],
+   "pos": "relative",
+   "cols": 5
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 468,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 311,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 12,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 468,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 189,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 9,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ }
+]

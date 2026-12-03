@@ -1,0 +1,7 @@
+actions-on huddy 1024x768 vh=768 maxscroll=2839 steps=285 buttons=5 asideTop=1265 menuTop=1282 crossing=15 530:Rename 530:Change IP 530:Merge roles into… 530:Remove computer
+actions-on huddy 1280x800 vh=800 maxscroll=1807 steps=182 buttons=5 asideTop=889 menuTop=906 crossing=15 120:Rename 120:Change IP 120:Merge roles into… 120:Remove computer
+actions-on huddy 1440x900 vh=900 maxscroll=1659 steps=167 buttons=5 asideTop=877 menuTop=894 crossing=15 10:Rename 10:Change IP 10:Merge roles into… 10:Remove computer
+actions-on slate 1024x768 vh=768 maxscroll=2839 steps=285 buttons=5 asideTop=1265 menuTop=1282 crossing=15 530:Rename 530:Change IP 530:Merge roles into… 530:Remove computer
+actions-on slate 1280x800 vh=800 maxscroll=1807 steps=182 buttons=5 asideTop=889 menuTop=906 crossing=15 120:Rename 120:Change IP 120:Merge roles into… 120:Remove computer
+actions-on slate 1440x900 vh=900 maxscroll=1659 steps=167 buttons=5 asideTop=877 menuTop=894 crossing=15 10:Rename 10:Change IP 10:Merge roles into… 10:Remove computer
+actions-on total crossing=90
