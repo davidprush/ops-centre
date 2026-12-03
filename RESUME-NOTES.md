@@ -1,9 +1,8 @@
-# Resume notes, 0.13.4 (Dec 2, 2026)
+# Resume notes, 0.13.5 (Dec 2, 2026)
 
-- Tree s30b-fixes-0.13.4 (branch release-0.13.4 from 8459b0b, the 0.13.3 head). Generators in work/ops-s30b-0.13.4: bump134.py, q1.py q2.py q3.py
-  (collector fixes and tests), mkblock134.py (block from the shipped 0.13.3 block), mkharness134.py (harness from the 0.13.3 harness),
-  mkwrapper134.zsh, docs134.py, builddist134.zsh (does not rebuild Ops Web.app), make-release134.zsh, final-suite0134.zsh, archive134.zsh.
-- ops-web and ops-collector 0.13.4 move. Ops Web.app is the 0.13.3 bundle, byte for byte.
-- Open: whether real macOS lists Ops Web (the AirClient test). The harness models it.
-
-0.13.4 status: zip 4063c714 built at 1d15151, harness 159/0, suite 1162/23/0, scan clean; archived after VERIFY-0.13.4.md.
+- Tree s30c-fixes-0.13.5 (branch release-0.13.5 from 09a207e, the 0.13.4 head; tag v0.13.5). The generators are in work/ops-s30c-0.13.5:
+  q1.py (the fix and its tests), mkblock135.py (the block, made from the shipped 0.13.4 block), mkwrapper135.zsh, mkharness135.py
+  plus sec9.zsh (the harness, made from the 0.13.4 harness), docs135.py, builddist135.zsh (ops-collector only), make-release135.zsh,
+  final-suite135.zsh, archive135.zsh, and integrity135.zsh. PROGRESS.md is in the same folder.
+- Only ops-collector moves (0.13.5). Ops Web.app is the 0.13.4 bundle, byte for byte.
+- Still open: real tmutil on AirHub with several destinations (the fixtures model the argv).

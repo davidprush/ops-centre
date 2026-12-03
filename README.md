@@ -1,3 +1,5 @@
+> **0.13.5** fixes the Time Machine tile when several backup disks are set: each mounted disk is asked by its mount point (`tmutil latestbackup -d <mount point>`), and the newest wins. Nothing is ever mounted. Only ops-collector changes; the Ops Web helper is byte-identical. See CHANGES.md.
+
 > **0.13.4** fixes the three defects the independent check found in 0.13.3 (Dirlume version suffix, a Time Machine writer that never mounts, Launch Services registration of Ops Web.app) and keeps the helper through an upgrade. See CHANGES.md.
 
 > **0.13.3** names the AirClient failure (macOS Local Network privacy blocks the background ops-web) on the page and in `mirror.json`, and the installer runs ops-web through a small named app (Ops Web) so macOS asks once and lists it. Also: the Drives card reports real drives (ops-agent 0.11.1) and the Dirlume and Backups tiles get read-only status writers (ops-collector 0.13.3). See CHANGES.md.

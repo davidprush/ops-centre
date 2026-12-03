@@ -1,3 +1,47 @@
+# Ops Centre 0.13.5: Time Machine by mount point (one targeted fix on 0.13.4). CHANGES
+
+- **Brief:** Brainstorm, Dec 2, 9:38 PM ET. David authorized more fix rounds at 8:32 PM ET. Tree `s30c-fixes-0.13.5/`
+  (branch release-0.13.5 from 09a207e, the 0.13.4 head), zip `releases/ops-centre-s30-0.13.5.zip`, annotated tag `v0.13.5`.
+  MIT, David P. Rush. The 0.13.4 tree, zip and archive entry and all earlier trees and releases are untouched. No remote, no push.
+- **Only ops-collector moves (0.13.4 to 0.13.5).** ops-web 0.13.4, ops-agent 0.11.1, ops-core 0.11.0, ops-tui 0.1.15, huddy-theme 0.2.1
+  and Ops.app 0.11.3 are unchanged, and so are their wheels in `dist/`. `Ops Web.app` (the Local Network helper) is byte-identical
+  to 0.13.4's: same files, same bundle id `net.secondbrain.ops-web-helper`, same signature (Identifier and CDHash). It is not
+  rebuilt, so macOS sees the same program and does not ask again. The block still never installs it on AirHub.
+
+## The fix
+
+- `tiles_extra.timemachine_status`: when `tmutil destinationinfo -X` lists **several** destinations, each **mounted** one is asked
+  with `tmutil latestbackup -d <MountPoint>`. 0.13.4 passed the destination ID, but `-d` takes a mount point. The newest answer
+  across the mounted destinations wins. A destination that is not mounted is never asked.
+- Kept from 0.13.4: destinationinfo is always read first; `-m` (which mounts) is never passed, nor `-t` or any mount or start
+  command; nothing is ever mounted; `not mounted` when none is mounted; `no access` without Full Disk Access; `no destination`
+  when none is set. One listed destination still uses the plain `tmutil latestbackup`.
+- The block's check step now confirms `ops-collector 0.13.5` wherever the collector package is installed (AirHub, and the unused
+  package on AlphaPro). The plan line for the tiles says how Time Machine is read.
+
+## Tests
+
+- New `tests/test_timemachine_mountpoint_s30c.py` (fixtures): 0 destinations (`no destination`, latestbackup never asked);
+  1 mounted (plain latestbackup); 2 mounted (`-d` with each mount point, the newest wins, both orders, a mount point with a
+  space); 2 mounted where one has no backup yet; 1 mounted + 1 unmounted (only `-d <the mounted one>`; the unmounted one is
+  never queried); several listed and none mounted (`not mounted`, latestbackup never asked); no access. Every case also checks:
+  destinationinfo first, no `-m`/`-t`/mount/startbackup, no destination ID in any argv.
+- The 0.13.4 test for two mounted destinations now expects `-d /Volumes/TM` and `-d /Volumes/B`.
+- Harness `test-blocks-s30-0.13.5.zsh` adds the shipped 0.13.4 zip and block as arguments. New section 9 covers the path every Mac
+  takes. AirHub on the real 0.13.4 goes to 0.13.5: only ops_collector-0.13.5 is installed, the collector is restarted, there is no
+  Ops Web.app, and the installed wheel asks by mount point; undo goes back to exact 0.13.4, and the 0.13.4 undo still works after
+  that. AlphaPro on 0.13.4 goes to 0.13.5 and undoes. AirClient on 0.13.4 with the helper sees "already 0.13.5 here": no phrase,
+  no backup, the helper kept byte-identical, no new prompt. A static check compares the zip's Ops Web.app with the shipped 0.13.4 zip's.
+- Backups: `venv-s24.before-s30.5`, `Ops.app.before-s30.5`, `config.before-s30.5` (the 0.13.4 backups are not touched).
+
+## Deviations
+
+- **Swap in the paste block is info only. It does not STOP unless swap is 0.00M.** This follows the house rule for every 0.13.x
+  install or update block: David's decision (t80u), which the 0.13.4 harness checks, including a swap 1.56M upgrade. Changing it
+  is one line in the wrapper's pre-check (`[[ $SWAPLINE == *"used = 0.00M"* ]] || stop ...`) plus the matching harness checks.
+- "No Mac name inside the block": like 0.13.4, the universal block has no per-Mac section or header. It still needs the Mac
+  detection (`case $here in airhub*) ... alphapro*) ... airclient*)`), which the harness requires.
+
 # Ops Centre 0.13.4: fixes from the independent check of 0.13.3. CHANGES
 
 - **Brief:** the independent verification of 0.13.3 said NO-GO with three defects (the Local Network design was judged sound).
