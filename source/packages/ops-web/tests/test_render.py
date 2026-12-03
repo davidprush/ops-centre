@@ -47,7 +47,9 @@ def test_card_contents(client: Client) -> None:
     html = client.get("/")
     ah = card(html, "airhub")
     assert "MacBook Air M5 24GB" in ah
-    assert "host-a.example.test" in ah and "tb.host-a.example.test" in ah
+    # 0.13.9: host labels carry a <wbr> break point after each dot (they wrap there instead of an ellipsis)
+    assert "host-a.<wbr>example.<wbr>test" in ah and "tb.<wbr>host-a.<wbr>example.<wbr>test" in ah
+    assert "tb.host-a.example.test" in ah.replace("<wbr>", "")
     for label in ("CPU", "RAM", "Swap", "Temp"):
         assert f'<i class=ml>{label}</i>' in ah  # S19: compacted spelling of <span class="mlab">
     assert "0.00M" in ah and "up 4d 4h" in ah
@@ -236,7 +238,7 @@ def test_stale_banner(fleet: tuple[Path, Path]) -> None:
 
 def test_api_state_shape(client: Client) -> None:
     v = json.loads(client.get("/api/state"))
-    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.13.8" and v["read_only"] is True
+    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.13.9" and v["read_only"] is True
     assert [c["id"] for c in v["cards"]] == IDS
     assert v["status"] == "live" and v["banner"] is None
 

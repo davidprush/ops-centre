@@ -57,6 +57,15 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:48]
 
 
+SEP_BREAK = re.compile(r"([./:])(?=\S)")
+
+
+def breakable(v: Any) -> str:
+    """0.13.9: a host or path label, escaped, with a <wbr> break point after each dot, slash and colon (never inside a
+    word), so a narrow card wraps ``tb.host-a.example.test`` at its dots instead of cutting it with an ellipsis."""
+    return SEP_BREAK.sub(r"\1<wbr>", e(v))
+
+
 def e(v: Any) -> str:
     return escape(str(v), quote=True)
 
@@ -131,7 +140,7 @@ def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = 
     if c["observe_only"]:
         chips += f'<span class="chip observe">{EYE}Observe-only</span>'
     addr = "".join(f'<div class="ip-row"><span class="ip-label">{e(a["label"])}</span>'
-                   f'<span class="ip-val">{e(a["value"])}</span></div>' for a in c["addresses"])
+                   f'<span class="ip-val">{breakable(a["value"])}</span></div>' for a in c["addresses"])
     mets = "".join(
         f'<div class="metric"><span class="mlab">{e(m["label"])}</span><div class="bar {e(m["tone"])}">'
         + (f'<span style="width:{int(m["width"])}%"></span>' if int(m["width"]) else "<span></span>")
@@ -153,7 +162,7 @@ def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = 
         rows = "".join(f'<div class="app"><span class="hdot {e(a["status"])}"></span><span class="aname">{e(a["app"])}'
                        f'</span><span class="aver">{e(a["version"])}</span></div>' for a in c["apps"])
         apps = f'<div class="apps"><div class="section-label">Apps</div>{rows}</div>'
-    peers = (f'<span class="peers">TB to {e(", ".join(c["tb_peers"]))}</span>' if c["tb_peers"] else "")
+    peers = (f'<span class="peers">TB to {breakable(", ".join(c["tb_peers"]))}</span>' if c["tb_peers"] else "")
     reason = f'<div class="reason">{e(c["reason"])}</div>' if c["reason"] and c["tone"] != "ok" else ""
     return (
         f'<article class="{" ".join(cls)}" id="m-{e(c["id"])}" data-state="{e(c["state"])}" data-host="{e(c["id"])}"'
