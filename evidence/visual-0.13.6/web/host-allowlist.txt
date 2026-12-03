@@ -1,0 +1,11 @@
+Host: 127.0.0.1:18590 -> 200
+Host: localhost:18590 -> 200
+Host: [::1]:18590 -> 200
+Host: 127.0.0.1 -> 200
+Host: localhost -> 200
+Host: evil.example -> 421
+Host: evil.example:18590 -> 421
+Host: 0.0.0.0:18590 -> 421
+Host: localhost:1 -> 421
+no Host header -> HTTP/1.0 421 Misdirected Request
+body for evil.example: {"error":"misdirected","why":"Host must be 127.0.0.1, localhost or [::1] (this loopback server)"}

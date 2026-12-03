@@ -1,0 +1,6 @@
+{"host":"airhub","kind":"state","t":"2026-12-03T12:12:28Z","text":"new -> ok"}
+{"host":"alphapro","kind":"state","t":"2026-12-03T12:12:28Z","text":"new -> timeout"}
+{"host":"airclient","kind":"invalid-reply","t":"2026-12-03T12:12:28Z","text":"secret-like content"}
+{"host":"airclient","kind":"state","t":"2026-12-03T12:12:28Z","text":"new -> unknown"}
+{"host":"botmachine","kind":"state","t":"2026-12-03T12:12:28Z","text":"new -> undocked"}
+{"host":"mediaserver","kind":"state","t":"2026-12-03T12:12:28Z","text":"new -> ok"}

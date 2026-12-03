@@ -1,0 +1,20 @@
+web-full-huddy-desktop-1440x900-fleet status=200 theme=huddy scroll=1440x2247 vs 1440 text=324 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-huddy-desktop-1440x900-grokbot status=200 theme=huddy scroll=1440x900 vs 1440 text=7 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-huddy-desktop-1440x900-models-plan status=200 theme=huddy scroll=1440x2247 vs 1440 text=324 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-huddy-opsapp-1280x800-fleet status=200 theme=huddy scroll=1280x2295 vs 1280 text=324 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-huddy-opsapp-1280x800-grokbot status=200 theme=huddy scroll=1280x800 vs 1280 text=7 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-huddy-opsapp-1280x800-models-plan status=200 theme=huddy scroll=1280x2295 vs 1280 text=324 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-huddy-narrow-1024x768-fleet status=200 theme=huddy scroll=1024x3354 vs 1024 text=320 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-huddy-narrow-1024x768-grokbot status=200 theme=huddy scroll=1024x768 vs 1024 text=7 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-huddy-narrow-1024x768-models-plan status=200 theme=huddy scroll=1024x3354 vs 1024 text=320 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+tiles-full-huddy ["Drives@41,136 257x647","Drives@316,136 257x647","Libraryread-only@41,1542 331x222","Backupsread-only@384,1542 331x222","Dirlumeread-only@1069,1542 331x222"]
+web-full-slate-desktop-1440x900-fleet status=200 theme=slate scroll=1440x2247 vs 1440 text=325 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-slate-desktop-1440x900-grokbot status=200 theme=slate scroll=1440x900 vs 1440 text=8 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-slate-desktop-1440x900-models-plan status=200 theme=slate scroll=1440x2247 vs 1440 text=325 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-slate-opsapp-1280x800-fleet status=200 theme=slate scroll=1280x2295 vs 1280 text=325 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-slate-opsapp-1280x800-grokbot status=200 theme=slate scroll=1280x800 vs 1280 text=8 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-slate-opsapp-1280x800-models-plan status=200 theme=slate scroll=1280x2295 vs 1280 text=325 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-slate-narrow-1024x768-fleet status=200 theme=slate scroll=1024x3354 vs 1024 text=321 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-slate-narrow-1024x768-grokbot status=200 theme=slate scroll=1024x768 vs 1024 text=8 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+web-full-slate-narrow-1024x768-models-plan status=200 theme=slate scroll=1024x3354 vs 1024 text=321 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
+tiles-full-slate ["Drives@41,136 257x647","Drives@316,136 257x647","Libraryread-only@41,1542 331x222","Backupsread-only@384,1542 331x222","Dirlumeread-only@1069,1542 331x222"]

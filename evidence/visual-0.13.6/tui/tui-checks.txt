@@ -1,0 +1,1843 @@
+huddy-120x40-detail                          white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-fleet                           white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-library                         white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-row-detail-selected             white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-row-fleet-selected              white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-settings                        white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-state-empty-fleet               white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-state-empty-library             white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-state-tm-newest-library         white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-state-tm-noaccess-library       white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-state-tm-nodest-library         white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-state-tm-notmounted-library     white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-120x40-themes                          white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-16colour-80x24-fleet                   white-fg= 85 white-bg=  0 min-text= 5.72 bars-min= 5.72 pairs<4.5=0
+huddy-16colour-80x24-library                 white-fg=262 white-bg=  0 min-text= 5.72 bars-min= 5.72 pairs<4.5=0
+huddy-256colour-80x24-fleet                  white-fg=  0 white-bg=  0 min-text= 3.84 bars-min= 3.84 pairs<4.5=1
+huddy-80x24-alerts                           white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-80x24-detail                           white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-80x24-fleet                            white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-80x24-library                          white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-80x24-menu-f10                         white-fg=  0 white-bg=  0 min-text= 5.12 bars-min= 5.12 pairs<4.5=0
+huddy-80x24-settings                         white-fg=  0 white-bg=  0 min-text= 2.74 bars-min= 5.12 pairs<4.5=1
+huddy-ascii-80x24-fleet                      white-fg=  0 white-bg=  0 min-text= 2.74 bars-min= 5.12 pairs<4.5=1
+slate-120x40-detail                          white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-fleet                           white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-library                         white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-row-detail-selected             white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-row-fleet-selected              white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-settings                        white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-state-empty-fleet               white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-state-empty-library             white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-state-tm-newest-library         white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-state-tm-noaccess-library       white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-state-tm-nodest-library         white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-state-tm-notmounted-library     white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-120x40-themes                          white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-16colour-80x24-fleet                   white-fg= 85 white-bg=  0 min-text= 5.72 bars-min= 5.72 pairs<4.5=0
+slate-16colour-80x24-library                 white-fg=262 white-bg=  0 min-text= 5.72 bars-min= 5.72 pairs<4.5=0
+slate-256colour-80x24-fleet                  white-fg=  0 white-bg=  0 min-text= 3.84 bars-min= 3.84 pairs<4.5=1
+slate-80x24-alerts                           white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-80x24-detail                           white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-80x24-fleet                            white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-80x24-library                          white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-80x24-menu-f10                         white-fg=  0 white-bg=  0 min-text= 4.96 bars-min= 4.96 pairs<4.5=0
+slate-80x24-settings                         white-fg=  0 white-bg=  0 min-text= 2.42 bars-min= 4.96 pairs<4.5=1
+slate-ascii-80x24-fleet                      white-fg=  0 white-bg=  0 min-text= 2.42 bars-min= 4.96 pairs<4.5=1
+
+## huddy-120x40-detail
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (28 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   10.54:1  #5ee1ff on #112138  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◇ Fleet  ◆ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ DETAIL ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ AirHub (airhub) · active · UP · via thunderbolt                                                                  │
+   |  │ last seen 07:12 ET · checked 07:12 ET                                                                              │
+   |  │ CPU 7.5% · load 1.2 1.4 1.5                                                                                        │
+   |  │ RAM 8200 / 16384 MB (50%) · swap 0.0 MB                                                                            │
+   |  │ temperature unknown (not readable without root)                                                                    │
+   |  │ disks: root 512.0 GB free, Work 412.0 GB free, Models 880.0 GB free                                                │
+   |  │ work mounted-writable · models mounted-writable                                                                    │
+   |  │ uptime 4 d 4 h · power ac                                                                                          │
+   |  │ network: LAN up · Thunderbolt up                                                                                   │
+   |  │ models: ollama answering                                                                                           │
+   |  │ apps installed: sample-notes 1.0.0, sample-sync 2.1.0                                                              │
+   |  │                                                                                                                    │
+   |  │ ■ APP HEALTH · ok · checked 07:12 ET                                                                               │
+   |  │   ◆ sample-notes 1.0.0 · ok · index current                                                                        │
+   |  │   ◆ sample-sync 2.1.0 · ok · in sync                                                                               │
+   |  │                                                                                                                    │
+   |  │ ■ ROLES · none assigned (roles arrive with onboarding)                                                             │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-fleet
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    5.69:1  #7d93ad on #111722  (34 glyphs, first row 3)
+    6.12:1  #7d93ad on #080e19  (77 glyphs, first row 1)
+    6.21:1  #080e19 on #ff5470  (14 glyphs, first row 5)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE                                                   │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok                                                   │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown                                              │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown                                              │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn                                                 │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY                                          │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                                                                   │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-library
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (27 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   10.54:1  #5ee1ff on #112138  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                                                          │
+   |  │                                                                                                                    │
+   |  │ Backups · Time Machine: last snapshot 2 h ago · check —                                                            │
+   |  │                                                                                                                    │
+   |  │ Dirlume · 2.0.0-a4                                                                                                 │
+   |  │   State installed · Index 1 h ago · Pending plan items 3                                                           │
+   |  │   Plan hash approved no · Undo journals 1 · Work SSD mounted                                                       │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                                                         │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                                                                       │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-row-detail-selected
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (28 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   10.54:1  #5ee1ff on #112138  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◇ Fleet  ◆ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ DETAIL ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ AlphaPro (alphapro) · active · TIMEOUT · via thunderbolt                                                         │
+   |  │ last seen never · checked 07:12 ET                                                                                 │
+   |  │ reason: no answer in time                                                                                          │
+   |  │                                                                                                                    │
+   |  │ ■ APP HEALTH · timeout · checked 07:12 ET                                                                          │
+   |  │   ◇ unknown 0 · unknown · invalid-health                                                                           │
+   |  │                                                                                                                    │
+   |  │ ■ ROLES · none assigned (roles arrive with onboarding)                                                             │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-row-fleet-selected
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    5.69:1  #7d93ad on #111722  (34 glyphs, first row 3)
+    6.12:1  #7d93ad on #080e19  (72 glyphs, first row 1)
+    6.21:1  #080e19 on #ff5470  (14 glyphs, first row 5)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE                                                   │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok                                                   │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown                                              │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown                                              │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn                                                 │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY                                          │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                                                                   │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-settings
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (26 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   10.54:1  #5ee1ff on #112138  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◆ Settings  ◇ Library
+   |  ╭─ ■ SETTINGS ───────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ SETTINGS (read-only)                                                                                             │
+   |  │                                                                                                                    │
+   |  │ theme           HUDdy (huddy)                                                                                      │
+   |  │                 from default                                                                                       │
+   |  │ colour          truecolor                                                                                          │
+   |  │                 from COLORTERM=<unset> TERM=<unset>                                                                │
+   |  │ glyphs          Unicode                                                                                            │
+   |  │                 from --ascii / encoding                                                                            │
+   |  │ cache           /Users/Shared/GrokProjects/ops-centre/work/ops-s30d-0.13.6/ev/states/full                          │
+   |  │                 from --state-dir                                                                                   │
+   |  │ refresh         manual (r)                                                                                         │
+   |  │                 from built-in                                                                                      │
+   |  │ collector       10 s while open, 60 s otherwise · cache 2026-12-03T12:12:28Z                                       │
+   |  │                 from ops-collector                                                                                 │
+   |  │ grokbot status  unknown                                                                                            │
+   |  │                 from collector (missing file = unknown)                                                            │
+   |  │ versions        ops 0.1.16 · huddy-theme 0.2.1                                                                     │
+   |  │                 from installed wheels                                                                              │
+   |  │                                                                                                                    │
+   |  │ t switches theme for this session. Nothing here changes a machine.                                                 │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-state-empty-fleet
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    5.69:1  #7d93ad on #111722  (34 glyphs, first row 3)
+    6.12:1  #7d93ad on #080e19  (77 glyphs, first row 1)
+    6.21:1  #080e19 on #ff5470  (14 glyphs, first row 5)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE                                                   │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok                                                   │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown                                              │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown                                              │
+   |  │ ◆  BotMachine    UNDOCKED   8%    50%   0M     —     Wi-Fi  1 warn                                                 │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY                                          │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                                                                   │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-state-empty-library
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (27 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   10.54:1  #5ee1ff on #112138  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library: no data yet                                                                                             │
+   |  │                                                                                                                    │
+   |  │ Dirlume · no data yet                                                                                              │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: absent                                                                                        │
+   |  │   AirHub · SSD Models: absent                                                                                      │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-state-tm-newest-library
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (27 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   10.54:1  #5ee1ff on #112138  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                                                          │
+   |  │                                                                                                                    │
+   |  │ Backups · Time Machine: last snapshot 50 min ago · check —                                                         │
+   |  │                                                                                                                    │
+   |  │ Dirlume · 2.0.0-a4                                                                                                 │
+   |  │   State paused · Index — · Pending plan items —                                                                    │
+   |  │   Plan hash approved — · Undo journals — · Work SSD —                                                              │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                                                         │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                                                                       │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-state-tm-noaccess-library
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (27 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   10.54:1  #5ee1ff on #112138  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                                                          │
+   |  │                                                                                                                    │
+   |  │ Backups · Time Machine: last snapshot — · check no access                                                          │
+   |  │                                                                                                                    │
+   |  │ Dirlume · no data yet                                                                                              │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                                                         │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                                                                       │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-state-tm-nodest-library
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (27 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   10.54:1  #5ee1ff on #112138  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                                                          │
+   |  │                                                                                                                    │
+   |  │ Backups · Time Machine: last snapshot — · check no destination                                                     │
+   |  │                                                                                                                    │
+   |  │ Dirlume · no data yet                                                                                              │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                                                         │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                                                                       │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-state-tm-notmounted-library
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (27 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   10.54:1  #5ee1ff on #112138  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                                                          │
+   |  │                                                                                                                    │
+   |  │ Backups · Time Machine: last snapshot — · check not mounted                                                        │
+   |  │                                                                                                                    │
+   |  │ Dirlume · 2.0.0-a4                                                                                                 │
+   |  │   State installed · Index — · Pending plan items —                                                                 │
+   |  │   Plan hash approved — · Undo journals — · Work SSD —                                                              │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                                                         │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                                                                       │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-120x40-themes
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    5.69:1  #7d93ad on #111722  (22 glyphs, first row 3)
+    6.12:1  #7d93ad on #080e19  (65 glyphs, first row 1)
+    6.21:1  #080e19 on #ff5470  (14 glyphs, first row 5)
+   |  ■ OPS  Menu  Themes  Alerts                                                                             HUDdy · 0.1.16
+   |  ╭─ ■ THEMES ─────────────╮ings  ◇ Library
+   |  │◆ HUDdy                 │───────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │◇ GitHub Dark           │    CPU   RAM   SWAP   TEMP  LINK   NOTE                                                   │
+   |  ╰────────────────────────╯    8%    50%   0M     —     TB     2 ok                                                   │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown                                              │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown                                              │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn                                                 │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY                                          │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                                                                   │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-16colour-80x24-fleet
+    5.72:1  #aaaaaa on #0000aa  (74 glyphs, first row 0)
+    6.68:1  #000000 on #ff5555  (14 glyphs, first row 5)
+    8.42:1  #aaaaaa on #0c0c0c  (34 glyphs, first row 3)
+    9.04:1  #000000 on #aaaaaa  (12 glyphs, first row 8)
+   |  ■ OPS  Menu  Themes  Alerts                                     HUDdy · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE           │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok           │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown      │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown      │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn         │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY  │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                           │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-16colour-80x24-library
+    5.72:1  #aaaaaa on #0000aa  (74 glyphs, first row 0)
+    9.04:1  #aaaaaa on #000000  (35 glyphs, first row 1)
+   10.84:1  #55ffff on #0000aa  (12 glyphs, first row 0)
+   17.13:1  #000000 on #55ffff  (5 glyphs, first row 23)
+   |  ■ OPS  Menu  Themes  Alerts                                     HUDdy · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                  │
+   |  │                                                                            │
+   |  │ Backups · Time Machine: last snapshot 2 h ago · check —                    │
+   |  │                                                                            │
+   |  │ Dirlume · 2.0.0-a4                                                         │
+   |  │   State installed · Index 1 h ago · Pending plan items 3                   │
+   |  │   Plan hash approved no · Undo journals 1 · Work SSD mounted               │
+   |  │                                                                            │
+   |  │ Drives                                                                     │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                 │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                               │
+   |  │   AlphaPro · SMB Work: unknown                                             │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-256colour-80x24-fleet
+    3.84:1  #8787af on #303030  (58 glyphs, first row 0)
+    5.76:1  #8787af on #0a0a0c  (34 glyphs, first row 3)
+    6.11:1  #000000 on #8787af  (12 glyphs, first row 8)
+    6.11:1  #8787af on #000000  (77 glyphs, first row 1)
+   |  ■ OPS  Menu  Themes  Alerts                                     HUDdy · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE           │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok           │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown      │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown      │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn         │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY  │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                           │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-80x24-alerts
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    5.58:1  #7d93ad on #0d192c  (25 glyphs, first row 13)
+    5.69:1  #7d93ad on #111722  (34 glyphs, first row 3)
+    6.12:1  #7d93ad on #080e19  (77 glyphs, first row 1)
+   |  ■ OPS  Menu  Themes  Alerts                                     HUDdy · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE           │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok           │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown      │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown      │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn         │
+   |  │ ◇╭─ ■ ALERTS ───────────────────────────────────────────────────────────╮  │
+   |  │  │ ◇ 07:12 ET  airclient health reply is not ops-health/1 JSON          │  │
+   |  │  │ ◇ 07:12 ET  alphapro health timed out                                │  │
+   |  │  │ ◇ 07:12 ET  botmachine sample-index warn                             │  │
+   |  │  │                                                                      │  │
+   |  │  │ enter ack · A ack all · esc close                                    │  │
+   |  │  ╰──────────────────────────────────────────────────────────────────────╯  │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                           │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-80x24-detail
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (28 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   10.54:1  #5ee1ff on #112138  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                     HUDdy · 0.1.16
+   |   ◇ Fleet  ◆ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ DETAIL ─────────────────────────────────────────────────────────────────╮
+   |  │ ■ AirHub (airhub) · active · UP · via thunderbolt                          │
+   |  │ last seen 07:12 ET · checked 07:12 ET                                      │
+   |  │ CPU 7.5% · load 1.2 1.4 1.5                                                │
+   |  │ RAM 8200 / 16384 MB (50%) · swap 0.0 MB                                    │
+   |  │ temperature unknown (not readable without root)                            │
+   |  │ disks: root 512.0 GB free, Work 412.0 GB free, Models 880.0 GB free        │
+   |  │ work mounted-writable · models mounted-writable                            │
+   |  │ uptime 4 d 4 h · power ac                                                  │
+   |  │ network: LAN up · Thunderbolt up                                           │
+   |  │ models: ollama answering                                                   │
+   |  │ apps installed: sample-notes 1.0.0, sample-sync 2.1.0                      │
+   |  │                                                                            │
+   |  │ ■ APP HEALTH · ok · checked 07:12 ET                                       │
+   |  │   ◆ sample-notes 1.0.0 · ok · index current                                │
+   |  │   ◆ sample-sync 2.1.0 · ok · in sync                                       │
+   |  │                                                                            │
+   |  │ ■ ROLES · none assigned (roles arrive with onboarding)                     │
+   |  │                                                                            │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-80x24-fleet
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    5.69:1  #7d93ad on #111722  (34 glyphs, first row 3)
+    6.12:1  #7d93ad on #080e19  (77 glyphs, first row 1)
+    6.21:1  #080e19 on #ff5470  (14 glyphs, first row 5)
+   |  ■ OPS  Menu  Themes  Alerts                                     HUDdy · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE           │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok           │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown      │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown      │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn         │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY  │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                           │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-80x24-library
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (27 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   10.54:1  #5ee1ff on #112138  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                     HUDdy · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                  │
+   |  │                                                                            │
+   |  │ Backups · Time Machine: last snapshot 2 h ago · check —                    │
+   |  │                                                                            │
+   |  │ Dirlume · 2.0.0-a4                                                         │
+   |  │   State installed · Index 1 h ago · Pending plan items 3                   │
+   |  │   Plan hash approved no · Undo journals 1 · Work SSD mounted               │
+   |  │                                                                            │
+   |  │ Drives                                                                     │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                 │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                               │
+   |  │   AlphaPro · SMB Work: unknown                                             │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-80x24-menu-f10
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    5.69:1  #7d93ad on #111722  (22 glyphs, first row 3)
+    6.12:1  #7d93ad on #080e19  (67 glyphs, first row 1)
+    6.21:1  #080e19 on #ff5470  (4 glyphs, first row 5)
+   |  ■ OPS  Menu  Themes  Alerts                                     HUDdy · 0.1.16
+   |  ╭─ ■ MENU ─────────────╮ttings  ◇ Library
+   |  │Fleet        1        │─────────────────────────────────────────────────────╮
+   |  │Detail       2        │      CPU   RAM   SWAP   TEMP  LINK   NOTE           │
+   |  │Settings     3        │      8%    50%   0M     —     TB     2 ok           │
+   |  │Library      4        │UT    —     —     —      —     —      1 unknown      │
+   |  │Themes       T        │ID    —     —     —      —     —      1 unknown      │
+   |  │Alerts       a        │      8%    50%   0M     —     TB     1 warn         │
+   |  │Quit         q        │      8%    50%   0M     —     TB      OBSERVE-ONLY  │
+   |  ╰──────────────────────╯                                                     │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                           │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-80x24-settings
+    2.74:1  #000004 on #255a68  (1 glyphs, first row 17)
+    5.12:1  #7d93ad on #112138  (58 glyphs, first row 0)
+    6.12:1  #7d93ad on #080e19  (26 glyphs, first row 1)
+   10.21:1  #c2cfdc on #112138  (16 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                                     HUDdy · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◆ Settings  ◇ Library
+   |  ╭─ ■ SETTINGS ───────────────────────────────────────────────────────────────╮
+   |  │ ■ SETTINGS (read-only)                                                     │
+   |  │                                                                            │
+   |  │ theme           HUDdy (huddy)                                              │
+   |  │                 from default                                               │
+   |  │ colour          truecolor                                                  │
+   |  │                 from COLORTERM=<unset> TERM=<unset>                        │
+   |  │ glyphs          Unicode                                                    │
+   |  │                 from --ascii / encoding                                    │
+   |  │ cache                                                                      │
+   |  │ /Users/Shared/GrokProjects/ops-centre/work/ops-s30d-0.13.6/ev/states/full  │
+   |  │                 from --state-dir                                           │
+   |  │ refresh         manual (r)                                                 │
+   |  │                 from built-in                                              │
+   |  │ collector       10 s while open, 60 s otherwise · cache                    │
+   |  │ 2026-12-03T12:12:28Z                                                      ▂│
+   |  │                 from ops-collector                                         │
+   |  │ grokbot status  unknown                                                    │
+   |  │                 from collector (missing file = unknown)                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## huddy-ascii-80x24-fleet
+    2.74:1  #255a68 on #000004  (1 glyphs, first row 19)
+    5.12:1  #7d93ad on #112138  (54 glyphs, first row 0)
+    5.69:1  #7d93ad on #111722  (34 glyphs, first row 3)
+    6.12:1  #7d93ad on #080e19  (77 glyphs, first row 1)
+   |  x OPS  Menu  Themes  Alerts                                     HUDdy | 0.1.16
+   |   * Fleet  + Detail  + Settings  + Library
+   |  +- x FLEET ------------------------------------------------------------------+
+   |  |      MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE         |
+   |  | *    AirHub        UP         8%    50%   0M     -     TB     2 ok         |
+   |  | .    AlphaPro      TIMEOUT    -     -     -      -     -      1 unknown    |
+   |  | .    AirClient     INVALID    -     -     -      -     -      1 unknown    |
+   |  | *    BotMachine    UP         8%    50%   0M     -     TB     1 warn       |
+   |  | +    MediaServer   UP         8%    50%   0M     -     TB      OBSERVE-ONLY|
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                          ▏ |
+   |  | x ALERTS  3 active | 0 red | 3 unacked  a review                           |
+   |  +----------------------------------------------------------------------------+
+   |   ready
+   |   THEME  HUDdy  refreshed 07:12 ET  t theme F10 menu a alerts up/dn select q
+
+## slate-120x40-detail
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (28 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   10.20:1  #090e18 on #78c8dc  (5 glyphs, first row 39)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◆ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ DETAIL ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ AirHub (airhub) · active · UP · via thunderbolt                                                                  │
+   |  │ last seen 07:12 ET · checked 07:12 ET                                                                              │
+   |  │ CPU 7.5% · load 1.2 1.4 1.5                                                                                        │
+   |  │ RAM 8200 / 16384 MB (50%) · swap 0.0 MB                                                                            │
+   |  │ temperature unknown (not readable without root)                                                                    │
+   |  │ disks: root 512.0 GB free, Work 412.0 GB free, Models 880.0 GB free                                                │
+   |  │ work mounted-writable · models mounted-writable                                                                    │
+   |  │ uptime 4 d 4 h · power ac                                                                                          │
+   |  │ network: LAN up · Thunderbolt up                                                                                   │
+   |  │ models: ollama answering                                                                                           │
+   |  │ apps installed: sample-notes 1.0.0, sample-sync 2.1.0                                                              │
+   |  │                                                                                                                    │
+   |  │ ■ APP HEALTH · ok · checked 07:12 ET                                                                               │
+   |  │   ◆ sample-notes 1.0.0 · ok · index current                                                                        │
+   |  │   ◆ sample-sync 2.1.0 · ok · in sync                                                                               │
+   |  │                                                                                                                    │
+   |  │ ■ ROLES · none assigned (roles arrive with onboarding)                                                             │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-fleet
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    5.63:1  #7d93ad on #131822  (34 glyphs, first row 3)
+    6.11:1  #7d93ad on #090e18  (77 glyphs, first row 1)
+    6.21:1  #090e18 on #ff5470  (14 glyphs, first row 5)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE                                                   │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok                                                   │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown                                              │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown                                              │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn                                                 │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY                                          │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                                                                   │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-library
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (27 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   10.20:1  #090e18 on #78c8dc  (5 glyphs, first row 39)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                                                          │
+   |  │                                                                                                                    │
+   |  │ Backups · Time Machine: last snapshot 2 h ago · check —                                                            │
+   |  │                                                                                                                    │
+   |  │ Dirlume · 2.0.0-a4                                                                                                 │
+   |  │   State installed · Index 1 h ago · Pending plan items 3                                                           │
+   |  │   Plan hash approved no · Undo journals 1 · Work SSD mounted                                                       │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                                                         │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                                                                       │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-row-detail-selected
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (28 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   10.20:1  #090e18 on #78c8dc  (5 glyphs, first row 39)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◆ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ DETAIL ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ AlphaPro (alphapro) · active · TIMEOUT · via thunderbolt                                                         │
+   |  │ last seen never · checked 07:12 ET                                                                                 │
+   |  │ reason: no answer in time                                                                                          │
+   |  │                                                                                                                    │
+   |  │ ■ APP HEALTH · timeout · checked 07:12 ET                                                                          │
+   |  │   ◇ unknown 0 · unknown · invalid-health                                                                           │
+   |  │                                                                                                                    │
+   |  │ ■ ROLES · none assigned (roles arrive with onboarding)                                                             │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-row-fleet-selected
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    5.63:1  #7d93ad on #131822  (34 glyphs, first row 3)
+    6.11:1  #7d93ad on #090e18  (72 glyphs, first row 1)
+    6.21:1  #090e18 on #ff5470  (14 glyphs, first row 5)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE                                                   │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok                                                   │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown                                              │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown                                              │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn                                                 │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY                                          │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                                                                   │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-settings
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (26 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   10.20:1  #090e18 on #78c8dc  (5 glyphs, first row 39)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◆ Settings  ◇ Library
+   |  ╭─ ■ SETTINGS ───────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ SETTINGS (read-only)                                                                                             │
+   |  │                                                                                                                    │
+   |  │ theme           HUDdy Slate (slate)                                                                                │
+   |  │                 from default                                                                                       │
+   |  │ colour          truecolor                                                                                          │
+   |  │                 from COLORTERM=<unset> TERM=<unset>                                                                │
+   |  │ glyphs          Unicode                                                                                            │
+   |  │                 from --ascii / encoding                                                                            │
+   |  │ cache           /Users/Shared/GrokProjects/ops-centre/work/ops-s30d-0.13.6/ev/states/full                          │
+   |  │                 from --state-dir                                                                                   │
+   |  │ refresh         manual (r)                                                                                         │
+   |  │                 from built-in                                                                                      │
+   |  │ collector       10 s while open, 60 s otherwise · cache 2026-12-03T12:12:28Z                                       │
+   |  │                 from ops-collector                                                                                 │
+   |  │ grokbot status  unknown                                                                                            │
+   |  │                 from collector (missing file = unknown)                                                            │
+   |  │ versions        ops 0.1.16 · huddy-theme 0.2.1                                                                     │
+   |  │                 from installed wheels                                                                              │
+   |  │                                                                                                                    │
+   |  │ t switches theme for this session. Nothing here changes a machine.                                                 │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-state-empty-fleet
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    5.63:1  #7d93ad on #131822  (34 glyphs, first row 3)
+    6.11:1  #7d93ad on #090e18  (77 glyphs, first row 1)
+    6.21:1  #090e18 on #ff5470  (14 glyphs, first row 5)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE                                                   │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok                                                   │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown                                              │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown                                              │
+   |  │ ◆  BotMachine    UNDOCKED   8%    50%   0M     —     Wi-Fi  1 warn                                                 │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY                                          │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                                                                   │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-state-empty-library
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (27 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   10.20:1  #090e18 on #78c8dc  (5 glyphs, first row 39)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library: no data yet                                                                                             │
+   |  │                                                                                                                    │
+   |  │ Dirlume · no data yet                                                                                              │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: absent                                                                                        │
+   |  │   AirHub · SSD Models: absent                                                                                      │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-state-tm-newest-library
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (27 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   10.20:1  #090e18 on #78c8dc  (5 glyphs, first row 39)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                                                          │
+   |  │                                                                                                                    │
+   |  │ Backups · Time Machine: last snapshot 50 min ago · check —                                                         │
+   |  │                                                                                                                    │
+   |  │ Dirlume · 2.0.0-a4                                                                                                 │
+   |  │   State paused · Index — · Pending plan items —                                                                    │
+   |  │   Plan hash approved — · Undo journals — · Work SSD —                                                              │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                                                         │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                                                                       │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-state-tm-noaccess-library
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (27 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   10.20:1  #090e18 on #78c8dc  (5 glyphs, first row 39)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                                                          │
+   |  │                                                                                                                    │
+   |  │ Backups · Time Machine: last snapshot — · check no access                                                          │
+   |  │                                                                                                                    │
+   |  │ Dirlume · no data yet                                                                                              │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                                                         │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                                                                       │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-state-tm-nodest-library
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (27 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   10.20:1  #090e18 on #78c8dc  (5 glyphs, first row 39)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                                                          │
+   |  │                                                                                                                    │
+   |  │ Backups · Time Machine: last snapshot — · check no destination                                                     │
+   |  │                                                                                                                    │
+   |  │ Dirlume · no data yet                                                                                              │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                                                         │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                                                                       │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-state-tm-notmounted-library
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (27 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   10.20:1  #090e18 on #78c8dc  (5 glyphs, first row 39)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                                                          │
+   |  │                                                                                                                    │
+   |  │ Backups · Time Machine: last snapshot — · check not mounted                                                        │
+   |  │                                                                                                                    │
+   |  │ Dirlume · 2.0.0-a4                                                                                                 │
+   |  │   State installed · Index — · Pending plan items —                                                                 │
+   |  │   Plan hash approved — · Undo journals — · Work SSD —                                                              │
+   |  │                                                                                                                    │
+   |  │ Drives                                                                                                             │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                                                         │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                                                                       │
+   |  │   AlphaPro · SMB Work: unknown                                                                                     │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-120x40-themes
+    4.96:1  #7d93ad on #16233c  (68 glyphs, first row 0)
+    5.63:1  #7d93ad on #131822  (22 glyphs, first row 3)
+    6.11:1  #7d93ad on #090e18  (65 glyphs, first row 1)
+    6.21:1  #090e18 on #ff5470  (7 glyphs, first row 6)
+   |  ■ OPS  Menu  Themes  Alerts                                                                       HUDdy Slate · 0.1.16
+   |  ╭─ ■ THEMES ─────────────╮ings  ◇ Library
+   |  │◇ HUDdy                 │───────────────────────────────────────────────────────────────────────────────────────────╮
+   |  │◇ GitHub Dark           │    CPU   RAM   SWAP   TEMP  LINK   NOTE                                                   │
+   |  │◆ HUDdy Slate           │    8%    50%   0M     —     TB     2 ok                                                   │
+   |  ╰────────────────────────╯    —     —     —      —     —      1 unknown                                              │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown                                              │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn                                                 │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY                                          │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │                                                                                                                    │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                                                                   │
+   |  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q quit
+
+## slate-16colour-80x24-fleet
+    5.72:1  #aaaaaa on #0000aa  (80 glyphs, first row 0)
+    6.68:1  #000000 on #ff5555  (14 glyphs, first row 5)
+    8.42:1  #aaaaaa on #0c0c0c  (34 glyphs, first row 3)
+    9.04:1  #000000 on #aaaaaa  (12 glyphs, first row 8)
+   |  ■ OPS  Menu  Themes  Alerts                               HUDdy Slate · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE           │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok           │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown      │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown      │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn         │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY  │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                           │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q
+
+## slate-16colour-80x24-library
+    5.72:1  #aaaaaa on #0000aa  (80 glyphs, first row 0)
+    9.04:1  #aaaaaa on #000000  (35 glyphs, first row 1)
+   10.84:1  #55ffff on #0000aa  (12 glyphs, first row 0)
+   17.13:1  #000000 on #55ffff  (5 glyphs, first row 23)
+   |  ■ OPS  Menu  Themes  Alerts                               HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                  │
+   |  │                                                                            │
+   |  │ Backups · Time Machine: last snapshot 2 h ago · check —                    │
+   |  │                                                                            │
+   |  │ Dirlume · 2.0.0-a4                                                         │
+   |  │   State installed · Index 1 h ago · Pending plan items 3                   │
+   |  │   Plan hash approved no · Undo journals 1 · Work SSD mounted               │
+   |  │                                                                            │
+   |  │ Drives                                                                     │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                 │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                               │
+   |  │   AlphaPro · SMB Work: unknown                                             │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q
+
+## slate-256colour-80x24-fleet
+    3.84:1  #8787af on #303030  (64 glyphs, first row 0)
+    5.76:1  #8787af on #0a0a0c  (34 glyphs, first row 3)
+    6.11:1  #000000 on #8787af  (12 glyphs, first row 8)
+    6.11:1  #8787af on #000000  (77 glyphs, first row 1)
+   |  ■ OPS  Menu  Themes  Alerts                               HUDdy Slate · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE           │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok           │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown      │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown      │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn         │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY  │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                           │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q
+
+## slate-80x24-alerts
+    4.96:1  #7d93ad on #16233c  (64 glyphs, first row 0)
+    5.56:1  #7d93ad on #10192b  (25 glyphs, first row 13)
+    5.63:1  #7d93ad on #131822  (34 glyphs, first row 3)
+    6.11:1  #7d93ad on #090e18  (77 glyphs, first row 1)
+   |  ■ OPS  Menu  Themes  Alerts                               HUDdy Slate · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE           │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok           │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown      │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown      │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn         │
+   |  │ ◇╭─ ■ ALERTS ───────────────────────────────────────────────────────────╮  │
+   |  │  │ ◇ 07:12 ET  airclient health reply is not ops-health/1 JSON          │  │
+   |  │  │ ◇ 07:12 ET  alphapro health timed out                                │  │
+   |  │  │ ◇ 07:12 ET  botmachine sample-index warn                             │  │
+   |  │  │                                                                      │  │
+   |  │  │ enter ack · A ack all · esc close                                    │  │
+   |  │  ╰──────────────────────────────────────────────────────────────────────╯  │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                           │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q
+
+## slate-80x24-detail
+    4.96:1  #7d93ad on #16233c  (64 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (28 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   10.20:1  #090e18 on #78c8dc  (5 glyphs, first row 23)
+   |  ■ OPS  Menu  Themes  Alerts                               HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◆ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ DETAIL ─────────────────────────────────────────────────────────────────╮
+   |  │ ■ AirHub (airhub) · active · UP · via thunderbolt                          │
+   |  │ last seen 07:12 ET · checked 07:12 ET                                      │
+   |  │ CPU 7.5% · load 1.2 1.4 1.5                                                │
+   |  │ RAM 8200 / 16384 MB (50%) · swap 0.0 MB                                    │
+   |  │ temperature unknown (not readable without root)                            │
+   |  │ disks: root 512.0 GB free, Work 412.0 GB free, Models 880.0 GB free        │
+   |  │ work mounted-writable · models mounted-writable                            │
+   |  │ uptime 4 d 4 h · power ac                                                  │
+   |  │ network: LAN up · Thunderbolt up                                           │
+   |  │ models: ollama answering                                                   │
+   |  │ apps installed: sample-notes 1.0.0, sample-sync 2.1.0                      │
+   |  │                                                                            │
+   |  │ ■ APP HEALTH · ok · checked 07:12 ET                                       │
+   |  │   ◆ sample-notes 1.0.0 · ok · index current                                │
+   |  │   ◆ sample-sync 2.1.0 · ok · in sync                                       │
+   |  │                                                                            │
+   |  │ ■ ROLES · none assigned (roles arrive with onboarding)                     │
+   |  │                                                                            │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q
+
+## slate-80x24-fleet
+    4.96:1  #7d93ad on #16233c  (64 glyphs, first row 0)
+    5.63:1  #7d93ad on #131822  (34 glyphs, first row 3)
+    6.11:1  #7d93ad on #090e18  (77 glyphs, first row 1)
+    6.21:1  #090e18 on #ff5470  (14 glyphs, first row 5)
+   |  ■ OPS  Menu  Themes  Alerts                               HUDdy Slate · 0.1.16
+   |   ◆ Fleet  ◇ Detail  ◇ Settings  ◇ Library
+   |  ╭─ ■ FLEET ──────────────────────────────────────────────────────────────────╮
+   |  │    MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE           │
+   |  │ ◆  AirHub        UP         8%    50%   0M     —     TB     2 ok           │
+   |  │ □  AlphaPro      TIMEOUT    —     —     —      —     —      1 unknown      │
+   |  │ □  AirClient     INVALID    —     —     —      —     —      1 unknown      │
+   |  │ ◆  BotMachine    UP         8%    50%   0M     —     TB     1 warn         │
+   |  │ ◇  MediaServer   UP         8%    50%   0M     —     TB      OBSERVE-ONLY  │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                           │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q
+
+## slate-80x24-library
+    4.96:1  #7d93ad on #16233c  (64 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (27 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   10.20:1  #090e18 on #78c8dc  (5 glyphs, first row 23)
+   |  ■ OPS  Menu  Themes  Alerts                               HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◇ Settings  ◆ Library
+   |  ╭─ ■ LIBRARY ────────────────────────────────────────────────────────────────╮
+   |  │ ■ Library                                                                  │
+   |  │                                                                            │
+   |  │ Backups · Time Machine: last snapshot 2 h ago · check —                    │
+   |  │                                                                            │
+   |  │ Dirlume · 2.0.0-a4                                                         │
+   |  │   State installed · Index 1 h ago · Pending plan items 3                   │
+   |  │   Plan hash approved no · Undo journals 1 · Work SSD mounted               │
+   |  │                                                                            │
+   |  │ Drives                                                                     │
+   |  │   AirHub · SSD Work: mounted · 412 GB free                                 │
+   |  │   AirHub · SSD Models: mounted · 880 GB free                               │
+   |  │   AlphaPro · SMB Work: unknown                                             │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q
+
+## slate-80x24-menu-f10
+    4.96:1  #7d93ad on #16233c  (64 glyphs, first row 0)
+    5.63:1  #7d93ad on #131822  (22 glyphs, first row 3)
+    6.11:1  #7d93ad on #090e18  (67 glyphs, first row 1)
+    6.21:1  #090e18 on #ff5470  (4 glyphs, first row 5)
+   |  ■ OPS  Menu  Themes  Alerts                               HUDdy Slate · 0.1.16
+   |  ╭─ ■ MENU ─────────────╮ttings  ◇ Library
+   |  │Fleet        1        │─────────────────────────────────────────────────────╮
+   |  │Detail       2        │      CPU   RAM   SWAP   TEMP  LINK   NOTE           │
+   |  │Settings     3        │      8%    50%   0M     —     TB     2 ok           │
+   |  │Library      4        │UT    —     —     —      —     —      1 unknown      │
+   |  │Themes       T        │ID    —     —     —      —     —      1 unknown      │
+   |  │Alerts       a        │      8%    50%   0M     —     TB     1 warn         │
+   |  │Quit         q        │      8%    50%   0M     —     TB      OBSERVE-ONLY  │
+   |  ╰──────────────────────╯                                                     │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │                                                                            │
+   |  │ ■ ALERTS  3 active · 0 red · 3 unacked  a review                           │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q
+
+## slate-80x24-settings
+    2.42:1  #000002 on #305059  (1 glyphs, first row 17)
+    4.96:1  #7d93ad on #16233c  (64 glyphs, first row 0)
+    6.11:1  #7d93ad on #090e18  (26 glyphs, first row 1)
+    8.28:1  #78c8dc on #16233c  (12 glyphs, first row 0)
+   |  ■ OPS  Menu  Themes  Alerts                               HUDdy Slate · 0.1.16
+   |   ◇ Fleet  ◇ Detail  ◆ Settings  ◇ Library
+   |  ╭─ ■ SETTINGS ───────────────────────────────────────────────────────────────╮
+   |  │ ■ SETTINGS (read-only)                                                     │
+   |  │                                                                            │
+   |  │ theme           HUDdy Slate (slate)                                        │
+   |  │                 from default                                               │
+   |  │ colour          truecolor                                                  │
+   |  │                 from COLORTERM=<unset> TERM=<unset>                        │
+   |  │ glyphs          Unicode                                                    │
+   |  │                 from --ascii / encoding                                    │
+   |  │ cache                                                                      │
+   |  │ /Users/Shared/GrokProjects/ops-centre/work/ops-s30d-0.13.6/ev/states/full  │
+   |  │                 from --state-dir                                           │
+   |  │ refresh         manual (r)                                                 │
+   |  │                 from built-in                                              │
+   |  │ collector       10 s while open, 60 s otherwise · cache                    │
+   |  │ 2026-12-03T12:12:28Z                                                      ▂│
+   |  │                 from ops-collector                                         │
+   |  │ grokbot status  unknown                                                    │
+   |  │                 from collector (missing file = unknown)                    │
+   |  ╰────────────────────────────────────────────────────────────────────────────╯
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts ↑↓ select q
+
+## slate-ascii-80x24-fleet
+    2.42:1  #305059 on #000002  (1 glyphs, first row 19)
+    4.96:1  #7d93ad on #16233c  (58 glyphs, first row 0)
+    5.63:1  #7d93ad on #131822  (34 glyphs, first row 3)
+    6.11:1  #7d93ad on #090e18  (77 glyphs, first row 1)
+   |  x OPS  Menu  Themes  Alerts                               HUDdy Slate | 0.1.16
+   |   * Fleet  + Detail  + Settings  + Library
+   |  +- x FLEET ------------------------------------------------------------------+
+   |  |      MACHINE      STATE       CPU   RAM   SWAP   TEMP  LINK   NOTE         |
+   |  | *    AirHub        UP         8%    50%   0M     -     TB     2 ok         |
+   |  | .    AlphaPro      TIMEOUT    -     -     -      -     -      1 unknown    |
+   |  | .    AirClient     INVALID    -     -     -      -     -      1 unknown    |
+   |  | *    BotMachine    UP         8%    50%   0M     -     TB     1 warn       |
+   |  | +    MediaServer   UP         8%    50%   0M     -     TB      OBSERVE-ONLY|
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                            |
+   |  |                                                                          ▏ |
+   |  | x ALERTS  3 active | 0 red | 3 unacked  a review                           |
+   |  +----------------------------------------------------------------------------+
+   |   ready
+   |   THEME  HUDdy Slate  refreshed 07:12 ET  t theme F10 menu a alerts up/dn
+
