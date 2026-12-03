@@ -1,3 +1,5 @@
+> **0.13.6**: ops-web answers only `Host: 127.0.0.1 / localhost / [::1]` (else 421, a DNS-rebinding guard); the TUI Library tab drops "ago" when there is no age and gains the Dirlume tile and Drives card the web shows; the 16-colour menubar reaches 5.72:1. ops-web 0.13.6 and ops-tui 0.1.16 move; the Ops Web helper is byte-identical. See CHANGES.md and evidence/visual-0.13.6/INDEX.md.
+
 > **0.13.5** fixes the Time Machine tile when several backup disks are set: each mounted disk is asked by its mount point (`tmutil latestbackup -d <mount point>`), and the newest wins. Nothing is ever mounted. Only ops-collector changes; the Ops Web helper is byte-identical. See CHANGES.md.
 
 > **0.13.4** fixes the three defects the independent check found in 0.13.3 (Dirlume version suffix, a Time Machine writer that never mounts, Launch Services registration of Ops Web.app) and keeps the helper through an upgrade. See CHANGES.md.

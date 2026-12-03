@@ -1,3 +1,86 @@
+# Ops Centre 0.13.6: four fixes on 0.13.5 (Library tab, TUI parity, Host allowlist, 16-colour contrast). CHANGES
+
+- **Brief:** Brainstorm, Dec 3, 6:30 AM ET (transcript 801/803), approved by David. Tree `s30d-fixes-0.13.6/` (branch
+  release-0.13.6 from fbec252, the 0.13.5 head), zip `releases/ops-centre-s30-0.13.6.zip`, annotated tag `v0.13.6`.
+  MIT, David P. Rush. The 0.13.5 tree, zip and archive entry and every earlier tree and release are untouched. No remote, no push.
+- **What moves:** ops-tui 0.1.15 to 0.1.16 (fixes 1, 2 and 4) and ops-web 0.13.4 to 0.13.6 (fix 3; the version follows the
+  release, as before). Unchanged, with their `dist/` files byte-identical to 0.13.5's: ops-collector 0.13.5, ops-agent 0.11.1,
+  ops-core 0.11.0, huddy-theme 0.2.1 (HUDdy is not touched), Ops.app 0.11.3. `Ops Web.app` (the Local Network helper) is
+  byte-identical to 0.13.5's: same files, same bundle id `net.secondbrain.ops-web-helper`, same signature (Identifier and
+  CDHash). It is not rebuilt, so macOS does not ask again. The block still never installs it on AirHub.
+
+## The four fixes
+
+1. **TUI Library tab, no "ago" without an age.** With no snapshot age the Backups line read `last snapshot — ago · check not
+   mounted`. It now reads `last snapshot — · check not mounted`. The same applies to `check no access` and `check no destination`,
+   and to the Dirlume index age. With an age it still says `2 h ago`.
+2. **TUI Library parity with the web.** The Library tab now shows the **Dirlume tile** (Version; State, Index, Pending plan items;
+   Plan hash approved, Undo journals, Work SSD) from the same `tiles.json` `dirlume` section the web tile reads, or
+   `Dirlume · no data yet`. It also shows the **Drives card** (`AirHub · SSD Work: mounted · 412 GB free`). The card is built from
+   the same source as the web card: ops-web's fleet layout and `ops_web.view.drive_rows` over each online Mac's sample in
+   `fleet.json`. An offline Mac shows `unknown`, and the OFFLINE view shows no Drives. With nothing at all it still says
+   `Library: no data yet`.
+3. **ops-web Host allowlist (DNS-rebinding guard).** Every request, whatever the verb or path, must carry exactly one `Host` header
+   naming this loopback server: `127.0.0.1`, `localhost` or `[::1]` (any letter case), bare or with the bound port. Anything else
+   gets `421 Misdirected Request` with a short JSON error, before any route runs and with nothing read. That includes another
+   name, a LAN name, another port, `0.0.0.0`, two Host headers, or no Host header at all. Before this, `curl -H 'Host:
+   evil.example' http://127.0.0.1:8090/` returned the whole fleet page. The action guard (CSRF, Origin, cookie) is unchanged
+   behind it.
+4. **Menubar contrast under a 16-colour palette.** On a 16-colour terminal (`standard` / `windows` colour system) the menubar and
+   status bar labels were ANSI grey `#aaaaaa` on ANSI dark grey `#555555`, 3.21:1. They are now `#aaaaaa` on ANSI blue `#0000aa`,
+   5.72:1. The cyan brand and keys are 10.84:1. The "Menu Themes Alerts" labels are no longer `#ffffff`. A test renders HUDdy,
+   Slate and GitHub Dark at 80x24 in 16 colours, parses the exported SVG, and asserts every glyph on both bars is at least 4.5:1
+   and none is `#ffffff`. Truecolor and 256-colour rendering are unchanged (the class is only set for 16 colours).
+
+## Tests
+
+- ops-tui: new `tests/test_tui_s30d.py`:
+  - Backups with no age for `not mounted` / `no access` / `no destination` (no "ago"), and with an age.
+  - The Dirlume rows checked against the web tile's rows, and no data / no age.
+  - The Drives rows checked against `ops_web.view.drive_rows` and the layout, offline and OFFLINE cases, and section order.
+  - The Library tab live in the app.
+  - The computed 16-colour bar contrast.
+  - Six new textual snapshots: the Library tab in HUDdy and Slate at 80x24 and 120x40, and the 16-colour bars in HUDdy and Slate.
+  - The 21 existing snapshots were regenerated for the version label only. A cell-by-cell comparison with 0.13.5 shows the only
+    change is `0.1.15` to `0.1.16` (`evidence/tui/snapshot-diffs-0.13.6.txt`).
+- ops-web: new `tests/test_host_allowlist_s30d.py` over a real socket:
+  - Allowed hosts are served on five routes.
+  - 17 rejected hosts on five routes get 421 with JSON and no-store headers.
+  - No Host (HTTP/1.1 and HTTP/1.0) and two Host headers get 421.
+  - Every verb checks the Host first.
+  - The 0.13.5 rebinding case.
+  - The existing CSRF/loopback tests that sent `Host: evil.example` now expect 421 (refused at the door) instead of 403.
+- Harness `test-blocks-s30-0.13.6.zsh` adds the shipped 0.13.5 zip and block as arguments.
+  - Sections 1-8 now end on 0.13.6.
+  - Section 9 is the shipped 0.13.4 going straight to 0.13.6.
+  - New section 10 is David's path from the shipped 0.13.5 on AirHub, AlphaPro and AirClient:
+    - only ops_web-0.13.6 is installed (ops-tui too where present), and the collector stays 0.13.5;
+    - the Host allowlist is checked live: 200 for the loopback names with or without the port; 421 for a foreign name, a LAN
+      name, another port, `0.0.0.0` or no Host at all;
+    - undo goes back to exact 0.13.5 (the old ops-web answers again), and the 0.13.5 undo still works after that;
+    - on AirClient the helper is kept byte-identical and macOS is not asked again.
+  - Static checks: the zip's helper equals the shipped 0.13.5 zip's; every `dist/` file except ops-web and ops-tui equals 0.13.5's.
+- The block's check step now proves the allowlist: a request with `Host: evil.example` must get 421, or the block stops.
+- Backups: `venv-s24.before-s30.6`, `Ops.app.before-s30.6`, `config.before-s30.6`. The 0.13.5 backups are not touched.
+
+## Visual evidence (new standing rule)
+
+- `evidence/visual-0.13.6/` has captures of every ops-web page and the Backups / Dirlume / Drives tiles, plus every ops-tui view,
+  in HUDdy (default) and Slate (opt-in). It also has the checks (no `#ffffff`, contrast, alignment, spacing) and the review notes.
+  Start at `INDEX.md`.
+
+## Deviations
+
+- **Fix 4 also changes the status bar.** It shares the menubar's colour pair (same 3.21:1), so it gets the same fallback. The
+  brief named only the menubar.
+- **Host allowlist and a hand-made ssh tunnel:** with `ssh -L <other port>:127.0.0.1:8090`, the Host carries the other port and
+  gets 421. Use the same local port (8090) or the built-in ssh mirror, which does not use HTTP.
+- **Swap in the paste block is info only** (house rule for 0.13.x, t80u), as in 0.13.4 and 0.13.5.
+- **Ops.app captures:** Ops.app 0.11.3 is byte-identical and shows the ops-web page in its window. It was not launched on
+  BotMachine (no GUI session was touched). Its view is the ops-web page captured at the window size (1280x800).
+
+GO: 0.13.6 is ready for David's checklist (AirHub first).
+
 # Ops Centre 0.13.5: Time Machine by mount point (one targeted fix on 0.13.4). CHANGES
 
 - **Brief:** Brainstorm, Dec 2, 9:38 PM ET. David authorized more fix rounds at 8:32 PM ET. Tree `s30c-fixes-0.13.5/`
