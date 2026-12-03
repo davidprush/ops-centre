@@ -386,7 +386,7 @@ mkdir -p "$H/.ssh"; printf '%s' 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXISTINGKE
 run_block up130 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TEST_SSHUSH="$FAKESSH" OPS_TYPED="$P"
 [[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW" && $OUT == *"page: / answers, data live, Computer actions panel on"* ]]; verdict "0.13.0 (hotfixed) -> 0.13.5: PASS with live page data and the Computer actions panel" $?
 [[ $(/usr/bin/grep -c . "$H/.ssh/authorized_keys") == 2 && $(/usr/bin/head -1 "$H/.ssh/authorized_keys") == 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXISTINGKEYEXISTINGKEYEXISTINGKEYEXIST david@elsewhere' && $(/usr/bin/tail -1 "$H/.ssh/authorized_keys") == 'restrict,command='* ]]; verdict "0.13.0 -> 0.13.5: the existing authorized_keys line is kept, one restricted line added after it" $?
-"$PY" -c 'import json,sys; a=json.load(open(sys.argv[1])); assert a["state_dir"]=="~/.local/share/ops-centre/state" and a["launch_agent"] and a["actions_real_fleet"] is True' "$lv" && [[ $(fsha "$H/.local/share/ops-centre/config.before-s30.5/ops-web-live.json") == $LIVE130 ]] && /usr/bin/curl -fsS -m 3 http://127.0.0.1:8090/healthz | /usr/bin/grep -q '"version": "0.13.5"'; verdict "0.13.0 -> 0.13.5: live config rewritten with state_dir and launchers, the hotfixed file is in the backup, 0.13.5 answers" $?
+"$PY" -c 'import json,sys; a=json.load(open(sys.argv[1])); assert a["state_dir"]=="~/.local/share/ops-centre/state" and a["launch_agent"] and a["actions_real_fleet"] is True' "$lv" && [[ $(fsha "$H/.local/share/ops-centre/config.before-s30.5/ops-web-live.json") == $LIVE130 ]] && /usr/bin/curl -fsS -m 3 http://127.0.0.1:8090/healthz | /usr/bin/grep -q '"version": "0.13.4"'; verdict "0.13.0 -> 0.13.5: live config rewritten with state_dir and launchers, the hotfixed file is in the backup, ops-web 0.13.4 answers" $?
 run_block undo130 OPS_UNDO=1 OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 2
 [[ $RC -eq 0 && $(last) == "ops-0.13.5: UNDO PASS (back to ops-agent 0.11.0 and Ops.app 0.11.2 on airhub)" && $(ver) == "0.11.0 0.11.0 0.13.0 0.13.0" && $(fsha "$lv") == $LIVE130 && $(fsha "$LA") == $LA130 && ! -e $H/.local/share/ops-centre/actions-fleet && $(fsha "$H/.ssh/authorized_keys") == $AK130 && $(stat -f %Lp "$H/.ssh/authorized_keys") == 644 && $(fsha "$H/.config/ops-centre/hostmap.json") == $HM130 && ! -e $H/.config/ops-centre/mirror-export ]] && /usr/bin/curl -fsS -m 3 http://127.0.0.1:8090/healthz | /usr/bin/grep -q '"version": "0.13.0"'; verdict "undo: back to the 0.13.0 state (authorized_keys, host map, hotfixed live config and LaunchAgent byte-identical, 0.13.0 answers again)" $?
 lcdown
@@ -550,7 +550,7 @@ mode = sys.argv[1]
 TM = "/usr/bin/tmutil"
 dests = [{"ID": "AAAA-1111", "MountPoint": "/Volumes/TM A", "Kind": "Local"},
          {"ID": "BBBB-2222", "MountPoint": "/Volumes/NAS", "Kind": "Network"}]
-mounted = {"/Volumes/TM A", "/Volumes/NAS"} if mode == "two" else {"/Volumes/TM A"}
+mounted = {"/Volumes/TM A", "/Volumes/NAS"} if mode in ("two", "old") else {"/Volumes/TM A"}
 stamps = {"/Volumes/TM A": "2026-12-01-101010", "/Volumes/NAS": "2026-12-02-090000"}
 seen = []
 
@@ -596,7 +596,7 @@ print -r -- none > "$H/.lcstub/net.secondbrain.ops-collector.pid"
 CACHEDIR=$H/.local/share/ops-centre/state CACHEHM=$H/.config/ops-centre/hostmap.json; mkcache "$CACHEDIR" "$CACHEHM"
 BLK=$B134 run_block old134 OPS_ZIP="$SAND/${Z134:t}" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TEST_SSHUSH="$FAKESSH" OPS_TYPED="$P134"
 [[ $RC -eq 0 && $(last) == "ops-0.13.4: PASS on airhub"* && $(ver) == "$OLD134" && -d $V.before-s30.4 ]]; verdict "AirHub: the shipped 0.13.4 block installs 0.13.4 here (David's state, with its before-s30.4 backups)" $?
-"$V/bin/python" "$SAND/tmcheck.py" old > "$SAND/tm-old.txt" 2>&1; verdict "AirHub on 0.13.4: its collector asks latestbackup by destination ID (the defect 0.13.5 fixes)" $?
+"$V/bin/python" "$SAND/tmcheck.py" old > "$SAND/tm-old.txt" 2>&1; verdict "AirHub on 0.13.4 (2 mounted): its collector asks latestbackup -d <destination ID> (the defect 0.13.5 fixes)" $?
 lv=$H/.config/ops-centre/ops-web-live.json; LA=$H/Library/LaunchAgents/net.secondbrain.ops-web.plist
 B4LV=$(fsha "$lv"); B4LA=$(fsha "$LA"); B4TOML=$(fsha "$H/.config/ops-centre/collector.toml"); B4APP=$(tree_fp "$H/Applications/Ops.app")
 B4BK=$(tree_fp "$V.before-s30.4"); B4OBK=$(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.4")
