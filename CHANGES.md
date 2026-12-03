@@ -1,3 +1,52 @@
+# Ops Centre 0.13.9: two fixes from the 0.13.8 review. CHANGES
+
+- **Brief:** Brainstorm, Dec 3, 6:09 PM ET, approved by David ("Fix it first (0.13.9)", 6:08 PM ET). Tree `s30g-fixes-0.13.9/`
+  (branch release-0.13.9 from b081a3f, the v0.13.8 head), zip `releases/ops-centre-s30-0.13.9.zip`, annotated tag `v0.13.9`.
+  MIT, David P. Rush. The 0.13.8 tree, zip and archive entry and every earlier tree and release are untouched. No remote, no push.
+- **What moves:** ops-web 0.13.8 to 0.13.9, nothing else. Unchanged, with their `dist/` files byte-identical to 0.13.8's: ops-core
+  0.11.0, ops-agent 0.11.2, ops-collector 0.13.6, huddy-theme 0.2.1 (HUDdy theme files untouched), ops-tui 0.1.16 (paused, excluded),
+  Ops.app 0.12.0 and Ops Web.app (same files, bundle id and signature, so macOS does not ask again).
+
+## Fixes
+
+1. **Short windows: the pinned Computer actions panel covered the first row of cards.** In a window 800 px tall or less (for
+   example 1024x768) with Computer actions on, the panel pinned by 0.13.8 took about 218 px at the bottom of the window and hid
+   card content. ops-web 0.13.9 no longer pins it there: at a height of 800 px or less (and a width below 1600 px) the panel
+   flows after the cards in the page, like 0.13.7, so it never covers a card. At 801 px and taller the 0.13.8 rule is unchanged,
+   so Ops.app at 1440x900 still shows the compact panel whole at the bottom of the window.
+   - **Why this option and not a collapsed bar:** a collapsed bar is still pinned, so even at about 56 px it would sit over the
+     bottom of the cards (the brief's test is "no card content under the panel"); it also needs a click handler, an
+     `aria-expanded` state that survives the page's live refresh, and it hides the buttons behind an extra step. Not pinning
+     at short heights hides nothing, needs no script or state, keeps keyboard order natural (the panel comes after the cards),
+     and leaves 1440x900 exactly as in 0.13.8.
+   - **Trade-off:** at 800 px or less the panel is reached by scrolling to it (it is in the page, right after the cards); its
+     buttons are never cut at rest (they start below the window) and scroll into view whole.
+   - Tests: `test_s30g_web.py` (the short-window rule, the 0.13.8 pinned rule kept for taller windows and the order of the two);
+     the geometry sweep and the hit-test below.
+2. **Host and path labels cut mid-token at 1280 (`tb.host-a.example.te…`, `VIA TB to Alph…`).** The address values and the
+   "TB to …" path label no longer use an ellipsis. ops-web puts a `<wbr>` break point after each dot, slash and colon in these
+   labels (escaped first, never inside a word) and lets them wrap there or at a space (`white-space: normal`, `overflow-wrap` and
+   `word-break` normal, no `text-overflow`), right-aligned in the value column. At 1280, 1440 and 1680 px, in HUDdy and Slate,
+   every one shows in full. Tests: `test_s30g_web.py` (the break points, escaping, the rendered card, the CSS) and
+   `test_render.py` (the card markup).
+
+## Visual evidence
+
+- `evidence/visual-0.13.9/` (INDEX.md, REVIEW.md): HUDdy and Slate at 1024x768, 1280x800, 1440x900, 1680x1050 and 1920x1080 with
+  Computer actions off and on; the real Ops.app 0.12.0 window (1440x900) online in HUDdy and Slate, actions off and on, against
+  ops-web 0.13.9; a control with 0.13.8's stylesheet.
+- See REVIEW.md for the numbers: card content under the panel at 1024x768 (rect overlap and elementFromPoint hit-test, at rest
+  and over the whole scroll), label cut / ellipsis / mid-word counts, the 0.13.8 checks (words split across lines, `#ffffff`,
+  contrast, clipped text, horizontal scroll, button crossings in the windows where the panel is pinned).
+
+## Checklist
+
+- `docs/CHECKLIST-0.13.9.md`: new checks for a short window (1024x768) and for the full host and path labels.
+
+**GO** for David's test (AirHub first, then AlphaPro, then AirClient): ops-web 0.13.9; ops-agent 0.11.2, ops-collector 0.13.6,
+Ops.app 0.12.0 unchanged; ops-tui paused at 0.1.16; Ops Web.app byte-identical. Harness, suite and scans are in
+`evidence/VERIFY-0.13.9.md`.
+
 # Ops Centre 0.13.8: three small fixes from the 0.13.7 review. CHANGES
 
 - **Brief:** Brainstorm, Dec 3, 4:06 PM ET, approved by David ("Go ahead and fix the three small things", 4:05 PM ET). Tree
