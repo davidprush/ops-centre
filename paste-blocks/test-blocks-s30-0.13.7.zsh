@@ -396,7 +396,7 @@ run_block up130 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" 
 [[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW" && $OUT == *"page: / answers, data live, Computer actions panel on"* ]]; verdict "0.13.0 (hotfixed) -> 0.13.7: PASS with live page data and the Computer actions panel" $?
 [[ $(/usr/bin/grep -c . "$H/.ssh/authorized_keys") == 2 && $(/usr/bin/head -1 "$H/.ssh/authorized_keys") == 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXISTINGKEYEXISTINGKEYEXISTINGKEYEXIST david@elsewhere' && $(/usr/bin/tail -1 "$H/.ssh/authorized_keys") == 'restrict,command='* ]]; verdict "0.13.0 -> 0.13.7: the existing authorized_keys line is kept, one restricted line added after it" $?
 "$PY" -c 'import json,sys; a=json.load(open(sys.argv[1])); assert a["state_dir"]=="~/.local/share/ops-centre/state" and a["launch_agent"] and a["actions_real_fleet"] is True' "$lv" && [[ $(fsha "$H/.local/share/ops-centre/config.before-s30.7/ops-web-live.json") == $LIVE130 ]] && /usr/bin/curl -fsS -m 3 http://127.0.0.1:8090/healthz | /usr/bin/grep -q '"version": "0.13.7"'; verdict "0.13.0 -> 0.13.7: live config rewritten with state_dir and launchers, the hotfixed file is in the backup, ops-web 0.13.7 answers" $?
-run_block undo130 OPS_UNDO=1 OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 2
+run_block undo130 OPS_UNDO=1 OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 2; for _w in {1..20}; do /usr/bin/curl -fsS -m 1 http://127.0.0.1:8090/healthz 2>/dev/null | /usr/bin/grep -q '"version": "0.13.0"' && break; sleep 0.5; done  # fixh1
 [[ $RC -eq 0 && $(last) == "ops-0.13.7: UNDO PASS (back to ops-agent 0.11.0 and Ops.app 0.11.2 on airhub)" && $(ver) == "0.11.0 0.11.0 0.13.0 0.13.0" && $(fsha "$lv") == $LIVE130 && $(fsha "$LA") == $LA130 && ! -e $H/.local/share/ops-centre/actions-fleet && $(fsha "$H/.ssh/authorized_keys") == $AK130 && $(stat -f %Lp "$H/.ssh/authorized_keys") == 644 && $(fsha "$H/.config/ops-centre/hostmap.json") == $HM130 && ! -e $H/.config/ops-centre/mirror-export ]] && /usr/bin/curl -fsS -m 3 http://127.0.0.1:8090/healthz | /usr/bin/grep -q '"version": "0.13.0"'; verdict "undo: back to the 0.13.0 state (authorized_keys, host map, hotfixed live config and LaunchAgent byte-identical, 0.13.0 answers again)" $?
 lcdown
 
@@ -480,6 +480,7 @@ run_block lnb-nohub "${CL[@]}" OPS_TEST_WAITS=8 OPS_TEST_WAITS_DATA=4 OPS_TEST_W
 startsshd
 
 # 5. re-paste after the user switched it on: a safe re-apply that restarts the LaunchAgent and reports PASS
+: > "$TCC/tcc-prompts"  # fixh1
 clicker & CLK=$!
 lnfresh
 run_block lnb-reapply "${CL[@]}" "${LNENV[@]}" OPS_MIRROR_BUNDLE="$MBUN" OPS_ZIP="$RZ" OPS_TEST_HOST=airclient OPS_TEST_SWAPUSAGE="$NOSWAP"
@@ -545,6 +546,53 @@ lcdown
 /bin/rm -f "$TCC/tcc-on"
 [[ ! -e $HUBH/Applications/Ops\ Web.app ]]; verdict "AirHub never gets Ops Web.app (it has no mirror)" $?
 
+cat > "$SAND/tmcheck.py" <<'TMPY'
+"""Harness only: drive the INSTALLED ops_collector Time Machine writer with a fake tmutil (two destinations listed)."""
+import plistlib
+import sys
+import time
+
+from ops_collector.tiles_extra import timemachine_status
+
+mode = sys.argv[1]
+TM = "/usr/bin/tmutil"
+dests = [{"ID": "AAAA-1111", "MountPoint": "/Volumes/TM A", "Kind": "Local"},
+         {"ID": "BBBB-2222", "MountPoint": "/Volumes/NAS", "Kind": "Network"}]
+mounted = {"/Volumes/TM A", "/Volumes/NAS"} if mode in ("two", "old") else {"/Volumes/TM A"}
+stamps = {"/Volumes/TM A": "2026-12-01-101010", "/Volumes/NAS": "2026-12-02-090000"}
+seen = []
+
+
+class R:
+    def __init__(self, rc, out="", err=""):
+        self.returncode, self.stdout, self.stderr = rc, out, err
+
+
+def run(argv, **k):
+    seen.append(list(argv))
+    if argv == [TM, "destinationinfo", "-X"]:
+        return R(0, plistlib.dumps({"Destinations": dests}).decode("utf-8"))
+    if argv[:2] == [TM, "latestbackup"] and len(argv) == 4 and argv[2] == "-d" and argv[3] in stamps:
+        return R(0, f"{argv[3]}/Backups.backupdb/m/{stamps[argv[3]]}\n")
+    return R(1, "", "tmutil: no such destination")
+
+
+now = time.time()
+st = timemachine_status(now, run=run, is_mounted=lambda p: p in mounted)
+flat = [a for v in seen for a in v]
+assert seen[0] == [TM, "destinationinfo", "-X"], seen
+assert not {"-m", "-t", "mount", "startbackup", "-a"} & set(flat), seen
+if mode == "old":
+    assert "AAAA-1111" in flat, seen
+    print("0.13.4 asked by destination ID:", st)
+    sys.exit(0)
+assert "AAAA-1111" not in flat and "BBBB-2222" not in flat, seen
+want = [[TM, "latestbackup", "-d", m] for m in ("/Volumes/TM A", "/Volumes/NAS") if m in mounted]
+assert seen[1:] == want, seen
+newest = max(time.mktime(time.strptime(stamps[m], "%Y-%m-%d-%H%M%S")) for m in mounted)
+assert st is not None and st["check"] is None and abs(st["last_snapshot_age_s"] - int(now - newest)) <= 2, st
+print("ok", mode, st)
+TMPY
 /bin/cat > "$SAND/tbroute.py" <<'PYEOF'
 """0.13.7 Thunderbolt route, checked in the installed packages (prints no address)."""
 import json
