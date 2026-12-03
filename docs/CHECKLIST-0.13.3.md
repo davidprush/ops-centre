@@ -29,5 +29,8 @@ only. **Order: AirClient first (the Mac that failed), then AlphaPro, then AirHub
 - [ ] Backups tile (AirHub's collector): `Last snapshot <age>`, `Tool Time Machine`. If the Check row says `no access`, give the
       collector's python Full Disk Access (System Settings > Privacy & Security > Full Disk Access), or put a restic status file
       in `backup_status_file`; `no backup` means Time Machine has not made one, `not mounted` means the backup disk is not attached.
-- [ ] Dirlume tile: `Version <x>` if Dirlume is installed on AirHub (`dirlume --version` or the pipx venv). If Dirlume lives only on AlphaPro the
-      tile stays `no data yet`: tell me and I will add a status file or a collector there.
+- [ ] Dirlume tile: `Version 2.0.0-a4` (your fingerprint shows the pipx install on all three Macs; the tile reads it on AirHub, where the
+      collector runs). If it stays `no data yet`, send me the tile text.
+- [ ] AlphaPro Work: keep mounting it in Finder as an SMB share (Connect to Server). The agent reads the mount table, so a share shows as
+      `SMB Work`; it shows `absent` while unmounted. Tick Remember in Keychain, and add the share to System Settings > General > Login Items
+      so it comes back after a restart. Nothing else is needed.
