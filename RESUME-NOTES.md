@@ -5,3 +5,5 @@
   mkwrapper134.zsh, docs134.py, builddist134.zsh (does not rebuild Ops Web.app), make-release134.zsh, final-suite0134.zsh, archive134.zsh.
 - ops-web and ops-collector 0.13.4 move. Ops Web.app is the 0.13.3 bundle, byte for byte.
 - Open: whether real macOS lists Ops Web (the AirClient test). The harness models it.
+
+0.13.4 status: zip 4063c714 built at 1d15151, harness 159/0, suite 1162/23/0, scan clean; archived after VERIFY-0.13.4.md.
