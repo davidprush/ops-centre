@@ -50,6 +50,7 @@ def test_volume_path_configured_wins_then_default_then_suffix_then_none(monkeypa
     assert probes.volume_path("Models", None) == "/Volumes/Models"  # the plain name
     assert probes.volume_path("Work", None) == "/Volumes/Work-1"  # macOS suffix for a second mount (an smb share)
     mounts.clear()
+    monkeypatch.setattr(probes, "mounted_paths", lambda: ["/"])  # 0.11.2: the mount table decides first
     assert probes.volume_path("Work", None) is None
     assert probes.volume_path("Work", "") is None
 

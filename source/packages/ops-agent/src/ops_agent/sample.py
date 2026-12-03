@@ -59,6 +59,13 @@ def thunderbolt_link(cfg: AgentConfig, names: set[str]) -> str:
     return "up" if any(n.startswith("bridge") for n in names) else "down"
 
 
+def tb_address(cfg: AgentConfig, names: set[str]) -> str | None:
+    """The configured Thunderbolt address, else (0.11.2) this Mac's own bridge0 address while the bridge is up."""
+    if cfg.thunderbolt_address:
+        return cfg.thunderbolt_address
+    return probes.bridge_address() if thunderbolt_link(cfg, names) == "up" else None
+
+
 def _parallel(jobs: dict[str, Callable[[], Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
 
@@ -147,7 +154,7 @@ def collect(cfg: AgentConfig, shared: dict[str, Any] | None = None, now: float |
         "power": dict(slow["power"]),
         "network": {
             "lan": {"address": cfg.lan_address, "link": "up" if any(n.startswith("en") for n in names) else "unknown"},
-            "thunderbolt": {"address": cfg.thunderbolt_address, "link": thunderbolt_link(cfg, names)},
+            "thunderbolt": {"address": tb_address(cfg, names), "link": thunderbolt_link(cfg, names)},
         },
         "models": dict(slow["models"]),
         "apps": {k: str(v["version"]) for k, v in cfg.apps.items() if v.get("version")},

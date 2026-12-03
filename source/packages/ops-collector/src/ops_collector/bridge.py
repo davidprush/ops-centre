@@ -6,6 +6,11 @@ Mac uses is tried with the collector's OWN strict ssh policy (the ops-read key, 
 ``HostKeyAlias=ops-<mac>``): only the Mac whose pinned host key answers can pass, and its sample must name itself.
 That is the host-trust check, so an address of a different Mac, or a Mac that is not trusted yet, is never written.
 
+0.13.6 (Ops Centre 0.13.7): a Mac reached through another Mac's bridge (AirClient through AlphaPro) is often not in
+AirHub's ``arp`` table, so ``bridge0`` showed "no unclaimed neighbour". Each Mac's agent now reports its own bridge0
+address in its sample (``network.thunderbolt.address``, ops-agent 0.11.2); that address is tried first for that Mac,
+with the same pinned-host-key check, then the ``bridge0`` neighbours.
+
 A verified address is written to the host map (``thunderbolt_address``) and, when ``real-fleet.toml`` has a
 ``[hosts.<mac>]`` table without a ``thunderbolt`` line, as that line (the collector reads it from there in real
 mode). BotMachine's ``lan_address`` (host map) and ``wifi`` (real-fleet.toml) become ``botmachine.local`` when they
@@ -47,6 +52,23 @@ def neighbours(run: Callable[..., Any] = subprocess.run) -> list[str]:
         if LINK_LOCAL.match(m.group(1)) and m.group(1) not in found:
             found.append(m.group(1))
     return found[:8]
+
+
+def reported(state_dir: str | Path) -> dict[str, str]:
+    """Mac -> the Thunderbolt Bridge address its own agent reported in the collector's ``fleet.json`` (read only)."""
+    try:
+        data = json.loads((Path(str(state_dir)).expanduser() / "fleet.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out: dict[str, str] = {}
+    for h in data.get("hosts", []) if isinstance(data, dict) and isinstance(data.get("hosts"), list) else []:
+        if not isinstance(h, dict) or not isinstance(h.get("sample"), dict):
+            continue
+        tb = ((h["sample"].get("network") or {}).get("thunderbolt") or {})
+        addr = tb.get("address") if isinstance(tb, dict) else None
+        if isinstance(addr, str) and _is_ip(addr) and isinstance(h.get("id"), str):
+            out[h["id"]] = addr
+    return out
 
 
 def _is_ip(value: str) -> bool:
@@ -107,7 +129,8 @@ def toml_set(text: str, mac: str, key: str, value: str, only_if: Callable[[str |
 
 
 def run(cfg: CollectorConfig, transport: Transport | None = None, dry: bool = False,
-        found: Callable[[], list[str]] = neighbours, backup: Path | None = None) -> list[str]:
+        found: Callable[[], list[str]] = neighbours, backup: Path | None = None,
+        self_reported: Callable[[], dict[str, str]] | None = None) -> list[str]:
     """Do the work; the returned lines never hold an address."""
     out: list[str] = []
     hostmap = Path(cfg.hostmap).expanduser()
@@ -135,11 +158,15 @@ def run(cfg: CollectorConfig, transport: Transport | None = None, dry: bool = Fa
     # ---- Thunderbolt Bridge addresses
     claimed = {str(m.get("thunderbolt_address")) for m in source.machines if m.get("thunderbolt_address")}
     candidates = [a for a in found() if a not in claimed]
+    own = {k: v for k, v in (self_reported() if self_reported else reported(cfg.state_path)).items()
+           if v not in claimed}
     missing = [m for m in source.machines if not m.get("thunderbolt_address") and m.get("name") != source.this
                and m.get("name") != BOT_NAME and m.get("status") not in ("removed", "observe-only")]
-    if missing and not candidates:
-        out.append("thunderbolt: no unclaimed neighbour on bridge0 (Thunderbolt Bridge not active or nothing new)")
-    if missing and candidates:
+    has_own = any(str(m.get("name")) in own for m in missing)
+    if missing and not candidates and not has_own:
+        out.append("thunderbolt: no unclaimed neighbour on bridge0 and no bridge address reported by the Macs "
+                   "(Thunderbolt Bridge not active or nothing new)")
+    if missing and (candidates or has_own):
         if transport is None:
             from .sshsetup import prepare_ssh
             from .transport import SshTransport
@@ -149,7 +176,8 @@ def run(cfg: CollectorConfig, transport: Transport | None = None, dry: bool = Fa
         for m in missing:
             mac = str(m["name"])
             hit = None
-            for addr in list(candidates):
+            first = [own[mac]] if mac in own else []
+            for addr in first + [a for a in candidates if a not in first]:
                 probe = {**m, "thunderbolt_address": addr, "lan_address": None, "ssh_alias": None, "ports": {}}
                 reply = transport.call(probe, "sample --json")
                 if reply.status != "ok":
@@ -165,7 +193,8 @@ def run(cfg: CollectorConfig, transport: Transport | None = None, dry: bool = Fa
                 out.append(f"{mac}: no Thunderbolt Bridge address verified (no pinned host key of {mac} answered "
                            "on any neighbour)")
                 continue
-            candidates.remove(hit)
+            if hit in candidates:
+                candidates.remove(hit)
             for hm_m in hm["machines"]:
                 if isinstance(hm_m, dict) and hm_m.get("name") == mac:
                     hm_m["thunderbolt_address"] = hit

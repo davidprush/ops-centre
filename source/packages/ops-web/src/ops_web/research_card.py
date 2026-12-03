@@ -291,7 +291,8 @@ def research_view(models: Mapping[str, Any], hosts: list[dict[str, Any]], backen
                      "swap": sw, "swap_warn": sw_warn,
                      "ollama": (_n(len(o.get("models") or []), "model") if o.get("state") == "up"
                                 else str(o.get("state") or DASH)),
-                     "lmstudio": DASH if lm_state in ("absent", "disabled") else lm_state,
+                     "lmstudio": "up" if lm_state == "up" else DASH if lm_state in ("absent", "disabled", "")
+                     else "not used",  # 0.13.7: Ollama is the default; no LM Studio is never an error
                      "docked": "yes" if st == "ok" else "no" if st == "undocked" else DASH,
                      "role": hid == holder, "selected": hid == selected})
     out: dict[str, Any] = {"enabled": backend is not None, "rows": rows, "pending": dict(pending) if pending else None,
@@ -367,8 +368,10 @@ def render(rv: Mapping[str, Any]) -> str:
         f'<td>{e(x["name"])}{" ★" if x["default"] else ""}</td><td>{e(x["free"])}</td>'
         f'<td>{e(x["swap"])}</td><td>{e(x["ollama"])}</td><td>{e(x["lmstudio"])}</td><td>{e(x["docked"])}</td>'
         f'<td>{"research" if x["role"] else DASH}</td></tr>' for x in rv["rows"])
-    table = ('<table class="kx"><thead><tr><th>Mac</th><th>Free RAM</th><th>Swap</th><th>Ollama</th><th>LM Studio</th>'
-             f'<th>Docked</th><th>Role</th></tr></thead><tbody>{trs}</tbody></table>')
+    table = ('<table class="kx"><thead><tr><th>Mac</th><th>Free RAM</th><th>Swap</th><th>Ollama</th>'
+             '<th>LM Studio</th><th>Docked</th><th>Role</th></tr></thead>'
+             f'<tbody>{trs}</tbody></table><p class="mnote">Ollama is the default; LM Studio is optional '
+             '(a dash or \u201cnot used\u201d is fine).</p>')
     sel = next((x for x in rv["rows"] if x["selected"]), None)
     body = _usage(rv.get("usage")) + table
     if rv.get("pending"):

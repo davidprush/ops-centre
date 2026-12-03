@@ -217,4 +217,5 @@ def render(mv: dict[str, Any], theme: str) -> str:
     return (head + f'<div class="mgrid"><table class="mx"><thead><tr><th scope="col">Model</th>{cols}</tr></thead>'
             f'<tbody>{"".join(body)}</tbody></table><div class="mside"><h3>Active route per app</h3>'
             f'<ul class="routes">{routes}</ul><p class="mnote">This Mac: {e(mv["this_mac"])} \u00b7 LM Studio fallback '
-            f'{e(mv["fallback"])} \u00b7 swap guard {e(mv["guard"])}</p>{plan}</div></div></section>')
+            f'{e(mv["fallback"])} \u00b7 swap guard {e(mv["guard"])} (a Pull waits while swap is above it)</p>'
+            f'{plan}</div></div></section>')

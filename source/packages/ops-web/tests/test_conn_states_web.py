@@ -11,7 +11,7 @@ from test_budgets import busy
 from webhelpers import start
 
 LIMIT = 30 * 1024 - 2048
-STATES = {"hostkey-untrusted": "Host key untrusted", "key-refused": "Key refused", "no-dns": "Name unresolved",
+STATES = {"hostkey-untrusted": "Host key untrusted", "key-refused": "Key not installed", "no-dns": "Name unresolved",
           "unreachable": "Unreachable", "no-forced-command": "Forced cmd not run"}
 TEXT = {"hostkey-untrusted": "host key not trusted", "key-refused": "ops-read key not accepted",
         "no-dns": "name does not resolve", "unreachable": "unreachable",
@@ -56,7 +56,7 @@ def test_local_endpoint_chip_and_tui_labels() -> None:
     from ops_web.view import CONN_BADGES
 
     assert {k: v[0] for k, v in CONN_BADGES.items()} == STATES
-    assert all(tone == "down" for _, tone in CONN_BADGES.values())
+    assert all(tone == ("warn" if k == "key-refused" else "down") for k, (_, tone) in CONN_BADGES.items())
     assert STATE_LABEL["hostkey-untrusted"] == "HOST KEY" and STATE_LABEL["key-refused"] == "KEY REFUSED"
     assert STATE_LABEL["no-dns"] == "NO DNS" and STATE_LABEL["no-forced-command"] == "NO AGENT"
     assert STATE_LABEL["unreachable"] == "NO LINK" and STATE_LABEL["silent"] == "SILENT"

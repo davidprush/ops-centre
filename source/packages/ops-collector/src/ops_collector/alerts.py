@@ -22,7 +22,8 @@ from ops_core.timefmt import et_label, iso_z
 RAM_PCT = 90.0
 RAM_HOLD_S = 120.0
 SILENT_CYCLES = 2
-CONN_TEXT = {"hostkey-untrusted": "host key not trusted", "key-refused": "ops-read key not accepted",
+CONN_TEXT = {"hostkey-untrusted": "host key not trusted", "key-refused":
+             "ops-read key not installed there (SSHush \u203a Install on host)",
              "no-dns": "name does not resolve", "unreachable": "unreachable",
              "no-forced-command": "login worked but the forced command did not run"}
 

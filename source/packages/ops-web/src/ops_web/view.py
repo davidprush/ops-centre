@@ -35,6 +35,13 @@ def et_time(when: datetime | None) -> str:
     return when.astimezone(ET).strftime("%I:%M %p ET").lstrip("0")
 
 
+def et_when(when: datetime | None, now: datetime | None) -> str:
+    """0.13.7: ``2:14 PM ET`` for today (ET), ``Dec 2, 4:00 PM ET`` for another day."""
+    if when is None or now is None:
+        return et_time(when)
+    return et_time(when) if when.astimezone(ET).date() == now.astimezone(ET).date() else et_stamp(when)
+
+
 def et_stamp(when: datetime | None) -> str:
     """``Nov 27, 2:14 PM ET``."""
     if when is None:
@@ -120,9 +127,10 @@ def metrics(sample: dict[str, Any] | None) -> list[dict[str, Any]]:
     return rows
 
 
-CONN_BADGES = {"hostkey-untrusted": ("Host key untrusted", "down"), "key-refused": ("Key refused", "down"),
+CONN_BADGES = {"hostkey-untrusted": ("Host key untrusted", "down"), "key-refused": ("Key not installed", "warn"),
                "no-dns": ("Name unresolved", "down"), "unreachable": ("Unreachable", "down"),
                "no-forced-command": ("Forced cmd not run", "down")}
+KEY_HINT = "ops-read key not installed on {name} \u00b7 SSHush \u203a Install on host"
 
 
 def badge(host: dict[str, Any] | None, snap: Snapshot) -> tuple[str, str]:
@@ -254,10 +262,15 @@ def bridge_note(layout: Layout, segs: list[dict[str, Any]], names: dict[str, str
     return " \u00b7 ".join(notes)
 
 
-def alert_rows(snap: Snapshot, segs: list[dict[str, Any]], names: dict[str, str]) -> list[dict[str, Any]]:
+def alert_rows(snap: Snapshot, segs: list[dict[str, Any]], names: dict[str, str], now: datetime | None = None,
+               observe: set[str] | frozenset[str] = frozenset()) -> list[dict[str, Any]]:
+    """0.13.7: an observe-only Mac's alerts are neutral (``muted``, tag ``Observe``), never red or warn; a time that
+    is not today (ET) carries its date."""
     rows: list[dict[str, Any]] = []
     for a in snap.alerts:
         level = "red" if a.get("level") == "red" else "warn"
+        if str(a.get("host") or "") in observe:
+            level = "muted"
         last = parse_time(a.get("last_seen"))
         first = parse_time(a.get("first_seen"))
         if snap.updated_at is not None:  # 0.13.1: a check time can never be later than the cache's own update time
@@ -265,8 +278,10 @@ def alert_rows(snap: Snapshot, segs: list[dict[str, Any]], names: dict[str, str]
         if first is not None and last is not None:
             first = min(first, last)
         host = str(a.get("host") or "")
-        rows.append({"level": level, "tag": "Red" if level == "red" else "Warn", "text": str(a.get("text") or "")[:160],
-                     "host": names.get(host, host)[:32], "when": f"{et_time(first)} \u00b7 last {et_time(last)}",
+        tag = {"red": "Red", "warn": "Warn"}.get(level, "Observe")
+        rows.append({"level": level, "tag": tag, "text": str(a.get("text") or "")[:160],
+                     "host": names.get(host, host)[:32],
+                     "when": f"{et_when(first, now)} \u00b7 last {et_when(last, now)}",
                      "acked": bool(a.get("acked"))})
     if snap.status != "offline":
         tb = [s for s in segs if s["kind"] == "tb"]
@@ -326,7 +341,13 @@ def tiles_view(tiles: dict[str, Any], names: dict[str, str]) -> dict[str, list[d
     else:
         out["minecraft"] = none
     dl = sect("dirlume")
-    if dl:
+    status_keys = ("state", "index_age_s", "pending", "plan_approved", "undo_journals", "work_ssd")
+    if dl and all(dl.get(k) in (None, "", "unknown") for k in status_keys):  # 0.13.7: no dashes without a reason
+        out["dirlume"] = ([{"k": "Version", "v": str(dl["version"])[:16], "tone": ""}] if dl.get("version") else []) + [
+            {"k": "Status", "v": "not reported", "tone": "muted"},
+            {"k": "", "v": "Dirlume has not written a status file yet; only its installed version is known.",
+             "tone": "muted", "note": "1"}]
+    elif dl:
         approved = dl.get("plan_approved")
         out["dirlume"] = ([{"k": "Version", "v": str(dl["version"])[:16], "tone": ""}] if dl.get("version") else []) + [
             {"k": "State", "v": str(dl.get("state") or "unknown")[:16], "tone": "warn" if dl.get("state") == "paused"
@@ -378,13 +399,16 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
         if state in ONLINE_STATES:
             online += 1
         label, tone = badge(host, snap)
+        if observe and tone in ("warn", "down"):  # 0.13.7: observe-only (MediaServer) is never a red or amber alert
+            tone = "muted"
         chip, chip_tone = link_chip(m, host, snap)
         up = uptime(sample.get("uptime_s")) if sample else "\u2014"
         role_tone = "muted" if tone == "muted" else tone if tone in ("warn", "down") else "ok"
         cards.append({
             "id": m.id, "name": m.name, "glyph": m.glyph, "model": m.model, "badge": label, "tone": tone,
             "observe_only": observe, "link": chip, "link_tone": chip_tone, "state": state,
-            "reason": str(host.get("reason") or "")[:80] if host else "",
+            "reason": (KEY_HINT.format(name=m.name) if state == "key-refused"
+                       else str(host.get("reason") or "")[:80] if host else ""),
             "addresses": addresses(m, snap.addresses.get(m.id, {})),
             # S25: a Mac in a connection state has no sample: no empty bars, the state and its reason say it all
             "metrics": [] if state in CONN_BADGES else metrics(sample), "uptime": up,
@@ -395,7 +419,7 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
         })
         live.append({"id": m.id, "name": m.name, "tone": tone, "state": label if host else "offline", "uptime": up})
     segs = link_segments(layout, samples, snap)
-    alerts = alert_rows(snap, segs, names)
+    alerts = alert_rows(snap, segs, names, now, frozenset(c["id"] for c in cards if c["observe_only"]))
     link_note = bridge_note(layout, segs, names)
     counts = {"all": len(alerts), "red": sum(a["level"] == "red" for a in alerts),
               "warn": sum(a["level"] == "warn" for a in alerts)}

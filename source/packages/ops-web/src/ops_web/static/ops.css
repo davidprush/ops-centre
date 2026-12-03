@@ -522,3 +522,29 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
 .pathrow, .pth { flex-wrap: nowrap; }
 .peers { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .linkchip, .lch, .uptime, .upt { flex: 0 0 auto; white-space: nowrap; }
+
+/* 0.13.7: names never break mid-word (BotMachine, MediaServer, Open btop at 1024 px, in the page and in Ops.app): the
+   name keeps one line and the chips wrap under it when the card is narrow. */
+.card-name, .cna { overflow-wrap: normal; word-break: normal; hyphens: manual; white-space: nowrap; }
+.ident, .idt { min-width: min-content; }
+.card-head, .chd { flex-wrap: wrap; row-gap: 6px; }
+.chips, .cps { margin-left: auto; }
+.act, .lbtn, .launch-row button, .mrow .mname, .mrow .mna, .dot-row .host, .kx td:first-child { white-space: nowrap; }
+.launch-row, .act-row { flex-wrap: wrap; }
+/* 0.13.7: the per-action forms stay hidden until their action is picked (display:flex had overridden [hidden]) */
+.fields[hidden] { display: none; }
+.fields .fnote { font-size: 12px; color: var(--soft); line-height: 1.4; }
+.mrow .dry { font-style: normal; font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); border: 1px dashed var(--pane); border-radius: 999px; padding: 0 6px; margin-left: 6px; }
+.mrow[aria-selected="true"] .dry, .mrow:focus-visible .dry { color: var(--on-accent); border-color: var(--on-accent); }
+/* 0.13.7: the Models heading matches the other section headings; the matrix never clips a Mac's column */
+.models h2 { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+  font-weight: 600; margin-bottom: 10px; }
+.mx { table-layout: fixed; }
+.mx thead th:first-child { width: 28%; }
+.mx thead th b { white-space: nowrap; }
+.mx thead th.here b::after { display: block; font-size: 11px; }
+.mx td, .mx tbody th { overflow-wrap: break-word; }
+/* 0.13.7: observe-only alerts are neutral; the Dirlume tile's one-line reason */
+.alert.muted .tag { color: var(--muted); border-color: var(--line); }
+.kv.note { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.4; }

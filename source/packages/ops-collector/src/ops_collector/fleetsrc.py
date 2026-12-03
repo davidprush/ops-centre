@@ -4,8 +4,12 @@ With ``--real-fleet`` the collector reads David's local ``real-fleet.toml`` (sch
 (the engine Mac, polled locally with no ssh), ``read_identity`` (the only key the collector offers) and, per Mac,
 ``user``, ``thunderbolt`` / ``wifi`` (and optional ``alias``) endpoint names with optional ports. The host map still
 supplies display names and the observe-only / removed status, and Macs real-fleet.toml does not list (BotMachine,
-MediaServer). ``no_thunderbolt`` pairs skip the Thunderbolt endpoint, as in the act engine. Without ``--real-fleet``
-the host map alone is the source (the loopback demo and tests).
+MediaServer). Without ``--real-fleet`` the host map alone is the source (the loopback demo and tests).
+
+0.13.6 (Ops Centre 0.13.7): a ``no_thunderbolt`` pair (AirClient and AirHub: no cable between them) no longer drops
+the Thunderbolt endpoint. AlphaPro's Thunderbolt Bridge joins its two cables into one link, so AirHub reaches AirClient
+over Thunderbolt through AlphaPro. The Thunderbolt address is tried first (``tb_bridged`` marks the pair) and Wi-Fi is
+the fallback, used only when that path fails (the cables are disconnected).
 """
 
 from __future__ import annotations
@@ -61,10 +65,10 @@ def load_fleet(hostmap: str, real_fleet: str, use_real: bool) -> FleetSource:
             machines.append(m)
             by[name] = m
         tb = h.get("thunderbolt")
-        if tb and frozenset((this, name)) not in pairs:
+        if tb:
             m["thunderbolt_address"] = str(tb)
-        elif frozenset((this, name)) in pairs:
-            m["thunderbolt_address"] = None
+        if frozenset((this, name)) in pairs:  # 0.13.6: through the hub's bridge, Wi-Fi only as the fallback
+            m["tb_bridged"] = True
         if h.get("wifi"):
             m["lan_address"] = str(h["wifi"])
         if h.get("alias"):

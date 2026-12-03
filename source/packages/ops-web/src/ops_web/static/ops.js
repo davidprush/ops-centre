@@ -50,7 +50,9 @@
       tools.insertAdjacentHTML('afterend', Object.keys(FIELDS).map(function (aid) {
         return '<div class="fields" data-for="' + aid + '" hidden>' + FIELDS[aid].map(function (f) {
           return '<input class="fld" data-key="' + f[0] + '" placeholder="' + f[1] + '">';
-        }).join('') + '<button class="act primary" data-op="plan" data-act="' + aid + '">Preview plan</button></div>';
+        }).join('') + (FIELDS[aid].length ? '' : '<span class="fnote">Removes the selected machine from the dry-run ' +
+          'fleet; nothing to type.</span>') + '<button class="act primary" data-op="plan" data-act="' + aid +
+          '">Preview plan</button></div>';
       }).join(''));
     }
     var kf = document.querySelector('[data-kf]');

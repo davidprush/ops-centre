@@ -240,10 +240,19 @@ def approval_card(p: dict[str, Any]) -> str:
             + f'{ctl}</section>')
 
 
+DRY = '<em class="dry">dry-run</em>'
+
+
+def _dry_title(m: dict[str, Any]) -> str:
+    """0.13.7: a scratch-fleet name (``fake-*``) is labelled as the dry-run stand-in for the real Mac."""
+    real = str(m.get("stands_in_for") or "")
+    return f' title="dry-run name for {e(real)}"' if real else ""
+
+
 def actions_panel(a: dict[str, Any] | None = None) -> str:
     a = a or {"enabled": False, "machines": [], "pending": None, "selected": ""}
     if not a["enabled"]:
-        items = "".join(f'<div class="menu-item" aria-disabled="true"><span class="ico">\u2022</span>{e(x)}</div>'
+        items = "".join(f'<div class="menu-item" aria-disabled="true">{e(x)}</div>'
                         for x in PLANNED_ACTIONS)
         return ('<aside class="actions" aria-label="Computer actions"><h2>Computer actions</h2>'
                 '<div class="on-machine">Actions are off (no --actions-fleet).</div>'
@@ -254,16 +263,18 @@ def actions_panel(a: dict[str, Any] | None = None) -> str:
     rows = "".join(
         f'<div class="mrow" data-select="{e(m["stands_in_for"] or m["id"])}" tabindex="0"'
         f'{SELECTED if sel and sel in (m["id"], m["stands_in_for"]) else ""}>'
-        f'<span class="mname">{e(m["name"])}</span><span class="mst">{e(m["status"])}</span></div>'
+        f'<span class="mname"{_dry_title(m)}>{e(m["name"])}{DRY if m.get("stands_in_for") else ""}</span>'
+        f'<span class="mst">{e(m["status"])}</span></div>'
         for m in a["machines"])
-    btns = "".join(f'<button class="act tool" data-act="{aid}"{"" if sel else " disabled"}>'
-                   f'<span class="ico">\u2022</span>{e(name)}</button>'
+    btns = "".join(f'<button class="act tool" data-act="{aid}"{"" if sel else " disabled"}>{e(name)}</button>'
                    for aid, name in zip(ACTION_IDS, PLANNED_ACTIONS, strict=True))
     fields = ""  # S17: ops.js builds the hidden per-action field forms from FIELDS (same markup, smaller /partial)
     pend = approval_card(a["pending"]) if a["pending"] else ""
     return ('<aside class="actions" aria-label="Computer actions"><h2>Computer actions</h2>'
             f'<div class="on-machine">{("Selected: " + e(sel)) if sel else "Select a machine card"} \u00b7 drag a '
-            'service role onto a machine (or press m on it) to plan a move.</div>'
+            'service role onto a machine (or press m on it) to plan a move.'
+            + (' The fake-* names are dry-run stand-ins for your Macs.' if any(m.get("stands_in_for")
+               for m in a["machines"]) else '') + '</div>'
             f'<div class="mlist" aria-label="Actions fleet">{rows}</div>'
             f'<div class="menu tools">{btns}</div>{fields}'
             '<div class="drag-status" role="status" aria-live="polite"></div>'
@@ -290,7 +301,7 @@ def monitor(v: dict[str, Any], theme: str) -> str:
         items += '</div></div></div>'
     o = v["oversight"]
     stats = "".join(f'<div class="stat"><div class="k">{e(k)}</div><div class="v">{e(val)}</div></div>'
-                    for k, val in (("Last check", o["last_check"]), ("Fleet uptime", o["fleet_uptime"])))
+                    for k, val in (("Last check", o["last_check"]), ("Online now", o["fleet_uptime"])))
     small = (f'<div class="stat-line"><span>Cadence</span><span class="mono">{e(o["cadence"])}</span></div>'
              f'<div class="stat-line"><span>Mode</span><span class="mono">{e(o["mode"])}</span></div>')
     return ('<section class="monitor">'
@@ -326,7 +337,8 @@ def tiles(v: dict[str, Any]) -> str:
     out = []
     for key, title in (("library", "Library"), ("backups", "Backups"), ("minecraft", "Minecraft"),
                        ("dirlume", "Dirlume")):
-        rows = "".join(f'<div class="kv"><span class="k">{e(r["k"])}</span>'
+        rows = "".join(f'<div class="kv note">{e(r["v"])}</div>' if r.get("note") else
+                       f'<div class="kv"><span class="k">{e(r["k"])}</span>'
                        f'<span class="{e(("v " + r["tone"]) if r["tone"] else "v")}">'
                        f'{e(r["v"])}</span></div>' for r in v["tiles"][key])
         out.append(f'<section class="tile" id="tile-{key}"><h2>{title}<span class="ro">read-only</span></h2>{rows}'

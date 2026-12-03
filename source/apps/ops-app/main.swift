@@ -1,4 +1,4 @@
-// Ops.app 0.11.3 - a thin native window around ops-web (read-only; offline local view). AppKit + WKWebView, ad-hoc signed on BotMachine.
+// Ops.app 0.12.0 - a thin native window around ops-web (read-only; offline local view). AppKit + WKWebView, ad-hoc signed on BotMachine.
 // URL: --url <url> or OPS_WEB_URL, default http://127.0.0.1:8090/. Dark #080e19 from the first frame (no white flash),
 // a dark retry page in the session theme while ops-web is not answering, Cmd+R reload, Cmd+Q quit, window frame remembered.
 // --measure-out <file> writes one JSON line of paint / load timings after the first page load, and --snapshot-out <png>
@@ -16,6 +16,12 @@
 // both windows with ?theme=...); nothing is saved, so the next launch starts in the theme of --url (HUDdy by default).
 // 0.11.1 (S25 0.12.2): the offline local view, the retry page and the window chrome follow the session theme,
 // including Slate (`ops-agent local-view --theme slate`).
+// 0.12.0 (Ops Centre 0.13.7): ops-web listens on 8090 on AirHub but on 8091 on AlphaPro and AirClient (where it serves
+// the AirHub mirror), so the fixed 8090 default showed "OFFLINE · last seen never" there. The URL is now: --url, else
+// OPS_WEB_URL, else ~/.config/ops-centre/ops-app.json {"url": "http://127.0.0.1:<port>/"} (written by the install
+// block; loopback http only), else 8090. Without --url / OPS_WEB_URL, a failed load tries the other port (8090 <-> 8091)
+// once before the offline local view, and keeps the port that answered. The offline view itself is ops-agent 0.11.2's
+// HUDdy card (memory in GB, no bright banner).
 import AppKit
 import WebKit
 
@@ -54,6 +60,7 @@ func retryTokens(_ theme: String) -> RetryTokens {
 
 struct Options {
     var url: URL
+    var autoPort: Bool = false
     var measureOut: String?
     var snapshotOut: String?
     var agentPath: String
@@ -61,8 +68,19 @@ struct Options {
     var windowsOut: String?
 }
 
+func configuredURL() -> String? {
+    let path = NSHomeDirectory() + "/.config/ops-centre/ops-app.json"
+    guard let data = FileManager.default.contents(atPath: path),
+          let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let u = obj["url"] as? String else { return nil }
+    let ok = u.hasPrefix("http://127.0.0.1:") || u.hasPrefix("http://localhost:")
+    return ok ? u : nil
+}
+
 func parseOptions() -> Options {
-    var text = ProcessInfo.processInfo.environment["OPS_WEB_URL"] ?? defaultURL
+    let env = ProcessInfo.processInfo.environment["OPS_WEB_URL"]
+    var explicit = env != nil
+    var text = env ?? configuredURL() ?? defaultURL
     var measure: String? = nil
     var snapshot: String? = nil
     var agent = NSHomeDirectory() + "/.local/bin/ops-agent"
@@ -72,8 +90,8 @@ func parseOptions() -> Options {
     var i = 0
     while i < args.count {
         let a = args[i]
-        if a == "--url", i + 1 < args.count { text = args[i + 1]; i += 2; continue }
-        if a.hasPrefix("--url=") { text = String(a.dropFirst(6)); i += 1; continue }
+        if a == "--url", i + 1 < args.count { text = args[i + 1]; explicit = true; i += 2; continue }
+        if a.hasPrefix("--url=") { text = String(a.dropFirst(6)); explicit = true; i += 1; continue }
         if a == "--measure-out", i + 1 < args.count { measure = args[i + 1]; i += 2; continue }
         if a == "--snapshot-out", i + 1 < args.count { snapshot = args[i + 1]; i += 2; continue }
         if a == "--agent", i + 1 < args.count { agent = args[i + 1]; i += 2; continue }
@@ -83,8 +101,8 @@ func parseOptions() -> Options {
     }
     var url = URL(string: text) ?? URL(string: defaultURL)!
     if url.scheme != "http" && url.scheme != "https" { url = URL(string: defaultURL)! }
-    return Options(url: url, measureOut: measure, snapshotOut: snapshot, agentPath: agent, grokbot: grokbot,
-                   windowsOut: windows)
+    return Options(url: url, autoPort: !explicit, measureOut: measure, snapshotOut: snapshot, agentPath: agent,
+                   grokbot: grokbot, windowsOut: windows)
 }
 
 func htmlEscape(_ s: String) -> String {
@@ -387,8 +405,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         return true
     }
 
+    var triedOtherPort = false
+
+    // 0.12.0: 8090 (AirHub) <-> 8091 (AlphaPro, AirClient) once per failed load, when the URL was not given explicitly
+    func tryOtherPort() -> Bool {
+        guard options.autoPort, !triedOtherPort,
+              var c = URLComponents(url: options.url, resolvingAgainstBaseURL: false),
+              c.host == "127.0.0.1" || c.host == "localhost" else { return false }
+        let port = c.port ?? 80
+        guard port == 8090 || port == 8091 else { return false }
+        c.port = port == 8090 ? 8091 : 8090
+        guard let u = c.url else { return false }
+        triedOtherPort = true
+        options.url = u
+        web.load(URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5))
+        return true
+    }
+
     func showRetry(_ error: Error) {
         if showingRetry { return }
+        if tryOtherPort() { return }
         showingRetry = true
         let theme = currentTheme
         let fallback = retryPage(options.url.absoluteString, error.localizedDescription, theme)
@@ -422,7 +458,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                                           userInfo: nil, repeats: false)
     }
 
-    @objc func retryTick(_ timer: Timer) { load() }
+    @objc func retryTick(_ timer: Timer) { triedOtherPort = false; load() }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if webView === gbWeb { gbFailed(error) } else { showRetry(error) }

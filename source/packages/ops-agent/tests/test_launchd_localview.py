@@ -129,7 +129,7 @@ SAMPLE = {"host": "alphapro", "sampled_at": "2026-11-28T21:59:30Z", "cpu_pct": 7
 def test_offline_local_view_is_read_only_and_labelled_et() -> None:
     page = render(SAMPLE, "2026-11-28T21:58:00Z")
     assert "OFFLINE \u00b7 last seen Nov 28, 2026, 4:58 PM ET" in page
-    assert "alphapro \u00b7 local view" in page and "0.00 MB" in page
+    assert "alphapro \u00b7 local view" in page and "0 MB" in page and "8.8 / 64 GB" in page
     for word in ("<button", "<form", "<script", "href=", "onclick", "#ffffff", "#fff;", "#fff}"):
         assert word not in page.lower()
     assert "OFFLINE \u00b7 last seen never" in render(SAMPLE, None)
@@ -139,8 +139,10 @@ def test_offline_local_view_is_read_only_and_labelled_et() -> None:
 def test_offline_local_view_uses_the_theme_tokens() -> None:
     hud, gh = render(SAMPLE, None), render(SAMPLE, None, "github-dark")
     slate = render(SAMPLE, None, "slate")
-    assert "background:#080e19" in hud and ".bar{background:#5ee1ff;color:#080e19" in hud
-    assert "background:#0d1117" in gh and ".bar{background:#4493f8;color:#0d1117" in gh
-    assert "background:#06090f" in slate and ".bar{background:#78c8dc;color:#090e18" in slate
-    assert "#ffffff" not in slate.lower() and "#fff;" not in slate.lower()
+    assert "background:#080e19" in hud and "color:#5ee1ff" in hud
+    assert "background:#0d1117" in gh and "color:#4493f8" in gh
+    assert "background:#06090f" in slate and "color:#78c8dc" in slate
+    for page in (hud, gh, slate):  # 0.11.2: HUDdy fonts and an amber outlined chip, no bright accent banner
+        assert "#ffffff" not in page.lower() and "#fff;" not in page.lower() and ".bar{" not in page
+        assert "IBM Plex Sans" in page and "IBM Plex Mono" in page and 'class="chip"' in page
     assert render(SAMPLE, None, "nope") == hud

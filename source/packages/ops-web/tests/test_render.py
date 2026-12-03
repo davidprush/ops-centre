@@ -116,7 +116,7 @@ def test_live_strip_oversight_and_alerts(client: Client) -> None:
     html = client.get("/")
     assert html.count('class="dot-row"') == 5
     assert "Live system status" in html and "Alerts feed" in html and "Oversight" in html
-    assert "Fleet uptime" in html and "8:43 PM ET" in html  # 01:43 UTC on Nov 26 = 8:43 PM ET on Nov 25
+    assert "Online now" in html and "Fleet uptime" not in html and "8:43 PM ET" in html  # 01:43 UTC on Nov 26 = 8:43 PM ET on Nov 25
     assert "weekly usage 88.0%" in html
     assert 'class="alert warn"' in html
     assert 'href="?alerts=red"' in html and 'href="?alerts=warn"' in html
@@ -236,7 +236,7 @@ def test_stale_banner(fleet: tuple[Path, Path]) -> None:
 
 def test_api_state_shape(client: Client) -> None:
     v = json.loads(client.get("/api/state"))
-    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.13.6" and v["read_only"] is True
+    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.13.7" and v["read_only"] is True
     assert [c["id"] for c in v["cards"]] == IDS
     assert v["status"] == "live" and v["banner"] is None
 

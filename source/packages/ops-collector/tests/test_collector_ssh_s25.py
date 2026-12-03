@@ -180,7 +180,7 @@ def matrix(fleet: s25fleet.S25Fleet, tmp_path: Path, monkeypatch: pytest.MonkeyP
 
 def test_every_alert_state_and_airhub_local(matrix: dict[str, Any]) -> None:
     by = {h["id"]: h for h in matrix["fleet"]["hosts"]}
-    assert matrix["fleet"]["collector"] == "0.13.5"
+    assert matrix["fleet"]["collector"] == "0.13.6"
     assert by["airhub"]["state"] == "ok" and by["airhub"]["endpoint"] == "local"  # AirHub-local cycle
     assert by["alphapro"]["state"] == "ok" and by["alphapro"]["endpoint"] == "wifi"  # tb dead, wifi good
     assert by["airclient"]["state"] == "no-forced-command" and "not ops-agent" in by["airclient"]["reason"]
@@ -192,7 +192,7 @@ def test_every_alert_state_and_airhub_local(matrix: dict[str, Any]) -> None:
     assert by["macnopin"]["state"] == "hostkey-untrusted" and by["macnopin"]["reason"] == "no pinned host key for this Mac"
     keys = {a["key"]: a for a in matrix["alerts"]["alerts"]}
     want = {"airclient": ("no-forced-command", "login worked but the forced command did not run"),
-            "botmachine": ("key-refused", "ops-read key not accepted"),
+            "botmachine": ("key-refused", "ops-read key not installed there (SSHush \u203a Install on host)"),
             "mediaserver": ("hostkey-untrusted", "host key not trusted"), "macdns": ("no-dns", "name does not resolve"),
             "macdead": ("unreachable", "unreachable"), "macnopin": ("hostkey-untrusted", "host key not trusted")}
     for host, (rule, text) in want.items():
@@ -236,7 +236,7 @@ def test_agent_general_keys_and_dot_ssh_are_ignored(matrix: dict[str, Any]) -> N
 
 def test_log_rotates_and_never_holds_addresses_or_secrets(matrix: dict[str, Any], tmp_path: Path) -> None:
     text = matrix["log"].read_text()
-    assert "ops-collector 0.13.5 started: fleet from real-fleet.toml" in text
+    assert "ops-collector 0.13.6 started: fleet from real-fleet.toml" in text
     assert "botmachine: new -> key-refused via thunderbolt" in text and "airhub: new -> ok via local" in text
     assert not IPV4.search(text) and "s25-nohost.invalid" not in text and getpass.getuser() + "@" not in text
     # rotation, with planted addresses, key text and a secret-shaped value in the messages
@@ -354,7 +354,7 @@ def test_connection_alert_replaces_silent_and_clears(tmp_path: Path) -> None:
     for i in range(3):
         b.connection("m", "key-refused", "thunderbolt: key not accepted", 1000.0 + i)
         b.machine("m", None, i + 1, 1000.0 + i)
-    assert set(b.active) == {"conn:m"} and b.active["conn:m"].text == "m: ops-read key not accepted"
+    assert set(b.active) == {"conn:m"} and b.active["conn:m"].text == "m: ops-read key not installed there (SSHush \u203a Install on host)"
     b.connection("m", "hostkey-untrusted", "", 1010.0)
     assert b.active["conn:m"].rule == "hostkey-untrusted" and b.active["conn:m"].level == "red"
     b.connection("m", "ok", "", 1020.0)

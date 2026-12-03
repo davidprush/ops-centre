@@ -11,6 +11,12 @@ Path order: the Thunderbolt Bridge first (AirHub's ``thunderbolt_address`` from 
 file that came with the key (``HostKeyAlias``), so the address that answered does not matter. Addresses are used,
 never printed or stored in ``mirror.json`` (only ``via``: ``thunderbolt`` or ``lan``).
 
+0.13.7: AirClient reaches AirHub through AlphaPro's Thunderbolt Bridge, where AirHub is rarely in AirClient's ``arp``
+table and the host map has no Thunderbolt address for AirHub itself. AirHub's own agent reports its bridge0 address in
+its sample (``fleet.json``, ops-agent 0.11.2); that address is tried after the host map's and before the ``bridge0``
+neighbours. The Thunderbolt paths are always tried before the LAN name (a LAN success no longer sticks); after they
+all fail the mirror uses the LAN name and tries Thunderbolt again a minute later (cables reconnected).
+
 Nothing is invented: ``fleet.json`` keeps the collector's own ``updated_at``, so when AirHub or the mirror stops,
 the page turns stale and says why. ``mirror.json`` records the last fetch (``ops-mirror/1``).
 
@@ -31,6 +37,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
@@ -62,6 +69,7 @@ NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,30}$")
 LINK_LOCAL_RE = re.compile(r"^169\.254\.[0-9]{1,3}\.[0-9]{1,3}$")
 NO_ROUTE = b"no route to host"  # EHOSTUNREACH: what macOS Local Network privacy answers a blocked LaunchAgent
 SSH_KEYS = frozenset({"user", "identity", "known_hosts", "lan", "alias", "name", "port"})
+TB_RETRY_S = 60.0  # 0.13.7: after every Thunderbolt path failed, the LAN name alone until this many seconds pass
 
 
 def under_launchd(environ: Mapping[str, str] | None = None) -> bool:
@@ -145,6 +153,9 @@ class SshSource:
         self.runner = runner or subprocess.run
         self.last_via: str | None = None
         self._good: tuple[str, str] | None = None
+        self._tb_retry_at = 0.0
+        self.candidates_tried: list[tuple[str, str]] = []
+        self.clock: Callable[[], float] = time.monotonic
 
     # ---- where to connect (addresses are used, never printed or stored) -----------------------------------------
     def _hostmap_tb(self) -> str | None:
@@ -153,6 +164,17 @@ class SshSource:
             if isinstance(m, dict) and m.get("name") == self.spec["name"]:
                 v = m.get("thunderbolt_address")
                 if isinstance(v, str) and (LINK_LOCAL_RE.match(v) or HOST_RE.match(v)):
+                    return v
+        return None
+
+    def _reported_tb(self) -> str | None:
+        """AirHub's own bridge0 address from its sample in the mirrored ``fleet.json`` (never printed)."""
+        doc = read_json(self.dest / "fleet.json")
+        for h in doc.get("hosts", []) if isinstance(doc, dict) and isinstance(doc.get("hosts"), list) else []:
+            if isinstance(h, dict) and h.get("id") == self.spec["name"] and isinstance(h.get("sample"), dict):
+                tb = (h["sample"].get("network") or {}).get("thunderbolt") or {}
+                v = tb.get("address") if isinstance(tb, dict) else None
+                if isinstance(v, str) and (LINK_LOCAL_RE.match(v) or re.fullmatch(r"[0-9]{1,3}(\.[0-9]{1,3}){3}", v)):
                     return v
         return None
 
@@ -171,12 +193,13 @@ class SshSource:
 
     def candidates(self) -> list[tuple[str, str]]:
         order: list[tuple[str, str]] = []
-        if self._good is not None:
-            order.append(self._good)
-        tb = self._hostmap_tb()
-        for addr in ([tb] if tb else self._bridge_neighbours()):
-            if ("thunderbolt", addr) not in order:
-                order.append(("thunderbolt", addr))
+        if self.clock() >= self._tb_retry_at:
+            if self._good is not None and self._good[0] == "thunderbolt":
+                order.append(self._good)
+            known = [a for a in (self._hostmap_tb(), self._reported_tb()) if a]
+            for addr in known + [a for a in self._bridge_neighbours() if a not in known]:
+                if ("thunderbolt", addr) not in order:
+                    order.append(("thunderbolt", addr))
         lan = ("lan", str(self.spec["lan"]))
         if lan not in order:
             order.append(lan)
@@ -195,7 +218,8 @@ class SshSource:
     def fetch(self) -> bytes:
         failed: list[str] = []
         kinds: list[str] = []  # per failed path: timeout | noroute | other
-        for via, host in self.candidates():
+        self.candidates_tried = self.candidates()
+        for via, host in self.candidates_tried:
             try:
                 out = self.runner(self.argv(host), capture_output=True, timeout=SSH_TIMEOUT_S, check=False,
                                   env=_clean_env(), stdin=subprocess.DEVNULL)
@@ -218,6 +242,8 @@ class SshSource:
                 raise MirrorError("too big")
             self._good = (via, host)
             self.last_via = via
+            if via == "lan" and any(k == "thunderbolt" for k, _ in self.candidates_tried):
+                self._tb_retry_at = self.clock() + TB_RETRY_S
             return stdout
         # the most useful reason wins: a refused key or a changed host key beats "unreachable"
         for label in ("key not accepted", "host key not trusted"):

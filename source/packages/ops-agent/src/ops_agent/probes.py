@@ -179,10 +179,47 @@ def interfaces() -> set[str]:
 
 
 def volume_state(path: str | None) -> str:
-    """``mounted-writable`` / ``mounted-readonly`` / ``absent``. Never lists the contents."""
-    if not path or not os.path.ismount(path):
+    """``mounted-writable`` / ``mounted-readonly`` / ``absent``. Never lists the contents, never writes.
+
+    0.11.2: the system mount table decides first. ``os.path.ismount`` lstat()s ``<path>/..`` and ``os.access`` asks
+    for the volume itself, and macOS privacy (removable / network volumes) can refuse both to an agent run by launchd
+    or over ssh, which read as ``absent`` while the drive was mounted and Second Brain was reading it. A mount point
+    in the table is mounted; it is read-only when its options say ``read-only`` (else writable, as mounted). Only a
+    path the table does not list falls back to the old checks."""
+    if not path:
         return "absent"
-    return "mounted-writable" if os.access(path, os.W_OK) else "mounted-readonly"
+    opts = mount_options()
+    if path in opts:
+        return "mounted-readonly" if "read-only" in opts[path] or "rdonly" in opts[path] else "mounted-writable"
+    if path in mounted_paths() or os.path.ismount(path):
+        return "mounted-writable" if os.access(path, os.W_OK) else "mounted-readonly"
+    return "absent"
+
+
+def mount_options() -> dict[str, list[str]]:
+    """Mount point -> its options from ``/sbin/mount`` (read only); empty when it cannot be read."""
+    try:
+        r = subprocess.run(["/sbin/mount"], capture_output=True, text=True, timeout=5, check=False,
+                           stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    out: dict[str, list[str]] = {}
+    for line in r.stdout.splitlines():
+        m = re.match(r"^.+? on (/.*?) \(([^()]*)\)\s*$", line)
+        if m:
+            out[m.group(1)] = [o.strip() for o in m.group(2).split(",")]
+    return out
+
+
+def bridge_address() -> str | None:
+    """This Mac's own Thunderbolt Bridge (``bridge0``) IPv4 address, from ``ipconfig getifaddr bridge0`` (read only).
+
+    0.11.2: reported in the sample's ``network.thunderbolt.address`` when the config names none, so the collector and
+    the AirHub mirror can try the Thunderbolt route to a Mac that is reached through another Mac's bridge (AirClient
+    through AlphaPro). Used for connecting, never printed by the install."""
+    out = run(["/usr/sbin/ipconfig", "getifaddr", "bridge0"])
+    value = (out or "").strip()
+    return value if re.fullmatch(r"[0-9]{1,3}(\.[0-9]{1,3}){3}", value) else None
 
 
 def mounted_paths() -> list[str]:
@@ -206,11 +243,12 @@ def volume_path(name: str, configured: str | None) -> str | None:
     if configured:
         return configured
     base = f"/Volumes/{name}"
-    if os.path.ismount(base):
+    table = mounted_paths()  # 0.11.2: the mount table first (macOS privacy can make ismount() say no)
+    if base in table or os.path.ismount(base):
         return base
     pat = re.compile(rf"/Volumes/{re.escape(name)}(-[0-9]+)?", re.IGNORECASE)
-    for p in mounted_paths():
-        if pat.fullmatch(p) and os.path.ismount(p):
+    for p in table:
+        if pat.fullmatch(p):
             return p
     return None
 
@@ -218,8 +256,9 @@ def volume_path(name: str, configured: str | None) -> str | None:
 def volume_disks(paths: dict[str, str | None]) -> list[dict[str, Any]]:
     """Free space of the mounted Work / Models volumes as ``disks`` rows labelled ``Work`` / ``Models``."""
     out = []
+    table = mounted_paths()
     for label, path in paths.items():
-        if not path or not os.path.ismount(path):
+        if not path or not (path in table or os.path.ismount(path)):
             continue
         try:
             free = shutil.disk_usage(path).free
