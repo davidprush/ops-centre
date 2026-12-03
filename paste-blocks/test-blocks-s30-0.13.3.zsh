@@ -401,6 +401,7 @@ print -r -- "== AirClient from 0.13.2 (David's AirClient): macOS Local Network b
 mkhome lnb airclient 0.12.3 0; verdict "fixture AirClient on 0.12.3 (Local Network case)" $?
 TCC=$H/.lcstub
 lnfresh() { mkcache "$HUBH/.local/share/ops-centre/state" "$HUBH/.config/ops-centre/hostmap.json"; }
+lnclean() { HOME=$H "$LC" bootout "gui/$(id -u)/net.secondbrain.ops-web" >/dev/null 2>&1; /bin/rm -rf "$H/Library/Application Support/ops-centre/mirror"; sleep 1; }  # a mirror that never worked, like the field one
 "$V/bin/python" -m pip uninstall -q -y ops-collector >/dev/null 2>&1; /bin/rm -f "$H/.local/bin/ops-collector"
 print -r -- "Python.app" > "$TCC/tcc-allow"; : > "$TCC/tcc-prompts"
 Z132SHA=$(/usr/bin/awk '{print $1}' "$Z132.sha256"); cp "$Z132" "$Z132.sha256" "$SAND/"
@@ -439,7 +440,7 @@ lcdown
 
 # 3. blocked and nobody clicks: an actionable STOP, and the page says which switch
 print -r -- "Python.app" > "$TCC/tcc-allow"; : > "$TCC/tcc-prompts"
-lnfresh
+lnfresh; lnclean
 run_block lnb-nogo "${CL[@]}" OPS_TEST_WAITS=8 OPS_TEST_WAITS_DATA=4 OPS_TEST_WAITS_LN=6 OPS_TEST_LN_STEP=1 OPS_MIRROR_BUNDLE="$MBUN" OPS_ZIP="$RZ" OPS_TEST_HOST=airclient OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P"
 [[ $RC -ne 0 && $OUT != *"PASS on"* && $(last) == "STOP: the background ops-web is still blocked by macOS Local Network after 6 s. Open System Settings > Privacy & Security > Local Network, switch on Ops Web"*"paste the wrapper again"* && $OUT == *"identity: the background program is "* ]]; verdict "AirClient, nobody allows: STOP names the switch (Ops Web) and says to paste the wrapper again, never a PASS" $?
 MJL="$H/Library/Application Support/ops-centre/mirror/mirror.json"
@@ -449,7 +450,7 @@ BANNER=$(/usr/bin/curl -fsS -m 5 http://127.0.0.1:8091/api/state; /usr/bin/curl 
 
 # 4. the foreground probe fails too: not Local Network, and the block says so
 stopsshd
-lnfresh
+lnfresh; lnclean
 run_block lnb-nohub "${CL[@]}" OPS_TEST_WAITS=8 OPS_TEST_WAITS_DATA=4 OPS_TEST_WAITS_LN=6 OPS_TEST_LN_STEP=1 OPS_MIRROR_BUNDLE="$MBUN" OPS_ZIP="$RZ" OPS_TEST_HOST=airclient OPS_TEST_SWAPUSAGE="$NOSWAP"
 [[ $OUT == *"already 0.13.3 here"* && $OUT == *"this Terminal cannot reach AirHub with the mirror key either, so this is not Local Network privacy"* && $OUT != *"page data live"* && $OUT != *"switch it on"* && $OUT != *"waiting for Allow"* ]]; verdict "AirClient, AirHub unreachable from Terminal too: says it is not Local Network, no Allow wait, no PASS" $?
 startsshd
@@ -475,11 +476,11 @@ run_block ok-up "${CL[@]}" OPS_MIRROR_BUNDLE="$MBUN" OPS_ZIP="$RZ" OPS_TEST_HOST
 
 # 7. the same Mac becomes blocked later; the re-paste asks for its own approval (the plan did not cover it)
 lcdown; : > "$TCC/tcc-on"; : > "$TCC/tcc-prompts"
-lnfresh
+lnfresh; lnclean
 run_block lnb-late-wrong "${CL[@]}" OPS_TEST_WAITS=8 OPS_TEST_WAITS_DATA=4 OPS_TEST_WAITS_LN=6 OPS_TEST_LN_STEP=1 OPS_ZIP="$RZ" OPS_TEST_HOST=airclient OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="nope"
 [[ $RC -ne 0 && $OUT == *"To go ahead, type exactly:  APPROVE OPS 0.13.3 LOCAL NETWORK"* && $(last) == "STOP: the phrase did not match. Nothing changed." && ! -e $H/Applications/Ops\ Web.app && $(/usr/bin/plutil -extract ProgramArguments.0 raw "$LAW") == "$V/bin/ops-web" ]]; verdict "blocked later: a wrong phrase changes nothing (no helper app, the LaunchAgent unchanged)" $?
 clicker & CLK=$!
-lnfresh
+lnfresh; lnclean
 run_block lnb-late "${CL[@]}" "${LNENV[@]}" OPS_ZIP="$RZ" OPS_TEST_HOST=airclient OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="APPROVE OPS 0.13.3 LOCAL NETWORK"
 wait $CLK
 [[ $RC -eq 0 && $(last) == "$(passline airclient 8091)" && -d $H/Applications/Ops\ Web.app && $OUT == *"Local Network: allowed for Ops Web"* ]]; verdict "blocked later: its own approval phrase, then Ops Web.app, Allow, PASS" $?
