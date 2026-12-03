@@ -262,6 +262,14 @@ def bridge_note(layout: Layout, segs: list[dict[str, Any]], names: dict[str, str
     return " \u00b7 ".join(notes)
 
 
+def key_not_installed(a: dict[str, Any]) -> bool:
+    """0.13.8: the ops-read key is not installed on that Mac (rule ``key-refused``). It is fixed with SSHush › Install
+    on host, so the alert is amber (warn) like the card badge. A red level stored by an older collector, whose alert
+    book never lowers a level, is shown amber too. Only an untrusted host key stays red."""
+    return (a.get("rule") in ("key-refused", "conn-key-refused")
+            or "ops-read key not installed" in str(a.get("text") or ""))
+
+
 def alert_rows(snap: Snapshot, segs: list[dict[str, Any]], names: dict[str, str], now: datetime | None = None,
                observe: set[str] | frozenset[str] = frozenset()) -> list[dict[str, Any]]:
     """0.13.7: an observe-only Mac's alerts are neutral (``muted``, tag ``Observe``), never red or warn; a time that
@@ -269,6 +277,8 @@ def alert_rows(snap: Snapshot, segs: list[dict[str, Any]], names: dict[str, str]
     rows: list[dict[str, Any]] = []
     for a in snap.alerts:
         level = "red" if a.get("level") == "red" else "warn"
+        if level == "red" and key_not_installed(a):  # 0.13.8: amber like the "Key not installed" badge
+            level = "warn"
         if str(a.get("host") or "") in observe:
             level = "muted"
         last = parse_time(a.get("last_seen"))
