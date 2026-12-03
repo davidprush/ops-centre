@@ -1,0 +1,11 @@
+css138-actions-off huddy 1024x768 vh=768 maxscroll=2606 steps=262 buttons=5 panel=sticky(pinned) asideTop@rest=672 rest:crossing=0 below=0 sweep:crossing-steps=0  card-hits-under-panel=526 0:Apps 0: 0:sample-notes
+css138-actions-off huddy 1280x800 vh=800 maxscroll=1575 steps=159 buttons=5 panel=sticky(pinned) asideTop@rest=732 rest:crossing=0 below=0 sweep:crossing-steps=0  card-hits-under-panel=18 0: 0:sample-notes 0:1.0.0
+css138-actions-off huddy 1440x900 vh=900 maxscroll=1427 steps=144 buttons=5 panel=sticky(pinned) asideTop@rest=832 rest:crossing=0 below=0 sweep:crossing-steps=0  card-hits-under-panel=0 
+css138-actions-off huddy 1680x1050 vh=1050 maxscroll=1172 steps=119 buttons=5 panel=relative(flows) asideTop@rest=135 rest:crossing=0 below=0 sweep:crossing-steps=0(flow: scrolls past like content)  card-hits-under-panel=0 
+css138-actions-off huddy 1920x1080 vh=1080 maxscroll=1095 steps=111 buttons=5 panel=relative(flows) asideTop@rest=135 rest:crossing=0 below=0 sweep:crossing-steps=0(flow: scrolls past like content)  card-hits-under-panel=0 
+css138-actions-off slate 1024x768 vh=768 maxscroll=2606 steps=262 buttons=5 panel=sticky(pinned) asideTop@rest=672 rest:crossing=0 below=0 sweep:crossing-steps=0  card-hits-under-panel=533 0:Apps 0: 0:sample-notes
+css138-actions-off slate 1280x800 vh=800 maxscroll=1575 steps=159 buttons=5 panel=sticky(pinned) asideTop@rest=732 rest:crossing=0 below=0 sweep:crossing-steps=0  card-hits-under-panel=18 0: 0:sample-notes 0:1.0.0
+css138-actions-off slate 1440x900 vh=900 maxscroll=1427 steps=144 buttons=5 panel=sticky(pinned) asideTop@rest=832 rest:crossing=0 below=0 sweep:crossing-steps=0  card-hits-under-panel=0 
+css138-actions-off slate 1680x1050 vh=1050 maxscroll=1172 steps=119 buttons=5 panel=relative(flows) asideTop@rest=135 rest:crossing=0 below=0 sweep:crossing-steps=0(flow: scrolls past like content)  card-hits-under-panel=0 
+css138-actions-off slate 1920x1080 vh=1080 maxscroll=1095 steps=111 buttons=5 panel=relative(flows) asideTop@rest=135 rest:crossing=0 below=0 sweep:crossing-steps=0(flow: scrolls past like content)  card-hits-under-panel=0 
+css138-actions-off total: pinned-viewport crossing-steps=0 (must be 0); 1024x768 card-hits-under-panel over the whole sweep=1059 (must be 0)
