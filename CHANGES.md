@@ -1,3 +1,43 @@
+# Ops Centre 0.13.4: fixes from the independent check of 0.13.3. CHANGES
+
+- **Brief:** the independent verification of 0.13.3 said NO-GO with three defects (the Local Network design was judged sound).
+  Tree `s30b-fixes-0.13.4/` (branch release-0.13.4 from 8459b0b, the archived 0.13.3 head), zip `releases/ops-centre-s30-0.13.4.zip`.
+  MIT, David P. Rush. The 0.13.3 tree, zip and archive entry are untouched. No push.
+- **ops-collector 0.13.4 and ops-web 0.13.4** move (ops-web only so every Mac, including one already on 0.13.3, takes the normal upgrade
+  path). ops-agent 0.11.1, ops-core, ops-tui, huddy-theme and Ops.app 0.11.3 are unchanged. `Ops Web.app` is byte-identical to 0.13.3's
+  (it is not rebuilt), so macOS sees the same program and does not ask again.
+
+## Fixes
+
+1. **Dirlume version.** `tiles_extra._VERSION` now accepts `-a4`, `a4`, `-b1`, `b1`, `-rc2`, `rc2` after the number (suffix
+   `(?:-?(?:a|b|rc)[0-9]+)?`), so `dirlume 2.0.0-a4` shows `2.0.0-a4` (it showed `2.0.0`). Tests cover a, b and rc, with and
+   without the dash, in the command output and in the pipx metadata.
+2. **The Time Machine writer never mounts anything.** It first reads `tmutil destinationinfo -X` (a read; it lists the destinations
+   and their mount points and mounts nothing). Only when a destination's mount point is already mounted does it call
+   `tmutil latestbackup` (never `-m`, `-t` or any mount or start command); several mounted destinations are asked one by one with
+   `-d <id>` and the newest wins. With nothing mounted the Check row says `not mounted` and `latestbackup` is not called at all.
+   No Full Disk Access or no permission (either command) says `no access`; no destination configured says `no destination`.
+   A test fails if `latestbackup` is ever called while nothing is mounted, and one fails if any tmutil argument could mount.
+3. **Ops Web.app is registered with Launch Services.** After the block installs (or keeps, or replaces) `~/Applications/Ops Web.app`
+   it runs `lsregister -f` on it, so macOS knows the app that `AssociatedBundleIdentifiers` points at. Undo runs `lsregister -u`
+   before it removes an app the block created. Every command goes through `$LSR` (`OPS_TEST_LSREGISTER` in the harness, never the
+   real one). A Mac that already runs through the helper is registered at the check step too, whatever else happens.
+4. **An existing Ops Web.app is compared with the zip's.** Identical (same hash of every file, valid signature): it is kept as is.
+   Different, or its signature does not verify: it is replaced by the zip's copy. Because the helper is byte-identical to 0.13.3's,
+   a Mac on 0.13.3 keeps its identity and its Allow.
+5. **An upgrade keeps the helper.** 0.13.3 regenerated the ops-web LaunchAgent from scratch on an upgrade and dropped the wrapper;
+   0.13.4 notices a LaunchAgent that already starts through Ops Web.app and writes it back wrapped (falls back to the plain one and
+   lets the check step re-wrap if that fails).
+
+## Tests
+
+- Collector: the Dirlume forms and the Time Machine cases above. Harness: `test-blocks-s30-0.13.4.zsh` (adds the shipped 0.13.3 zip
+  and block as arguments) covers the real path: 0.13.2 to 0.13.3 to 0.13.4, the identical helper kept, registered, no new prompt;
+  undo to 0.13.3 (the helper stays, not unregistered); a changed helper replaced; undo twice back to 0.13.2.
+- Backups: `venv-s24.before-s30.4`, `Ops.app.before-s30.4`, `config.before-s30.4` (the 0.13.3 backups, if any, are not touched).
+
+---
+
 # Ops Centre 0.13.3: macOS Local Network privacy (the AirClient mirror), a named Ops Web app. CHANGES
 
 - **Brief:** David ran 0.13.2: PASS on AirHub and AlphaPro, STOP on AirClient (the mirror said `unreachable`, no data). The
