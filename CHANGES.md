@@ -42,6 +42,23 @@
 - "No Mac name inside the block": like 0.13.4, the universal block has no per-Mac section or header. It still needs the Mac
   detection (`case $here in airhub*) ... alphapro*) ... airclient*)`), which the harness requires.
 
+## Verification (Dec 2, 2026, ET; BotMachine only, no other Mac contacted)
+
+- **Final suite** (clean `git archive` of the source, wheels built there, fresh Python 3.13 venv with the pinned [test] extras):
+  ruff clean, mypy --strict clean (105 files). pytest: huddy-theme 88, ops-core 347, ops-agent 238 (16 skipped), ops-collector 111,
+  ops-tui 38, ops-web 348 (7 skipped). Total 1170 passed, 23 skipped, 0 failed. All 23 skips are the known environment gate:
+  the live relocation drills need host swap at 0.00 MB, and BotMachine has 461.44 MB. The suite is repeated on the tag `v0.13.5`.
+- **Block harness** `test-blocks-s30-0.13.5.zsh`: 189 passed, 0 failed against the candidate zip. That zip is the release minus
+  this verification text. Run 1 (187/2) had two faults in the harness itself: the ops-web healthz pin was wrongly moved to 0.13.5,
+  and the 0.13.4 defect fixture had only one mounted disk. No block or source change was needed. The harness is rerun on the release zip.
+- **Helper identity:** `Ops Web.app` tree hash, `ops-web-launch` and `Info.plist` sha256 are equal to 0.13.4's. Same bundle id
+  `net.secondbrain.ops-web-helper`, same signature (Identifier, CDHash, ad hoc), and `codesign --verify --deep --strict` OK.
+- **dist/**: every file except the ops-collector 0.13.5 wheel and sdist is byte-identical to 0.13.4's.
+
+**GO** (BotMachine only; no other Mac was touched).
+
+---
+
 # Ops Centre 0.13.4: fixes from the independent check of 0.13.3. CHANGES
 
 - **Brief:** the independent verification of 0.13.3 said NO-GO with three defects (the Local Network design was judged sound).
