@@ -31,7 +31,7 @@ LOCAL_NETWORK = "local-network-blocked"
 LOCAL_NETWORK_TITLE = "Local Network is off for ops-web"
 LOCAL_NETWORK_HELP = ("macOS is stopping the background ops-web from reaching AirHub. Open System Settings > Privacy & "
                       "Security > Local Network, turn on the entry for Ops Web (or Python, if that is what is listed), "
-                      "then restart ops-web (or paste the Ops 0.13.3 block again; it checks and waits for the change).")
+                      "then restart ops-web (or paste the Ops 0.13.4 block again; it checks and waits for the change).")
 MAX_FILE_BYTES = 4 * 1024 * 1024
 
 

@@ -269,7 +269,7 @@ class Mirror:
             data = json.loads(raw)
             if (not isinstance(data, dict) or data.get("schema") != EXPORT_SCHEMA
                     or not isinstance(data.get("files"), dict)):
-                raise ValueError("not an ops-cache-export/1 document (is AirHub on ops-web 0.13.3?)")
+                raise ValueError("not an ops-cache-export/1 document (is AirHub on ops-web 0.13.4?)")
             files: dict[str, Any] = data["files"]
             for name in FILES:
                 doc = files.get(name)

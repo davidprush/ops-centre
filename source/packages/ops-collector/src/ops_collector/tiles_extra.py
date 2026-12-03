@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import plistlib
 import re
 import socket
 import subprocess
@@ -139,7 +140,7 @@ def collect_routes(routes_file: str, dirlume_settings: str, this: str) -> list[d
     return out
 
 
-_VERSION = re.compile(r"(?<![0-9.])([0-9]+(?:\.[0-9]+){1,3}(?:(?:a|b|rc)[0-9]+)?(?:\.post[0-9]+)?)(?![0-9])")
+_VERSION = re.compile(r"(?<![0-9.])([0-9]+(?:\.[0-9]+){1,3}(?:-?(?:a|b|rc)[0-9]+)?(?:\.post[0-9]+)?)(?![0-9])")
 _TM_STAMP = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})-([0-9]{6})(?:\.backup)?/*$")
 
 
@@ -174,25 +175,75 @@ def dirlume_installed(home: str | None = None, run: Callable[..., Any] = subproc
     return None
 
 
-def timemachine_status(now: float, run: Callable[..., Any] = subprocess.run) -> dict[str, Any] | None:
-    """The Backups tile from ``tmutil latestbackup`` (read only). Without Full Disk Access, or with no backup yet, the
-    tile says so in its Check row instead of inventing an age. None when tmutil is not there."""
+_TMUTIL = "/usr/bin/tmutil"
+_NO_ACCESS = ("full disk access", "not permitted", "permission", "privilege", "not authorized",
+              "requires root", "must be root")
+
+
+def _tm_no_access(text: str) -> bool:
+    low = text.lower()
+    return any(m in low for m in _NO_ACCESS)
+
+
+def _tm_stamp(path: str) -> float | None:
+    m = _TM_STAMP.search(path.strip())
+    if not m:
+        return None
     try:
-        r = run(["/usr/bin/tmutil", "latestbackup"], capture_output=True, text=True, timeout=15, check=False,
-                stdin=subprocess.DEVNULL)
+        return time.mktime((int(m[1]), int(m[2]), int(m[3]), int(m[4][:2]), int(m[4][2:4]), int(m[4][4:]), 0, 0, -1))
+    except (ValueError, OverflowError):
+        return None
+
+
+def timemachine_status(now: float, run: Callable[..., Any] = subprocess.run,
+                       is_mounted: Callable[[str], bool] = os.path.ismount) -> dict[str, Any] | None:
+    """The Backups tile, read only and never mounting anything. First ``tmutil destinationinfo -X`` (it lists the
+    destinations and their mount points without mounting). Only when a destination is already mounted is
+    ``tmutil latestbackup`` asked (never with -m, which would mount); with nothing mounted the Check row says
+    ``not mounted``. Without Full Disk Access it says ``no access``. None when tmutil is not there."""
+    def tm(*args: str) -> Any:
+        return run([_TMUTIL, *args], capture_output=True, text=True, timeout=15, check=False, stdin=subprocess.DEVNULL)
+
+    try:
+        info = tm("destinationinfo", "-X")
     except (OSError, subprocess.SubprocessError):
         return None
-    err = f"{r.stdout or ''} {r.stderr or ''}"
-    lines = [x for x in (r.stdout or "").strip().splitlines() if x.strip()]
-    if r.returncode != 0:
-        return {"tool": "Time Machine", "check": "no access" if "full disk access" in err.lower() else "no backup"}
-    if not lines and "mount" in err.lower():  # tmutil: "Failed to mount backup destination" (the disk is not attached)
-        return {"tool": "Time Machine", "check": "not mounted"}
-    m = _TM_STAMP.search(lines[-1].strip()) if lines else None
-    if not m:
-        return {"tool": "Time Machine", "check": "no backup"}
+    err = f"{info.stdout or ''} {info.stderr or ''}"
+    if info.returncode != 0:
+        if _tm_no_access(err):
+            return {"tool": "Time Machine", "check": "no access"}
+        return {"tool": "Time Machine", "check": "no destination" if "no destination" in err.lower() else "no backup"}
     try:
-        when = time.mktime((int(m[1]), int(m[2]), int(m[3]), int(m[4][:2]), int(m[4][2:4]), int(m[4][4:]), 0, 0, -1))
-    except (ValueError, OverflowError):
+        doc = plistlib.loads((info.stdout or "").encode("utf-8"))
+    except (ValueError, plistlib.InvalidFileException, UnicodeError):
         return {"tool": "Time Machine", "check": "no backup"}
-    return {"last_snapshot_age_s": max(0, int(now - when)), "tool": "Time Machine", "check": None}
+    dests = [d for d in (doc.get("Destinations") if isinstance(doc, dict) else None) or [] if isinstance(d, dict)]
+    if not dests:
+        return {"tool": "Time Machine", "check": "no destination"}
+    mounted = [d for d in dests if isinstance(d.get("MountPoint"), str) and d["MountPoint"].startswith("/")
+               and is_mounted(d["MountPoint"])][:4]
+    if not mounted:
+        return {"tool": "Time Machine", "check": "not mounted"}
+    stamps: list[float] = []
+    denied = False
+    for d in mounted:
+        ident = d.get("ID")
+        several = len(mounted) > 1  # one destination: the plain command; several: each one by its id
+        pin = ["-d", ident] if several and isinstance(ident, str) and re.fullmatch(r"[0-9A-Fa-f-]{8,40}", ident) else []
+        try:
+            r = tm("latestbackup", *pin)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        out = f"{r.stdout or ''} {r.stderr or ''}"
+        lines = [x for x in (r.stdout or "").strip().splitlines() if x.strip()]
+        if r.returncode != 0:
+            denied = denied or _tm_no_access(out)
+            continue
+        s = _tm_stamp(lines[-1]) if lines else None
+        if s is not None:
+            stamps.append(s)
+        elif not lines and "mount" in out.lower():  # the destination went away between the two commands
+            return {"tool": "Time Machine", "check": "not mounted"}
+    if stamps:
+        return {"last_snapshot_age_s": max(0, int(now - max(stamps))), "tool": "Time Machine", "check": None}
+    return {"tool": "Time Machine", "check": "no access" if denied else "no backup"}
