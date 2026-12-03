@@ -1,0 +1,394 @@
+[
+ {
+  "tag": "web-review-huddy-desktop-1440x900-fleet",
+  "status": 200,
+  "dims": {
+   "sw": 1440,
+   "sh": 2318,
+   "cw": 1440,
+   "th": "huddy"
+  },
+  "errs": [],
+  "res": {
+   "midword": [
+    "BotMachine in div.cna",
+    "MediaServer in div.cna"
+   ],
+   "wordsChecked": 457,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ],
+    "H2 | \"IBM Plex Sans\" | 21px | 700 | normal | none": [
+     "Models"
+    ]
+   },
+   "tokens": {
+    "_bg": null,
+    "_surface": null,
+    "_fg": null
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 309,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-review-huddy-opsapp-1280x800-fleet",
+  "status": 200,
+  "dims": {
+   "sw": 1280,
+   "sh": 2366,
+   "cw": 1280,
+   "th": "huddy"
+  },
+  "errs": [],
+  "res": {
+   "midword": [
+    "AirClient in div.cna",
+    "BotMachine in div.cna",
+    "MediaServer in div.cna"
+   ],
+   "wordsChecked": 457,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ],
+    "H2 | \"IBM Plex Sans\" | 21px | 700 | normal | none": [
+     "Models"
+    ]
+   },
+   "tokens": {
+    "_bg": null,
+    "_surface": null,
+    "_fg": null
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 309,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-review-huddy-narrow-1024x768-fleet",
+  "status": 200,
+  "dims": {
+   "sw": 1024,
+   "sh": 3374,
+   "cw": 1024,
+   "th": "huddy"
+  },
+  "errs": [],
+  "res": {
+   "midword": [
+    "BotMachine in div.cna",
+    "MediaServer in div.cna"
+   ],
+   "wordsChecked": 441,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ],
+    "H2 | \"IBM Plex Sans\" | 21px | 700 | normal | none": [
+     "Models"
+    ]
+   },
+   "tokens": {
+    "_bg": null,
+    "_surface": null,
+    "_fg": null
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 305,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-review-slate-desktop-1440x900-fleet",
+  "status": 200,
+  "dims": {
+   "sw": 1440,
+   "sh": 2318,
+   "cw": 1440,
+   "th": "slate"
+  },
+  "errs": [],
+  "res": {
+   "midword": [
+    "BotMachine in div.cna",
+    "MediaServer in div.cna"
+   ],
+   "wordsChecked": 458,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ],
+    "H2 | \"IBM Plex Sans\" | 21px | 700 | normal | none": [
+     "Models"
+    ]
+   },
+   "tokens": {
+    "_bg": null,
+    "_surface": null,
+    "_fg": null
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 310,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-review-slate-opsapp-1280x800-fleet",
+  "status": 200,
+  "dims": {
+   "sw": 1280,
+   "sh": 2366,
+   "cw": 1280,
+   "th": "slate"
+  },
+  "errs": [],
+  "res": {
+   "midword": [
+    "AirClient in div.cna",
+    "BotMachine in div.cna",
+    "MediaServer in div.cna"
+   ],
+   "wordsChecked": 458,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ],
+    "H2 | \"IBM Plex Sans\" | 21px | 700 | normal | none": [
+     "Models"
+    ]
+   },
+   "tokens": {
+    "_bg": null,
+    "_surface": null,
+    "_fg": null
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 310,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-review-slate-narrow-1024x768-fleet",
+  "status": 200,
+  "dims": {
+   "sw": 1024,
+   "sh": 3374,
+   "cw": 1024,
+   "th": "slate"
+  },
+  "errs": [],
+  "res": {
+   "midword": [
+    "BotMachine in div.cna",
+    "MediaServer in div.cna"
+   ],
+   "wordsChecked": 442,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ],
+    "H2 | \"IBM Plex Sans\" | 21px | 700 | normal | none": [
+     "Models"
+    ]
+   },
+   "tokens": {
+    "_bg": null,
+    "_surface": null,
+    "_fg": null
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 306,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ }
+]
