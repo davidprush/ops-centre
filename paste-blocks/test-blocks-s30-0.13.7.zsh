@@ -322,7 +322,7 @@ for spec in "alpha alphapro 0.10.0" "client airclient 0.12.2"; do
     [[ $RC -ne 0 && $(last) == "STOP: something else ("*") already listens on 127.0.0.1:8091"*"Nothing changed." && $(ver) == "$v0" && ! -e $H/.config/ops-centre/ops-web-live.json ]]; verdict "$mac: another program on 8091 stops the block before any change" $?
     kill $squat 2>/dev/null; wait $squat 2>/dev/null; sleep 1
   fi
-  startair
+  startair; mkcache "$HUBH/.local/share/ops-centre/state" "$HUBH/.config/ops-centre/hostmap.json"  # fixh2
   : > "$DECOYLOG"
   run_block $nm-up "${CL[@]}" OPS_MIRROR_BUNDLE="$HUBH/.config/ops-centre/mirror-export" OPS_ZIP="$RZ" OPS_TEST_HOST=$mac OPS_TEST_SWAPUSAGE="$SW156" OPS_TYPED="$P"
   [[ $RC -eq 0 && $(last) == "$(passline $mac 8091)" && $(ver) == "$NEW" && $(appv) == 0.12.0 && $OUT == *"deploy on, models on, keys off"* ]] && answers 8091
