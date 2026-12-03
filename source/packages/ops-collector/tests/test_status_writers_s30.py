@@ -129,15 +129,15 @@ def test_no_tmutil_call_ever_mounts(dests: list[dict[str, Any]]) -> None:
         assert "-m" not in argv and "-t" not in argv and "startbackup" not in argv and "mount" not in argv
 
 
-def test_two_mounted_destinations_ask_each_by_id_and_report_the_newest() -> None:
+def test_two_mounted_destinations_ask_each_by_mount_point_and_report_the_newest() -> None:
     other = {"Name": "B", "ID": "BBBBBBBB-2222-3333-4444-555555555555", "MountPoint": "/Volumes/B"}
     now = _local(2026, 12, 2, 12, 0, 0)
     tm = _Tm(_R(0, _plist(MOUNTED, other)), [_R(0, "/Volumes/TM/2026-12-01-100000.backup\n"),
                                              _R(0, "/Volumes/B/2026-12-02-110000.backup\n")])
     out = timemachine_status(now, run=tm, is_mounted=_yes)
     assert out is not None and out["last_snapshot_age_s"] == 3600
-    assert tm.seen[1] == ["/usr/bin/tmutil", "latestbackup", "-d", MOUNTED["ID"]]
-    assert tm.seen[2] == ["/usr/bin/tmutil", "latestbackup", "-d", other["ID"]]
+    assert tm.seen[1] == ["/usr/bin/tmutil", "latestbackup", "-d", "/Volumes/TM"]
+    assert tm.seen[2] == ["/usr/bin/tmutil", "latestbackup", "-d", "/Volumes/B"]
 
 
 def test_timemachine_without_access_says_so_and_invents_nothing() -> None:

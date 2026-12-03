@@ -7,7 +7,7 @@ status file every 5 minutes. State is written atomically (mode 0600) under the c
 
 from __future__ import annotations
 
-__version__ = "0.13.4"
+__version__ = "0.13.5"
 LABEL = "net.secondbrain.ops-collector"
 
 __all__ = ["LABEL", "__version__"]

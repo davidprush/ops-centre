@@ -200,7 +200,10 @@ def timemachine_status(now: float, run: Callable[..., Any] = subprocess.run,
     """The Backups tile, read only and never mounting anything. First ``tmutil destinationinfo -X`` (it lists the
     destinations and their mount points without mounting). Only when a destination is already mounted is
     ``tmutil latestbackup`` asked (never with -m, which would mount); with nothing mounted the Check row says
-    ``not mounted``. Without Full Disk Access it says ``no access``. None when tmutil is not there."""
+    ``not mounted``. When destinationinfo lists several destinations, each MOUNTED one is asked by its mount point
+    (``latestbackup -d <MountPoint>``; ``-d`` takes a mount point, never the destination ID) and the newest answer
+    wins; a destination that is not mounted is never asked. Without Full Disk Access it says ``no access``. None when
+    tmutil is not there."""
     def tm(*args: str) -> Any:
         return run([_TMUTIL, *args], capture_output=True, text=True, timeout=15, check=False, stdin=subprocess.DEVNULL)
 
@@ -226,10 +229,9 @@ def timemachine_status(now: float, run: Callable[..., Any] = subprocess.run,
         return {"tool": "Time Machine", "check": "not mounted"}
     stamps: list[float] = []
     denied = False
+    several = len(dests) > 1  # one destination: the plain command; several: each mounted one by its mount point
     for d in mounted:
-        ident = d.get("ID")
-        several = len(mounted) > 1  # one destination: the plain command; several: each one by its id
-        pin = ["-d", ident] if several and isinstance(ident, str) and re.fullmatch(r"[0-9A-Fa-f-]{8,40}", ident) else []
+        pin = ["-d", d["MountPoint"]] if several else []
         try:
             r = tm("latestbackup", *pin)
         except (OSError, subprocess.SubprocessError):
