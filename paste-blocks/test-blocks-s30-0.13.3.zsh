@@ -413,6 +413,8 @@ lnfresh
 BLK=$B132 run_block lnb-132 "${CL[@]}" OPS_MIRROR_BUNDLE="$MBUN" OPS_ZIP="$SAND/${Z132:t}" OPS_TEST_HOST=airclient OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="APPROVE OPS 0.13.2 ${Z132SHA[1,8]}"
 [[ $RC -eq 0 && $(ver) == "0.11.0 0.11.0 - 0.13.2" && $(last) == "ops-0.13.2: PASS on airclient"* ]]; verdict "AirClient on the real 0.13.2 block (no collector): PASS while Local Network is not blocking" $?
 : > "$TCC/tcc-on"
+# the 0.13.2 step above mirrored fine (Local Network was not blocking yet): stop that ops-web and drop its cache, so the 0.13.3 block meets what David had, a mirror that never worked
+HOME=$H "$LC" bootout "gui/$(id -u)/net.secondbrain.ops-web" >/dev/null 2>&1; /bin/rm -rf "$H/Library/Application Support/ops-centre/mirror"; sleep 1
 
 # 1. blocked, then the user clicks Allow for Ops Web while the block waits
 clicker & CLK=$!
