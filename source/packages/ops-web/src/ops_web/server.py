@@ -27,6 +27,10 @@ Routes: ``/`` (the page; ``?plan=use|pull|unload&m=<model>&h=<host>`` opens a Mo
 ``/models/plan``; ``?move=<move id>`` picks the recorded dry-run move the Relocation Pipeline card shows), ``/partial``
 (the refresh fragment, ETag / 304), ``/api/state`` (the scrubbed view as JSON), ``/healthz``, ``/static/ops.css``,
 ``/static/ops.js``, ``/static/boot.js``. Binds to loopback only.
+
+**0.13.6 (DNS-rebinding guard):** every request, whatever the verb or path, must carry exactly one ``Host`` header
+naming this loopback server: ``127.0.0.1``, ``localhost`` or ``[::1]``, without a port or with the bound port.
+Anything else, a missing ``Host`` included, is answered ``421 Misdirected Request`` before any route runs.
 """
 
 from __future__ import annotations
@@ -158,11 +162,46 @@ def _one(qs: dict[str, list[str]], key: str, allowed: tuple[str, ...], default: 
     return v if v in allowed else default
 
 
+ALLOWED_HOSTS = ("127.0.0.1", "localhost", "[::1]")
+
+
+def host_allowed(value: str | None, port: int) -> bool:
+    """0.13.6: ``Host`` is ``127.0.0.1``, ``localhost`` or ``[::1]`` (any case for the name), bare or with ``:port``
+    equal to the bound port. Anything else (another name, another port, a userinfo or path, empty) is refused."""
+    if not value:
+        return False
+    v = value.strip().lower()
+    for name in ALLOWED_HOSTS:
+        if v == name or (port and v == f"{name}:{port}"):
+            return True
+    return False
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = f"ops-web/{__version__}"
     sys_version = ""
     app: App
     quiet = True
+
+    # ---- 0.13.6: the Host allowlist runs before any verb or route ----------------------------------------------
+    def parse_request(self) -> bool:
+        if not super().parse_request():
+            return False
+        hosts = self.headers.get_all("Host") or []
+        port = int(getattr(self.server, "server_port", 0))
+        if len(hosts) == 1 and host_allowed(hosts[0], port):
+            return True
+        self.misdirected()
+        return False
+
+    def misdirected(self) -> None:
+        """421: this server answers only for its loopback names (DNS-rebinding guard). Nothing read or changed."""
+        self.close_connection = True
+        body = json.dumps({"error": "misdirected", "why": "Host must be 127.0.0.1, localhost or [::1] "
+                           "(this loopback server)"}, separators=(",", ":")).encode()
+        self.send_response(HTTPStatus.MISDIRECTED_REQUEST)
+        self.send_header("Connection", "close")
+        self._finish(body, "application/json; charset=utf-8", head=self.command == "HEAD", cache="no-store")
 
     # ---- verbs ---------------------------------------------------------------------------------------------------
     def do_GET(self) -> None:  # noqa: N802 - http.server naming

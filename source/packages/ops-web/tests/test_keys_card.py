@@ -382,12 +382,12 @@ def test_keys_endpoints_need_csrf_and_loopback(kweb) -> None:
     assert s.post("plan", body, **{"X-Ops-CSRF": "0" * 40})[0] == 403
     assert s.post("plan", body, Cookie="ops_s=" + "a" * 32)[0] == 403
     assert s.post("plan", body, Origin="http://evil.example")[0] == 403
-    assert s.post("plan", body, Host="evil.example:8090")[0] == 403
+    assert s.post("plan", body, Host="evil.example:8090")[0] == 421  # 0.13.6: refused at the door (Host allowlist)
     assert len(stubsshush.calls(sstate)) == n  # nothing reached SSHush
     for verb in ("GET", "HEAD"):
         assert s.req(verb, "/api/actions/plan")[0] == 405
     hz = json.loads(s.req("GET", "/healthz")[2])
-    assert hz["keys"] == "csrf-loopback" and hz["actions"] == "off" and hz["version"] == "0.13.4"
+    assert hz["keys"] == "csrf-loopback" and hz["actions"] == "off" and hz["version"] == "0.13.6"
 
 
 def test_keys_off_answers_503_and_actions_routes_stay_separate(fleet: tuple[Path, Path]) -> None:

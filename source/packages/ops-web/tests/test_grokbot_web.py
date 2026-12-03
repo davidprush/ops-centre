@@ -312,7 +312,10 @@ def test_grokbot_verbs_are_csrf_and_loopback_gated(gweb, op: str) -> None:
     for hdr in ({"X-Ops-CSRF": "0" * 40}, {"Cookie": ""}, {"Origin": "http://evil.example"},
                 {"Host": "evil.example"}):
         code, out = gpost(s, op, raw=b"{}", **{"Content-Type": ctype, **hdr})
-        assert code == 403 and out["error"] == "forbidden", (op, hdr)
+        if "Host" in hdr:  # 0.13.6: refused at the door (421) before the action guard
+            assert code == 421 and out["error"] == "misdirected", (op, hdr)
+        else:
+            assert code == 403 and out["error"] == "forbidden", (op, hdr)
     assert s.req("GET", f"/api/grokbot/{op}")[0] == 405 and s.req("HEAD", f"/api/grokbot/{op}")[0] == 405
     assert post.calls == [] and not (tmp / "gbin" / "open.log").exists()
     assert sorted(p.name for p in (tmp / "exchange" / "to-bots").iterdir()) == ["research"]

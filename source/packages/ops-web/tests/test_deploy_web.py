@@ -230,7 +230,7 @@ def test_deploy_verbs_are_csrf_and_loopback_gated(dweb, op: str) -> None:
     assert s.post(op, body, **{"X-Ops-CSRF": ""})[0] == 403
     assert s.post(op, body, **{"X-Ops-CSRF": "0" * 40})[0] == 403
     assert s.post(op, body, Origin="http://evil.example")[0] == 403
-    assert s.post(op, body, Host="evil.example:8090")[0] == 403
+    assert s.post(op, body, Host="evil.example:8090")[0] == 421  # 0.13.6: refused at the door (Host allowlist)
     assert s.post(op, body, Cookie="")[0] == 403
     assert s.req("GET", f"/api/actions/{op}")[0] == 405
     assert db.get(p["id"])["state"] == "planned"  # type: ignore[index]
@@ -272,7 +272,7 @@ def test_collector_writes_do_not_expire_a_pending_deploy_approval(dweb, fleet: t
 
 
 def test_bind_refusal_reports_080() -> None:
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.4 binds to loopback only"):  # S19: the current version
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.6 binds to loopback only"):  # S19: the current version
         check_host("0.0.0.0")
 
 
@@ -339,4 +339,4 @@ def test_page_render_without_backends_keeps_the_card_honest() -> None:
 
     html = drender(deploy_view(None))
     assert "Deploy is off" in html and "<table" not in html
-    assert render.legend().startswith('<footer class="legend">') and "ops-web 0.13.4" in render.legend()
+    assert render.legend().startswith('<footer class="legend">') and "ops-web 0.13.6" in render.legend()

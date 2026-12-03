@@ -86,7 +86,7 @@ def test_page_issues_cookie_and_csrf_token(gui) -> None:
 
 @pytest.mark.parametrize("case", ["no-token", "bad-token", "no-cookie", "other-cookie", "bad-origin", "bad-host",
                                   "origin-0000"])
-def test_csrf_origin_host_checks_answer_403(gui, case: str) -> None:
+def test_csrf_origin_host_checks_answer_403_or_421(gui, case: str) -> None:
     s, backend, f = gui
     hdr: dict[str, Any] = {}
     if case == "no-token":
@@ -105,7 +105,10 @@ def test_csrf_origin_host_checks_answer_403(gui, case: str) -> None:
         hdr["Origin"] = f"http://0.0.0.0:{s.port}"
     status, doc = s.post("plan", {"kind": "move", "role": "notes server", "target": "alphapro", "via": "drag-mouse"},
                          **hdr)
-    assert status == 403 and doc["error"] == "forbidden"
+    if case == "bad-host":  # 0.13.6: a foreign Host is refused at the door (421) before the action guard runs
+        assert status == 421 and doc["error"] == "misdirected"
+    else:
+        assert status == 403 and doc["error"] == "forbidden"
     assert backend.pending == {} and _steps(f) == []
 
 
@@ -229,7 +232,7 @@ def test_bind_refusal_reports_the_current_version() -> None:
         with pytest.raises(NotLoopback) as ei:
             check_host(bad)
         msg = str(ei.value)
-        assert "ops-web 0.13.4" in msg and all(old not in msg for old in ("0.1.0", "0.7.0", "0.8.0", "0.9.0", "0.11.0", "0.12.0", "0.12.1", "0.12.2"))
+        assert "ops-web 0.13.6" in msg and all(old not in msg for old in ("0.1.0", "0.7.0", "0.8.0", "0.9.0", "0.11.0", "0.12.0", "0.12.1", "0.12.2"))
 
 
 def test_partial_budget_and_no_white_with_actions(gui) -> None:

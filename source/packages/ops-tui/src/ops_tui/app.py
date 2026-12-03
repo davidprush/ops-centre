@@ -34,6 +34,8 @@ ON, OFF, SQUARE, EMPTY = "◆", "◇", "■", "□"
 ASCII = {ON: "*", OFF: "+", SQUARE: "x", EMPTY: ".", "·": "|", "—": "-", "↑↓": "up/dn", "▲": "!", "→": "->"}
 TABS = ("fleet", "detail", "settings", "library")
 FALLBACK_SYSTEMS = ("256", "standard")
+ANSI16_SYSTEMS = ("standard", "windows")  # 0.13.6: 16-colour terminals get their own bar colours (below)
+ANSI16_BAR, ANSI16_LABEL = "#0000aa", "#aaaaaa"  # ANSI blue bar, ANSI white labels: 5.72:1 (was 3.21:1)
 RESERVED = {"m": "Move", "L": "Launch", "D": "Deploy"}
 HONEST = {  # S30: what the TUI does for each reserved key (no moves or deploys from the TUI)
     "m": "Move: drag the role in Ops.app (plan, typed phrase); the TUI never moves roles. Nothing was changed.",
@@ -208,6 +210,8 @@ class OpsApp(App[None]):
     .text { padding: 0 1; color: $foreground; }
     #activity { height: 1; padding: 0 2; color: $text-muted; }
     #statusbar { height: 1; padding: 0 1; background: $panel; color: $text-muted; }
+    .-ansi16 #menubar, .-ansi16 #statusbar { background: #0000aa; }
+    .-ansi16 .menu, .-ansi16 #menu-right, .-ansi16 #statusbar { color: #aaaaaa; }
     PickMenu, AlertsDialog { align: left top; background: transparent; }
     AlertsDialog { align: center middle; }
     .menu-box { height: auto; background: $surface; border: round $primary; border-title-color: $foreground;
@@ -333,6 +337,8 @@ class OpsApp(App[None]):
     def on_mount(self) -> None:
         if self.ascii_mode:
             self.add_class("-ascii")
+        if self.system in ANSI16_SYSTEMS:  # 0.13.6: 16-colour bars (ANSI16_BAR / ANSI16_LABEL), >= 4.5:1
+            self.add_class("-ansi16")
         self.theme = self.start_theme
         for pid, title in (("fleet-pane", "FLEET"), ("detail", "DETAIL"), ("settings", "SETTINGS"),
                            ("library", "LIBRARY")):
@@ -370,7 +376,8 @@ class OpsApp(App[None]):
                 fleetdata.remember(self.state, self.data)
             except OSError:
                 pass
-        self.query_one("#library-text", Static).update(self.t(f"{SQUARE} " + fleetdata.library_text(self.data.tiles)))
+        self.query_one("#library-text", Static).update(self.t(f"{SQUARE} " + fleetdata.library_text(
+            self.data.tiles, hosts=[] if self.data.offline else self.data.hosts)))
         self.redraw()
 
     def redraw(self) -> None:

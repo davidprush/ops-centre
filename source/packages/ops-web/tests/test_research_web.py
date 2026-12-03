@@ -280,7 +280,7 @@ def test_research_verbs_are_csrf_and_loopback_gated(rweb, op: str) -> None:
     assert s.post(op, body, **{"X-Ops-CSRF": ""})[0] == 403
     assert s.post(op, body, **{"X-Ops-CSRF": "0" * 40})[0] == 403
     assert s.post(op, body, Origin="http://evil.example")[0] == 403
-    assert s.post(op, body, Host="evil.example:8090")[0] == 403
+    assert s.post(op, body, Host="evil.example:8090")[0] == 421  # 0.13.6: refused at the door (Host allowlist)
     assert s.post(op, body, Cookie="")[0] == 403
     assert s.req("GET", f"/api/actions/{op}")[0] == 405
     assert rb.get(p["id"])["state"] == "planned"  # type: ignore[index]
@@ -307,9 +307,9 @@ def test_research_off_is_503_and_read_only_card(fleet: tuple[Path, Path]) -> Non
 
 
 def test_bind_refusal_reports_090() -> None:
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.4 binds to loopback only"):
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.6 binds to loopback only"):
         check_host("0.0.0.0")
-    assert "ops-web 0.13.4" in render.legend()
+    assert "ops-web 0.13.6" in render.legend()
 
 
 def test_bad_config_and_bad_params_are_refused(tmp_path: Path) -> None:

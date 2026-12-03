@@ -72,3 +72,18 @@ def test_slate_selected_row(snap_compare, snap_env):
 
 def test_slate_menu_see_through(snap_compare, snap_env):
     assert snap_compare(app("slate"), terminal_size=(80, 24), press=["f10"])
+
+
+# 0.13.6: the Library tab with the Dirlume tile and the Drives card (HUDdy and Slate), and the 16-colour bars.
+@pytest.mark.parametrize("theme", ["huddy", "slate"])
+@pytest.mark.parametrize("size", list(SIZES))
+def test_library_tab(snap_compare, snap_env, full_tiles, theme, size):
+    full_tiles(snap_env / "state")
+    assert snap_compare(app(theme), terminal_size=SIZES[size], press=["4"])
+
+
+@pytest.mark.parametrize("theme", ["huddy", "slate"])
+def test_ansi16_bars(snap_compare, snap_env, theme):
+    assert snap_compare(OpsApp(theme_id=theme, state="state", now=FIXED, live=False, color_system="standard",
+                               local_sample=lambda: None, ascii_mode=False, state_source="--state-dir"),
+                        terminal_size=(80, 24))

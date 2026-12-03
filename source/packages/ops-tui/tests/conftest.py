@@ -63,3 +63,28 @@ def make_app():
         return OpsApp(state=str(state), **kw)
 
     return make
+
+
+# 0.13.6: Library tab data for the tests and snapshots (Backups not mounted, Dirlume, drives in the AirHub sample)
+DIRLUME = {"version": "2.0.0-a4", "state": "paused", "index_age_s": 600, "pending": 3, "plan_approved": True,
+           "undo_journals": 2, "work_ssd": "mounted"}
+
+
+def write_full_tiles(state: Path) -> None:
+    """The Library tab data for the snapshots: Backups (not mounted), Dirlume, and drives in the AirHub sample."""
+    (state / "tiles.json").write_text(json.dumps({
+        "library": {"primary": {"host": "airhub", "age_s": 7200, "checksum": "abcdef0123456789", "notes": 1204},
+                    "replicas": [{"host": "alphapro", "age_s": 7300, "checksum": "abcdef0123456789"}]},
+        "backups": {"tool": "Time Machine", "check": "not mounted", "last_snapshot_age_s": None},
+        "dirlume": DIRLUME}), encoding="utf-8")
+    fleet = json.loads((state / "fleet.json").read_text(encoding="utf-8"))
+    for h in fleet["hosts"]:
+        if h.get("id") == "airhub" and isinstance(h.get("sample"), dict):
+            h["sample"]["volumes"] = {"work": "mounted-writable", "models": "mounted-writable"}
+            h["sample"]["disks"] = [{"volume": "Work", "free_gb": 412.0}, {"volume": "Models", "free_gb": 880.0}]
+    (state / "fleet.json").write_text(json.dumps(fleet), encoding="utf-8")
+
+
+@pytest.fixture
+def full_tiles():
+    return write_full_tiles

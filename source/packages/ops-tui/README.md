@@ -1,4 +1,4 @@
-# ops-tui 0.1.15 (`ops`)
+# ops-tui 0.1.16 (`ops`)
 
 The Ops Centre fleet view in the terminal. Read-only: it reads the collector cache and never changes a machine.
 HUDdy is the default theme; GitHub Dark is the alternative (`t` switches).
