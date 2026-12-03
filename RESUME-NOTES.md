@@ -1,15 +1,11 @@
-# Resume notes, 0.13.6 (Dec 3, 2026)
+# Resume notes, 0.13.7 (Dec 3, 2026)
 
-- Tree s30d-fixes-0.13.6 (branch release-0.13.6 from fbec252, the 0.13.5 head; tag v0.13.6). The generators are in work/ops-s30d-0.13.6:
-  - q1.py: the four fixes and their tests.
-  - snapdiff.py: snapshot cell diffs.
-  - mkblock136.py: the block, made from the shipped 0.13.5 block.
-  - mkwrapper136.zsh.
-  - mkharness136.py plus sec10.zsh: the harness, made from the 0.13.5 harness.
-  - docs136.py.
-  - builddist136.zsh: ops-web and ops-tui only.
-  - make-release136.zsh, final-suite136.zsh, archive136.zsh, integrity136.zsh.
-  - ev/: the visual evidence tools (mkstate136.py, tuishots136.py, svgcheck136.py, cap136.mjs, runweb136.zsh).
+- Tree s30e-fixes-0.13.7 (branch release-0.13.7 from ca30951, the 0.13.6 head; tag v0.13.7). The generators are in work/ops-s30e-0.13.7:
+  - patch/: the code changes (agent.py, localview.py, collector.py, web.py, css137.css, app.py, fix1-fix5.py) and their tests.
+  - mkblock137.py (the block, made from the shipped 0.13.6 block), mkwrapper137.zsh.
+  - mkharness137.py plus sec11.zsh and tbroute.zsh (the harness, made from the 0.13.6 harness and its sec10.zsh).
+  - builddist137.zsh (ops-agent, ops-collector, ops-web), make-release137.zsh, final-suite137.zsh, archive137.zsh, integrity137.zsh.
+  - ev/: the visual evidence tools (mkstate137.py, cap137.mjs, capctl137.zsh, capapp137.zsh, caplv137.mjs, runweb137.zsh).
   - PROGRESS.md is in the same folder.
-- ops-web 0.13.6 and ops-tui 0.1.16 move. Ops Web.app is the 0.13.5 bundle, byte for byte.
-- Findings left for a later round are in evidence/visual-0.13.6/REVIEW.md (out of this round's scope).
+- ops-tui is paused (David, Dec 3, 1:00 PM ET): unchanged at 0.1.16.
+- Still open: the real Thunderbolt route and the Local Network re-check on David's Macs (the fixtures model them).

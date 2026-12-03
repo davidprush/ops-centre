@@ -1,3 +1,108 @@
+# Ops Centre 0.13.7: David's 0.13.6 review (items 2-15) on 0.13.6. CHANGES
+
+- **Brief:** Brainstorm, Dec 3, 12:46 PM ET, approved by David ("Yes, send all four", 12:43 PM ET). Tree `s30e-fixes-0.13.7/`
+  (branch release-0.13.7 from ca30951, the v0.13.6 head), zip `releases/ops-centre-s30-0.13.7.zip`, annotated tag `v0.13.7`.
+  MIT, David P. Rush. The 0.13.6 tree, zip and archive entry and every earlier tree and release are untouched. No remote, no push.
+- **Scope change (David, Dec 3, 1:00 PM ET):** ops-tui is paused and excluded from 0.13.7. Item 1 (ops-tui install, undo, TUI
+  changes, TUI captures) is dropped. Nothing in ops-tui had been changed in this tree, so nothing had to be reverted. ops-tui stays
+  0.1.16: its source, its version and its `dist/` wheel and sdist are byte-identical to v0.13.6. The block keeps checking ops-tui
+  0.1.16 only where it is already installed and never installs it. One test line under `source/packages/ops-tui/tests/` changed:
+  `test_tui_app.py` checks the installed **ops-agent** version in the `--version` text, and ops-agent is now 0.11.2
+  (`"ops-agent 0.11.1"` to `"ops-agent 0.11.2"`). The test is not shipped (the zip has no tests); the TUI itself is unchanged.
+- **What moves:** ops-agent 0.11.1 to 0.11.2, ops-collector 0.13.5 to 0.13.6, ops-web 0.13.6 to 0.13.7, Ops.app 0.11.3 to 0.12.0
+  (item 15). Unchanged, with their `dist/` files byte-identical to 0.13.6's: ops-core 0.11.0, huddy-theme 0.2.1 (HUDdy theme files
+  untouched), ops-tui 0.1.16. **Ops Web.app (the Local Network helper) is not changed**: same files, same bundle id
+  `net.secondbrain.ops-web-helper`, same signature, so macOS does not ask again. The block still never installs it on AirHub.
+
+## Items (David's numbering)
+
+1. **Dropped by David** (ops-tui paused).
+2. **Ops.app on AlphaPro said "OFFLINE · last seen never".** Ops.app always opened `127.0.0.1:8090`, but ops-web listens on 8091 on
+   AlphaPro and AirClient. Ops.app 0.12.0 reads `~/.config/ops-centre/ops-app.json` (written by the block: this Mac's own ops-web,
+   8090 on AirHub, 8091 elsewhere; loopback http only). Without it, a failed load tries the other port once before the offline
+   view. `--url` / `OPS_WEB_URL` still win. The offline view (ops-agent 0.11.2 `local-view`) is now a HUDdy card (Slate when
+   chosen): host title, an amber "OFFLINE · last seen …" chip, a stat grid (CPU, Memory as `17.2 / 24 GB`, Swap used, Thunderbolt
+   link, Ollama, Sampled), Disks and Apps, IBM Plex fonts, no bars and no `#ffffff`.
+3. **Mid-word breaks at about 1024 px** (BotMachi/ne, Media/Ser/ver, Open/btop). Card names, chips, menu items and buttons no
+   longer wrap inside a word (`white-space: nowrap`, the identity block keeps its min-content width, the header wraps as a whole).
+   The checks count words split across lines on every capture (see the evidence).
+4. **AirClient showed VIA WI-FI while the Thunderbolt link was up.** AirClient reaches AirHub through AlphaPro's bridge. Three
+   causes: the real-fleet `no_thunderbolt` pair erased AirClient's Thunderbolt address; AirHub's bridge0 neighbour table does not
+   list AirClient behind AlphaPro; and AirClient's mirror never knew AirHub's bridge address and stayed on the first path that
+   worked (Wi-Fi). Now each agent reports its own bridge0 address (`network.thunderbolt.address`, ops-agent 0.11.2); the collector
+   keeps a bridged pair's Thunderbolt endpoint (tried first, Wi-Fi second) and the bridge step tries each Mac's reported address
+   before the neighbours (ops-collector 0.13.6); AirClient's mirror tries AirHub's reported or host-map bridge address first, and
+   after a Wi-Fi-only fetch tries Thunderbolt again 60 s later (ops-web 0.13.7). Wi-Fi is used only when Thunderbolt does not
+   answer. No address is ever printed.
+5. **AirHub's Work and Models SSDs showed a false "absent".** `os.path.ismount` / `os.access` can be refused by macOS privacy to an
+   agent started by launchd or over ssh. The agent now asks the system mount table first (`/sbin/mount`, read only; read-only when
+   the options say so) and uses the old checks only for paths the table does not list. Nothing is ever written to `/Volumes/Work`.
+6. **BotMachine's red KEY REFUSED.** The badge is now amber "Key not installed" and the card says "ops-read key not installed on
+   BotMachine · SSHush › Install on host". The collector alert says "ops-read key not installed there (SSHush › Install on host)".
+7. **MediaServer is observe-only:** its card and its alerts are neutral grey ("Observe"), never red or amber.
+8. **Alert times carry a date when they are not today** (ET), e.g. `Dec 1, 4:00 PM ET · last 12:59 PM ET`.
+9. **"Fleet uptime" is now "Online now"** (it counts the Macs online now).
+10. **Dirlume tile all dashes:** with only a version known it shows Version, "Status: not reported" and one line: "Dirlume has not
+    written a status file yet; only its installed version is known."
+11. **Computer actions:** `fake-*` names carry a "dry-run" tag (title "dry-run name for airhub") and the panel says "The fake-* names
+    are dry-run stand-ins for your Macs."; the per-action forms stay hidden until picked, so the floating 4th "Preview plan" is gone
+    (Remove shows "nothing to type"); the stray "·" (an icon span) is gone from every button.
+12. **Models card:** the heading uses the shared section-heading style; the machine matrix uses a fixed layout so the BotMachine
+    column never clips; "swap guard 0 MB" is correct (a Pull waits while swap is above the guard; the default guard is 0 MB, so any
+    swap blocks a Pull) and now says so.
+13. **Research / LM Studio:** Ollama is the default; LM Studio is optional. Research shows LM Studio as "up", a muted dash when it is
+    absent, or "not used", never a raw error word, and says "Ollama is the default; LM Studio is optional".
+14. **AirClient STOPped right after the Local Network Allow.** macOS applies the switch to a fresh process. When the first wait runs
+    out, the block now restarts the background ops-web and re-checks for up to 90 s (restart every 30 s) before it stops.
+15. **Ops.app 0.11.3 to 0.12.0** (item 2).
+- **Extras:** the pre-check printed twice (the wrapper ran its own, then the block's): the wrapper now only fetches and verifies;
+  the block's pre-check is the only one. The staging path showed `T//` because macOS's `$TMPDIR` ends in `/`: the block and the
+  wrapper strip the trailing slash (`TD=${TD%/}`).
+
+## Tests
+
+- ops-agent: `tests/test_offline_view_s30e.py` (the HUDdy/Slate local view, memory text, no bars, no white); the volume and local
+  view tests updated; mount-table detection and the bridge address.
+- ops-collector: `tests/test_tb_route_s30e.py` (a bridged pair tries Thunderbolt then Wi-Fi; the reported bridge address; the
+  bridge step uses it without a neighbour, prints no address); the key-not-installed text in two tests.
+- ops-web: `tests/test_s30e_web.py` (dated alert times, observe-only never red, key hint, Dirlume reason, dry-run names and no stray
+  dots, LM Studio optional, the 0.13.7 CSS rules and no `#ffffff`, the mirror's Thunderbolt-first order and 60 s retry); version
+  strings and the key badge in existing tests.
+- Harness `test-blocks-s30-0.13.7.zsh` adds the shipped 0.13.6 zip and block as arguments:
+  - sections 1-8 end on 0.13.7; section 9 (0.13.4 straight to 0.13.6) is retired;
+  - section 10 is David's path from the shipped 0.13.6 on AirHub, AlphaPro and AirClient: ops-agent 0.11.2, ops-collector 0.13.6
+    (where the package is) and ops-web 0.13.7 install, core / huddy-theme / ops-tui do not; Ops.app 0.12.0 and its port file (8090
+    on AirHub, 8091 on AlphaPro); the Host allowlist still proved; undo goes back to exact 0.13.6 (no port file left) and the 0.13.6
+    undo still works; the AirClient helper is kept byte-identical;
+  - section 11: the Allow clicked after the first wait ran out (re-check, PASS, no STOP), the Thunderbolt route in the installed
+    collector and ops-web, a `$TMPDIR` ending in `/` (no `//`), and undo;
+  - static checks: the block alone has the pre-check, the wrapper has none and prints it once; ops-app.json backed up and restored;
+    the zip's helper equals the 0.13.6 zip's; every `dist/` file except ops-agent, ops-collector and ops-web equals 0.13.6's.
+- Backups: `venv-s24.before-s30.7`, `Ops.app.before-s30.7`, `config.before-s30.7`. The 0.13.6 backups are not touched.
+
+## Visual evidence
+
+- `evidence/visual-0.13.7/` (INDEX.md, REVIEW.md): every ops-web page (fleet, Grok Bot, Models plan) in three fixture states
+  (`review`: David's 0.13.6 findings as data; `full`; `empty` = collector offline) and every tile (Drives, Library, Backups,
+  Minecraft, Dirlume, Models, Research, Computer actions), in HUDdy (default) and Slate (opt-in), at 1024, 1280 and 1440 px.
+- **Ops.app was launched for real** on BotMachine's own console session (the 0.12.0 build, not installed): online in HUDdy and
+  Slate against ops-web 0.13.7 on a free loopback port, and offline (a closed port, so its local view). The local view is also
+  captured in HUDdy and Slate at 1024 / 1280 / 1440. No TUI captures (ops-tui is paused).
+- Checks on every capture: 0 words split across lines, 0 pure-white (`#ffffff`) elements, one H2 heading style, no horizontal
+  scroll, no clipped or off-screen text, no misaligned cards, contrast at least 4.5:1. A control run (the same page with 0.13.6's
+  `ops.css`) finds the breaks David saw (BotMachine, MediaServer in the card names) and two H2 styles (the Models heading), so the
+  checks do detect them.
+
+## Deviations
+
+- One test line under `source/packages/ops-tui/tests/` (see the scope note above). ops-tui itself is unchanged.
+- `docs/README-*.md` copies are left as they were (they have not tracked the package READMEs since 0.13.1); the package READMEs
+  carry the new versions.
+
+**GO** for David's test (AirHub first, then AlphaPro, then AirClient): ops-agent 0.11.2, ops-collector 0.13.6, ops-web 0.13.7,
+Ops.app 0.12.0; ops-tui paused at 0.1.16; Ops Web.app byte-identical. Harness, suite and scans are in `evidence/VERIFY-0.13.7.md`.
+
+
 # Ops Centre 0.13.6: four fixes on 0.13.5 (Library tab, TUI parity, Host allowlist, 16-colour contrast). CHANGES
 
 - **Brief:** Brainstorm, Dec 3, 6:30 AM ET (transcript 801/803), approved by David. Tree `s30d-fixes-0.13.6/` (branch
