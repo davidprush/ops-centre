@@ -358,6 +358,7 @@ BLK=$B131 run_block old131 OPS_ZIP="$SAND/${Z131:t}" OPS_TEST_HOST=alphapro OPS_
 lv=$H/.config/ops-centre/ops-web-live.json; LA=$H/Library/LaunchAgents/net.secondbrain.ops-web.plist
 LIVE131=$(fsha "$lv"); LA131=$(fsha "$LA"); FMAPP=$(tree_fp "$H/Applications/Ops.app")
 mkcache "$HUBH/.local/share/ops-centre/state" "$HUBH/.config/ops-centre/hostmap.json"
+HOME=$H "$LC" bootout "gui/$(id -u)/net.secondbrain.ops-web" >/dev/null 2>&1; sleep 1
 startair; : > "$DECOYLOG"
 run_block up131 "${CL[@]}" OPS_MIRROR_BUNDLE="$HUBH/.config/ops-centre/mirror-export" OPS_ZIP="$RZ" OPS_TEST_HOST=alphapro OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P"
 [[ $RC -eq 0 && $(last) == "$(passline alphapro 8091)" && $(ver) == "$NEW" && $OUT == *"mirror path: "* ]]; verdict "failed 0.13.1 mirror -> 0.13.4: PASS, page data live over ssh" $?
