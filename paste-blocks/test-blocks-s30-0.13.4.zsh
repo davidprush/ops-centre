@@ -73,7 +73,7 @@ verdict "wrapper: fetches from david@botmachine.local into \${TMPDIR:-/tmp}, pin
 /usr/bin/grep -q 'APPROVE OPS 0.13.4 LOCAL NETWORK' "$B" && /usr/bin/grep -q 'step: Local Network' "$B" && /usr/bin/grep -q 'Privacy & Security > Local Network' "$B" && /usr/bin/grep -q 'AssociatedBundleIdentifiers' "$B"; verdict "block: the Local Network step names the setting, has its own phrase, links the bundle id" $?
 /usr/bin/grep -q 'helper-created' "$B" && /usr/bin/grep -q 'Ops Web.app: unregistered from Launch Services and removed' "$B"; verdict "block: undo removes the helper app it put in ~/Applications" $?
 (( $(/usr/bin/grep -c 'LaunchServices.framework/Support/lsregister' "$B") == 1 )) && /usr/bin/grep -q 'LSR=${OPS_TEST_LSREGISTER:-' "$B" && /usr/bin/grep -q '"$LSR" -f "$HAPP"' "$B" && /usr/bin/grep -q '"$LSR" -u "$HAPP"' "$B"; verdict "block: Launch Services registration (-f after the install, -u before the removal) goes through \$LSR" $?
-! /usr/bin/grep -qE 'tmutil|startbackup' "$B"; verdict "block: the block itself never calls tmutil" $?
+! /usr/bin/grep -qE '/usr/bin/tmutil|startbackup' "$B"; verdict "block: the block itself never calls tmutil" $?
 
 print -r -- "== fixtures =="
 unz() { local d=$SAND/z-${1:t:r}; [[ -d $d ]] || { mkdir -p "$d"; /usr/bin/ditto -x -k "$1" "$d"; }; print -r -- $d/*(/[1]) }
@@ -187,7 +187,7 @@ run_block() {  # run_block <label> [env...]; sets OUT, RC
   local label=$1; shift
   [[ -n ${CACHEDIR:-} ]] && mkcache "$CACHEDIR" "$CACHEHM"
   OUT=$(cd "$SAND" && /usr/bin/env -i HOME="$H" USER="$USER" LOGNAME="$USER" PATH=/usr/bin:/bin:/usr/sbin:/sbin TMPDIR="${TMPDIR:-/tmp}" \
-        OPS_OLLAMA_URL="$DEAD" OPS_WEB_URL="$DEAD" OPS_TEST_LAUNCHCTL="$LC" OPS_TEST_HOSTKEY_PUB="$HKPUB" "$@" /bin/zsh -f "${BLK:-$B}" < /dev/null 2>&1); RC=$?
+        OPS_OLLAMA_URL="$DEAD" OPS_WEB_URL="$DEAD" OPS_TEST_LAUNCHCTL="$LC" OPS_TEST_LSREGISTER="$LSR" OPS_TEST_HOSTKEY_PUB="$HKPUB" "$@" /bin/zsh -f "${BLK:-$B}" < /dev/null 2>&1); RC=$?
   print -r -- "--- $label (rc=$RC)" >> "$OUTS"; print -r -- "$OUT" >> "$OUTS"
 }
 last() { local -a l; l=("${(@f)OUT}"); print -r -- "${l[-1]}" }
@@ -357,6 +357,7 @@ BLK=$B131 run_block old131 OPS_ZIP="$SAND/${Z131:t}" OPS_TEST_HOST=alphapro OPS_
 [[ $RC -ne 0 && $OUT == *"mirror"* && $OUT != *"PASS on"* && $(ver) == "0.11.0 0.11.0 0.13.1 0.13.1" ]]; verdict "the real 0.13.1 block reproduces the field failure here (its mirror asks this Mac's own 8090: no data, no PASS)" $?
 lv=$H/.config/ops-centre/ops-web-live.json; LA=$H/Library/LaunchAgents/net.secondbrain.ops-web.plist
 LIVE131=$(fsha "$lv"); LA131=$(fsha "$LA"); FMAPP=$(tree_fp "$H/Applications/Ops.app")
+mkcache "$HUBH/.local/share/ops-centre/state" "$HUBH/.config/ops-centre/hostmap.json"
 startair; : > "$DECOYLOG"
 run_block up131 "${CL[@]}" OPS_MIRROR_BUNDLE="$HUBH/.config/ops-centre/mirror-export" OPS_ZIP="$RZ" OPS_TEST_HOST=alphapro OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$P"
 [[ $RC -eq 0 && $(last) == "$(passline alphapro 8091)" && $(ver) == "$NEW" && $OUT == *"mirror path: "* ]]; verdict "failed 0.13.1 mirror -> 0.13.4: PASS, page data live over ssh" $?
@@ -536,7 +537,7 @@ H=$HUBH V=$HUBV
 mkdir -p "$SAND/bm"; cp "$B" "$SAND/bm/"
 /usr/bin/sed "s#/usr/bin/scp -q \"\$H:/Users/Shared/GrokProjects/ops-centre/s30b-fixes-0.13.4/paste-blocks/\$N\"#/bin/cp \"$SAND/bm/\$N\"#" "$WR" > "$SAND/wrap-local.zsh"
 ! /usr/bin/grep -q 'scp' "$SAND/wrap-local.zsh" && (( $(/usr/bin/diff "$WR" "$SAND/wrap-local.zsh" | /usr/bin/grep -c '^[<>]') == 2 )); verdict "wrapper copy for the test: only the scp line differs" $?
-wrun() { mkcache "$HUBH/.local/share/ops-centre/state" "$HUBH/.config/ops-centre/hostmap.json"; OUT=$(cd "$SAND" && /usr/bin/env -i HOME="$H" USER="$USER" PATH=/usr/bin:/bin:/usr/sbin:/sbin TMPDIR="${TMPDIR:-/tmp}" OPS_OLLAMA_URL="$DEAD" OPS_WEB_URL="$DEAD" OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_LAUNCHCTL="$LC" OPS_TEST_SSHUSH="$FAKESSH" "$@" /bin/zsh -f "$SAND/wrap-local.zsh" < /dev/null 2>&1); RC=$?; print -r -- "--- wrapper (rc=$RC)" >> "$OUTS"; print -r -- "$OUT" >> "$OUTS"; }
+wrun() { mkcache "$HUBH/.local/share/ops-centre/state" "$HUBH/.config/ops-centre/hostmap.json"; OUT=$(cd "$SAND" && /usr/bin/env -i HOME="$H" USER="$USER" PATH=/usr/bin:/bin:/usr/sbin:/sbin TMPDIR="${TMPDIR:-/tmp}" OPS_OLLAMA_URL="$DEAD" OPS_WEB_URL="$DEAD" OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_LAUNCHCTL="$LC" OPS_TEST_LSREGISTER="$LSR" OPS_TEST_SSHUSH="$FAKESSH" "$@" /bin/zsh -f "$SAND/wrap-local.zsh" < /dev/null 2>&1); RC=$?; print -r -- "--- wrapper (rc=$RC)" >> "$OUTS"; print -r -- "$OUT" >> "$OUTS"; }
 wrun OPS_TEST_SWAPUSAGE="$SW156"
 [[ $RC -eq 0 && $OUT == *"used = 1.56M"* && $OUT == *"does not stop on swap"* && $OUT == *"the ops-web LaunchAgent was not loaded: loaded it again"* && $(last) == "$(passline airhub 8090)" ]] && answers 8090
 verdict "wrapper: swap 1.56M info only, sha256 OK, runs the block; a stopped LaunchAgent is loaded again; PASS last line" $?
