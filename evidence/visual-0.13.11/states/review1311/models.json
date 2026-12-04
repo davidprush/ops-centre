@@ -1,0 +1,82 @@
+{
+ "schema": "ops-models-fleet/1",
+ "this_mac": "airhub",
+ "hosts": [
+  {
+   "schema": "ops-models/1",
+   "host": "airhub",
+   "ollama": {
+    "state": "up",
+    "models": [
+     {
+      "name": "llama3.2:3b",
+      "size_gb": 2.0,
+      "loaded": true
+     }
+    ]
+   },
+   "lmstudio": {
+    "state": "down"
+   },
+   "ram": {
+    "free_gb": 9.5,
+    "total_gb": 16
+   },
+   "swap_used_mb": 0.0
+  },
+  {
+   "schema": "ops-models/1",
+   "host": "alphapro",
+   "ollama": {
+    "state": "up",
+    "models": [
+     {
+      "name": "qwen3:14b",
+      "size_gb": 9.3,
+      "loaded": false
+     },
+     {
+      "name": "llama3.2:3b",
+      "size_gb": 2.0,
+      "loaded": false
+     }
+    ]
+   },
+   "lmstudio": {
+    "state": "down"
+   },
+   "ram": {
+    "free_gb": 40.0,
+    "total_gb": 64
+   },
+   "swap_used_mb": 1.56
+  },
+  {
+   "schema": "ops-models/1",
+   "host": "airclient",
+   "ollama": {
+    "state": "up",
+    "models": []
+   },
+   "lmstudio": {
+    "state": "down"
+   },
+   "ram": {
+    "free_gb": 6.0,
+    "total_gb": 16
+   },
+   "swap_used_mb": 0.0
+  }
+ ],
+ "routes": [],
+ "catalog": [
+  {
+   "name": "qwen3:14b",
+   "size_gb": 9.3
+  },
+  {
+   "name": "llama3.2:3b",
+   "size_gb": 2.0
+  }
+ ]
+}

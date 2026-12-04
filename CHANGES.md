@@ -56,9 +56,10 @@
    when no app has reported its own, with a muted note. `ModelSettings.swap_guard_mb` defaults to **300** (ops-core 0.11.1),
    and ops-web uses 300 when the data says 0 or nothing. The card shows it ("swap guard 300 MB"). AlphaPro's 1.56 MB of swap
    no longer refuses a Pull, and swap at the guard is allowed; only swap above it refuses.
-8. **Computer actions.** The fake-* dry-run stand-ins are hidden unless dry-run display is on (`ops-web serve
-   --show-dry-run`). That covers their rows, the dry-run pill, the "stand-ins for your Macs" hint and their tooltips. Machine
-   cards select as before. The empty gap is gone, and the spacing is tighter.
+8. **Computer actions.** The fake-* dry-run stand-ins are hidden unless dry-run mode is on. Dry-run mode is on when
+   `--actions-fleet` is given to `ops-web serve` on the command line (Harness's switch), or with `--show-dry-run`. A fleet
+   named only by the installed `--live-config` file (the Ops.app setup on your Macs) keeps them hidden. That covers their
+   rows, the dry-run pill, the "stand-ins for your Macs" hint and their tooltips. Machine cards select as before. The empty gap is gone, and the spacing is tighter.
 9. **Backups.** The collector's Time Machine check reads the mount table first, with `os.path.ismount` as a fallback (the
    same macOS privacy refusal as item 1). It tells **not mounted** from **check failed** (mount table unreadable). When the
    backup disk is not mounted, it reads the last snapshot date from Time Machine's own settings if that file is readable.
@@ -71,14 +72,17 @@
 
 - (a) At 1440x900 with actions on, the unpinned panel's top no longer peeks 23 px over the fold. When less than 120 px of it
   would show, it starts just below the fold, so none of its items is cut by the window edge. It is never pinned over cards.
+  The fit leaves a panel that something else positions (fixed or absolute) alone, so Harness's injected-peek control is
+  still caught.
 - (b) 1280: the path-row peers flex, and the address values are a touch smaller below 1440. No text is truncated, nothing
   runs past the window edge, and the page does not scroll sideways.
 - (c) ops-agent `tests/test_relocate_act_live.py` had two problems. The wrong phrase was `phrase[:-1] + "0"`, equal to the
-  real phrase whenever it already ended in 0. It is now the last hex digit plus one (mod 16), checked to differ before
-  use, with a unit test over all 16 endings. The failure only seemed order-dependent: the phrase is a hash over the move's
+  real phrase whenever it already ended in 0. The bad phrases stay a plain tuple, and the wrong one now changes the last
+  character whatever it is (`"1"` for a final 0, otherwise `"0"`), with a unit test over all 16 endings. The failure only seemed order-dependent: the phrase is a hash over the move's
   `frozen_until`, a wall-clock second, so whether a run hit the 1-in-16 case followed the test timing, which depends on
   what ran before. Proof is in VERIFY: three full ops-agent runs in the normal order, three with every test shuffled
-  (seeds 11, 22, 33), and the relocate file shuffled eight more times.
+  (seeds 11, 22, 33), the relocate file six more times in order and shuffled eight more times, and Harness's check 9
+  (every ending 0-f, reverse and two shuffled orders).
 
 Tests: `ops-web/tests/test_s30i_web.py`, `ops-collector/tests/test_tm_mount_s30i.py`, `ops-agent/tests/test_volumes_s30i.py`
 and updated older tests.
