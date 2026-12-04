@@ -1,3 +1,47 @@
+# Ops Centre 0.13.10: the Computer actions panel never covers card content. CHANGES
+
+- **Brief:** Brainstorm card 1075, Dec 3, 9:36 PM ET, approved by David ("Fix it first (0.13.10)"). Tree `s30h-fixes-0.13.10/`
+  (branch release-0.13.10 from 0f11715, the v0.13.9 head), zip `releases/ops-centre-s30-0.13.10.zip`, annotated tag `v0.13.10`.
+  MIT, David P. Rush. The 0.13.9 tree, zip and archive entry and every earlier tree and release are untouched. No remote, no push.
+- **What moves:** ops-web 0.13.9 to 0.13.10, nothing else. Unchanged, with their `dist/` files byte-identical to 0.13.9's: ops-core
+  0.11.0, ops-agent 0.11.2, ops-collector 0.13.6, huddy-theme 0.2.1 (HUDdy theme files untouched), ops-tui 0.1.16 (paused, excluded),
+  Ops.app 0.12.0 and Ops Web.app (same files, bundle id and signature, so macOS does not ask again).
+
+## Fix
+
+**At 1440x900 with Computer actions on (Ops.app's window), the pinned panel covered the bottom of the cards** (the drive
+rows, "SSD … mounted"). Below 1600 px the panel now stays in the page after the cards (`position: relative`). `ops.js` pins it
+to the bottom of the window (class `pin`, the 0.13.8 look) only while the whole panel fits below every card at the top of the
+page: `cards bottom + panel height + 8 px <= window height`. A panel pinned that way can never cover a card, at rest or while
+scrolling (the cards only move up, away from it). The check runs again on resize, after each quiet refresh and whenever the
+panel or the cards change size (an action's fields opening, for example). Without script the panel is never pinned.
+
+- **Why not unpin everywhere:** it was measured first. At 1440x900 with Computer actions off, an unpinned panel starts at
+  y = 854 with its five buttons at 870–907, so the bottom of the Ops.app window cuts them: the fault 0.13.8 fixed. Pinning
+  only when it fits keeps that case whole (the 72 px bar at the bottom, below the cards) and lets every case that would
+  cover a card flow after the cards instead, with its buttons wholly below the window at rest.
+- What you see: 1440x900 with actions off is as in 0.13.9 (bar pinned at the bottom, nothing covered). 1440x900 with actions
+  on, 1280x800 and 1024x768: the panel follows the cards (scroll to it), with its buttons whole. 1680 and 1920: the side panel,
+  unchanged.
+- The 1280 label wrapping (`<wbr>` after dots, slashes and colons) is exactly as in 0.13.9.
+- Tests: `test_s30h_web.py` (the unpinned default and its order after the older rules, only `.pin` pins, the script's
+  rule in a node simulation of eight window / panel cases, the 0.13.9 label wrapping kept).
+
+## Visual evidence
+
+- `evidence/visual-0.13.10/` (INDEX.md, REVIEW.md): HUDdy and Slate at 1024x768, 1280x800, 1440x900, 1680x1050 and 1920x1080
+  with Computer actions off and on, the models plan and Grok Bot pages, the real Ops.app 0.12.0 window (1440x900), and a
+  control with 0.13.9's stylesheet. Card content under the panel (rect overlap and hit-test) at rest and over the whole scroll
+  at every size; aligned cards and even gaps; the 0.13.9 checks.
+
+## Checklist
+
+- `docs/CHECKLIST-0.13.10.md`: Ops.app at 1440x900 with Computer actions on shows every card whole.
+
+**GO** for David's test (AirHub first, then AlphaPro, then AirClient): ops-web 0.13.10; ops-agent 0.11.2, ops-collector 0.13.6,
+Ops.app 0.12.0 unchanged; ops-tui paused at 0.1.16; Ops Web.app byte-identical. Harness, suite and scans are in
+`evidence/VERIFY-0.13.10.md`.
+
 # Ops Centre 0.13.9: two fixes from the 0.13.8 review. CHANGES
 
 - **Brief:** Brainstorm, Dec 3, 6:09 PM ET, approved by David ("Fix it first (0.13.9)", 6:08 PM ET). Tree `s30g-fixes-0.13.9/`
