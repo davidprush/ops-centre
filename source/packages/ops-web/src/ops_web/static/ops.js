@@ -296,3 +296,43 @@
   }
   setTimeout(tick, every);
 }());
+
+/* ops-web 0.13.10: below 1600 px the Computer actions panel follows the cards. It is pinned to the bottom of the window
+   (class "pin") only while the whole panel fits below every card at the top of the page, so it never covers card content
+   (drive rows, app rows, roles), at rest or while scrolling; otherwise it stays in the page after the cards (at
+   1440x900 with Computer actions on, for example). Checked again on resize, after each quiet refresh and whenever the
+   panel or the cards change size. Without script the panel is never pinned. */
+(function () {
+  'use strict';
+  if (!window.matchMedia || !document.getElementById) { return; }
+  var narrow = window.matchMedia('(max-width: 1599px)');
+  var GAP = 8;
+  var queued = false;
+  function shouldPin(cardsBottom, panelHeight, viewHeight, isNarrow) {
+    return isNarrow && cardsBottom + panelHeight + GAP <= viewHeight;
+  }
+  function fit() {
+    queued = false;
+    var a = document.querySelector('.fleet > .actions');
+    var cards = document.querySelector('.fleet .cards');
+    if (!a) { return; }
+    var pin = !!cards && shouldPin(cards.getBoundingClientRect().bottom + window.scrollY, a.offsetHeight,
+      window.innerHeight, narrow.matches);
+    if (a.classList.contains('pin') !== pin) { a.classList.toggle('pin', pin); }
+  }
+  function soon() {
+    if (queued) { return; }
+    queued = true;
+    window.requestAnimationFrame(fit);
+  }
+  window.opsFitActions = { shouldPin: shouldPin, fit: fit };
+  window.addEventListener('resize', soon);
+  window.addEventListener('load', soon);
+  var opsRoot = document.getElementById('ops-root');
+  if (opsRoot && window.MutationObserver) {
+    new window.MutationObserver(soon).observe(opsRoot, { childList: true, subtree: true, attributes: true,
+      attributeFilter: ['hidden', 'class'] });
+  }
+  if (window.ResizeObserver && document.body) { new window.ResizeObserver(soon).observe(document.body); }
+  soon();
+}());
