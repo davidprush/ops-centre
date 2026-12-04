@@ -92,8 +92,12 @@ def test_rows_match_the_fixture_field_for_field(kweb) -> None:
     page = s.open()
     rows = _rows(page)
     fps = {k["id"]: k["fingerprint"] for k in stubsshush.fixture_keys()}
-    want = [w[:2] + (fps[w[2]],) + w[3:] for w in WANT_ROWS]
+    # 0.13.11: the cell shows the short form (fp_short) and the full fingerprint is its tooltip
+    from ops_web.keys_card import fp_short
+
+    want = [w[:2] + (html.unescape(fp_short(fps[w[2]])),) + w[3:] for w in WANT_ROWS]
     assert rows == want
+    assert all(f'<td title="{html.escape(fps[w[2]])}">' in page for w in WANT_ROWS)
     assert '<caption>7 keys</caption>' in page
     v = json.loads(s.req("GET", "/api/state")[2])
     assert [r["fingerprint"] for r in v["keys"]["rows"]] == [fps[w[2]] for w in WANT_ROWS]
@@ -387,7 +391,7 @@ def test_keys_endpoints_need_csrf_and_loopback(kweb) -> None:
     for verb in ("GET", "HEAD"):
         assert s.req(verb, "/api/actions/plan")[0] == 405
     hz = json.loads(s.req("GET", "/healthz")[2])
-    assert hz["keys"] == "csrf-loopback" and hz["actions"] == "off" and hz["version"] == "0.13.10"
+    assert hz["keys"] == "csrf-loopback" and hz["actions"] == "off" and hz["version"] == "0.13.11"
 
 
 def test_keys_off_answers_503_and_actions_routes_stay_separate(fleet: tuple[Path, Path]) -> None:

@@ -45,6 +45,15 @@ from .actions import ActionError
 ET = ZoneInfo("America/New_York")
 DASH = "\u2014"
 SCOPE = "Install and Remove act on this Mac's whole mesh key block on the target host, not on one key by fingerprint."
+def fp_short(fp: str) -> str:
+    """0.13.11: the table shows ``SHA256:`` + the first 8 and last 6 characters (the full fingerprint is the cell's
+    tooltip and what Copy public key / Retire act on), so the ten columns fit a 1024 px window without a scroll box."""
+    head, sep, rest = str(fp).partition(":")
+    if not sep or len(rest) <= 16:
+        return e(str(fp))
+    return f"{e(head)}:<wbr>{e(rest[:8])}\u2026{e(rest[-6:])}"
+
+
 COLUMNS = ("Purpose", "Type", "Fingerprint", "Comment", "Created (ET)", "Passphrase", "Retired", "Installed on",
            "Age", "Pending rekey")
 MAX_PENDING = 16
@@ -153,7 +162,8 @@ def render(kv: Mapping[str, Any], approval: Callable[[dict[str, Any]], str]) -> 
         trs = "".join(
             f'<tr class="krow {e(r["tone"])}" data-krow="{e(r["id"])}" tabindex="0"'
             f'{SEL if r["selected"] else ""}>'
-            f'<td>{e(r["purpose"])}</td><td>{e(r["type"])}</td><td>{e(r["fingerprint"])}</td>'
+            f'<td>{e(r["purpose"])}</td><td>{e(r["type"])}</td>'
+            f'<td title="{e(r["fingerprint"])}">{fp_short(r["fingerprint"])}</td>'
             f'<td>{e(r["comment"])}</td><td>{e(r["created"])}</td><td>{e(r["passphrase"])}</td>'
             f'<td>{e(r["retired"])}</td><td>{e(r["installed_on"])}</td><td>{e(r["age"])}</td>'
             f'<td>{e(r["pending"])}</td></tr>' for r in kv["rows"])

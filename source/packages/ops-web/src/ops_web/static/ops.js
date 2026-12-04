@@ -307,6 +307,7 @@
   if (!window.matchMedia || !document.getElementById) { return; }
   var narrow = window.matchMedia('(max-width: 1599px)');
   var GAP = 8;
+  var PEEK = 120;  /* 0.13.11: an unpinned panel whose top would show by less than this starts just below the fold */
   var queued = false;
   function shouldPin(cardsBottom, panelHeight, viewHeight, isNarrow) {
     return isNarrow && cardsBottom + panelHeight + GAP <= viewHeight;
@@ -319,6 +320,15 @@
     var pin = !!cards && shouldPin(cards.getBoundingClientRect().bottom + window.scrollY, a.offsetHeight,
       window.innerHeight, narrow.matches);
     if (a.classList.contains('pin') !== pin) { a.classList.toggle('pin', pin); }
+    if (typeof a.getBoundingClientRect !== 'function' || !a.style) { return; }
+    var extra = parseFloat(a.getAttribute('data-shift') || '0') || 0;
+    var top = a.getBoundingClientRect().top + window.scrollY - extra;
+    var peek = window.innerHeight - top;
+    var shift = (!pin && narrow.matches && peek > 0 && peek < PEEK) ? Math.ceil(peek + GAP) : 0;
+    if (shift !== extra) {
+      a.setAttribute('data-shift', String(shift));
+      a.style.marginTop = shift ? shift + 'px' : '';
+    }
   }
   function soon() {
     if (queued) { return; }
@@ -327,7 +337,7 @@
     // a hidden or background window (Ops.app behind another window) gets no animation frames: a short timer as well
     window.setTimeout(fit, 120);
   }
-  window.opsFitActions = { shouldPin: shouldPin, fit: fit };
+  window.opsFitActions = { shouldPin: shouldPin, fit: fit, PEEK: PEEK };
   window.addEventListener('resize', soon);
   window.addEventListener('load', soon);
   var opsRoot = document.getElementById('ops-root');

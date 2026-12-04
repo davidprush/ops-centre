@@ -77,7 +77,7 @@ def test_sample_reports_found_drives_without_any_config(cfg_file, monkeypatch: p
     monkeypatch.setattr(probes.shutil, "disk_usage", lambda p: type("U", (), {"free": 123_000_000_000})())
     s = collect(load_config(cfg_file()))
     assert machine_errors(s, temperature_readable=False) == []
-    assert s["volumes"]["work"] in ("mounted-writable", "mounted-readonly") and s["volumes"]["models"] != "absent"
+    assert s["volumes"]["work"] in ("mounted-writable", "mounted-readonly") and s["volumes"]["models"] not in ("not-mounted", "check-failed")
     labels = {d["volume"]: d["free_gb"] for d in s["disks"]}
     assert labels["Work"] == 123.0 and labels["Models"] == 123.0
 
@@ -86,5 +86,5 @@ def test_nothing_mounted_is_still_absent(cfg_file, monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(probes.os.path, "ismount", lambda p: p == "/")
     monkeypatch.setattr(probes, "mounted_paths", lambda: ["/"])
     s = collect(load_config(cfg_file()))
-    assert s["volumes"] == {"work": "absent", "models": "absent"}
+    assert s["volumes"] == {"work": "not-mounted", "models": "not-mounted"}
     assert all(d["volume"] not in ("Work", "Models") for d in s["disks"])

@@ -59,7 +59,7 @@ def test_dirlume_with_only_a_version_gives_a_reason() -> None:
 
 
 def test_actions_panel_dry_run_names_and_no_stray_dots() -> None:
-    a = {"enabled": True, "selected": "", "pending": None,
+    a = {"enabled": True, "selected": "", "pending": None, "show_dry": True,  # 0.13.11: listed in dry-run display
          "machines": [{"id": "fake-airhub", "name": "fake-airhub", "stands_in_for": "airhub", "status": "ok"}]}
     html = render.actions_panel(a)
     assert 'title="dry-run name for airhub"' in html and "dry-run" in html

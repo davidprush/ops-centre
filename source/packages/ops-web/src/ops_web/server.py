@@ -129,7 +129,8 @@ class App:
         a, k = self.actions, self.keys
         pending = a.get(action) if a is not None and action.startswith("ga-") else None
         v["actions"] = {"enabled": a is not None, "machines": a.machines() if a is not None else [],
-                        "pending": a.public(pending) if pending else None, "selected": select[:48]}
+                        "pending": a.public(pending) if pending else None, "selected": select[:48],
+                        "show_dry": bool(getattr(a, "show_dry", False))}
         kp = k.get(action) if k is not None and action.startswith("gk-") else None
         doc = k.doc() if k is not None else snap.keys
         kv, _ = scrub_obj(keys_view(doc, krow[:64], k is not None, k.public(kp) if kp else None))

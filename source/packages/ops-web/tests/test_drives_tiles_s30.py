@@ -25,10 +25,12 @@ def test_drive_rows_use_true_state_words_and_free_space() -> None:
               "disks": [{"volume": "root", "free_gb": 50.0}, {"volume": "Work", "free_gb": 812.4},
                         {"volume": "Models", "free_gb": 99.0}]}
     rows = drive_rows(_machine(lay, "airhub"), sample)
-    assert rows == [{"name": "Work", "state": "mounted", "kind": "SSD", "free": "812 GB free"},
-                    {"name": "Models", "state": "absent", "kind": "SSD", "free": ""}]  # no free space for an absent drive
+    assert [{k: r[k] for k in ("name", "state", "kind", "free")} for r in rows] == [
+        {"name": "Work", "state": "mounted", "kind": "SSD", "free": "812 GB free"},
+        {"name": "Models", "state": "not mounted", "kind": "SSD", "free": ""}]  # 0.13.11: absent reads not mounted
     smb = drive_rows(_machine(lay, "alphapro"), {"volumes": {"work": "mounted-readonly", "models": "absent"}, "disks": []})
-    assert smb == [{"name": "Work", "state": "read-only", "kind": "SMB", "free": ""}]
+    assert [{k: r[k] for k in ("name", "state", "kind", "free")} for r in smb] == [
+        {"name": "Work", "state": "read-only", "kind": "SMB", "free": ""}]
     assert drive_rows(_machine(lay, "airhub"), None)[0]["state"] == "unknown"
 
 

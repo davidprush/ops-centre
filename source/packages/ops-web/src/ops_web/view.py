@@ -96,8 +96,8 @@ def _pct_tone(pct: float) -> str:
 def metrics(sample: dict[str, Any] | None) -> list[dict[str, Any]]:
     """CPU / RAM / swap / temp rows: label, bar width (0-100), value text and tone."""
     dash: dict[str, Any] = {"width": 0, "value": DASH, "tone": "none"}
-    if not isinstance(sample, dict):
-        return [{"label": k, **dash} for k in ("CPU", "RAM", "Swap", "Temp")]
+    if not isinstance(sample, dict):  # 0.13.11: no Temp row without a reading (see TEMP_NOTE)
+        return [{"label": k, **dash} for k in ("CPU", "RAM", "Swap")]
     rows: list[dict[str, Any]] = []
     cpu = _num(sample.get("cpu_pct"))
     rows.append({"label": "CPU", **(dash if cpu is None else {
@@ -118,9 +118,8 @@ def metrics(sample: dict[str, Any] | None) -> list[dict[str, Any]]:
                      "tone": tone})
     temp = _dict(sample.get("temperature"))
     c = _num(temp.get("celsius", temp.get("c")))
-    if c is None:
-        rows.append({"label": "Temp", **dash, "value": "\u2014" if temp.get("state") in (None, "unknown") else
-                     str(temp.get("state"))[:12]})
+    if c is None:  # 0.13.11: hidden (TEMP_NOTE says why) instead of a dash on every Mac
+        pass
     else:
         rows.append({"label": "Temp", "width": round(min(100.0, max(0.0, c))), "value": f"{c:.0f}\u00b0C",
                      "tone": "down" if c >= 90 else "warn" if c >= 75 else "mid"})
@@ -130,7 +129,18 @@ def metrics(sample: dict[str, Any] | None) -> list[dict[str, Any]]:
 CONN_BADGES = {"hostkey-untrusted": ("Host key untrusted", "down"), "key-refused": ("Key not installed", "warn"),
                "no-dns": ("Name unresolved", "down"), "unreachable": ("Unreachable", "down"),
                "no-forced-command": ("Forced cmd not run", "down")}
-KEY_HINT = "ops-read key not installed on {name} \u00b7 SSHush \u203a Install on host"
+KEY_HINT = ("ops-read key not installed on {name}. To fix: open SSHush \u203a Install on host \u203a {name}, paste the "
+            "install block SSHush prepares into Terminal on {name}, then wait for the next check.")
+TEMP_NOTE = ("Temp is hidden: macOS gives temperature sensors to root only, and ops-agent never runs as root, so "
+             "no Mac reports one.")
+DRIVE_STATES = ("mounted", "read-only", "not mounted", "check failed", "unknown")  # 0.13.11: the exact UI words
+DRIVE_TITLES = {"mounted": "in this Mac's mount table, writable (ops-agent, last sample)",
+                "read-only": "in this Mac's mount table, read-only (ops-agent, last sample)",
+                "not mounted": ("not in this Mac's mount table at the last sample (ops-agent looks for a volume with "
+                                "this name)"),
+                "check failed": ("ops-agent could not read this Mac's mount table at the last sample, so it cannot "
+                                 "say whether the drive is mounted"),
+                "unknown": "no fresh sample from this Mac, or a state this page does not know"}
 
 
 def badge(host: dict[str, Any] | None, snap: Snapshot) -> tuple[str, str]:
@@ -158,12 +168,13 @@ def badge(host: dict[str, Any] | None, snap: Snapshot) -> tuple[str, str]:
     return ("Unknown", "warn")
 
 
-def link_chip(m: Machine, host: dict[str, Any] | None, snap: Snapshot) -> tuple[str, str]:
-    """(label, tone): ``ETHERNET`` for Ethernet machines, else the path the collector actually used."""
+def link_chip(m: Machine, host: dict[str, Any] | None, snap: Snapshot, tb_up: bool = False) -> tuple[str, str]:
+    """(label, tone): ``ETHERNET`` for Ethernet machines, else the path. 0.13.11: a Mac whose Thunderbolt Bridge
+    segment is up on the link strip (the samples' own bridge state) says ``Via TB`` too, so card and strip agree."""
     if m.link == "ethernet":
         return ("Ethernet", "lan")
     endpoint = host.get("endpoint") if host and snap.status != "offline" else None
-    if endpoint == "thunderbolt":
+    if endpoint == "thunderbolt" or (tb_up and snap.status != "offline"):
         return ("Via TB", "tb")
     if endpoint == "wifi":
         return ("Via Wi-Fi", "wifi")
@@ -172,12 +183,16 @@ def link_chip(m: Machine, host: dict[str, Any] | None, snap: Snapshot) -> tuple[
     return ("No path", "muted")
 
 
-def addresses(m: Machine, addr: dict[str, Any]) -> list[dict[str, str]]:
+def addresses(m: Machine, addr: dict[str, Any], sample: dict[str, Any] | None = None) -> list[dict[str, str]]:
     lan = addr.get("lan_address") or addr.get("local_name")
     rows = [{"label": "ETH" if m.link == "ethernet" else "LAN", "value": str(lan) if lan else "\u2014"}]
     if m.link == "thunderbolt":
-        tb = addr.get("thunderbolt_address")
-        rows.append({"label": "TB", "value": str(tb) if tb else "\u2014"})
+        # 0.13.11: the Mac's own sample (network.thunderbolt, the source of the link strip) first, then the map
+        tbs = _dict(_dict(sample.get("network")).get("thunderbolt")) if isinstance(sample, dict) else {}
+        tb = tbs.get("address") or addr.get("thunderbolt_address")
+        link = tb_state(sample)
+        rows.append({"label": "TB", "value": str(tb) if tb else "link up" if link == "up" else
+                     "link down" if link == "down" else "\u2014"})
     else:
         rows.append({"label": "LINK", "value": "Ethernet"})
     return rows
@@ -209,14 +224,18 @@ def drive_rows(m: Machine, sample: dict[str, Any] | None) -> list[dict[str, str]
     raw = sample.get("disks") if isinstance(sample, dict) else None
     disks: list[Any] = raw if isinstance(raw, list) else []
     free = {str(x.get("volume")): x.get("free_gb") for x in disks if isinstance(x, dict)}
-    words = {"mounted-writable": "mounted", "mounted-readonly": "read-only", "absent": "absent"}
+    # 0.13.11: "not mounted" (the table was read; absent from an agent <= 0.11.2 means the same) is not "check failed"
+    # (the agent could not read the table) and neither is "unknown" (no sample, or no state for the drive)
+    words = {"mounted-writable": "mounted", "mounted-readonly": "read-only", "not-mounted": "not mounted",
+             "check-failed": "check failed", "absent": "not mounted"}
     rows = []
     for d in m.drives:
-        state = words.get(str(vols.get(d.volume, "unknown")), "unknown")
+        raw_state = vols.get(d.volume)
+        state = "unknown" if raw_state is None else words.get(str(raw_state), "unknown")
         gb = free.get(d.volume.capitalize())
         known = isinstance(gb, (int, float)) and not isinstance(gb, bool)
-        note = f"{gb:.0f} GB free" if state != "absent" and known else ""
-        rows.append({"name": d.name, "state": state, "kind": d.kind, "free": note})
+        note = f"{gb:.0f} GB free" if state in ("mounted", "read-only") and known else ""
+        rows.append({"name": d.name, "state": state, "kind": d.kind, "free": note, "title": DRIVE_TITLES[state]})
     return rows
 
 
@@ -332,12 +351,7 @@ def tiles_view(tiles: dict[str, Any], names: dict[str, str]) -> dict[str, list[d
                          "tone": "warn" if r.get("match") is False else ""})
     out["library"] = rows[:5] or none
     bk = sect("backups")
-    out["backups"] = [
-        {"k": "Last snapshot", "v": age(bk.get("last_snapshot_age_s")), "tone": ""},
-        {"k": "Check", "v": str(bk.get("check") or "\u2014")[:16],
-         "tone": "ok" if bk.get("check") == "ok" else "warn" if bk.get("check") else ""},
-        {"k": "Tool", "v": str(bk.get("tool") or "restic")[:16], "tone": ""},
-    ] if bk else none
+    out["backups"] = backup_rows(bk) if bk else none
     mc = sect("minecraft")
     if mc:
         players = mc.get("players")
@@ -367,11 +381,36 @@ def tiles_view(tiles: dict[str, Any], names: dict[str, str]) -> dict[str, list[d
             {"k": "Plan hash approved", "v": "yes" if approved is True else "no" if approved is False else "\u2014",
              "tone": ""},
             {"k": "Undo journals", "v": str(dl.get("undo_journals", "\u2014"))[:8], "tone": ""},
-            {"k": "Work SSD", "v": str(dl.get("work_ssd") or "\u2014")[:16], "tone": ""},
+            {"k": "Work SSD", "v": str(dl.get("work_ssd"))[:16] if dl.get("work_ssd") else "not reported",
+             "tone": "" if dl.get("work_ssd") else "muted"},
         ]
     else:
         out["dirlume"] = none
     return out
+
+
+BACKUP_NOTES = {
+    "not mounted": "The backup disk is not mounted now, so the last snapshot cannot be read without mounting it "
+                   "(this page never mounts anything).",
+    "check failed": "The mount table could not be read, so the backup disk state is not known.",
+    "no access": "Time Machine needs Full Disk Access for the collector to read the last snapshot.",
+}
+
+
+def backup_rows(bk: dict[str, Any]) -> list[dict[str, str]]:
+    """0.13.11: the Backups tile says why there is no snapshot age (not mounted / check failed / no access)."""
+    check = str(bk.get("check") or "")
+    snap_age = bk.get("last_snapshot_age_s")
+    src = str(bk.get("last_snapshot_source") or "")
+    last = age(snap_age) if snap_age is not None else "not readable" if check in BACKUP_NOTES else age(None)
+    rows = [{"k": "Last snapshot", "v": last + (" (TM settings)" if src == "prefs" and snap_age is not None else ""),
+             "tone": "muted" if snap_age is None and check in BACKUP_NOTES else ""},
+            {"k": "Check", "v": (check or "\u2014")[:16],
+             "tone": "ok" if check == "ok" else "warn" if check else ""},
+            {"k": "Tool", "v": str(bk.get("tool") or "restic")[:16], "tone": ""}]
+    if check in BACKUP_NOTES:
+        rows.append({"k": "", "v": BACKUP_NOTES[check], "tone": "muted", "note": "1"})
+    return rows
 
 
 def with_replicas(tiles: dict[str, list[dict[str, str]]], reloc: dict[str, Any],
@@ -399,6 +438,13 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
     cards: list[dict[str, Any]] = []
     live: list[dict[str, Any]] = []
     online = 0
+    for m in layout.machines:  # 0.13.11: samples first, so the TB card rows can use the link strip's own state
+        host = hosts.get(m.id) if snap.status != "offline" else None
+        state = str(host.get("state") or "unknown") if host else "offline"
+        raw = host.get("sample") if host and state in ONLINE_STATES else None
+        samples[m.id] = raw if isinstance(raw, dict) else None
+    segs = link_segments(layout, samples, snap)
+    tb_up = {str(s[x]) for s in segs if s["kind"] == "tb" and s["state"] == "up" for x in ("from", "to")}
     for m in layout.machines:
         host = hosts.get(m.id) if snap.status != "offline" else None
         state = str(host.get("state") or "unknown") if host else "offline"
@@ -411,15 +457,19 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
         label, tone = badge(host, snap)
         if observe and tone in ("warn", "down"):  # 0.13.7: observe-only (MediaServer) is never a red or amber alert
             tone = "muted"
-        chip, chip_tone = link_chip(m, host, snap)
+        chip, chip_tone = link_chip(m, host, snap, m.id in tb_up)
+        endpoint = str(host.get("endpoint") or "") if host else ""
+        chip_title = ("Thunderbolt Bridge up (the link strip's state from both Macs' samples)"
+                      + ("; the collector's last poll went over Wi-Fi" if endpoint == "wifi" else "")
+                      if m.id in tb_up and m.link == "thunderbolt" and snap.status != "offline" else "")
         up = uptime(sample.get("uptime_s")) if sample else "\u2014"
         role_tone = "muted" if tone == "muted" else tone if tone in ("warn", "down") else "ok"
         cards.append({
             "id": m.id, "name": m.name, "glyph": m.glyph, "model": m.model, "badge": label, "tone": tone,
-            "observe_only": observe, "link": chip, "link_tone": chip_tone, "state": state,
+            "observe_only": observe, "link": chip, "link_tone": chip_tone, "link_title": chip_title, "state": state,
             "reason": (KEY_HINT.format(name=m.name) if state == "key-refused"
                        else str(host.get("reason") or "")[:80] if host else ""),
-            "addresses": addresses(m, snap.addresses.get(m.id, {})),
+            "addresses": addresses(m, snap.addresses.get(m.id, {}), sample),
             # S25: a Mac in a connection state has no sample: no empty bars, the state and its reason say it all
             "metrics": [] if state in CONN_BADGES else metrics(sample), "uptime": up,
             "roles": [{"name": r.name, "class": r.cls, "glyph": r.glyph, "pinned": r.pinned, "tone": role_tone}
@@ -428,7 +478,6 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
             "tb_peers": [names[p] for p in layout.tb_peers(m.id)],
         })
         live.append({"id": m.id, "name": m.name, "tone": tone, "state": label if host else "offline", "uptime": up})
-    segs = link_segments(layout, samples, snap)
     alerts = alert_rows(snap, segs, names, now, frozenset(c["id"] for c in cards if c["observe_only"]))
     link_note = bridge_note(layout, segs, names)
     counts = {"all": len(alerts), "red": sum(a["level"] == "red" for a in alerts),
@@ -457,6 +506,7 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
                    "online": f"{online} of {total} online" if snap.status != "offline" else f"\u2014 of {total} online",
                    "last_check": et_time(snap.updated_at) if snap.updated_at else "never"},
         "cards": cards, "links": segs, "link_note": link_note, "live": live,
+        "temp_note": TEMP_NOTE if not any(m["label"] == "Temp" for c in cards for m in c["metrics"]) else "",
         "alerts": {"filter": filt, "counts": counts, "items": shown},
         "oversight": {"last_check": et_time(snap.updated_at) if snap.updated_at else "never",
                       "fleet_uptime": f"{online} of {total} online",

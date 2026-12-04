@@ -179,36 +179,72 @@ def interfaces() -> set[str]:
 
 
 def volume_state(path: str | None) -> str:
-    """``mounted-writable`` / ``mounted-readonly`` / ``absent``. Never lists the contents, never writes.
+    """``mounted-writable`` / ``mounted-readonly`` / ``not-mounted`` / ``check-failed``. Never lists the contents,
+    never writes.
 
     0.11.2: the system mount table decides first. ``os.path.ismount`` lstat()s ``<path>/..`` and ``os.access`` asks
     for the volume itself, and macOS privacy (removable / network volumes) can refuse both to an agent run by launchd
-    or over ssh, which read as ``absent`` while the drive was mounted and Second Brain was reading it. A mount point
-    in the table is mounted; it is read-only when its options say ``read-only`` (else writable, as mounted). Only a
-    path the table does not list falls back to the old checks."""
+    or over ssh, which read as ``absent`` while the drive was mounted and Second Brain was reading it.
+    0.11.3 (Ops Centre 0.13.11): ``absent`` is split. ``not-mounted`` means the mount table was read and the drive is
+    not in it; ``check-failed`` means the table could not be read and the fallback could not prove a mount, so the
+    agent does not know. A configured path inside a mounted ``/Volumes/<name>`` (a folder on the drive, a trailing
+    slash) counts as that volume. The root and the system data volume never stand in for a drive."""
+    table = mount_table()
+    if table is None:
+        try:
+            if path and os.path.ismount(path):
+                return "mounted-writable" if os.access(path, os.W_OK) else "mounted-readonly"
+        except OSError:
+            pass
+        return "check-failed"
     if not path:
-        return "absent"
-    opts = mount_options()
-    if path in opts:
-        return "mounted-readonly" if "read-only" in opts[path] or "rdonly" in opts[path] else "mounted-writable"
-    if path in mounted_paths() or os.path.ismount(path):
-        return "mounted-writable" if os.access(path, os.W_OK) else "mounted-readonly"
-    return "absent"
+        return "not-mounted"
+    m = mount_point_of(path, table)
+    if m is not None:
+        opts = table[m]
+        return "mounted-readonly" if "read-only" in opts or "rdonly" in opts else "mounted-writable"
+    try:
+        if os.path.normpath(path) in mounted_paths() or os.path.ismount(path):
+            return "mounted-writable" if os.access(path, os.W_OK) else "mounted-readonly"
+    except OSError:
+        return "check-failed"
+    return "not-mounted"
 
 
-def mount_options() -> dict[str, list[str]]:
-    """Mount point -> its options from ``/sbin/mount`` (read only); empty when it cannot be read."""
+def mount_point_of(path: str, table: Mapping[str, Any] | list[str]) -> str | None:
+    """The mount point that holds ``path``: the path itself when it is in the table, else the longest mounted
+    ``/Volumes/<name>`` it lies inside (0.11.3). Never ``/`` or ``/System/Volumes/...``."""
+    p = os.path.normpath(os.path.expanduser(path))
+    if p in table:
+        return p
+    best: str | None = None
+    for m in table:
+        if m.startswith("/Volumes/") and p.startswith(m.rstrip("/") + "/") and (best is None or len(m) > len(best)):
+            best = m
+    return best
+
+
+def mount_table() -> dict[str, list[str]] | None:
+    """Mount point -> its options from ``/sbin/mount`` (read only); ``None`` when the table cannot be read (0.11.3:
+    that is ``check-failed``, not ``not-mounted``)."""
     try:
         r = subprocess.run(["/sbin/mount"], capture_output=True, text=True, timeout=5, check=False,
                            stdin=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError):
-        return {}
+        return None
+    if getattr(r, "returncode", 0) not in (0, None) or not isinstance(r.stdout, str):
+        return None
     out: dict[str, list[str]] = {}
     for line in r.stdout.splitlines():
         m = re.match(r"^.+? on (/.*?) \(([^()]*)\)\s*$", line)
         if m:
             out[m.group(1)] = [o.strip() for o in m.group(2).split(",")]
-    return out
+    return out if out else None
+
+
+def mount_options() -> dict[str, list[str]]:
+    """Mount point -> its options from ``/sbin/mount`` (read only); empty when it cannot be read."""
+    return mount_table() or {}
 
 
 def bridge_address() -> str | None:
@@ -258,7 +294,7 @@ def volume_disks(paths: dict[str, str | None]) -> list[dict[str, Any]]:
     out = []
     table = mounted_paths()
     for label, path in paths.items():
-        if not path or not (path in table or os.path.ismount(path)):
+        if not path or not (mount_point_of(path, table) is not None or os.path.ismount(path)):
             continue
         try:
             free = shutil.disk_usage(path).free

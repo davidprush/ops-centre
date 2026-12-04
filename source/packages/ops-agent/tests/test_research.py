@@ -210,7 +210,7 @@ def test_broker_route_refuses_low_ram_or_swap_and_lmstudio_fallback_is_silent(ol
     s = ModelSettings(ollama_url=ollama.url, lmstudio_url=dead_url(), lmstudio_fallback=False)
     ok = broker.route("qwen3:8b", doc(40.0, 0.0), [], s)
     assert ok["backend"] == "ollama" and r.plan_local("alphapro", "q about heat", ok, now=NOW)["ok"]
-    for free, swap in ((9.0, 0.0), (40.0, 12.0)):  # below model + 4 GB; swap over the 0.00M guard
+    for free, swap in ((9.0, 0.0), (40.0, 1200.0)):  # below model + 4 GB; swap over the 300 MB guard (0.13.11)
         no = broker.route("qwen3:8b", doc(free, swap), [], s)
         assert no["backend"] == "rules-only"
         assert not r.plan_local("alphapro", "q about heat", no, now=NOW)["ok"]

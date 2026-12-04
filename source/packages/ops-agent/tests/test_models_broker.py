@@ -222,8 +222,10 @@ def test_oversize_pull_refused_and_swap_guard() -> None:
     plan = broker.pull_plan(BIG, 42.0, doc("airclient", free=12.0), ModelSettings())
     assert plan["status"] == "refused" and plan["approval"] is None
     assert plan["check"]["reason"] == "refused, free RAM 12 GB < model 42 GB + 4 GB"
-    swap = broker.pull_plan(M, 5.2, doc("airclient", free=60.0, swap=3.0), ModelSettings())
-    assert swap["status"] == "refused" and "swap 3 MB over guard 0 MB" in swap["check"]["reason"]
+    swap = broker.pull_plan(M, 5.2, doc("airclient", free=60.0, swap=3000.0), ModelSettings())
+    assert swap["status"] == "refused" and "swap 3000 MB over guard 300 MB" in swap["check"]["reason"]
+    at = broker.pull_plan(M, 5.2, doc("airclient", free=60.0, swap=300.0), ModelSettings())  # 0.13.11: at the guard
+    assert at["status"] == "ready for typed approval"
     ok = broker.pull_plan(M, 5.2, doc("airclient", free=60.0), ModelSettings())
     assert ok["status"] == "ready for typed approval" and ok["approval"] == f"pull {M} on airclient"
 

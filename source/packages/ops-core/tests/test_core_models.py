@@ -87,8 +87,12 @@ def test_swap_over_guard_refused():
     assert not placement(5.2, 64.0, swap_used_mb=0.5).ok
     assert placement(5.2, 64.0, swap_used_mb=0.0).ok
     assert placement(5.2, 64.0, swap_used_mb=200.0, swap_guard_mb=256.0).ok
-    d = pick_backend(M, local=inv("airhub", swap=12.0), fleet=[inv("alphapro")])
+    d = pick_backend(M, {"swap_guard_mb": 0}, local=inv("airhub", swap=12.0), fleet=[inv("alphapro")])
     assert d.host == "alphapro" and any("swap 12 MB over guard 0 MB" in c for c in d.considered)
+    # 0.11.1: the default guard is 300 MB, so a little swap (AlphaPro's 1.56 MB) no longer sends the model away
+    assert ModelSettings().swap_guard_mb == 300.0
+    assert pick_backend(M, local=inv("airhub", swap=12.0), fleet=[inv("alphapro")]).route == "local-ollama"
+    assert not placement(5.2, 64.0, swap_used_mb=301.0, swap_guard_mb=ModelSettings().swap_guard_mb).ok
     d = pick_backend(M, {"swap_guard_mb": 64}, local=inv("airhub", swap=12.0))
     assert d.route == "local-ollama"
 
@@ -101,7 +105,7 @@ def test_pull_check_shows_size_ram_swap():
     doc = build_models("airclient", NOW, "up", [], "absent", [], 12.0, 16.0, 0.0)
     c = pull_check(doc, 42.0)
     assert c == {"ok": False, "reason": "refused, free RAM 12 GB < model 42 GB + 4 GB", "need_gb": 46.0,
-                 "free_gb": 12.0, "swap_used_mb": 0.0, "swap_guard_mb": 0.0, "size_gb": 42.0}
+                 "free_gb": 12.0, "swap_used_mb": 0.0, "swap_guard_mb": 300.0, "size_gb": 42.0}
     assert pull_check(doc, 4.7)["ok"] is True
 
 
@@ -144,7 +148,7 @@ def test_backwards_compatible_with_0_1_callers():
     d = pick_backend(M, {"models": {"policy": "ollama-first", "lmstudio_fallback": True}}, local=h)
     assert (d.backend, d.host, d.local, d.url) == ("ollama", "airhub", True, "http://127.0.0.1:11434")
     assert pick_backend(M).backend == "rules-only"
-    assert ops_core.pick_backend is pick_backend and ops_core.__version__ == "0.11.0"
+    assert ops_core.pick_backend is pick_backend and ops_core.__version__ == "0.11.1"
 
 
 def test_no_xai_or_grok_backend_anywhere():

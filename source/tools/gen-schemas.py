@@ -117,7 +117,7 @@ TEMPERATURE = {"oneOf": [
     {"type": "object", "required": ["state", "celsius", "source"], "additionalProperties": False,
      "properties": {"state": {"const": "read"}, "celsius": {"type": "number", "minimum": -40, "maximum": 130},
                     "source": STATE_TOKEN}}]}
-VOLUME_STATE = {"enum": ["mounted-writable", "mounted-readonly", "absent"]}
+VOLUME_STATE = {"enum": ["mounted-writable", "mounted-readonly", "not-mounted", "check-failed", "absent"]}
 LINK = {"type": "object", "required": ["link"], "additionalProperties": False,
         "properties": {"address": ADDRESS, "link": {"enum": ["up", "down", "unknown"]}}}
 MACHINE = {

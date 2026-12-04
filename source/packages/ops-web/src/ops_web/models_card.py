@@ -42,6 +42,7 @@ def _gb(v: Any) -> str:
 
 
 SWAP_FLAG_MB = 1024.0
+DEFAULT_SWAP_GUARD_MB = 300.0  # 0.13.11: a 0 MB guard refused every Pull on a Mac with any swap (1.56 MB is normal)
 
 
 def _swap(mb: Any, guard: float) -> tuple[str, str]:
@@ -61,9 +62,12 @@ def _href(theme: str, **q: str) -> str:
 
 def settings_of(data: dict[str, Any]) -> ModelSettings:
     try:
-        return ModelSettings.from_any({k: data[k] for k in ("lmstudio_fallback", "swap_guard_mb") if k in data})
+        s = ModelSettings.from_any({k: data[k] for k in ("lmstudio_fallback", "swap_guard_mb") if k in data})
     except (TypeError, ValueError):
-        return ModelSettings()
+        s = ModelSettings()
+    if not s.swap_guard_mb or s.swap_guard_mb <= 0:  # 0.13.11: missing or 0 -> the 300 MB guard
+        s = ModelSettings.from_any({"lmstudio_fallback": s.lmstudio_fallback, "swap_guard_mb": DEFAULT_SWAP_GUARD_MB})
+    return s
 
 
 def models_view(data: dict[str, Any], names: dict[str, str], offline: bool, plan: dict[str, str]) -> dict[str, Any]:
@@ -137,8 +141,21 @@ def models_view(data: dict[str, Any], names: dict[str, str], offline: bool, plan
         tone = {"local-ollama": "ok", "alphapro-tunnel": "accent", "remote-tunnel": "accent"}.get(dec.route, "muted")
         routes.append({"app": str(r.get("app") or "app")[:40], "model": r["model"][:60], "label": route_label(dec),
                        "tone": tone, "from": names.get(origin, origin)})
+    default_route = False
+    if not routes:  # 0.13.11: no app reported a route: show the route any app on this Mac gets by default
+        here = _d(_d(docs.get(this_mac)).get("ollama")).get("models") or []
+        named = [x for x in here if isinstance(x, dict) and isinstance(x.get("name"), str)]
+        pick: str | None = next((str(x["name"]) for x in named if x.get("loaded")), None) \
+            or (str(named[0]["name"]) if named else None) or (str(rows[0]["model"]) if rows else None)
+        if pick:
+            dec = pick_backend(pick, s, invs.get(this_mac), [v for k, v in invs.items() if k != this_mac])
+            tone = {"local-ollama": "ok", "alphapro-tunnel": "accent",
+                    "remote-tunnel": "accent"}.get(dec.route, "muted")
+            routes.append({"app": "Any app", "model": pick[:60], "label": route_label(dec), "tone": tone,
+                           "from": names.get(this_mac, this_mac)})
+            default_route = True
     return {"status": "live", "this_mac": names.get(this_mac, this_mac), "machines": machines, "rows": rows,
-            "routes": routes, "fallback": "on" if s.lmstudio_fallback else "off",
+            "routes": routes, "default_route": default_route, "fallback": "on" if s.lmstudio_fallback else "off",
             "guard": f"{s.swap_guard_mb:g} MB", "plan": plan_view(plan, docs, models, catalog, s, names, this_mac)}
 
 
@@ -206,6 +223,9 @@ def render(mv: dict[str, Any], theme: str) -> str:
         body.append(f'<tr><th scope="row">{e(r["model"])}<i>{e(r["size"])}</i></th>{tds}</tr>')
     routes = "".join(f'<li><b>{e(r["app"])}</b> {e(r["model"])} <span class="rt {e(r["tone"])}">{e(r["label"])}'
                      f'</span></li>' for r in mv["routes"]) or f'<li class="muted">{DASH}</li>'
+    if mv.get("default_route"):
+        routes += ('<li class="muted rdef">No app has reported its own route yet; this is the default route on '
+                   f'{e(mv["this_mac"])}.</li>')
     plan = ""
     p = mv.get("plan")
     if p:

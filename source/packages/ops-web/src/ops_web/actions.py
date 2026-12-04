@@ -45,6 +45,7 @@ class ActionsBackend:
         self.fleet = FakeFleet(fleet_dir)
         self.clock = clock or (lambda: datetime.now(UTC))
         self.real_fleet = real_fleet
+        self.show_dry = False  # 0.13.11: list the fake-* stand-ins only with --show-dry-run
         self.acts = MachineActions(self.fleet, clock=self.clock, probe=probe, real_fleet=real_fleet)
         self.rel = self.acts.rel
         self.pending: dict[str, dict[str, Any]] = {}

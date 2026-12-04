@@ -24,10 +24,10 @@ WORK = "/Volumes/" + "Work"
 
 
 def test_versions_and_installed_wheel(agent_bin):
-    assert ops_agent.__version__ == "0.11.2" == version("ops-agent")
+    assert ops_agent.__version__ == "0.11.3" == version("ops-agent")
     assert "site-packages" in ops_agent.__file__
     out = subprocess.run([agent_bin, "--version"], capture_output=True, text=True, check=True).stdout.strip()
-    assert out == "0.11.2"
+    assert out == "0.11.3"
 
 
 def test_sample_validates_and_never_invents(cfg_file):
@@ -35,8 +35,8 @@ def test_sample_validates_and_never_invents(cfg_file):
     s = collect(cfg)
     assert machine_errors(s, temperature_readable=False) == []
     assert s["temperature"] == {"state": "unknown"}
-    assert s["volumes"]["work"] in ("mounted-writable", "mounted-readonly", "absent")
-    assert s["volumes"] == {"work": "absent", "models": "absent"}  # nothing configured -> absent
+    assert s["volumes"]["work"] in ("mounted-writable", "mounted-readonly", "not-mounted", "check-failed")
+    assert s["volumes"] == {"work": "not-mounted", "models": "not-mounted"}  # 0.11.3: nothing found -> not-mounted
     assert s["network"]["thunderbolt"]["link"] == "up" and s["network"]["lan"]["address"] is None
     assert s["models"]["lmstudio"] in ("answering", "not-answering", "not-installed", "disabled")
 
@@ -45,7 +45,7 @@ def test_undocked_override_and_volume_paths_from_config(cfg_file, tmp_path):
     cfg = load_config(cfg_file(extra=f'work_volume = "{tmp_path}/not-a-mount"\n', link="undocked"))
     s = collect(cfg)
     assert s["network"]["thunderbolt"]["link"] == "down"
-    assert s["volumes"]["work"] == "absent"  # a folder that is not a mount point is absent; contents never listed
+    assert s["volumes"]["work"] == "not-mounted"  # a folder that is not a mount point is not mounted; contents never listed
 
 
 def test_no_work_ssd_path_in_installed_sources():

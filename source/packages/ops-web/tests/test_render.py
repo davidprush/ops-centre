@@ -50,8 +50,9 @@ def test_card_contents(client: Client) -> None:
     # 0.13.9: host labels carry a <wbr> break point after each dot (they wrap there instead of an ellipsis)
     assert "host-a.<wbr>example.<wbr>test" in ah and "tb.<wbr>host-a.<wbr>example.<wbr>test" in ah
     assert "tb.host-a.example.test" in ah.replace("<wbr>", "")
-    for label in ("CPU", "RAM", "Swap", "Temp"):
+    for label in ("CPU", "RAM", "Swap"):
         assert f'<i class=ml>{label}</i>' in ah  # S19: compacted spelling of <span class="mlab">
+    assert '<i class=ml>Temp</i>' not in ah  # 0.13.11: no Temp row without a reading
     assert "0.00M" in ah and "up 4d 4h" in ah
     assert "Second Brain Wikipedia library" in ah and "ops collector" in ah
     assert ah.count('class=lock') >= 2 + 2  # pinned roles + two pinned drives
@@ -238,7 +239,7 @@ def test_stale_banner(fleet: tuple[Path, Path]) -> None:
 
 def test_api_state_shape(client: Client) -> None:
     v = json.loads(client.get("/api/state"))
-    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.13.10" and v["read_only"] is True
+    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.13.11" and v["read_only"] is True
     assert [c["id"] for c in v["cards"]] == IDS
     assert v["status"] == "live" and v["banner"] is None
 

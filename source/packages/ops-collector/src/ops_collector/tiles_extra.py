@@ -17,6 +17,7 @@ import socket
 import subprocess
 import time
 from collections.abc import Callable
+from datetime import UTC
 from pathlib import Path
 from typing import Any
 
@@ -195,8 +196,50 @@ def _tm_stamp(path: str) -> float | None:
         return None
 
 
+def mount_points(run: Callable[..., Any] = subprocess.run) -> set[str] | None:
+    """0.13.7: mount points from the system mount table (``/sbin/mount``, read only); None when it cannot be read.
+    ``os.path.ismount`` alone can be refused by macOS privacy to a launchd job (removable and network volumes)."""
+    try:
+        r = run(["/sbin/mount"], capture_output=True, text=True, timeout=5, check=False, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if r.returncode != 0 or not (r.stdout or "").strip():
+        return None
+    out: set[str] = set()
+    for line in (r.stdout or "").splitlines():
+        m = re.match(r"^.+? on (/.*?) \([^()]*\)\s*$", line)
+        if m:
+            out.add(m.group(1))
+    return out
+
+
+_TM_PREFS = "/Library/Preferences/com.apple.TimeMachine.plist"
+
+
+def tm_prefs_last(path: str = _TM_PREFS) -> float | None:
+    """0.13.7: the newest snapshot date Time Machine keeps in its settings (``Destinations[].SnapshotDates``), read
+    only, when that file is readable; None otherwise. Used only when the backup disk is not mounted."""
+    try:
+        with open(path, "rb") as f:
+            doc = plistlib.load(f)
+    except (OSError, ValueError, plistlib.InvalidFileException):
+        return None
+    best: float | None = None
+    for d in (doc.get("Destinations") if isinstance(doc, dict) else None) or []:
+        for s in (d.get("SnapshotDates") if isinstance(d, dict) else None) or []:
+            if hasattr(s, "timestamp"):
+                try:
+                    ts = float(s.replace(tzinfo=s.tzinfo or UTC).timestamp())
+                except (ValueError, OverflowError, OSError):
+                    continue
+                best = ts if best is None or ts > best else best
+    return best
+
+
 def timemachine_status(now: float, run: Callable[..., Any] = subprocess.run,
-                       is_mounted: Callable[[str], bool] = os.path.ismount) -> dict[str, Any] | None:
+                       is_mounted: Callable[[str], bool] = os.path.ismount,
+                       table: Callable[[], set[str] | None] | None = None,
+                       prefs_last: Callable[[], float | None] | None = None) -> dict[str, Any] | None:
     """The Backups tile, read only and never mounting anything. First ``tmutil destinationinfo -X`` (it lists the
     destinations and their mount points without mounting). Only when a destination is already mounted is
     ``tmutil latestbackup`` asked (never with -m, which would mount); with nothing mounted the Check row says
@@ -223,10 +266,27 @@ def timemachine_status(now: float, run: Callable[..., Any] = subprocess.run,
     dests = [d for d in (doc.get("Destinations") if isinstance(doc, dict) else None) or [] if isinstance(d, dict)]
     if not dests:
         return {"tool": "Time Machine", "check": "no destination"}
+    # 0.13.7: the mount table decides first (like ops-agent 0.11.2); ismount is the fallback; neither readable ->
+    # "check failed", which is not the same as "not mounted"
+    tbl = (table or mount_points)()
+
+    def _on(p: str) -> bool:
+        if tbl is not None and p in tbl:
+            return True
+        try:
+            return bool(is_mounted(p))
+        except OSError:
+            return False
+
     mounted = [d for d in dests if isinstance(d.get("MountPoint"), str) and d["MountPoint"].startswith("/")
-               and is_mounted(d["MountPoint"])][:4]
+               and _on(d["MountPoint"])][:4]
     if not mounted:
-        return {"tool": "Time Machine", "check": "not mounted"}
+        res: dict[str, Any] = {"tool": "Time Machine", "check": "check failed" if tbl is None else "not mounted"}
+        last = (prefs_last or tm_prefs_last)()
+        if last is not None and last <= now:
+            res["last_snapshot_age_s"] = int(now - last)
+            res["last_snapshot_source"] = "prefs"
+        return res
     stamps: list[float] = []
     denied = False
     several = len(dests) > 1  # one destination: the plain command; several: each mounted one by its mount point

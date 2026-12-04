@@ -93,7 +93,7 @@ def test_pull_ok_shows_size_check_and_typed_phrase(mclient: Client) -> None:
     assert "ops-agent models pull --model gemma3:12b --size-gb 8.1 --approve &quot;pull gemma3:12b on airhub&quot;" in p.group(1)
 
 
-def test_pull_swap_over_guard_refused(fleet: tuple[Path, Path]) -> None:
+def test_pull_swap_at_the_300_mb_guard_is_allowed(fleet: tuple[Path, Path]) -> None:
     write_models(fleet[0], "swap")
     srv, c = start(*fleet)
     try:
@@ -101,7 +101,9 @@ def test_pull_swap_over_guard_refused(fleet: tuple[Path, Path]) -> None:
     finally:
         srv.shutdown()
         srv.server_close()
-    assert 'class="plan refused"' in html and "Refused: swap 300 MB over guard 0 MB." in html
+    # 0.13.11: the guard is 300 MB (it was 0 MB, which refused every Pull on a Mac with any swap)
+    # AirClient has 9.5 GB free for a 12.1 GB need, so the plan is refused for RAM, never for its 300 MB swap
+    assert "swap 300.00M \u00b7 guard 300 MB" in html and "Refused: swap" not in html
     assert "swap 300.00M" in section(html) and "swap 300.00M over guard" not in section(html)  # 0.13.1: card flags from 1 GB
 
 

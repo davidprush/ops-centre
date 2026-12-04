@@ -146,6 +146,8 @@
           "enum": [
             "mounted-writable",
             "mounted-readonly",
+            "not-mounted",
+            "check-failed",
             "absent"
           ]
         },
@@ -153,6 +155,8 @@
           "enum": [
             "mounted-writable",
             "mounted-readonly",
+            "not-mounted",
+            "check-failed",
             "absent"
           ]
         }

@@ -38,7 +38,7 @@ def test_mount_table_decides_even_when_ismount_is_refused(monkeypatch: pytest.Mo
     assert probes.volume_path("Work", None) == "/Volumes/Work"
     assert probes.volume_state("/Volumes/Work") == "mounted-writable"
     assert probes.volume_state("/Volumes/Models") == "mounted-readonly"
-    assert probes.volume_state("/Volumes/Gone") == "absent" and probes.volume_state(None) == "absent"
+    assert probes.volume_state("/Volumes/Gone") == "not-mounted" and probes.volume_state(None) == "not-mounted"
 
 
 def test_volume_disks_uses_the_mount_table(monkeypatch: pytest.MonkeyPatch) -> None:

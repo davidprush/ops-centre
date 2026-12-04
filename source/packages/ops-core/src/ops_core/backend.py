@@ -36,7 +36,7 @@ class ModelSettings:
     lmstudio_fallback: bool = True
     ollama_url: str = "http://127.0.0.1:11434"
     lmstudio_url: str = "http://127.0.0.1:1234"
-    swap_guard_mb: float = 0.0  # refuse placement when measured swap is above this (0.00M by default)
+    swap_guard_mb: float = 300.0  # refuse placement when swap is above this (0.11.1: 300 MB; 0 refused every Pull)
 
     def __post_init__(self) -> None:
         if self.policy not in POLICIES:

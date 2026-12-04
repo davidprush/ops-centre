@@ -151,8 +151,10 @@ def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = 
                   f'<span class="rname">{e(drag["role"])}</span></div>')
     drives = ""
     if c["drives"]:
-        pills = "".join(f'<span class="drive-pill"><span>{e(d.get("kind", "SSD"))}</span>{e(d["name"])}{LOCK}'
-                        f'<em class="{"ok" if d["state"] == "mounted" else "muted"}">{e(d["state"])}</em>'
+        pills = "".join(f'<span class="drive-pill"{_title(d.get("title"))}>'
+                        f'<span>{e(d.get("kind", "SSD"))}</span>{e(d["name"])}{LOCK}'
+                        f'<em class="{DRIVE_TONE.get(d["state"], "muted")}">'
+                        f'{e(d["state"])}</em>'
                         f'{("<small> " + e(d["free"]) + "</small>") if d.get("free") else ""}</span>'
                         for d in c["drives"])
         drives = ('<div class="drives"><div class="section-label">Drives</div>'
@@ -174,11 +176,20 @@ def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = 
         f'<div class="glyph">{e(c["glyph"])}</div><div><div class="card-name">{e(c["name"])}</div>'
         f'<div class="card-model">{e(c["model"])}</div></div></div><div class="chips">{chips}</div></div>'
         f'<div class="ips">{addr}</div>'
-        f'<div class="pathrow"><span class="linkchip {e(c["link_tone"])}">{e(c["link"])}</span>{peers}'
+        f'<div class="pathrow"><span class="linkchip {e(c["link_tone"])}"'
+        f'{_title(c.get("link_title"))}>{e(c["link"])}</span>{peers}'
         f'{uptime_span(c["uptime"])}</div>{reason}'
         f'<div class="metrics">{mets}</div>'
         f'<div class="section-label">Roles</div><div class="roles">{roles}</div>{drives}{apps}'
         f'{launcher_row(c["id"], launch_host) if launch_host else ""}</article>')
+
+
+DRIVE_TONE = {"mounted": "ok", "check failed": "warn"}  # 0.13.11: every other drive word is muted
+
+
+def _title(v: Any) -> str:
+    """0.13.11: a tooltip attribute, or nothing."""
+    return f' title="{e(v)}"' if v else ""
 
 
 def uptime_span(value: str) -> str:
@@ -193,13 +204,18 @@ def link_strip(v: dict[str, Any]) -> str:
         x1, x2 = float(s["x1"]), float(s["x2"])
         nodes.update((x1, x2))
         mid = (x1 + x2) / 2
+        label = s["label"] + ("" if s["kind"] == "lan" else " \u00b7 " + s["state"])
         parts.append(f'<span class="seg {e(s["kind"])} {e(s["state"])}" style="left:{x1:g}%;width:{x2 - x1:g}%"'
                      f' data-from="{e(s["from"])}" data-to="{e(s["to"])}"></span>'
-                     f'<span class="seg-label {e(s["kind"])}" style="left:{mid:g}%">{e(s["label"])}'
+                     # 0.13.11: each label stays inside its own segment (ellipsis + title), so labels never overlap
+                     f'<span class="seg-label {e(s["kind"])}" style="left:{mid:g}%;max-width:{x2 - x1:g}%"'
+                     f' title="{e(label)}">{e(s["label"])}'
                      f'{"" if s["kind"] == "lan" else DOT + e(s["state"])}</span>')
     dots = "".join(f'<span class="node" style="left:{x:g}%"></span>' for x in sorted(nodes))
-    return (f'<div class="link-strip" aria-label="Link paths">{"".join(parts)}{dots}'
-            + (f'<span class="link-note">{e(v["link_note"])}</span>' if v.get("link_note") else "") + '</div>')
+    # 0.13.11: the bridge note and the Temp note are their own lines under the strip (no overlap with the labels)
+    notes = [x for x in (v.get("link_note"), v.get("temp_note")) if x]
+    return (f'<div class="link-strip" aria-label="Link paths">{"".join(parts)}{dots}</div>'
+            + "".join(f'<p class="link-note">{e(x)}</p>' for x in notes))
 
 
 FIELDS = {"rename": (("new_name", "New name"),),
@@ -269,12 +285,15 @@ def actions_panel(a: dict[str, Any] | None = None) -> str:
                 '<div class="hint">Nothing on this page changes a machine without a plan and a typed approval.</div>'
                 '</aside>')
     sel = a["selected"]
+    # 0.13.11: the fake-* dry-run stand-ins are listed only in dry-run display mode (--show-dry-run); machine cards
+    # select as before
+    shown = [m for m in a["machines"] if a.get("show_dry") or not m.get("stands_in_for")]
     rows = "".join(
         f'<div class="mrow" data-select="{e(m["stands_in_for"] or m["id"])}" tabindex="0"'
         f'{SELECTED if sel and sel in (m["id"], m["stands_in_for"]) else ""}>'
         f'<span class="mname"{_dry_title(m)}>{e(m["name"])}{DRY if m.get("stands_in_for") else ""}</span>'
         f'<span class="mst">{e(m["status"])}</span></div>'
-        for m in a["machines"])
+        for m in shown)
     btns = "".join(f'<button class="act tool" data-act="{aid}"{"" if sel else " disabled"}>{e(name)}</button>'
                    for aid, name in zip(ACTION_IDS, PLANNED_ACTIONS, strict=True))
     fields = ""  # S17: ops.js builds the hidden per-action field forms from FIELDS (same markup, smaller /partial)
@@ -283,9 +302,9 @@ def actions_panel(a: dict[str, Any] | None = None) -> str:
             f'<div class="on-machine">{("Selected: " + e(sel)) if sel else "Select a machine card"} \u00b7 drag a '
             'service role onto a machine (or press m on it) to plan a move.'
             + (' The fake-* names are dry-run stand-ins for your Macs.' if any(m.get("stands_in_for")
-               for m in a["machines"]) else '') + '</div>'
-            f'<div class="mlist" aria-label="Actions fleet">{rows}</div>'
-            f'<div class="menu tools">{btns}</div>{fields}'
+               for m in shown) else '') + '</div>'
+            + (f'<div class="mlist" aria-label="Actions fleet">{rows}</div>' if rows else '')
+            + f'<div class="menu tools">{btns}</div>{fields}'
             '<div class="drag-status" role="status" aria-live="polite"></div>'
             f'{pend}'
             '<div class="hint">Every action is Plan \u2192 Approve \u2192 execute. One move at a time, fleet-wide.'

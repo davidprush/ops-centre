@@ -28,7 +28,7 @@ SLOW_TTL_S = 30.0
 MAX_BYTES = 65536
 
 HOSTS = ("airhub", "alphapro", "airclient", "botmachine", "mediaserver")
-_VOLUME = ("mounted-writable", "mounted-readonly", "absent")
+_VOLUME = ("mounted-writable", "mounted-readonly", "not-mounted", "check-failed", "absent")  # absent: agent <= 0.11.2
 _LINK = ("up", "down", "unknown")
 _MODEL = ("answering", "not-answering", "not-installed", "disabled")
 _POWER = ("ac", "battery", "unknown")

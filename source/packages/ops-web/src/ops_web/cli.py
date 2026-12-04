@@ -48,6 +48,8 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--verbose", action="store_true", help="log each request to stderr")
     s.add_argument("--actions-fleet", default=None, help="S15: fake / scratch fleet folder (ops-reloc-fleet/1) the "
                    "GUI actions plan and execute on (Plan -> Approve -> execute, CSRF, loopback); off when not given")
+    s.add_argument("--show-dry-run", action="store_true", help="0.13.11: list the fake-* dry-run stand-ins in the "
+                   "Computer actions panel (hidden by default; machine cards select as before)")
     s.add_argument("--keys-clipboard-dir", default=None, help=argparse.SUPPRESS)  # tests: a scratch clipboard stand-in
     s.add_argument("--keys-sshush", default=None, help="S16: the sshush executable the Keys card hands key changes to "
                    "(its own preview and typed approval); key actions are off when not given")
@@ -167,6 +169,7 @@ def build_backends(ns: argparse.Namespace) -> dict[str, Any]:
 
         actions = ActionsBackend(Path(ns.actions_fleet).expanduser(),
                                  real_fleet=bool(getattr(ns, "actions_real_fleet", False)))
+        actions.show_dry = bool(getattr(ns, "show_dry_run", False))
     keys = None
     if getattr(ns, "keys_sshush", None):
         from .keys_card import KeysBackend
