@@ -22,7 +22,7 @@ def _css() -> str:
 
 def _tail() -> str:
     css = _css()
-    return css[css.index("/* 0.13.10"):]
+    return css[css.index("/* 0.13.10") :]
 
 
 def test_the_panel_is_unpinned_by_default_below_1600() -> None:
@@ -32,7 +32,11 @@ def test_the_panel_is_unpinned_by_default_below_1600() -> None:
     assert "position: relative" in m.group(1) and "bottom: auto" in m.group(1) and "sticky" not in m.group(1)
     # it comes after the 0.13.8 pinned rule and the 0.13.9 short-window rule, so it wins over both
     css = _css()
-    assert css.index("/* 0.13.10") > css.index("(max-height: 800px)") > css.index("0.13.8: when the Computer actions panel")
+    assert (
+        css.index("/* 0.13.10")
+        > css.index("(max-height: 800px)")
+        > css.index("0.13.8: when the Computer actions panel")
+    )
 
 
 def test_only_the_pin_class_pins_it() -> None:
@@ -58,14 +62,14 @@ SIM = r"""
 const fs = require('fs');
 const all = fs.readFileSync(process.argv[1], 'utf8');
 const src = all.slice(all.indexOf('/* ops-web 0.13.10'));
-function run(cardsBottom, panelH, viewH, narrow, scrollY) {
+function run(cardsBottom, panelH, viewH, narrow, scrollY, hidden) {
   const cls = new Set();
   const panel = { offsetHeight: panelH, classList: { contains: (c) => cls.has(c), toggle: (c, on) => { if (on) cls.add(c); else cls.delete(c); } } };
   const cards = { getBoundingClientRect: () => ({ bottom: cardsBottom - scrollY }) };
   const document = { body: {}, getElementById: () => null,
     querySelector: (s) => (s === '.fleet > .actions' ? panel : s === '.fleet .cards' ? cards : null) };
   const window = { innerHeight: viewH, scrollY: scrollY, matchMedia: () => ({ matches: narrow }),
-    addEventListener: () => {}, requestAnimationFrame: (f) => f() };
+    addEventListener: () => {}, requestAnimationFrame: (f) => { if (!hidden) f(); }, setTimeout: (f) => f() };
   new Function('window', 'document', src)(window, document);
   return cls.has('pin');
 }
@@ -80,8 +84,10 @@ const cases = [
   [824, 69, 900, true, 0, false],
 ];
 for (const [cb, ph, vh, nar, sy, want] of cases) {
-  const got = run(cb, ph, vh, nar, sy);
-  if (got !== want) { console.error('CASE', cb, ph, vh, nar, sy, 'got', got); process.exit(1); }
+  for (const hidden of [false, true]) {  // hidden: a background window that gets no animation frames
+    const got = run(cb, ph, vh, nar, sy, hidden);
+    if (got !== want) { console.error('CASE', cb, ph, vh, nar, sy, hidden, 'got', got); process.exit(1); }
+  }
 }
 console.log('FIT_OK');
 """
@@ -101,3 +107,13 @@ def test_label_wrapping_is_kept_from_0139() -> None:
     assert render.breakable("tb.host-a.example.test") == "tb.<wbr>host-a.<wbr>example.<wbr>test"
     css = _css()
     assert "0.13.9: host and path labels" in css and "text-overflow: clip" in css
+
+
+def test_fit_runs_without_animation_frames() -> None:
+    """A hidden window (WKWebView in the background) gets no requestAnimationFrame callbacks: fit() also runs on a timer."""
+    js = (STATIC / "ops.js").read_text(encoding="utf-8")
+    part = js[js.index("/* ops-web 0.13.10:") :]
+    soon = part[part.index("function soon()") : part.index("window.opsFitActions")]
+    assert "window.setTimeout(fit, 120)" in soon
+    assert "window.requestAnimationFrame(fit)" in soon
+    assert "queued = false;" in part[part.index("function fit()") : part.index("function soon()")]

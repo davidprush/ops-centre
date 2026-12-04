@@ -323,7 +323,9 @@
   function soon() {
     if (queued) { return; }
     queued = true;
-    window.requestAnimationFrame(fit);
+    if (window.requestAnimationFrame) { window.requestAnimationFrame(fit); }
+    // a hidden or background window (Ops.app behind another window) gets no animation frames: a short timer as well
+    window.setTimeout(fit, 120);
   }
   window.opsFitActions = { shouldPin: shouldPin, fit: fit };
   window.addEventListener('resize', soon);

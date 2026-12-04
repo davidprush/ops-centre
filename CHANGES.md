@@ -14,7 +14,8 @@ rows, "SSD … mounted"). Below 1600 px the panel now stays in the page after th
 to the bottom of the window (class `pin`, the 0.13.8 look) only while the whole panel fits below every card at the top of the
 page: `cards bottom + panel height + 8 px <= window height`. A panel pinned that way can never cover a card, at rest or while
 scrolling (the cards only move up, away from it). The check runs again on resize, after each quiet refresh and whenever the
-panel or the cards change size (an action's fields opening, for example). Without script the panel is never pinned.
+panel or the cards change size (an action's fields opening, for example), on the next frame and on a short timer, so a
+window in the background (which gets no animation frames) is right too. Without script the panel is never pinned.
 
 - **Why not unpin everywhere:** it was measured first. At 1440x900 with Computer actions off, an unpinned panel starts at
   y = 854 with its five buttons at 870–907, so the bottom of the Ops.app window cuts them: the fault 0.13.8 fixed. Pinning
