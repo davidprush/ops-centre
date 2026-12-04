@@ -133,14 +133,17 @@ KEY_HINT = ("ops-read key not installed on {name}. To fix: open SSHush \u203a In
             "install block SSHush prepares into Terminal on {name}, then wait for the next check.")
 TEMP_NOTE = ("Temp is hidden: macOS gives temperature sensors to root only, and ops-agent never runs as root, so "
              "no Mac reports one.")
-DRIVE_STATES = ("mounted", "read-only", "not mounted", "check failed", "unknown")  # 0.13.11: the exact UI words
-DRIVE_TITLES = {"mounted": "in this Mac's mount table, writable (ops-agent, last sample)",
-                "read-only": "in this Mac's mount table, read-only (ops-agent, last sample)",
-                "not mounted": ("not in this Mac's mount table at the last sample (ops-agent looks for a volume with "
+# 0.13.11: the drive model carries one of four canonical states; the page shows its label (exact UI words)
+DRIVE_LABELS = {"mounted-writable": "mounted", "mounted-readonly": "read-only", "not-mounted": "not mounted",
+                "check-failed": "check failed"}
+DRIVE_TITLES = {"mounted-writable": "in this Mac's mount table, writable (ops-agent, last sample)",
+                "mounted-readonly": "in this Mac's mount table, read-only (ops-agent, last sample)",
+                "not-mounted": ("not in this Mac's mount table at the last sample (ops-agent looks for a volume with "
                                 "this name)"),
-                "check failed": ("ops-agent could not read this Mac's mount table at the last sample, so it cannot "
-                                 "say whether the drive is mounted"),
-                "unknown": "no fresh sample from this Mac, or a state this page does not know"}
+                "check-failed": ("ops-agent could not read this Mac's mount table at the last sample, so it cannot "
+                                 "say whether the drive is mounted")}
+NO_SAMPLE_TITLE = "no fresh sample from this Mac, so the drive could not be checked"
+ODD_STATE_TITLE = "the agent sent a drive state this page does not know, so it could not be checked"
 
 
 def badge(host: dict[str, Any] | None, snap: Snapshot) -> tuple[str, str]:
@@ -224,18 +227,21 @@ def drive_rows(m: Machine, sample: dict[str, Any] | None) -> list[dict[str, str]
     raw = sample.get("disks") if isinstance(sample, dict) else None
     disks: list[Any] = raw if isinstance(raw, list) else []
     free = {str(x.get("volume")): x.get("free_gb") for x in disks if isinstance(x, dict)}
-    # 0.13.11: "not mounted" (the table was read; absent from an agent <= 0.11.2 means the same) is not "check failed"
-    # (the agent could not read the table) and neither is "unknown" (no sample, or no state for the drive)
-    words = {"mounted-writable": "mounted", "mounted-readonly": "read-only", "not-mounted": "not mounted",
-             "check-failed": "check failed", "absent": "not mounted"}
     rows = []
     for d in m.drives:
         raw_state = vols.get(d.volume)
-        state = "unknown" if raw_state is None else words.get(str(raw_state), "unknown")
+        if raw_state is None:
+            state, why = "check-failed", NO_SAMPLE_TITLE  # no sample, or no state for the drive: not checked
+        else:
+            state = {"absent": "not-mounted"}.get(str(raw_state), str(raw_state))  # absent: ops-agent <= 0.11.2
+            why = DRIVE_TITLES.get(state, ODD_STATE_TITLE)
+            if state not in DRIVE_LABELS:
+                state = "check-failed"
         gb = free.get(d.volume.capitalize())
         known = isinstance(gb, (int, float)) and not isinstance(gb, bool)
-        note = f"{gb:.0f} GB free" if state in ("mounted", "read-only") and known else ""
-        rows.append({"name": d.name, "state": state, "kind": d.kind, "free": note, "title": DRIVE_TITLES[state]})
+        note = f"{gb:.0f} GB free" if state in ("mounted-writable", "mounted-readonly") and known else ""
+        rows.append({"name": d.name, "state": state, "label": DRIVE_LABELS[state], "kind": d.kind, "free": note,
+                     "title": why})
     return rows
 
 

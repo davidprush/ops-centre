@@ -279,7 +279,10 @@ def volume_path(name: str, configured: str | None) -> str | None:
     if configured:
         return configured
     base = f"/Volumes/{name}"
-    table = mounted_paths()  # 0.11.2: the mount table first (macOS privacy can make ismount() say no)
+    try:
+        table = mounted_paths()  # 0.11.2: the mount table first (macOS privacy can make ismount() say no)
+    except OSError:
+        table = []  # 0.11.3: volume_state reports check-failed; finding the drive must not crash the sample
     if base in table or os.path.ismount(base):
         return base
     pat = re.compile(rf"/Volumes/{re.escape(name)}(-[0-9]+)?", re.IGNORECASE)
@@ -292,7 +295,10 @@ def volume_path(name: str, configured: str | None) -> str | None:
 def volume_disks(paths: dict[str, str | None]) -> list[dict[str, Any]]:
     """Free space of the mounted Work / Models volumes as ``disks`` rows labelled ``Work`` / ``Models``."""
     out = []
-    table = mounted_paths()
+    try:
+        table = mounted_paths()
+    except OSError:
+        table = []  # 0.11.3: no free-space row is invented; the state says check-failed
     for label, path in paths.items():
         if not path or not (mount_point_of(path, table) is not None or os.path.ismount(path)):
             continue

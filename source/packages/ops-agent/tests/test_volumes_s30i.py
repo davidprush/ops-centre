@@ -81,3 +81,15 @@ def test_real_mount_table_reads_on_this_mac() -> None:
         pytest.skip("no /sbin/mount here")
     t = probes.mount_table()
     assert t is not None and "/" in t
+
+
+def test_a_probe_error_is_check_failed_and_never_crashes(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
+    def boom(*a: Any, **k: Any) -> Any:
+        raise OSError("injected")
+    monkeypatch.setattr(probes, "mount_options", boom)
+    monkeypatch.setattr(probes, "mounted_paths", boom)
+    folder = tmp_path / "Work"
+    folder.mkdir()
+    assert probes.volume_state(str(folder)) == "check-failed"
+    assert probes.volume_path("Work", None) in (None, "/Volumes/Work")
+    assert probes.volume_disks({"Work": str(folder), "Models": None}) == []

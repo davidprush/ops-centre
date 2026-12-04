@@ -154,7 +154,7 @@ def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = 
         pills = "".join(f'<span class="drive-pill"{_title(d.get("title"))}>'
                         f'<span>{e(d.get("kind", "SSD"))}</span>{e(d["name"])}{LOCK}'
                         f'<em class="{DRIVE_TONE.get(d["state"], "muted")}">'
-                        f'{e(d["state"])}</em>'
+                        f'{e(d.get("label") or d["state"])}</em>'
                         f'{("<small> " + e(d["free"]) + "</small>") if d.get("free") else ""}</span>'
                         for d in c["drives"])
         drives = ('<div class="drives"><div class="section-label">Drives</div>'
@@ -184,7 +184,7 @@ def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = 
         f'{launcher_row(c["id"], launch_host) if launch_host else ""}</article>')
 
 
-DRIVE_TONE = {"mounted": "ok", "check failed": "warn"}  # 0.13.11: every other drive word is muted
+DRIVE_TONE = {"mounted-writable": "ok", "check-failed": "warn"}  # 0.13.11: every other drive state is muted
 
 
 def _title(v: Any) -> str:

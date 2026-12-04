@@ -34,19 +34,24 @@ def _sample(**kw: Any) -> dict[str, Any]:
 def test_drive_states_tell_not_mounted_from_no_data() -> None:
     airhub = M["airhub"]
     rows = drive_rows(airhub, _sample())
-    assert {r["state"] for r in rows} == {"not mounted"} and all("mount table" in r["title"] for r in rows)
-    assert {r["state"] for r in drive_rows(airhub, None)} == {"unknown"}
-    assert {r["state"] for r in drive_rows(airhub, _sample(volumes={}))} == {"unknown"}
+    assert {r["state"] for r in rows} == {"not-mounted"} and all("mount table" in r["title"] for r in rows)
+    assert {r["label"] for r in rows} == {"not mounted"}
+    assert {r["state"] for r in drive_rows(airhub, None)} == {"check-failed"}  # no sample: not checked
+    assert {r["state"] for r in drive_rows(airhub, _sample(volumes={}))} == {"check-failed"}
+    assert {r["state"] for r in drive_rows(airhub, _sample(volumes={"work": "odd", "models": "odd"}))} == {"check-failed"}
     # ops-agent 0.11.3 words: not-mounted (the table was read) and check-failed (it could not be read)
     rows = drive_rows(airhub, _sample(volumes={"work": "not-mounted", "models": "check-failed"}))
-    assert [r["state"] for r in rows] == ["not mounted", "check failed"] and "could not read" in rows[1]["title"]
+    assert [r["state"] for r in rows] == ["not-mounted", "check-failed"] and "could not read" in rows[1]["title"]
+    assert [r["label"] for r in rows] == ["not mounted", "check failed"]
     html = render.card({**_card(), "drives": rows})
     assert '<em class="muted">not mounted</em>' in html and '<em class="warn">check failed</em>' in html
-    from ops_web.view import DRIVE_STATES
-    assert DRIVE_STATES == ("mounted", "read-only", "not mounted", "check failed", "unknown")
+    from ops_web.view import DRIVE_LABELS
+    assert DRIVE_LABELS == {"mounted-writable": "mounted", "mounted-readonly": "read-only", "not-mounted": "not mounted",
+                            "check-failed": "check failed"}
     rows = drive_rows(airhub, _sample(volumes={"work": "mounted-writable", "models": "mounted-readonly"},
                                       disks=[{"volume": "Work", "free_gb": 812.4}]))
-    assert [r["state"] for r in rows] == ["mounted", "read-only"] and rows[0]["free"] == "812 GB free"
+    assert [r["state"] for r in rows] == ["mounted-writable", "mounted-readonly"] and rows[0]["free"] == "812 GB free"
+    assert [r["label"] for r in rows] == ["mounted", "read-only"]
     assert "absent" not in render.card({**_card(), "drives": drive_rows(airhub, _sample())})
 
 
