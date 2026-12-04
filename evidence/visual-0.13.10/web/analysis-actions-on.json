@@ -1,0 +1,5042 @@
+[
+ {
+  "tag": "web-actions-on-huddy-1024x768",
+  "status": 200,
+  "dims": {
+   "sw": 1024,
+   "sh": 3589,
+   "cw": 1024,
+   "th": "huddy"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 5,
+   "aside": [
+    1265,
+    1483
+   ],
+   "pos": "relative",
+   "cols": 3,
+   "obs": {
+    "checked": 123,
+    "overlap": 0,
+    "hits": 0,
+    "cardsOver": 0,
+    "hitEx": []
+   },
+   "labels": [
+    {
+     "t": "host-a.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 221.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-a.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 228.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 144.89,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-b.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 221.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-b.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 228.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AirHub, AirClient",
+     "cut": false,
+     "textW": 118.59,
+     "boxW": 205.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-c.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 221.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-c.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 228.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 205.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-d.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 221.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 214.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-e.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 221.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 214.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    }
+   ],
+   "cardcut": [],
+   "align": {
+    "rows": 2,
+    "topsEqual": true,
+    "hgap": [
+     18
+    ],
+    "vgap": [
+     18
+    ],
+    "widthsEqual": true
+   },
+   "pin": false
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 468,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 324,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 468,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 123,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 4,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-on-huddy-1280x800",
+  "status": 200,
+  "dims": {
+   "sw": 1280,
+   "sh": 2618,
+   "cw": 1280,
+   "th": "huddy"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 2
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 5,
+   "aside": [
+    917,
+    1135
+   ],
+   "pos": "relative",
+   "cols": 5,
+   "obs": {
+    "checked": 169,
+    "overlap": 0,
+    "hits": 0,
+    "cardsOver": 0,
+    "hitEx": []
+   },
+   "labels": [
+    {
+     "t": "host-a.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 144.41,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-a.example.test",
+     "cut": false,
+     "textW": 124.64,
+     "boxW": 151.33,
+     "ell": false,
+     "dots": false,
+     "lines": 2,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 47.48,
+     "boxW": 68.08,
+     "ell": false,
+     "dots": false,
+     "lines": 2,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-b.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 144.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-b.example.test",
+     "cut": false,
+     "textW": 124.64,
+     "boxW": 151.34,
+     "ell": false,
+     "dots": false,
+     "lines": 2,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AirHub, AirClient",
+     "cut": false,
+     "textW": 118.59,
+     "boxW": 129.08,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-c.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 144.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-c.example.test",
+     "cut": false,
+     "textW": 124.64,
+     "boxW": 151.34,
+     "ell": false,
+     "dots": false,
+     "lines": 2,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 129.08,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-d.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 144.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 137.5,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-e.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 144.41,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 137.48,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    }
+   ],
+   "cardcut": [],
+   "align": {
+    "rows": 1,
+    "topsEqual": true,
+    "hgap": [
+     18
+    ],
+    "vgap": [],
+    "widthsEqual": true
+   },
+   "pin": false
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 484,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 328,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 484,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 158,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 6,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-on-huddy-1440x900",
+  "status": 200,
+  "dims": {
+   "sw": 1440,
+   "sh": 2541,
+   "cw": 1440,
+   "th": "huddy"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 5,
+   "aside": [
+    877,
+    1096
+   ],
+   "pos": "relative",
+   "cols": 5,
+   "obs": {
+    "checked": 172,
+    "overlap": 0,
+    "hits": 0,
+    "cardsOver": 0,
+    "hitEx": []
+   },
+   "labels": [
+    {
+     "t": "host-a.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 176.41,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-a.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 183.33,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 100.08,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-b.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 176.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-b.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 183.34,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AirHub, AirClient",
+     "cut": false,
+     "textW": 118.59,
+     "boxW": 161.08,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-c.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 176.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-c.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 183.34,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 161.08,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-d.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 176.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 169.5,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-e.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 176.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 169.5,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    }
+   ],
+   "cardcut": [],
+   "align": {
+    "rows": 1,
+    "topsEqual": true,
+    "hgap": [
+     18
+    ],
+    "vgap": [],
+    "widthsEqual": true
+   },
+   "pin": false
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 484,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 328,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 484,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 164,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 6,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-on-huddy-1680x1050",
+  "status": 200,
+  "dims": {
+   "sw": 1680,
+   "sh": 2286,
+   "cw": 1680,
+   "th": "huddy"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    136,
+    859
+   ],
+   "pos": "relative",
+   "cols": 5,
+   "obs": {
+    "checked": 172,
+    "overlap": 0,
+    "hits": 0,
+    "cardsOver": 0,
+    "hitEx": []
+   },
+   "labels": [
+    {
+     "t": "host-a.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 171.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-a.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 178.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 94.89,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-b.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 171.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-b.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 178.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AirHub, AirClient",
+     "cut": false,
+     "textW": 118.59,
+     "boxW": 155.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-c.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 171.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-c.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 178.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 155.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-d.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 171.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 164.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-e.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 171.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 164.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    }
+   ],
+   "cardcut": [],
+   "align": {
+    "rows": 1,
+    "topsEqual": true,
+    "hgap": [
+     18
+    ],
+    "vgap": [],
+    "widthsEqual": true
+   },
+   "pin": false
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 493,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 329,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 493,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 207,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 8,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-on-huddy-1920x1080",
+  "status": 200,
+  "dims": {
+   "sw": 1920,
+   "sh": 2239,
+   "cw": 1920,
+   "th": "huddy"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    136,
+    828
+   ],
+   "pos": "relative",
+   "cols": 5,
+   "obs": {
+    "checked": 172,
+    "overlap": 0,
+    "hits": 0,
+    "cardsOver": 0,
+    "hitEx": []
+   },
+   "labels": [
+    {
+     "t": "host-a.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 219.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-a.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 226.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 142.89,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-b.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 219.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-b.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 226.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AirHub, AirClient",
+     "cut": false,
+     "textW": 118.59,
+     "boxW": 203.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-c.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 219.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-c.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 226.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 203.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-d.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 219.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 212.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-e.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 219.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 212.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    }
+   ],
+   "cardcut": [],
+   "align": {
+    "rows": 1,
+    "topsEqual": true,
+    "hgap": [
+     18
+    ],
+    "vgap": [],
+    "widthsEqual": true
+   },
+   "pin": false
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 493,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 329,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 493,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 207,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 8,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-on-slate-1024x768",
+  "status": 200,
+  "dims": {
+   "sw": 1024,
+   "sh": 3589,
+   "cw": 1024,
+   "th": "slate"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 5,
+   "aside": [
+    1265,
+    1483
+   ],
+   "pos": "relative",
+   "cols": 3,
+   "obs": {
+    "checked": 123,
+    "overlap": 0,
+    "hits": 0,
+    "cardsOver": 0,
+    "hitEx": []
+   },
+   "labels": [
+    {
+     "t": "host-a.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 221.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-a.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 228.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 144.89,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-b.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 221.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-b.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 228.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AirHub, AirClient",
+     "cut": false,
+     "textW": 118.59,
+     "boxW": 205.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-c.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 221.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-c.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 228.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 205.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-d.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 221.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 214.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-e.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 221.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 214.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    }
+   ],
+   "cardcut": [],
+   "align": {
+    "rows": 2,
+    "topsEqual": true,
+    "hgap": [
+     18
+    ],
+    "vgap": [
+     18
+    ],
+    "widthsEqual": true
+   },
+   "pin": false
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 469,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 325,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 469,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 124,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 4,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-on-slate-1280x800",
+  "status": 200,
+  "dims": {
+   "sw": 1280,
+   "sh": 2618,
+   "cw": 1280,
+   "th": "slate"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 2
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 5,
+   "aside": [
+    917,
+    1135
+   ],
+   "pos": "relative",
+   "cols": 5,
+   "obs": {
+    "checked": 169,
+    "overlap": 0,
+    "hits": 0,
+    "cardsOver": 0,
+    "hitEx": []
+   },
+   "labels": [
+    {
+     "t": "host-a.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 144.41,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-a.example.test",
+     "cut": false,
+     "textW": 124.64,
+     "boxW": 151.33,
+     "ell": false,
+     "dots": false,
+     "lines": 2,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 47.48,
+     "boxW": 68.08,
+     "ell": false,
+     "dots": false,
+     "lines": 2,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-b.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 144.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-b.example.test",
+     "cut": false,
+     "textW": 124.64,
+     "boxW": 151.34,
+     "ell": false,
+     "dots": false,
+     "lines": 2,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AirHub, AirClient",
+     "cut": false,
+     "textW": 118.59,
+     "boxW": 129.08,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-c.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 144.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-c.example.test",
+     "cut": false,
+     "textW": 124.64,
+     "boxW": 151.34,
+     "ell": false,
+     "dots": false,
+     "lines": 2,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 129.08,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-d.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 144.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 137.5,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-e.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 144.41,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 137.48,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    }
+   ],
+   "cardcut": [],
+   "align": {
+    "rows": 1,
+    "topsEqual": true,
+    "hgap": [
+     18
+    ],
+    "vgap": [],
+    "widthsEqual": true
+   },
+   "pin": false
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 485,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 329,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 485,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 159,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 6,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-on-slate-1440x900",
+  "status": 200,
+  "dims": {
+   "sw": 1440,
+   "sh": 2541,
+   "cw": 1440,
+   "th": "slate"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 5,
+   "aside": [
+    877,
+    1096
+   ],
+   "pos": "relative",
+   "cols": 5,
+   "obs": {
+    "checked": 172,
+    "overlap": 0,
+    "hits": 0,
+    "cardsOver": 0,
+    "hitEx": []
+   },
+   "labels": [
+    {
+     "t": "host-a.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 176.41,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-a.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 183.33,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 100.08,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-b.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 176.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-b.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 183.34,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AirHub, AirClient",
+     "cut": false,
+     "textW": 118.59,
+     "boxW": 161.08,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-c.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 176.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-c.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 183.34,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 161.08,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-d.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 176.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 169.5,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-e.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 176.42,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 169.5,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    }
+   ],
+   "cardcut": [],
+   "align": {
+    "rows": 1,
+    "topsEqual": true,
+    "hgap": [
+     18
+    ],
+    "vgap": [],
+    "widthsEqual": true
+   },
+   "pin": false
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 485,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 329,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 485,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 165,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 6,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-on-slate-1680x1050",
+  "status": 200,
+  "dims": {
+   "sw": 1680,
+   "sh": 2286,
+   "cw": 1680,
+   "th": "slate"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 2
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    136,
+    859
+   ],
+   "pos": "relative",
+   "cols": 5,
+   "obs": {
+    "checked": 172,
+    "overlap": 0,
+    "hits": 0,
+    "cardsOver": 0,
+    "hitEx": []
+   },
+   "labels": [
+    {
+     "t": "host-a.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 171.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-a.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 178.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 94.89,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-b.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 171.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-b.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 178.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AirHub, AirClient",
+     "cut": false,
+     "textW": 118.59,
+     "boxW": 155.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-c.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 171.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-c.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 178.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 155.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-d.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 171.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 164.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-e.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 171.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 164.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    }
+   ],
+   "cardcut": [],
+   "align": {
+    "rows": 1,
+    "topsEqual": true,
+    "hgap": [
+     18
+    ],
+    "vgap": [],
+    "widthsEqual": true
+   },
+   "pin": false
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 494,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 330,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 494,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 208,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 8,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "web-actions-on-slate-1920x1080",
+  "status": 200,
+  "dims": {
+   "sw": 1920,
+   "sh": 2239,
+   "cw": 1920,
+   "th": "slate"
+  },
+  "errs": [],
+  "facts": {
+   "key": {
+    "cls": "alert warn",
+    "tag": "Warn"
+   },
+   "roles": [
+    {
+     "t": "NuzeHub server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Second Brain Wikipedia library",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "ops collector",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "remote-access hub",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Dirlume apply",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "heavy compute",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Ollama",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media production",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "NuzeHub TUI client",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "Minecraft server",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "bot builds and verification",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "GrokProjects archive",
+     "cut": false,
+     "lines": 1
+    },
+    {
+     "t": "media serving",
+     "cut": false,
+     "lines": 1
+    }
+   ],
+   "btns": 5,
+   "crossing": 0,
+   "below": 0,
+   "aside": [
+    136,
+    828
+   ],
+   "pos": "relative",
+   "cols": 5,
+   "obs": {
+    "checked": 172,
+    "overlap": 0,
+    "hits": 0,
+    "cardsOver": 0,
+    "hitEx": []
+   },
+   "labels": [
+    {
+     "t": "host-a.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 219.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-a.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 226.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 142.89,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-b.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 219.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-b.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 226.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AirHub, AirClient",
+     "cut": false,
+     "textW": 118.59,
+     "boxW": 203.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-c.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 219.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "tb.host-c.example.test",
+     "cut": false,
+     "textW": 152.34,
+     "boxW": 226.14,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 3
+    },
+    {
+     "t": "TB to AlphaPro",
+     "cut": false,
+     "textW": 78.67,
+     "boxW": 203.88,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-d.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 219.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 212.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    },
+    {
+     "t": "host-e.example.test",
+     "cut": false,
+     "textW": 131.56,
+     "boxW": 219.22,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 2
+    },
+    {
+     "t": "Ethernet",
+     "cut": false,
+     "textW": 55.39,
+     "boxW": 212.3,
+     "ell": false,
+     "dots": false,
+     "lines": 1,
+     "mid": 0,
+     "midEx": [],
+     "inside": true,
+     "wbr": 0
+    }
+   ],
+   "cardcut": [],
+   "align": {
+    "rows": 1,
+    "topsEqual": true,
+    "hgap": [
+     18
+    ],
+    "vgap": [],
+    "widthsEqual": true
+   },
+   "pin": false
+  },
+  "res": {
+   "midword": [],
+   "wordsChecked": 494,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 330,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 494,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 208,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 8,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "page-models-plan-actions-on-huddy-1440x900",
+  "status": 200,
+  "errs": [],
+  "res": {
+   "midword": [],
+   "wordsChecked": 484,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 328,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 484,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 164,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 6,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "page-models-plan-actions-on-huddy-1280x800",
+  "status": 200,
+  "errs": [],
+  "res": {
+   "midword": [],
+   "wordsChecked": 484,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 328,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 484,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 158,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 6,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "page-grokbot-actions-on-huddy-1440x900",
+  "status": 200,
+  "errs": [],
+  "res": {
+   "midword": [],
+   "wordsChecked": 32,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Grok Bot"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 7,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 32,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Grok Bot"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 7,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "page-grokbot-actions-on-huddy-1280x800",
+  "status": 200,
+  "errs": [],
+  "res": {
+   "midword": [],
+   "wordsChecked": 32,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Grok Bot"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 7,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 32,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Grok Bot"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 12.19,
+    "fg/surface": 11.11,
+    "fg/surface2": 10.21,
+    "muted/bg": 6.12,
+    "muted/surface": 5.58,
+    "muted/surface2": 5.12,
+    "accent/bg": 12.59,
+    "accent/surface": 11.48,
+    "accentfg/accent": 12.59,
+    "up/surface": 13.47,
+    "down/surface": 5.66,
+    "line/bg": 1.39,
+    "_bg": "#080e19",
+    "_surface": "#0d192c",
+    "_fg": "#c2cfdc"
+   },
+   "fading": 0,
+   "theme": "huddy",
+   "textNodes": 7,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "page-models-plan-actions-on-slate-1440x900",
+  "status": 200,
+  "errs": [],
+  "res": {
+   "midword": [],
+   "wordsChecked": 485,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 329,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 485,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 165,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 6,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "page-models-plan-actions-on-slate-1280x800",
+  "status": 200,
+  "errs": [],
+  "res": {
+   "midword": [],
+   "wordsChecked": 485,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 329,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 11,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 485,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Operations Centre"
+    ],
+    "H2 | \"IBM Plex Mono\" | 11px | 600 | 1.76px | uppercase": [
+     "Computer actions",
+     "Models",
+     "Relocation pipeline · id",
+     "Live system status",
+     "Alerts feed",
+     "Oversight",
+     "Libraryread-only",
+     "Backupsread-only",
+     "Minecraftread-only",
+     "Dirlumeread-only",
+     "SSHush Keys",
+     "Deploy",
+     "Research"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 159,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 6,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "page-grokbot-actions-on-slate-1440x900",
+  "status": 200,
+  "errs": [],
+  "res": {
+   "midword": [],
+   "wordsChecked": 33,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Grok Bot"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 8,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 33,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Grok Bot"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 8,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ },
+ {
+  "tag": "page-grokbot-actions-on-slate-1280x800",
+  "status": 200,
+  "errs": [],
+  "res": {
+   "midword": [],
+   "wordsChecked": 33,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Grok Bot"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 8,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  },
+  "resWin": {
+   "midword": [],
+   "wordsChecked": 33,
+   "heads": {
+    "H1 | \"IBM Plex Sans\" | 30px | 600 | -0.6px | none": [
+     "Grok Bot"
+    ]
+   },
+   "tokens": {
+    "fg/bg": 15.49,
+    "fg/surface": 15,
+    "fg/surface2": 13.64,
+    "muted/bg": 6.31,
+    "muted/surface": 6.11,
+    "muted/surface2": 5.56,
+    "accent/bg": 10.53,
+    "accent/surface": 10.2,
+    "accentfg/accent": 10.2,
+    "up/surface": 14.77,
+    "down/surface": 6.21,
+    "line/bg": 1.24,
+    "_bg": "#06090f",
+    "_surface": "#090e18",
+    "_fg": "#d9e4f1"
+   },
+   "fading": 0,
+   "theme": "slate",
+   "textNodes": 8,
+   "covered": 0,
+   "complexSkipped": 0,
+   "below45": 0,
+   "below3": 0,
+   "bad": [],
+   "whites": {},
+   "whiteSamples": [],
+   "over": {
+    "pageHScroll": false,
+    "offscreenRight": [],
+    "clippedText": []
+   },
+   "spacing": {
+    "groups": 0,
+    "inconsistent": [],
+    "misaligned": []
+   }
+  }
+ }
+]

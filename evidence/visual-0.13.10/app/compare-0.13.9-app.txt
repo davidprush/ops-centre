@@ -1,0 +1,4 @@
+opsapp-online-huddy.png vs opsapp-online-huddy.png: 1440x900 vs 1440x900 meanDiff all=0 bottom120=0
+opsapp-online-slate.png vs opsapp-online-slate.png: 1440x900 vs 1440x900 meanDiff all=0 bottom120=0
+opsapp-actions-huddy.png vs opsapp-actions-huddy.png: 1440x900 vs 1440x900 meanDiff all=1.64 bottom120=7.15
+opsapp-actions-slate.png vs opsapp-actions-slate.png: 1440x900 vs 1440x900 meanDiff all=1.51 bottom120=6.25
