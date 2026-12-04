@@ -338,7 +338,7 @@ for spec in "alpha alphapro 0.10.0" "client airclient 0.12.2"; do
   : > "$DECOYLOG"
   run_block $nm-up "${CL[@]}" OPS_MIRROR_BUNDLE="$HUBH/.config/ops-centre/mirror-export" OPS_ZIP="$RZ" OPS_TEST_HOST=$mac OPS_TEST_SWAPUSAGE="$SW156" OPS_TYPED="$P"
   [[ $RC -eq 0 && $(last) == "$(passline $mac 8091)" && $(ver) == "$NEW" && $(appv) == 0.12.0 && $OUT == *"deploy on, models on, keys off"* ]] && answers 8091
-  verdict "$mac upgrade (swap 1.56M, info only): PASS, collector $col -> 0.13.6, ops-web 0.13.11 on 127.0.0.1:8091" $?
+  verdict "$mac upgrade (swap 1.56M, info only): PASS, collector $col -> 0.13.7, ops-web 0.13.11 on 127.0.0.1:8091" $?
   "$V/bin/python" -m pip check > /dev/null 2>&1; verdict "$mac upgrade: pip check clean" $?
   "$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d=={"schema":"ops-deploy-live/1","this_mac":sys.argv[2]}' "$H/.config/ops-centre/deploy-live.json" $mac; verdict "$mac: deploy-live.json names this Mac only" $?
   ! /usr/bin/grep -q 'kickstart' "$H/.lcstub/calls"; verdict "$mac: no collector restart (AirHub only)" $?
@@ -685,7 +685,7 @@ B5LV=$(fsha "$lv"); B5LA=$(fsha "$LA"); B5TOML=$(fsha "$H/.config/ops-centre/col
 B5BK=$(tree_fp "$V.before-s30.6"); B5OBK=$(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.6")
 : > "$H/.lcstub/calls"
 run_block x-up137 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156" OPS_TEST_SSHUSH="$FAKESSH" OPS_TYPED="$P"
-[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW137" && $(appv) == 0.12.0 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub 0.13.6 -> 0.13.11 (swap 1.56M, info only): PASS; ops-web 0.13.11, ops-agent 0.11.2, ops-collector 0.13.6, Ops.app 0.12.0, pip check clean" $?
+[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW137" && $(appv) == 0.12.0 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub 0.13.6 -> 0.13.11 (swap 1.56M, info only): PASS; ops-web 0.13.11, ops-agent 0.11.3, ops-collector 0.13.7, Ops.app 0.12.0, pip check clean" $?
 [[ $OUT == *"install ops_web-0.13.11"* && $OUT == *"install ops_collector-0.13.7"* && $OUT == *"install ops_agent-0.11.3"* && $OUT == *"install ops_core-0.11.1"* && $OUT != *"install huddy_theme"* && $OUT != *"install ops_tui"* && $OUT == *"ops-web Host allowlist: 127.0.0.1 / localhost / [::1] only; a foreign Host header gets 421 (checked)"* ]]; verdict "AirHub 0.13.6 -> 0.13.11: ops-agent, ops-collector and ops-web are installed (core, huddy-theme, ops-tui are not); the Host allowlist still proved" $?
 [[ $(<"$H/.config/ops-centre/ops-app.json") == '{"url": "http://127.0.0.1:8090/"}' && $OUT == *"Ops.app reads 127.0.0.1:8090 (this Mac's ops-web; ops-app.json checked)"* ]]; verdict "AirHub 0.13.11: Ops.app's port file names 8090 (this Mac's ops-web)" $?
 "$V/bin/python" "$SAND/tbroute.py" collector "$SAND" > "$SAND/tb-airhub.txt" 2>&1; verdict "AirHub 0.13.11 (installed packages): a no_thunderbolt pair tries Thunderbolt first, Wi-Fi second; the bridge step uses each Mac's own reported bridge address" $?
@@ -694,7 +694,7 @@ run_block x-up137 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156"
 [[ $(/usr/bin/curl -s -m 3 -H 'Host: evil.example' http://127.0.0.1:8090/) == '{"error":"misdirected"'* && $(/usr/bin/curl -s -m 3 -H 'Host: evil.example' http://127.0.0.1:8090/api/state) != *'"hosts"'* ]]; verdict "AirHub 0.13.11: the 421 body is a short JSON error; no page or fleet data goes to a foreign Host" $?
 [[ -d $V.before-s30.11 && -d $H/.local/share/ops-centre/Ops.app.before-s30.11 && $(tree_fp "$V.before-s30.6") == $B5BK && $(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.6") == $B5OBK ]]; verdict "AirHub 0.13.6 -> 0.13.11: new before-s30.11 backups; the 0.13.6 backups (before-s30.6) untouched" $?
 [[ ! -e "$H/Applications/Ops Web.app" && $OUT != *"step: Local Network"* ]] && answers 8090 && ! answers 8091; verdict "AirHub 0.13.6 -> 0.13.11: no Ops Web.app, no Local Network step; ops-web 0.13.11 answers on 8090" $?
-"$V/bin/python" "$SAND/tmcheck.py" two > "$SAND/tm-two-137.txt" 2>&1; verdict "AirHub 0.13.11: ops-collector 0.13.6 keeps the Time Machine reading (latestbackup -d <mount point> for each mounted disk, the newest wins)" $?
+"$V/bin/python" "$SAND/tmcheck.py" two > "$SAND/tm-two-137.txt" 2>&1; verdict "AirHub 0.13.11: ops-collector 0.13.7 keeps the Time Machine reading (latestbackup -d <mount point> for each mounted disk, the newest wins)" $?
 run_block x-rerun137 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TEST_SSHUSH="$FAKESSH"
 [[ $RC -eq 0 && $OUT == *"already 0.13.11 here, nothing to install"* && $(last) == "$(passline airhub 8090)" ]]; verdict "AirHub rerun of 0.13.11: no phrase, nothing reinstalled, PASS" $?
 run_block x-undo137 OPS_UNDO=1 OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 1
@@ -779,7 +779,7 @@ stopair; lcdown; /bin/rm -f "$TCC/tcc-on"
 [[ ! -e $HUBH/Applications/Ops\ Web.app ]]; verdict "AirHub still never gets Ops Web.app" $?
 
 # 12. The shipped 0.13.7 first, then straight to 0.13.11 (skipping 0.13.8, 0.13.9 and 0.13.10). Only ops-web moves (0.13.7 -> 0.13.11); ops-agent 0.11.2, ops-collector 0.13.6, Ops.app 0.12.0, ops-tui 0.1.16 and Ops Web.app stay as they are.
-print -r -- "== the shipped 0.13.7 first, then 0.13.11 (only ops-web moves), undo back to 0.13.7 =="
+print -r -- "== the shipped 0.13.7 first, then 0.13.11 (ops-web, ops-agent and ops-collector move), undo back to 0.13.7 =="
 cp "$Z137" "$Z137.sha256" "$SAND/"; Z137SHA=$(/usr/bin/awk '{print $1}' "$Z137.sha256"); P137="APPROVE OPS 0.13.7 ${Z137SHA[1,8]}"
 OLD137="0.11.0 0.11.2 0.13.6 0.13.7"; NEW138="0.11.1 0.11.3 0.13.7 0.13.11"
 hostcode() { /usr/bin/curl -s -o /dev/null -m 3 -w '%{http_code}' -H "Host: $2" "http://127.0.0.1:$1/healthz" }
@@ -799,7 +799,7 @@ B5LV=$(fsha "$lv"); B5LA=$(fsha "$LA"); B5TOML=$(fsha "$H/.config/ops-centre/col
 B5BK=$(tree_fp "$V.before-s30.7"); B5OBK=$(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.7")
 : > "$H/.lcstub/calls"
 run_block y-up138 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156" OPS_TEST_SSHUSH="$FAKESSH" OPS_TYPED="$P"
-[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW138" && $(appv) == 0.12.0 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub 0.13.7 -> 0.13.11 (swap 1.56M, info only): PASS; ops-web 0.13.11, ops-agent 0.11.2, ops-collector 0.13.6, Ops.app 0.12.0, pip check clean" $?
+[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW138" && $(appv) == 0.12.0 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub 0.13.7 -> 0.13.11 (swap 1.56M, info only): PASS; ops-web 0.13.11, ops-agent 0.11.3, ops-collector 0.13.7, Ops.app 0.12.0, pip check clean" $?
 [[ $OUT == *"install ops_web-0.13.11"* && $OUT == *"install ops_collector-0.13.7"* && $OUT == *"install ops_agent-0.11.3"* && $OUT == *"install ops_core-0.11.1"* && $OUT != *"install huddy_theme"* && $OUT != *"install ops_tui"* && $OUT == *"ops-web Host allowlist: 127.0.0.1 / localhost / [::1] only; a foreign Host header gets 421 (checked)"* ]]; verdict "AirHub 0.13.7 -> 0.13.11: ops-agent, ops-collector and ops-web are installed (core, huddy-theme, ops-tui are not); the Host allowlist still proved" $?
 [[ $(<"$H/.config/ops-centre/ops-app.json") == '{"url": "http://127.0.0.1:8090/"}' && $OUT == *"Ops.app reads 127.0.0.1:8090 (this Mac's ops-web; ops-app.json checked)"* ]]; verdict "AirHub 0.13.11: Ops.app's port file names 8090 (this Mac's ops-web)" $?
 "$V/bin/python" "$SAND/tbroute.py" collector "$SAND" > "$SAND/tb-airhub-138.txt" 2>&1; verdict "AirHub 0.13.11 (installed packages): a no_thunderbolt pair tries Thunderbolt first, Wi-Fi second; the bridge step uses each Mac's own reported bridge address" $?
@@ -809,7 +809,7 @@ run_block y-up138 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156"
 [[ -d $V.before-s30.11 && -d $H/.local/share/ops-centre/Ops.app.before-s30.11 && $(tree_fp "$V.before-s30.7") == $B5BK && $(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.7") == $B5OBK ]]; verdict "AirHub 0.13.7 -> 0.13.11: new before-s30.11 backups; the 0.13.7 backups (before-s30.7) untouched" $?
 [[ ! -e "$H/Applications/Ops Web.app" && $OUT != *"step: Local Network"* ]] && answers 8090 && ! answers 8091; verdict "AirHub 0.13.7 -> 0.13.11: no Ops Web.app, no Local Network step; ops-web 0.13.11 answers on 8090" $?
 CSS138=$(/usr/bin/curl -s -m 5 http://127.0.0.1:8090/static/ops.css); [[ $CSS138 == *"0.13.8: a role's full name wraps"* && $CSS138 == *"0.13.8: when the Computer actions panel"* ]] && "$V/bin/python" -c 'from ops_web.view import key_not_installed as k; assert k({"rule": "key-refused"})'; verdict "AirHub 0.13.11: the page serves the 0.13.11 stylesheet (role names wrap, the actions button row stays whole) and the key-not-installed alert is amber" $?
-"$V/bin/python" "$SAND/tmcheck.py" two > "$SAND/tm-two-138b.txt" 2>&1; verdict "AirHub 0.13.11: ops-collector 0.13.6 keeps the Time Machine reading (latestbackup -d <mount point> for each mounted disk, the newest wins)" $?
+"$V/bin/python" "$SAND/tmcheck.py" two > "$SAND/tm-two-138b.txt" 2>&1; verdict "AirHub 0.13.11: ops-collector 0.13.7 keeps the Time Machine reading (latestbackup -d <mount point> for each mounted disk, the newest wins)" $?
 run_block y-rerun138 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TEST_SSHUSH="$FAKESSH"
 [[ $RC -eq 0 && $OUT == *"already 0.13.11 here, nothing to install"* && $(last) == "$(passline airhub 8090)" ]]; verdict "AirHub rerun of 0.13.11: no phrase, nothing reinstalled, PASS" $?
 run_block y-undo138 OPS_UNDO=1 OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 1
@@ -861,7 +861,7 @@ stopair; lcdown; /bin/rm -f "$TCC/tcc-on"
 [[ ! -e $HUBH/Applications/Ops\ Web.app ]]; verdict "AirHub still never gets Ops Web.app" $?
 
 # 13. The shipped 0.13.8 first, then straight to 0.13.11 (skipping 0.13.9). Only ops-web moves (0.13.8 -> 0.13.11); ops-agent 0.11.2, ops-collector 0.13.6, Ops.app 0.12.0, ops-tui 0.1.16 and Ops Web.app stay as they are.
-print -r -- "== the shipped 0.13.8 first, then 0.13.11 (only ops-web moves), undo back to 0.13.8 =="
+print -r -- "== the shipped 0.13.8 first, then 0.13.11 (ops-web, ops-agent and ops-collector move), undo back to 0.13.8 =="
 cp "$Z138" "$Z138.sha256" "$SAND/"; Z138SHA=$(/usr/bin/awk '{print $1}' "$Z138.sha256"); P138="APPROVE OPS 0.13.8 ${Z138SHA[1,8]}"
 OLD138="0.11.0 0.11.2 0.13.6 0.13.8"; NEW139="0.11.1 0.11.3 0.13.7 0.13.11"
 hostcode() { /usr/bin/curl -s -o /dev/null -m 3 -w '%{http_code}' -H "Host: $2" "http://127.0.0.1:$1/healthz" }
@@ -881,7 +881,7 @@ B5LV=$(fsha "$lv"); B5LA=$(fsha "$LA"); B5TOML=$(fsha "$H/.config/ops-centre/col
 B5BK=$(tree_fp "$V.before-s30.8"); B5OBK=$(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.8")
 : > "$H/.lcstub/calls"
 run_block z-up139 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156" OPS_TEST_SSHUSH="$FAKESSH" OPS_TYPED="$P"
-[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW139" && $(appv) == 0.12.0 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub 0.13.8 -> 0.13.11 (swap 1.56M, info only): PASS; ops-web 0.13.11, ops-agent 0.11.2, ops-collector 0.13.6, Ops.app 0.12.0, pip check clean" $?
+[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW139" && $(appv) == 0.12.0 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub 0.13.8 -> 0.13.11 (swap 1.56M, info only): PASS; ops-web 0.13.11, ops-agent 0.11.3, ops-collector 0.13.7, Ops.app 0.12.0, pip check clean" $?
 [[ $OUT == *"install ops_web-0.13.11"* && $OUT == *"install ops_collector-0.13.7"* && $OUT == *"install ops_agent-0.11.3"* && $OUT == *"install ops_core-0.11.1"* && $OUT != *"install huddy_theme"* && $OUT != *"install ops_tui"* && $OUT == *"ops-web Host allowlist: 127.0.0.1 / localhost / [::1] only; a foreign Host header gets 421 (checked)"* ]]; verdict "AirHub 0.13.8 -> 0.13.11: ops-agent, ops-collector and ops-web are installed (core, huddy-theme, ops-tui are not); the Host allowlist still proved" $?
 [[ $(<"$H/.config/ops-centre/ops-app.json") == '{"url": "http://127.0.0.1:8090/"}' && $OUT == *"Ops.app reads 127.0.0.1:8090 (this Mac's ops-web; ops-app.json checked)"* ]]; verdict "AirHub 0.13.11: Ops.app's port file names 8090 (this Mac's ops-web)" $?
 "$V/bin/python" "$SAND/tbroute.py" collector "$SAND" > "$SAND/tb-airhub-139.txt" 2>&1; verdict "AirHub 0.13.11 (installed packages): a no_thunderbolt pair tries Thunderbolt first, Wi-Fi second; the bridge step uses each Mac's own reported bridge address" $?
@@ -891,7 +891,7 @@ run_block z-up139 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156"
 [[ -d $V.before-s30.11 && -d $H/.local/share/ops-centre/Ops.app.before-s30.11 && $(tree_fp "$V.before-s30.8") == $B5BK && $(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.8") == $B5OBK ]]; verdict "AirHub 0.13.8 -> 0.13.11: new before-s30.11 backups; the 0.13.8 backups (before-s30.8) untouched" $?
 [[ ! -e "$H/Applications/Ops Web.app" && $OUT != *"step: Local Network"* ]] && answers 8090 && ! answers 8091; verdict "AirHub 0.13.8 -> 0.13.11: no Ops Web.app, no Local Network step; ops-web 0.13.11 answers on 8090" $?
 CSS139=$(/usr/bin/curl -s -m 5 http://127.0.0.1:8090/static/ops.css); [[ $CSS139 == *"0.13.9: windows 800 px tall or less"* && $CSS139 == *"@media (max-width: 1599px) and (max-height: 800px)"* && $CSS139 == *"0.13.9: host and path labels"* && $CSS139 == *"0.13.8: when the Computer actions panel"* ]] && "$V/bin/python" -c 'from ops_web.render import breakable as b; assert b("tb.host-a.example.test") == "tb.<wbr>host-a.<wbr>example.<wbr>test"'; verdict "AirHub 0.13.11: the page serves the 0.13.11 stylesheet (the actions panel flows after the cards at 800 px tall or less, still pinned above that; host and path labels wrap at dots, slashes and spaces)" $?
-"$V/bin/python" "$SAND/tmcheck.py" two > "$SAND/tm-two-139b.txt" 2>&1; verdict "AirHub 0.13.11: ops-collector 0.13.6 keeps the Time Machine reading (latestbackup -d <mount point> for each mounted disk, the newest wins)" $?
+"$V/bin/python" "$SAND/tmcheck.py" two > "$SAND/tm-two-139b.txt" 2>&1; verdict "AirHub 0.13.11: ops-collector 0.13.7 keeps the Time Machine reading (latestbackup -d <mount point> for each mounted disk, the newest wins)" $?
 run_block z-rerun139 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TEST_SSHUSH="$FAKESSH"
 [[ $RC -eq 0 && $OUT == *"already 0.13.11 here, nothing to install"* && $(last) == "$(passline airhub 8090)" ]]; verdict "AirHub rerun of 0.13.11: no phrase, nothing reinstalled, PASS" $?
 run_block z-undo139 OPS_UNDO=1 OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 1
@@ -943,7 +943,7 @@ stopair; lcdown; /bin/rm -f "$TCC/tcc-on"
 [[ ! -e $HUBH/Applications/Ops\ Web.app ]]; verdict "AirHub still never gets Ops Web.app" $?
 
 # 14. The shipped 0.13.9 first, then straight to 0.13.11 (skipping 0.13.10). Only ops-web moves (0.13.9 -> 0.13.11); ops-agent 0.11.2, ops-collector 0.13.6, Ops.app 0.12.0, ops-tui 0.1.16 and Ops Web.app stay as they are.
-print -r -- "== the shipped 0.13.9 first, then 0.13.11 (only ops-web moves), undo back to 0.13.9 =="
+print -r -- "== the shipped 0.13.9 first, then 0.13.11 (ops-web, ops-agent and ops-collector move), undo back to 0.13.9 =="
 cp "$Z139" "$Z139.sha256" "$SAND/"; Z139SHA=$(/usr/bin/awk '{print $1}' "$Z139.sha256"); P139="APPROVE OPS 0.13.9 ${Z139SHA[1,8]}"
 OLD139="0.11.0 0.11.2 0.13.6 0.13.9"; NEW1310="0.11.1 0.11.3 0.13.7 0.13.11"
 hostcode() { /usr/bin/curl -s -o /dev/null -m 3 -w '%{http_code}' -H "Host: $2" "http://127.0.0.1:$1/healthz" }
@@ -963,7 +963,7 @@ B5LV=$(fsha "$lv"); B5LA=$(fsha "$LA"); B5TOML=$(fsha "$H/.config/ops-centre/col
 B5BK=$(tree_fp "$V.before-s30.9"); B5OBK=$(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.9")
 : > "$H/.lcstub/calls"
 run_block w-up1310 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156" OPS_TEST_SSHUSH="$FAKESSH" OPS_TYPED="$P"
-[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW1310" && $(appv) == 0.12.0 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub 0.13.9 -> 0.13.11 (swap 1.56M, info only): PASS; ops-web 0.13.11, ops-agent 0.11.2, ops-collector 0.13.6, Ops.app 0.12.0, pip check clean" $?
+[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW1310" && $(appv) == 0.12.0 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub 0.13.9 -> 0.13.11 (swap 1.56M, info only): PASS; ops-web 0.13.11, ops-agent 0.11.3, ops-collector 0.13.7, Ops.app 0.12.0, pip check clean" $?
 [[ $OUT == *"install ops_web-0.13.11"* && $OUT == *"install ops_collector-0.13.7"* && $OUT == *"install ops_agent-0.11.3"* && $OUT == *"install ops_core-0.11.1"* && $OUT != *"install huddy_theme"* && $OUT != *"install ops_tui"* && $OUT == *"ops-web Host allowlist: 127.0.0.1 / localhost / [::1] only; a foreign Host header gets 421 (checked)"* ]]; verdict "AirHub 0.13.9 -> 0.13.11: ops-agent, ops-collector and ops-web are installed (core, huddy-theme, ops-tui are not); the Host allowlist still proved" $?
 [[ $(<"$H/.config/ops-centre/ops-app.json") == '{"url": "http://127.0.0.1:8090/"}' && $OUT == *"Ops.app reads 127.0.0.1:8090 (this Mac's ops-web; ops-app.json checked)"* ]]; verdict "AirHub 0.13.11: Ops.app's port file names 8090 (this Mac's ops-web)" $?
 "$V/bin/python" "$SAND/tbroute.py" collector "$SAND" > "$SAND/tb-airhub-1310.txt" 2>&1; verdict "AirHub 0.13.11 (installed packages): a no_thunderbolt pair tries Thunderbolt first, Wi-Fi second; the bridge step uses each Mac's own reported bridge address" $?
@@ -973,7 +973,7 @@ run_block w-up1310 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156
 [[ -d $V.before-s30.11 && -d $H/.local/share/ops-centre/Ops.app.before-s30.11 && $(tree_fp "$V.before-s30.9") == $B5BK && $(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.9") == $B5OBK ]]; verdict "AirHub 0.13.9 -> 0.13.11: new before-s30.11 backups; the 0.13.9 backups (before-s30.9) untouched" $?
 [[ ! -e "$H/Applications/Ops Web.app" && $OUT != *"step: Local Network"* ]] && answers 8090 && ! answers 8091; verdict "AirHub 0.13.9 -> 0.13.11: no Ops Web.app, no Local Network step; ops-web 0.13.11 answers on 8090" $?
 CSS1310=$(/usr/bin/curl -s -m 5 http://127.0.0.1:8090/static/ops.css); JS1310=$(/usr/bin/curl -s -m 5 http://127.0.0.1:8090/static/ops.js); [[ $CSS1310 == *"0.13.10: the Computer actions panel never covers card content"* && $CSS1310 == *".fleet > .actions.pin {"* && $CSS1310 == *"0.13.9: host and path labels"* && $JS1310 == *"classList.toggle('pin', pin)"* ]] && "$V/bin/python" -c 'from ops_web.render import breakable as b; assert b("tb.host-a.example.test") == "tb.<wbr>host-a.<wbr>example.<wbr>test"'; verdict "AirHub 0.13.11: the page serves the 0.13.11 stylesheet and script (the actions panel is pinned only while it fits below the cards) and keeps the 0.13.9 label wrapping" $?
-"$V/bin/python" "$SAND/tmcheck.py" two > "$SAND/tm-two-1310b.txt" 2>&1; verdict "AirHub 0.13.11: ops-collector 0.13.6 keeps the Time Machine reading (latestbackup -d <mount point> for each mounted disk, the newest wins)" $?
+"$V/bin/python" "$SAND/tmcheck.py" two > "$SAND/tm-two-1310b.txt" 2>&1; verdict "AirHub 0.13.11: ops-collector 0.13.7 keeps the Time Machine reading (latestbackup -d <mount point> for each mounted disk, the newest wins)" $?
 run_block w-rerun1310 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TEST_SSHUSH="$FAKESSH"
 [[ $RC -eq 0 && $OUT == *"already 0.13.11 here, nothing to install"* && $(last) == "$(passline airhub 8090)" ]]; verdict "AirHub rerun of 0.13.11: no phrase, nothing reinstalled, PASS" $?
 run_block w-undo1310 OPS_UNDO=1 OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 1
@@ -1025,7 +1025,7 @@ stopair; lcdown; /bin/rm -f "$TCC/tcc-on"
 [[ ! -e $HUBH/Applications/Ops\ Web.app ]]; verdict "AirHub still never gets Ops Web.app" $?
 
 # 15. David's real path to 0.13.11: every Mac is on the shipped 0.13.10. ops-web 0.13.10 -> 0.13.11, ops-core 0.11.0 -> 0.11.1, ops-collector 0.13.6 -> 0.13.7 where installed; ops-agent 0.11.2, Ops.app 0.12.0, ops-tui 0.1.16 and Ops Web.app stay as they are.
-print -r -- "== the shipped 0.13.10 first, then 0.13.11 (only ops-web moves), undo back to 0.13.10 =="
+print -r -- "== the shipped 0.13.10 first, then 0.13.11 (ops-web, ops-agent and ops-collector move), undo back to 0.13.10 =="
 cp "$Z1310" "$Z1310.sha256" "$SAND/"; Z1310SHA=$(/usr/bin/awk '{print $1}' "$Z1310.sha256"); P1310="APPROVE OPS 0.13.10 ${Z1310SHA[1,8]}"
 OLD1310="0.11.0 0.11.2 0.13.6 0.13.10"; NEW1311="0.11.1 0.11.3 0.13.7 0.13.11"
 hostcode() { /usr/bin/curl -s -o /dev/null -m 3 -w '%{http_code}' -H "Host: $2" "http://127.0.0.1:$1/healthz" }
@@ -1045,7 +1045,7 @@ B5LV=$(fsha "$lv"); B5LA=$(fsha "$LA"); B5TOML=$(fsha "$H/.config/ops-centre/col
 B5BK=$(tree_fp "$V.before-s30.10"); B5OBK=$(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.10")
 : > "$H/.lcstub/calls"
 run_block v-up1311 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156" OPS_TEST_SSHUSH="$FAKESSH" OPS_TYPED="$P"
-[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW1311" && $(appv) == 0.12.0 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub 0.13.10 -> 0.13.11 (swap 1.56M, info only): PASS; ops-web 0.13.11, ops-agent 0.11.2, ops-collector 0.13.6, Ops.app 0.12.0, pip check clean" $?
+[[ $RC -eq 0 && $(last) == "$(passline airhub 8090)" && $(ver) == "$NEW1311" && $(appv) == 0.12.0 ]] && "$V/bin/python" -m pip check >/dev/null 2>&1; verdict "AirHub 0.13.10 -> 0.13.11 (swap 1.56M, info only): PASS; ops-web 0.13.11, ops-agent 0.11.3, ops-collector 0.13.7, Ops.app 0.12.0, pip check clean" $?
 [[ $OUT == *"install ops_web-0.13.11"* && $OUT == *"install ops_collector-0.13.7"* && $OUT == *"install ops_agent-0.11.3"* && $OUT == *"install ops_core-0.11.1"* && $OUT != *"install huddy_theme"* && $OUT != *"install ops_tui"* && $OUT == *"ops-web Host allowlist: 127.0.0.1 / localhost / [::1] only; a foreign Host header gets 421 (checked)"* ]]; verdict "AirHub 0.13.10 -> 0.13.11: ops-agent, ops-collector and ops-web are installed (core, huddy-theme, ops-tui are not); the Host allowlist still proved" $?
 [[ $(<"$H/.config/ops-centre/ops-app.json") == '{"url": "http://127.0.0.1:8090/"}' && $OUT == *"Ops.app reads 127.0.0.1:8090 (this Mac's ops-web; ops-app.json checked)"* ]]; verdict "AirHub 0.13.11: Ops.app's port file names 8090 (this Mac's ops-web)" $?
 "$V/bin/python" "$SAND/tbroute.py" collector "$SAND" > "$SAND/tb-airhub-1311.txt" 2>&1; verdict "AirHub 0.13.11 (installed packages): a no_thunderbolt pair tries Thunderbolt first, Wi-Fi second; the bridge step uses each Mac's own reported bridge address" $?
@@ -1054,8 +1054,8 @@ run_block v-up1311 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$SW156
 [[ $(/usr/bin/curl -s -m 3 -H 'Host: evil.example' http://127.0.0.1:8090/) == '{"error":"misdirected"'* && $(/usr/bin/curl -s -m 3 -H 'Host: evil.example' http://127.0.0.1:8090/api/state) != *'"hosts"'* ]]; verdict "AirHub 0.13.11: the 421 body is a short JSON error; no page or fleet data goes to a foreign Host" $?
 [[ -d $V.before-s30.11 && -d $H/.local/share/ops-centre/Ops.app.before-s30.11 && $(tree_fp "$V.before-s30.10") == $B5BK && $(tree_fp "$H/.local/share/ops-centre/Ops.app.before-s30.10") == $B5OBK ]]; verdict "AirHub 0.13.10 -> 0.13.11: new before-s30.11 backups; the 0.13.10 backups (before-s30.10) untouched" $?
 [[ ! -e "$H/Applications/Ops Web.app" && $OUT != *"step: Local Network"* ]] && answers 8090 && ! answers 8091; verdict "AirHub 0.13.10 -> 0.13.11: no Ops Web.app, no Local Network step; ops-web 0.13.11 answers on 8090" $?
-CSS1311=$(/usr/bin/curl -s -m 5 http://127.0.0.1:8090/static/ops.css); JS1311=$(/usr/bin/curl -s -m 5 http://127.0.0.1:8090/static/ops.js); [[ $CSS1311 == *"/* ops-web 0.13.11 */"* && $CSS1311 == *".kx th:last-child, .kx td:last-child { white-space: normal;"* && $CSS1311 == *"0.13.10: the Computer actions panel never covers card content"* && $JS1311 == *"var PEEK = 120;"* && $JS1311 == *"classList.toggle('pin', pin)"* ]] && "$V/bin/python" -c 'from ops_web.view import TEMP_NOTE, KEY_HINT; from ops_core.backend import ModelSettings as M; assert "root" in TEMP_NOTE and "To fix" in KEY_HINT and M().swap_guard_mb == 300.0'; verdict "AirHub 0.13.11: the page serves the 0.13.11 stylesheet and script (keys table fits, no 23 px peek), keeps the 0.13.10 panel pinning, and the 300 MB swap guard is ops-core's default" $?
-"$V/bin/python" "$SAND/tmcheck.py" two > "$SAND/tm-two-1311b.txt" 2>&1; verdict "AirHub 0.13.11: ops-collector 0.13.6 keeps the Time Machine reading (latestbackup -d <mount point> for each mounted disk, the newest wins)" $?
+CSS1311=$(/usr/bin/curl -s -m 5 http://127.0.0.1:8090/static/ops.css); JS1311=$(/usr/bin/curl -s -m 5 http://127.0.0.1:8090/static/ops.js); [[ $CSS1311 == *"/* ops-web 0.13.11 */"* && $CSS1311 == *".keys .kx th, .keys .kx td, .keys .kx td:first-child { white-space: normal;"* && $CSS1311 == *"0.13.10: the Computer actions panel never covers card content"* && $JS1311 == *"var PEEK = 120;"* && $JS1311 == *"classList.toggle('pin', pin)"* ]] && "$V/bin/python" -c 'from ops_web.view import TEMP_NOTE, KEY_HINT; from ops_core.backend import ModelSettings as M; assert "root" in TEMP_NOTE and "To fix" in KEY_HINT and M().swap_guard_mb == 300.0'; verdict "AirHub 0.13.11: the page serves the 0.13.11 stylesheet and script (keys table fits, no 23 px peek), keeps the 0.13.10 panel pinning, and the 300 MB swap guard is ops-core's default" $?
+"$V/bin/python" "$SAND/tmcheck.py" two > "$SAND/tm-two-1311b.txt" 2>&1; verdict "AirHub 0.13.11: ops-collector 0.13.7 keeps the Time Machine reading (latestbackup -d <mount point> for each mounted disk, the newest wins)" $?
 run_block v-rerun1311 OPS_ZIP="$RZ" OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TEST_SSHUSH="$FAKESSH"
 [[ $RC -eq 0 && $OUT == *"already 0.13.11 here, nothing to install"* && $(last) == "$(passline airhub 8090)" ]]; verdict "AirHub rerun of 0.13.11: no phrase, nothing reinstalled, PASS" $?
 run_block v-undo1311 OPS_UNDO=1 OPS_TEST_HOST=airhub OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_TYPED="$U"; sleep 1
