@@ -41,10 +41,10 @@ def fx() -> Iterator[tuple[Path, ActSshDriver]]:
 
 
 def wrong_last_char(phrase: str) -> str:
-    """The phrase with its last hex digit changed: always different from the real phrase (0.13.10 used
-    ``phrase[:-1]`` plus a fixed digit, which equals the phrase whenever it already ends in that digit, about
-    one run in 16, and the hash, so the digit, follows the wall clock, so it looked order-dependent)."""
-    return phrase[:-1] + "0123456789abcdef"[(int(phrase[-1], 16) + 1) % 16]
+    """The phrase with its last character changed, so never the real phrase (0.13.10 used ``phrase[:-1]`` plus a
+    fixed digit, which equals the phrase whenever it already ends in that digit, about one run in 16; the digit
+    comes from a hash of the wall clock, so it looked order-dependent). Same expression as the bad-phrase tuple."""
+    return phrase[:-1] + ("1" if phrase[-1] == "0" else "0")
 
 
 def test_wrong_last_char_differs_for_every_ending() -> None:
@@ -90,8 +90,9 @@ def test_move_and_typed_move_back_over_thunderbolt(fx: tuple[Path, ActSshDriver]
     assert oct((root / "hosts" / "alphapro" / ".ops-relocate" / "act-journal.jsonl").stat().st_mode & 0o777) == "0o600"
     mb = rel.move_back_plan(ROLE)
     assert mb["approval_phrase"].startswith("APPROVE MOVE BACK ops-collector airhub ")
-    for bad in (None, "", plan["approval_phrase"], wrong_last_char(mb["approval_phrase"])):
-        assert bad != mb["approval_phrase"], bad  # 0.13.11: never the real phrase, whatever it ends in
+    assert wrong_last_char(mb["approval_phrase"]) != mb["approval_phrase"]
+    for bad in (None, "", plan["approval_phrase"],
+                mb["approval_phrase"][:-1] + ("1" if mb["approval_phrase"][-1] == "0" else "0")):
         with pytest.raises(RelocationRefused):
             rel.move_back(ROLE, bad)
     assert drv.placement(ROLE) == "alphapro"

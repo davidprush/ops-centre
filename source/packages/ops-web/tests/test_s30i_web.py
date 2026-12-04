@@ -175,7 +175,8 @@ def test_key_hint_says_what_to_do() -> None:
 def test_actions_panel_never_peeks_over_the_fold() -> None:
     js = (STATIC / "ops.js").read_text()
     assert "var PEEK = 120;" in js and "a.style.marginTop" in js
-    assert re.search(r"shift = \(!pin && narrow\.matches && peek > 0 && peek < PEEK\)", js)
+    assert re.search(r"shift = \(!pin && !placed && narrow\.matches && peek > 0 && peek < PEEK\)", js)
+    assert "pos === 'fixed' || pos === 'absolute'" in js
 
 
 def test_keys_fingerprint_is_short_in_the_table_and_whole_in_the_tooltip() -> None:
@@ -185,3 +186,23 @@ def test_keys_fingerprint_is_short_in_the_table_and_whole_in_the_tooltip() -> No
     short = fp_short(fp)
     assert short.startswith("SHA256:<wbr>AAAAAAAA") and short.endswith("qqqqqq") and "\u2026" in short
     assert fp_short("SHA256:short") == "SHA256:short" and fp_short("plain") == "plain"
+
+
+def test_dry_run_mode_is_the_actions_fleet_flag(tmp_path: Path) -> None:
+    import json
+
+    from ops_web import cli
+
+    ns = cli.parser().parse_args(["serve", "--actions-fleet", str(tmp_path / "fleet")])
+    cli.apply_live_config(ns)
+    assert cli.dry_run_mode(ns)
+    live = tmp_path / "live.json"
+    live.write_text(json.dumps({"schema": "ops-web-live/1", "actions_fleet": str(tmp_path / "fleet")}))
+    ns = cli.parser().parse_args(["serve", "--live-config", str(live)])
+    cli.apply_live_config(ns)
+    assert ns.actions_fleet and not cli.dry_run_mode(ns)  # the installed app's fleet: stand-ins hidden
+    cli.apply_live_config(ns)
+    assert not cli.dry_run_mode(ns)  # a second pass keeps it
+    ns = cli.parser().parse_args(["serve", "--live-config", str(live), "--show-dry-run"])
+    cli.apply_live_config(ns)
+    assert cli.dry_run_mode(ns)

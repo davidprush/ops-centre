@@ -285,8 +285,8 @@ def actions_panel(a: dict[str, Any] | None = None) -> str:
                 '<div class="hint">Nothing on this page changes a machine without a plan and a typed approval.</div>'
                 '</aside>')
     sel = a["selected"]
-    # 0.13.11: the fake-* dry-run stand-ins are listed only in dry-run display mode (--show-dry-run); machine cards
-    # select as before
+    # 0.13.11: the fake-* dry-run stand-ins are listed only in dry-run mode (--actions-fleet given as a flag, or
+    # --show-dry-run); machine cards select as before
     shown = [m for m in a["machines"] if a.get("show_dry") or not m.get("stands_in_for")]
     rows = "".join(
         f'<div class="mrow" data-select="{e(m["stands_in_for"] or m["id"])}" tabindex="0"'

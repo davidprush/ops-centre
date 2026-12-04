@@ -324,7 +324,9 @@
     var extra = parseFloat(a.getAttribute('data-shift') || '0') || 0;
     var top = a.getBoundingClientRect().top + window.scrollY - extra;
     var peek = window.innerHeight - top;
-    var shift = (!pin && narrow.matches && peek > 0 && peek < PEEK) ? Math.ceil(peek + GAP) : 0;
+    var pos = window.getComputedStyle ? window.getComputedStyle(a).position : '';
+    var placed = pos === 'fixed' || pos === 'absolute';  /* positioned by something else: leave it where it is */
+    var shift = (!pin && !placed && narrow.matches && peek > 0 && peek < PEEK) ? Math.ceil(peek + GAP) : 0;
     if (shift !== extra) {
       a.setAttribute('data-shift', String(shift));
       a.style.marginTop = shift ? shift + 'px' : '';

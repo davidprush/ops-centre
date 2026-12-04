@@ -48,8 +48,8 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--verbose", action="store_true", help="log each request to stderr")
     s.add_argument("--actions-fleet", default=None, help="S15: fake / scratch fleet folder (ops-reloc-fleet/1) the "
                    "GUI actions plan and execute on (Plan -> Approve -> execute, CSRF, loopback); off when not given")
-    s.add_argument("--show-dry-run", action="store_true", help="0.13.11: list the fake-* dry-run stand-ins in the "
-                   "Computer actions panel (hidden by default; machine cards select as before)")
+    s.add_argument("--show-dry-run", action="store_true", help="0.13.11: dry-run mode (list the fake-* stand-ins) "
+                   "with an actions fleet that comes from --live-config; --actions-fleet given here turns it on too")
     s.add_argument("--keys-clipboard-dir", default=None, help=argparse.SUPPRESS)  # tests: a scratch clipboard stand-in
     s.add_argument("--keys-sshush", default=None, help="S16: the sshush executable the Keys card hands key changes to "
                    "(its own preview and typed approval); key actions are off when not given")
@@ -101,6 +101,8 @@ def apply_live_config(ns: argparse.Namespace) -> None:
     key are refused: the listening address stays 127.0.0.1 from the flags/environment only."""
     import json
 
+    if getattr(ns, "actions_fleet_from_flag", None) is None:  # 0.13.11: before the file fills actions_fleet
+        ns.actions_fleet_from_flag = bool(getattr(ns, "actions_fleet", None))
     path = getattr(ns, "live_config", None)
     if not path:
         return
@@ -161,6 +163,13 @@ def base_parts(ns: argparse.Namespace) -> tuple[StateReader, Any]:
 BACKEND_ATTRS = ("actions", "keys", "deploy", "research", "grokbot", "models_actions", "launch_actions")
 
 
+def dry_run_mode(ns: argparse.Namespace) -> bool:
+    """0.13.11: dry-run mode (the fake-* stand-ins listed in Computer actions) is on when ``--actions-fleet`` is given
+    on the command line, or with ``--show-dry-run``. A fleet named only by the installed ``--live-config`` file (the
+    Ops.app setup on David's Macs) keeps the stand-ins hidden."""
+    return bool(getattr(ns, "show_dry_run", False) or getattr(ns, "actions_fleet_from_flag", True))
+
+
 def build_backends(ns: argparse.Namespace) -> dict[str, Any]:
     """The slow part (each backend probes its tool once): 0.13.1 runs it after the socket is listening."""
     actions = None
@@ -169,7 +178,7 @@ def build_backends(ns: argparse.Namespace) -> dict[str, Any]:
 
         actions = ActionsBackend(Path(ns.actions_fleet).expanduser(),
                                  real_fleet=bool(getattr(ns, "actions_real_fleet", False)))
-        actions.show_dry = bool(getattr(ns, "show_dry_run", False))
+        actions.show_dry = dry_run_mode(ns)
     keys = None
     if getattr(ns, "keys_sshush", None):
         from .keys_card import KeysBackend
