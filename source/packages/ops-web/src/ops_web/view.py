@@ -223,6 +223,24 @@ def app_rows(health: dict[str, Any], host_id: str) -> list[dict[str, str]]:
 
 
 def drive_rows(m: Machine, sample: dict[str, Any] | None) -> list[dict[str, str]]:
+    """The 0.13.10 drive rows, kept as they were for the paused ops-tui (it imports this function and shows these
+    words). The web page uses drive_states."""
+    vols = _dict(sample.get("volumes")) if isinstance(sample, dict) else {}
+    raw = sample.get("disks") if isinstance(sample, dict) else None
+    disks: list[Any] = raw if isinstance(raw, list) else []
+    free = {str(x.get("volume")): x.get("free_gb") for x in disks if isinstance(x, dict)}
+    words = {"mounted-writable": "mounted", "mounted-readonly": "read-only", "absent": "absent"}
+    rows = []
+    for d in m.drives:
+        state = words.get(str(vols.get(d.volume, "unknown")), "unknown")
+        gb = free.get(d.volume.capitalize())
+        known = isinstance(gb, (int, float)) and not isinstance(gb, bool)
+        note = f"{gb:.0f} GB free" if state != "absent" and known else ""
+        rows.append({"name": d.name, "state": state, "kind": d.kind, "free": note})
+    return rows
+
+
+def drive_states(m: Machine, sample: dict[str, Any] | None) -> list[dict[str, str]]:
     vols = _dict(sample.get("volumes")) if isinstance(sample, dict) else {}
     raw = sample.get("disks") if isinstance(sample, dict) else None
     disks: list[Any] = raw if isinstance(raw, list) else []
@@ -480,7 +498,7 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
             "metrics": [] if state in CONN_BADGES else metrics(sample), "uptime": up,
             "roles": [{"name": r.name, "class": r.cls, "glyph": r.glyph, "pinned": r.pinned, "tone": role_tone}
                       for r in m.roles],
-            "drives": drive_rows(m, sample), "apps": app_rows(snap.health, m.id) if snap.status != "offline" else [],
+            "drives": drive_states(m, sample), "apps": app_rows(snap.health, m.id) if snap.status != "offline" else [],
             "tb_peers": [names[p] for p in layout.tb_peers(m.id)],
         })
         live.append({"id": m.id, "name": m.name, "tone": tone, "state": label if host else "offline", "uptime": up})

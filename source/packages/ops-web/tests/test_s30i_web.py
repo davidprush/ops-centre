@@ -15,7 +15,7 @@ from ops_web.launch_actions import card_row
 from ops_web.layout import default_layout
 from ops_web.models_card import DEFAULT_SWAP_GUARD_MB, models_view, settings_of
 from ops_web.models_card import render as render_models
-from ops_web.view import KEY_HINT, TEMP_NOTE, addresses, backup_rows, drive_rows, link_chip, metrics, tiles_view
+from ops_web.view import KEY_HINT, TEMP_NOTE, addresses, backup_rows, drive_states, link_chip, metrics, tiles_view
 
 STATIC = Path(render.__file__).parent / "static"
 LAYOUT = default_layout()
@@ -33,14 +33,14 @@ def _sample(**kw: Any) -> dict[str, Any]:
 
 def test_drive_states_tell_not_mounted_from_no_data() -> None:
     airhub = M["airhub"]
-    rows = drive_rows(airhub, _sample())
+    rows = drive_states(airhub, _sample())
     assert {r["state"] for r in rows} == {"not-mounted"} and all("mount table" in r["title"] for r in rows)
     assert {r["label"] for r in rows} == {"not mounted"}
-    assert {r["state"] for r in drive_rows(airhub, None)} == {"check-failed"}  # no sample: not checked
-    assert {r["state"] for r in drive_rows(airhub, _sample(volumes={}))} == {"check-failed"}
-    assert {r["state"] for r in drive_rows(airhub, _sample(volumes={"work": "odd", "models": "odd"}))} == {"check-failed"}
+    assert {r["state"] for r in drive_states(airhub, None)} == {"check-failed"}  # no sample: not checked
+    assert {r["state"] for r in drive_states(airhub, _sample(volumes={}))} == {"check-failed"}
+    assert {r["state"] for r in drive_states(airhub, _sample(volumes={"work": "odd", "models": "odd"}))} == {"check-failed"}
     # ops-agent 0.11.3 words: not-mounted (the table was read) and check-failed (it could not be read)
-    rows = drive_rows(airhub, _sample(volumes={"work": "not-mounted", "models": "check-failed"}))
+    rows = drive_states(airhub, _sample(volumes={"work": "not-mounted", "models": "check-failed"}))
     assert [r["state"] for r in rows] == ["not-mounted", "check-failed"] and "could not read" in rows[1]["title"]
     assert [r["label"] for r in rows] == ["not mounted", "check failed"]
     html = render.card({**_card(), "drives": rows})
@@ -48,11 +48,11 @@ def test_drive_states_tell_not_mounted_from_no_data() -> None:
     from ops_web.view import DRIVE_LABELS
     assert DRIVE_LABELS == {"mounted-writable": "mounted", "mounted-readonly": "read-only", "not-mounted": "not mounted",
                             "check-failed": "check failed"}
-    rows = drive_rows(airhub, _sample(volumes={"work": "mounted-writable", "models": "mounted-readonly"},
+    rows = drive_states(airhub, _sample(volumes={"work": "mounted-writable", "models": "mounted-readonly"},
                                       disks=[{"volume": "Work", "free_gb": 812.4}]))
     assert [r["state"] for r in rows] == ["mounted-writable", "mounted-readonly"] and rows[0]["free"] == "812 GB free"
     assert [r["label"] for r in rows] == ["mounted", "read-only"]
-    assert "absent" not in render.card({**_card(), "drives": drive_rows(airhub, _sample())})
+    assert "absent" not in render.card({**_card(), "drives": drive_states(airhub, _sample())})
 
 
 def _card(**kw: Any) -> dict[str, Any]:

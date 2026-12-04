@@ -4,7 +4,7 @@ new read-only sources (installed version, Time Machine)."""
 from __future__ import annotations
 
 from ops_web.layout import default_layout, parse
-from ops_web.view import drive_rows, tiles_view
+from ops_web.view import drive_rows, drive_states, tiles_view
 
 
 def _machine(layout, mid):
@@ -24,14 +24,14 @@ def test_drive_rows_use_true_state_words_and_free_space() -> None:
     sample = {"volumes": {"work": "mounted-writable", "models": "absent"},
               "disks": [{"volume": "root", "free_gb": 50.0}, {"volume": "Work", "free_gb": 812.4},
                         {"volume": "Models", "free_gb": 99.0}]}
-    rows = drive_rows(_machine(lay, "airhub"), sample)
+    rows = drive_states(_machine(lay, "airhub"), sample)
     assert [{k: r[k] for k in ("name", "state", "kind", "free")} for r in rows] == [
         {"name": "Work", "state": "mounted-writable", "kind": "SSD", "free": "812 GB free"},
         {"name": "Models", "state": "not-mounted", "kind": "SSD", "free": ""}]  # 0.13.11: absent is not-mounted
-    smb = drive_rows(_machine(lay, "alphapro"), {"volumes": {"work": "mounted-readonly", "models": "absent"}, "disks": []})
+    smb = drive_states(_machine(lay, "alphapro"), {"volumes": {"work": "mounted-readonly", "models": "absent"}, "disks": []})
     assert [{k: r[k] for k in ("name", "state", "kind", "free")} for r in smb] == [
         {"name": "Work", "state": "mounted-readonly", "kind": "SMB", "free": ""}]
-    assert drive_rows(_machine(lay, "airhub"), None)[0]["state"] == "check-failed"  # 0.13.11: no sample, not checked
+    assert drive_states(_machine(lay, "airhub"), None)[0]["state"] == "check-failed"  # 0.13.11: no sample, not checked
 
 
 def test_layout_kind_is_optional_and_bounded() -> None:
@@ -57,3 +57,12 @@ def test_backups_tile_for_time_machine_and_for_no_access() -> None:
     blocked = tiles_view({"backups": {"tool": "Time Machine", "check": "no access"}}, {})["backups"]
     assert blocked[1] == {"k": "Check", "v": "no access", "tone": "warn"}
     assert tiles_view({}, {})["backups"][0]["v"] == "no data yet"
+
+
+def test_drive_rows_keeps_the_0_13_10_words_for_the_paused_tui() -> None:
+    lay = default_layout()
+    sample = {"volumes": {"work": "mounted-writable", "models": "absent"}, "disks": [{"volume": "Work", "free_gb": 812.4}]}
+    assert drive_rows(_machine(lay, "airhub"), sample) == [
+        {"name": "Work", "state": "mounted", "kind": "SSD", "free": "812 GB free"},
+        {"name": "Models", "state": "absent", "kind": "SSD", "free": ""}]
+    assert {r["state"] for r in drive_rows(_machine(lay, "airhub"), None)} == {"unknown"}
