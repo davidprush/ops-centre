@@ -1,0 +1,10 @@
+opscentre-harness opscentre-0.13.11-r3: PASS (9 pass, 0 fail/error, 0 not-run)
+  1. drive detection states: PASS - agent (real hdiutil mounts, AirHub Work+Models, injected probe error) and page agree on mounted-writable / mounted-readonly / not-mounted / check-failed
+  2. Thunderbolt card and strip agree: PASS - peers, chips, strip states, feed and labels agree in 5 link scenarios (same live bridge status; AirClient TB address shape checked, never printed)
+  3. link-strip labels do not overlap: PASS - no overlap, clip or off-window label in 24 views
+  4. keys table fits its container: PASS - table inside its section, no sideways scroll, no clipped cell in 8 views
+  5. swap guard threshold and trigger: PASS - default 300 MB as expected; refuses only above it; pull_check and page thresholds agree
+  6. dry-run stand-ins hidden in the normal UI and shown in dry-run mode: PASS - stand-ins hidden in 2 normal-UI views and shown in 4 dry-run views (--actions-fleet)
+  7. 1440x900 panel top does not peek or clip: PASS - panel whole or wholly below the fold, never a slice, never over the cards, no card content cut (6 views)
+  8. 1280 width text wraps (no truncation or overflow): PASS - no truncation, no overflow, no mid-word break in 6 views
+  9. relocate test phrase bug: PASS - no bad phrase can equal the real phrase for any final character (0-f), no [:-1]+'0' pattern left, and test_relocate_act_live.py passed in reverse and shuffled orders
