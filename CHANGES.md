@@ -1,3 +1,98 @@
+# Ops Centre 0.13.11: fixes from David's screenshots of the real Ops.app. CHANGES
+
+- **Brief:** Dec 4, 11:23 AM ET, Brainstorm card "Yes, start Round 1", approved by David; specifics added 12:04 PM ET so the
+  build matches Harness's checks (`/Users/Shared/GrokProjects/opscentre-harness`, used read-only). Tree
+  `s30i-fixes-0.13.11/` (branch release-0.13.11 from 2bb442e, the v0.13.10 head), zip `releases/ops-centre-s30-0.13.11.zip`,
+  annotated tag `v0.13.11`. MIT, David P. Rush. The 0.13.10 tree, zip and archive entry and every earlier tree and release
+  are untouched. No remote, no push. The look is kept: the same layout, colours and HUDdy theme files.
+- **What moves:** ops-web 0.13.10 to 0.13.11; ops-agent 0.11.2 to 0.11.3 (drive states, item 1); ops-collector 0.13.6 to
+  0.13.7 (AirHub's Time Machine check, item 9); ops-core 0.11.1 (the 300 MB swap guard default, item 7, and the
+  ops-machine/1 drive states). Each was strictly needed: the drive state is decided by the agent and carried by ops-core's
+  schema, the Backups check runs in the collector, and an agent Pull uses ops-core's guard (the shared-settings schema has
+  no swap guard key, so a config file could not set it). Unchanged, with their `dist/` files byte-identical to 0.13.10's:
+  huddy-theme 0.2.1, ops-tui 0.1.16 (paused, excluded), Ops.app 0.12.0 and Ops Web.app.
+- **Block:** it now also restarts the ops-agent sampler (`net.secondbrain.ops-agent`, kickstart -k) after install and after
+  undo, so the sampler runs the installed probe code (see item 1).
+
+## Fixes
+
+1. **Drive states.** ops-agent 0.11.3 reports exactly four states: `mounted-writable`, `mounted-readonly`, `not-mounted`
+   (the system mount table was read and the drive is not in it) and `check-failed` (the table could not be read and no
+   fallback could prove a mount). ops-machine/1 accepts the four (and the old `absent` from agents up to 0.11.2, shown as
+   not mounted). The page model (`/api/state` drive rows) carries the same four canonical states in `state` and the UI
+   word in `label`. **UI labels, exactly:** `mounted` (mounted-writable, green), `read-only` (mounted-readonly), `not
+   mounted` (not-mounted) and `check failed` (check-failed, amber). A Mac with no fresh sample, or a state the page does
+   not know, is check-failed too (tooltip: no fresh sample from this Mac). Free space shows only for a mounted drive.
+   "Absent" and "unknown" are never shown. A probe error in the mount-table helpers gives check-failed and never stops a
+   sample. Each chip's tooltip says where
+   the state came from. A configured drive path inside a mounted `/Volumes/<name>` (a folder on the drive, or a trailing
+   slash) now counts as that volume; it used to read absent. The root and system data volumes never stand in for a drive.
+   The Dirlume Work SSD row reads **not reported** (muted) instead of "—" when Dirlume's status file has no work_ssd.
+   *Real-host cause (AirHub Work was mounted and writable at 10:30 ET per Dirlume, while Ops said absent), most likely:* the sampler
+   LaunchAgent (`ops-agent run`, long-running) was never restarted by any block, so it kept running the probe code it
+   was started with. Before 0.11.2 that probe used `os.path.ismount` and `os.access`, which macOS privacy refuses to a
+   launchd job for removable and SMB volumes, so it reported absent. Dirlume runs in another process with its own access,
+   so it saw the drive. The block now restarts the sampler on install and undo. 0.11.3 also covers a configured path below
+   the mount point.
+2. **AirClient TB row and chip.** One source: the Macs' own samples (`network.thunderbolt`, the live bridge state). The
+   link strip already used them. The card used the collector's poll endpoint and the addresses map. The collector on AirHub
+   has no cable of its own to AirClient and reached it over Wi-Fi, and the map has no TB address for AirClient. Now the
+   card's TB row shows the sample's bridge address (else "link up" / "link down" from the same field). The chip says
+   **Via TB** whenever this Mac's Thunderbolt segment on the strip is up. The tooltip notes when the collector's last poll
+   went over Wi-Fi.
+3. **Link strip labels.** Each segment label is limited to its own segment (ellipsis plus a full-text tooltip), so labels
+   never overlap. The bridge note ("AirHub — AirClient via AlphaPro (Thunderbolt Bridge)") is now its own line under the
+   strip, no longer an overlay.
+4. **TEMP.** No source exists: macOS gives temperature sensors to root only, ops-agent never runs as root, and the schema
+   allows only `{"state": "unknown"}`. The Temp row is hidden, and one line under the link strip says why.
+5. **Open btop / Open ops.** They stay disabled on other Macs' cards, because they open a window on this Mac only. A visible
+   muted line says "opens on this Mac only · use that Mac's own Ops", since WebKit shows no tooltip on a disabled button.
+   The row also has a tooltip.
+6. **SSHush keys table.** It fits its card at 1024, 1280 and 1440 with no scroll box. Every cell wraps at spaces, and the
+   padding is tighter below 1280. The fingerprint column shows `SHA256:` plus the first 8 and last 6 characters. The full
+   fingerprint is the cell's tooltip, and it is what Copy public key and Retire act on. This removes 0.13.10's 162 px
+   overflow at 1280, 418 px at 1024 and 2 px at 1440, and the page's 121 px sideways scroll.
+7. **Models.** "Active route per app" shows the route any app on this Mac gets by default (pick_backend over the inventory)
+   when no app has reported its own, with a muted note. `ModelSettings.swap_guard_mb` defaults to **300** (ops-core 0.11.1),
+   and ops-web uses 300 when the data says 0 or nothing. The card shows it ("swap guard 300 MB"). AlphaPro's 1.56 MB of swap
+   no longer refuses a Pull, and swap at the guard is allowed; only swap above it refuses.
+8. **Computer actions.** The fake-* dry-run stand-ins are hidden unless dry-run display is on (`ops-web serve
+   --show-dry-run`). That covers their rows, the dry-run pill, the "stand-ins for your Macs" hint and their tooltips. Machine
+   cards select as before. The empty gap is gone, and the spacing is tighter.
+9. **Backups.** The collector's Time Machine check reads the mount table first, with `os.path.ismount` as a fallback (the
+   same macOS privacy refusal as item 1). It tells **not mounted** from **check failed** (mount table unreadable). When the
+   backup disk is not mounted, it reads the last snapshot date from Time Machine's own settings if that file is readable.
+   The tile says why there is no snapshot age. *Real-host cause:* the backup disk is not mounted between backups (Time
+   Machine mounts a network destination only while it backs up), and this page never mounts anything, so
+   `tmutil latestbackup` cannot be asked. The ismount refusal under launchd could also report a mounted disk as not mounted;
+   the mount table now covers that.
+10. **ops-read key warning.** The card says what to do: "To fix: open SSHush › Install on host › <Mac>, paste the install
+    block SSHush prepares into Terminal on <Mac>, then wait for the next check."
+
+- (a) At 1440x900 with actions on, the unpinned panel's top no longer peeks 23 px over the fold. When less than 120 px of it
+  would show, it starts just below the fold, so none of its items is cut by the window edge. It is never pinned over cards.
+- (b) 1280: the path-row peers flex, and the address values are a touch smaller below 1440. No text is truncated, nothing
+  runs past the window edge, and the page does not scroll sideways.
+- (c) ops-agent `tests/test_relocate_act_live.py` had two problems. The wrong phrase was `phrase[:-1] + "0"`, equal to the
+  real phrase whenever it already ended in 0. It is now the last hex digit plus one (mod 16), checked to differ before
+  use, with a unit test over all 16 endings. The failure only seemed order-dependent: the phrase is a hash over the move's
+  `frozen_until`, a wall-clock second, so whether a run hit the 1-in-16 case followed the test timing, which depends on
+  what ran before. Proof is in VERIFY: three full ops-agent runs in the normal order, three with every test shuffled
+  (seeds 11, 22, 33), and the relocate file shuffled eight more times.
+
+Tests: `ops-web/tests/test_s30i_web.py`, `ops-collector/tests/test_tm_mount_s30i.py`, `ops-agent/tests/test_volumes_s30i.py`
+and updated older tests.
+
+## Visual evidence
+
+- `evidence/visual-0.13.11/` (INDEX.md, REVIEW.md): HUDdy and GitHub Dark (ops-web has a GitHub Dark theme) at 1280x800 and
+  1440x900, plus the earlier sizes for the card checks, and the real Ops.app 0.12.0 at 1440x900.
+
+**GO** for David's test (AirHub first, then AlphaPro, then AirClient): ops-web 0.13.11, ops-agent 0.11.3, ops-collector
+0.13.7 (where the package is), ops-core 0.11.1. Ops.app 0.12.0 is unchanged, ops-tui is paused at 0.1.16, and Ops Web.app is
+byte-identical. Harness's suite (bin/run-all), our upgrade/undo harness, the final suite and the scans are in
+`evidence/VERIFY-0.13.11.md`.
+
 # Ops Centre 0.13.10: the Computer actions panel never covers card content. CHANGES
 
 - **Brief:** Brainstorm card 1075, Dec 3, 9:36 PM ET, approved by David ("Fix it first (0.13.10)"). Tree `s30h-fixes-0.13.10/`
