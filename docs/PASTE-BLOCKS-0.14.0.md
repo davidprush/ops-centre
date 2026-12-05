@@ -29,7 +29,7 @@
   stop() { print -r -- "STOP: $*"; exit 1; }
   print -r -- "step: fetch block-ops-0.14.0.zsh from BotMachine (the block runs the pre-check)"
   N=block-ops-0.14.0.zsh
-  WANT=8d275ac85e034b7f0c3da0e7066526116e7b2477db93cd2cc21c4d8d5301ce50
+  WANT=e4607cac0fe777fc94e78634e5f196af0d505fe77e53664caab6ccec0f6fc93d
   H=david@botmachine
   H=$H.local
   TD=${TMPDIR:-/tmp}
@@ -51,7 +51,7 @@
   stop() { print -r -- "STOP: $*"; exit 1; }
   print -r -- "step: fetch block-ops-0.14.0.zsh from BotMachine (the block runs the pre-check)"
   N=block-ops-0.14.0.zsh
-  WANT=8d275ac85e034b7f0c3da0e7066526116e7b2477db93cd2cc21c4d8d5301ce50
+  WANT=e4607cac0fe777fc94e78634e5f196af0d505fe77e53664caab6ccec0f6fc93d
   H=david@botmachine
   H=$H.local
   TD=${TMPDIR:-/tmp}
@@ -73,7 +73,7 @@
   stop() { print -r -- "STOP: $*"; exit 1; }
   print -r -- "step: fetch block-ops-0.14.0.zsh from BotMachine (the block runs the pre-check)"
   N=block-ops-0.14.0.zsh
-  WANT=8d275ac85e034b7f0c3da0e7066526116e7b2477db93cd2cc21c4d8d5301ce50
+  WANT=e4607cac0fe777fc94e78634e5f196af0d505fe77e53664caab6ccec0f6fc93d
   H=david@botmachine
   H=$H.local
   TD=${TMPDIR:-/tmp}
@@ -96,7 +96,7 @@ export OPS_UNDO=1
   stop() { print -r -- "STOP: $*"; exit 1; }
   print -r -- "step: fetch block-ops-0.14.0.zsh from BotMachine (the block runs the pre-check)"
   N=block-ops-0.14.0.zsh
-  WANT=8d275ac85e034b7f0c3da0e7066526116e7b2477db93cd2cc21c4d8d5301ce50
+  WANT=e4607cac0fe777fc94e78634e5f196af0d505fe77e53664caab6ccec0f6fc93d
   H=david@botmachine
   H=$H.local
   TD=${TMPDIR:-/tmp}

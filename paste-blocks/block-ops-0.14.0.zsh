@@ -372,7 +372,7 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$AUSER" "$AH
       KH=$CFG/collector-known_hosts
       SSHC=$( { /usr/bin/sed -n 's/^ssh_config *= *"\(.*\)"$/\1/p' "$CFG/collector.toml" 2>/dev/null || true; } | /usr/bin/head -1)
       if [[ -n $SSHC ]]; then SSHC=${SSHC/#\~/$HOME}; KH=${SSHC:h}/collector-known_hosts; fi
-      if "$VENV/bin/python" -m ops_collector.hostpin --mac botmachine --host "${OPS_TEST_BM_HOST:-botmachine.local}" --fingerprint SHA256:NSSnL1xOOJ1eUHxhMaVSJ5vOxU468zCk7hWJuebQdmU --known-hosts "$KH" --backup-dir "$CFGBK/hostpin" >"$WORK/hostpin.out" 2>&1; then
+      if "$VENV/bin/python" -m ops_collector.hostpin --mac botmachine --host="${OPS_TEST_BM_HOST:-botmachine.local}" --fingerprint SHA256:NSSnL1xOOJ1eUHxhMaVSJ5vOxU468zCk7hWJuebQdmU --known-hosts "$KH" --backup-dir "$CFGBK/hostpin" >"$WORK/hostpin.out" 2>&1; then
         /usr/bin/sed 's/^/  /' "$WORK/hostpin.out"
       else
         print -r -- "  NOTE: BotMachine's host key was not pinned: $(/usr/bin/tail -1 "$WORK/hostpin.out" | /usr/bin/cut -c1-160) (the collector keeps its SSHush pin; nothing else changed)"
@@ -454,7 +454,7 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$AUSER" "$AH
   [[ $(iv ops-web) == 0.14.0 ]] || stop "ops-web is not 0.14.0 in venv-s24. $hint"
   if [[ $col == absent ]]; then :; else
     [[ $(iv ops-collector) == 0.13.8 ]] || stop "ops-collector is not 0.13.8 in venv-s24. $hint"
-    print -r -- "  ops-collector 0.13.8: installed (reads BotMachine as grokbot with the ops-read key; a Thunderbolt timeout falls back to Wi-Fi; stale alerts clear after a fresh read; one swap threshold source: amber from 1 GB, red from 4 GB; Dirlume index age and Work SSD)"
+    print -r -- "  ops-collector 0.13.8: installed (reads BotMachine as grokbot with the ops-read key; a Thunderbolt timeout falls back to Wi-Fi; stale alerts clear after a fresh read; one swap threshold source: amber from 1 GB, red from 4 GB; Dirlume index age and Work SSD; Time Machine as before: the mount table first, then latestbackup -d <mount point> for each mounted backup disk)"
   fi
   if [[ $MAC == airhub ]]; then
     if bmc=$("$VENV/bin/ops-collector" check botmachine --real-fleet 2>&1); then
