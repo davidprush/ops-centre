@@ -13,7 +13,7 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as e:
         main(["--version"])
     assert e.value.code == 0
-    assert capsys.readouterr().out.strip() == "ops-web 0.13.11" == f"ops-web {__version__}"
+    assert capsys.readouterr().out.strip() == "ops-web 0.14.0" == f"ops-web {__version__}"
 
 
 def test_selftest_offline(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -24,8 +24,8 @@ def test_selftest_offline(tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
 
 def test_render_prints_page(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["render", "--theme", "github-dark", "--state-dir", str(tmp_path)]) == 0
-    out = capsys.readouterr().out
-    assert out.startswith("<!DOCTYPE html>") and 'data-theme="github-dark"' in out and "Collector offline" in out
+    out = capsys.readouterr().out  # 0.14.0: an old github-dark opens Slate
+    assert out.startswith("<!DOCTYPE html>") and 'data-theme="slate"' in out and "Collector offline" in out
 
 
 def test_serve_refuses_non_loopback(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

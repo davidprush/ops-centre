@@ -53,7 +53,7 @@ def test_card_contents(client: Client) -> None:
     for label in ("CPU", "RAM", "Swap"):
         assert f'<i class=ml>{label}</i>' in ah  # S19: compacted spelling of <span class="mlab">
     assert '<i class=ml>Temp</i>' not in ah  # 0.13.11: no Temp row without a reading
-    assert "0.00M" in ah and "up 4d 4h" in ah
+    assert "0 MB" in ah and "up 4d 4h" in ah  # 0.14.0: the one swap format
     assert "Second Brain Wikipedia library" in ah and "ops collector" in ah
     assert ah.count('class=lock') >= 2 + 2  # pinned roles + two pinned drives
     assert ">Work<" in ah.replace('<svg', '<').replace("</svg>", "") or "Work" in ah
@@ -128,8 +128,9 @@ def test_live_strip_oversight_and_alerts(client: Client) -> None:
 def test_red_alert_and_filter(fleet: tuple[Path, Path]) -> None:
     state, hm = fleet
     data = json.loads((state / "alerts.json").read_text())
-    data["alerts"].insert(0, {"key": "swap:airhub", "level": "red", "rule": "swap", "host": "airhub",
-                              "text": "airhub swap 1400 MB (stop above 1024)", "first_seen": "2026-11-26T01:40:00Z",
+    # 0.14.0: a swap alert is re-read against AirHub's current swap (0 MB here), so the red one is a usage alert
+    data["alerts"].insert(0, {"key": "usage", "level": "red", "rule": "usage", "host": "",
+                              "text": "weekly usage 92.0% (red from 90%)", "first_seen": "2026-11-26T01:40:00Z",
                               "last_seen": "2026-11-26T01:43:00Z", "first_seen_et": "20:40 ET", "acked": False})
     (state / "alerts.json").write_text(json.dumps(data))
     srv, c = start(state, hm)
@@ -147,9 +148,9 @@ def test_red_alert_and_filter(fleet: tuple[Path, Path]) -> None:
 
 
 def test_github_dark_and_theme_toggle(client: Client) -> None:
-    html = client.get("/?theme=github-dark")
-    assert '<html lang="en" data-theme="github-dark"' in html
-    assert 'data-theme-set="github-dark" aria-current="true"' in html
+    html = client.get("/?theme=github-dark")  # 0.14.0: the switch says Slate; an old github-dark link opens Slate
+    assert '<html lang="en" data-theme="slate"' in html
+    assert 'data-theme-set="slate" aria-current="true"' in html and "GitHub Dark" not in html
     assert '<html lang="en" data-theme="huddy"' in client.get("/?theme=nope")
 
 
@@ -181,7 +182,7 @@ def test_tiles_minecraft_count_only(fleet: tuple[Path, Path]) -> None:
     assert mc and ">3<" in mc.group(0) and "1.21.4" in mc.group(0) and ">up<" in mc.group(0)
     for n in names:
         assert n not in html and n not in api
-    assert "Primary \u00b7 AirHub" in html and "Replica \u00b7 AlphaPro" in html and "30m ago" in html
+    assert "Primary" in html and "AirHub" in html and "Replica \u00b7 AlphaPro" in html and "30m ago" in html
     assert "restic" in html and "paused" in html and "Plan hash approved" in html
     assert "/Volumes" not in html
 
@@ -239,7 +240,7 @@ def test_stale_banner(fleet: tuple[Path, Path]) -> None:
 
 def test_api_state_shape(client: Client) -> None:
     v = json.loads(client.get("/api/state"))
-    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.13.11" and v["read_only"] is True
+    assert v["schema"] == "ops-web-view/1" and v["version"] == "0.14.0" and v["read_only"] is True
     assert [c["id"] for c in v["cards"]] == IDS
     assert v["status"] == "live" and v["banner"] is None
 

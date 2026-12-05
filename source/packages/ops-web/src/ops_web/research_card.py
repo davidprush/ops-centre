@@ -27,6 +27,7 @@ from typing import Any
 
 from ops_core import research as r
 from ops_core.status import CapThresholds, GrokbotStatus, cap_verdict, load_status, status_path
+from ops_core.swaplimits import fmt_mb
 
 from .actions import ActionError
 
@@ -268,7 +269,7 @@ def _n(n: int, word: str) -> str:
 def _swap(v: Any) -> tuple[str, bool]:
     if not isinstance(v, (int, float)) or isinstance(v, bool):
         return DASH, False
-    return (f"{v / 1024:.2f}G" if v >= 1024 else f"{v:.2f}M"), v > 0
+    return fmt_mb(float(v)), v > 0  # 0.14.0 (REVIEW R2): the one swap format (300 MB, 1.08 GB)
 
 
 def research_view(models: Mapping[str, Any], hosts: list[dict[str, Any]], backend: ResearchBackend | None,

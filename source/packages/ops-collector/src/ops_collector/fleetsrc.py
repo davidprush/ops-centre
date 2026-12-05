@@ -10,6 +10,12 @@ MediaServer). Without ``--real-fleet`` the host map alone is the source (the loo
 the Thunderbolt endpoint. AlphaPro's Thunderbolt Bridge joins its two cables into one link, so AirHub reaches AirClient
 over Thunderbolt through AlphaPro. The Thunderbolt address is tried first (``tb_bridged`` marks the pair) and Wi-Fi is
 the fallback, used only when that path fails (the cables are disconnected).
+
+Ops Centre 0.14.0 (ops-collector 0.13.8): BotMachine's ops-read lines live in the ``grokbot`` account (the ops-read
+installer puts them there; the forced command runs ``/Users/grokbot/.local/bin/ops-agent read-only``). real-fleet.toml
+never listed BotMachine, so the collector logged in as the local user, was refused, and kept the card on "Key not
+installed". In real-fleet mode BotMachine is now always read as ``grokbot`` at ``botmachine.local`` (unless
+real-fleet.toml names another endpoint for it); a different user there is overridden and noted in the log.
 """
 
 from __future__ import annotations
@@ -22,6 +28,8 @@ from typing import Any
 from ops_core.hostmap import load_hostmap
 
 REAL_FLEET_SCHEMA = "ops-real-fleet/1"
+OPS_READ_ACCOUNT = {"botmachine": "grokbot"}  # the account whose authorized_keys holds the ops-read lines
+DEFAULT_LAN = {"botmachine": "botmachine.local"}
 
 
 @dataclass
@@ -76,4 +84,16 @@ def load_fleet(hostmap: str, real_fleet: str, use_real: bool) -> FleetSource:
         m["user"] = str(h.get("user") or "")
         m["ports"] = {"thunderbolt": _port(h, "thunderbolt"), "wifi": _port(h, "wifi"), "alias": _port(h, "alias")}
         m["real_fleet"] = True
-    return FleetSource(machines, this, rid, "real-fleet.toml")
+    notes: list[str] = []
+    for m in machines:
+        acct = OPS_READ_ACCOUNT.get(str(m.get("name")))
+        if acct is None or m.get("status") == "removed":
+            continue
+        if m.get("user") and m["user"] != acct:
+            notes.append(f"{m['name']}: read with its ops-read account (real-fleet.toml named another user)")
+        m["user"] = acct
+        if not m.get("lan_address") and not m.get("thunderbolt_address"):
+            m["lan_address"] = DEFAULT_LAN[str(m["name"])]
+        m.setdefault("ports", {"thunderbolt": None, "wifi": None, "alias": None})
+        m["real_fleet"] = True
+    return FleetSource(machines, this, rid, "real-fleet.toml", notes)

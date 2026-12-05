@@ -336,11 +336,12 @@ def test_grokbot_off_is_503_and_window_says_so(fleet: tuple[Path, Path]) -> None
 def test_window_page_shell_theme_and_entry(gweb) -> None:
     s, *_ = gweb
     full = s.req("GET", "/grokbot?theme=github-dark")[2].decode()
-    assert 'data-theme="github-dark"' in full and 'data-partial="/grokbot/partial"' in full
+    assert 'data-theme="slate"' in full and 'data-partial="/grokbot/partial"' in full
     assert '<script src="/static/grokbot.js" defer></script>' in full and "#ffffff" not in full.lower()
     assert s.req("GET", "/static/grokbot.js")[0] == 200
     main = s.req("GET", "/")[2].decode()
-    assert render.GROKBOT_ENTRY in main and "gentry" not in s.req("GET", "/partial")[2].decode()
+    part = s.req("GET", "/partial")[2].decode()  # 0.14.0: the button sits in the header's tool row (refreshed too)
+    assert main.count(render.GROKBOT_ENTRY) == 1 and part.count(render.GROKBOT_ENTRY) == 1
     assert grokbot.WEBVIEW_NOTE in full and "not clean" in grokbot.WEBVIEW_NOTE  # the web-view result, recorded
     for tag in ('tabindex="0" role="button"', 'data-gact="open"', 'id="gdest"', 'class="grow"'):
         assert tag in full  # keyboard path: focusable rows, drop zone, buttons, folder field

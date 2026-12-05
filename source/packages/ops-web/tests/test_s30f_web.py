@@ -52,7 +52,7 @@ def test_key_not_installed_alert_renders_amber_in_the_feed() -> None:
                            "oversight": {"last_check": "4:00 PM ET", "fleet_uptime": "4 of 5 online", "cadence": "60 s",
                                          "mode": "Read-only"}}, "huddy")
     assert '<div class="alert warn"><span class="tag">Warn</span>' in html and 'class="alert red"' not in html
-    assert "SSHush \u203a Install on host" in html
+    assert "ops-read installer" in html and "never SSHush Install on host" in html  # 0.14.0: BotMachine
 
 
 def test_role_names_wrap_at_word_boundaries_without_ellipsis() -> None:

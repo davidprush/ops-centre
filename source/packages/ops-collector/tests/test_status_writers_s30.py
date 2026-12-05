@@ -15,6 +15,8 @@ import pytest
 from ops_collector import tiles_extra
 from ops_collector.tiles_extra import dirlume_installed, timemachine_status
 
+DL = ("index", "index_age_s", "work_ssd")  # 0.13.8 adds the index age and the Work SSD line (defect 9)
+
 
 def _exe(home: Path, body: str) -> None:
     p = home / ".local" / "bin"
@@ -226,7 +228,7 @@ def test_collector_writes_both_tiles_and_caches_the_probes(state, hostmap_path, 
     col.cycle()
     tiles = json.loads((state / "tiles.json").read_text())
     assert tiles["backups"] == {"last_snapshot_age_s": 600, "tool": "Time Machine", "check": None}
-    assert tiles["dirlume"] == {"state": "installed", "version": "0.4.2"}
+    assert {k: v for k, v in tiles["dirlume"].items() if k not in DL} == {"state": "installed", "version": "0.4.2"}
     first = dict(calls)
     clock.tick(30)
     col.cycle()
@@ -251,7 +253,7 @@ def test_status_file_wins_for_backups_and_dirlume_keeps_its_file_state(state, ho
     col.cycle()
     tiles = json.loads((state / "tiles.json").read_text())
     assert tiles["backups"]["tool"] == "restic"
-    assert tiles["dirlume"] == {"state": "paused", "pending": 2, "version": "0.4.2"}
+    assert {k: v for k, v in tiles["dirlume"].items() if k not in DL} == {"state": "paused", "pending": 2, "version": "0.4.2"}
 
 
 def test_both_probes_can_be_turned_off(state, hostmap_path, clock, ff, tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:

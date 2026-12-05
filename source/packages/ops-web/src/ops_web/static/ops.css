@@ -466,10 +466,13 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
 #research .knote b { color: var(--ink); font-weight: 600; }
 #research .knote b.warn, #research .preview li.warn { color: var(--warn); }
 /* S19 (0.10.0): the Grok Bot window (/grokbot, its own native window in Ops.app) and its entry in the page footer */
-.gentry { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); z-index: 2; font-size: 12px; color: var(--accent); text-decoration: none; border: 1px solid var(--hair-accent); border-radius: 8px;
-  padding: 3px 9px; white-space: nowrap; }
+/* 0.14.0: the entry sits in the header's tool row, left of the theme switch, at the switch's height */
+.hdr-tools { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.gentry { display: inline-flex; align-items: center; box-sizing: border-box; height: 31px; font-family: var(--mono);
+  font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); text-decoration: none;
+  border: 1px solid var(--line); border-radius: 9px; background: var(--surface); padding: 0 12px; white-space: nowrap; }
 .gentry:focus-visible, .gentry:hover { background: var(--accent); color: var(--on-accent); outline: none; }
-@media (max-width: 1100px) { .gentry { position: static; transform: none; display: inline-block; margin: 0 0 8px; } }
+.theme-toggle { box-sizing: border-box; height: 31px; align-items: center; }
 .gwin .frame { max-width: 1400px; }
 .gstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
 .gst { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: flex;
@@ -584,7 +587,7 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
     box-shadow: 0 -10px 18px -8px rgb(0 0 0 / 45%); }
 }
 
-/* ops-web 0.13.11 */
+/* ops-web 0.13.11 (kept) */
 .kx { table-layout: auto; }
 .keys .kx th, .keys .kx td, .keys .kx td:first-child { white-space: normal; word-break: normal; overflow-wrap: normal; min-width: 0; }
 .kx thead th { white-space: normal; }
@@ -598,4 +601,10 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
   .ip-val { font-size: 11.5px; }
 }
 .drive-pill em.warn, .dpl em.warn { color: var(--warn); }
+
+/* ops-web 0.14.0 */
+.mx i.down { color: var(--down); }
+.kx td small.dstale { display: block; font-size: 11px; color: var(--soft); white-space: normal; }
+.tile .kv .v { overflow-wrap: break-word; }
+.mnote + .mnote { margin-top: 4px; }
 @media (max-width: 1279px) { .keys .kx th, .keys .kx td { padding: 5px 5px; } .keys .kx { font-size: 12px; } }

@@ -61,7 +61,8 @@
     for (var j = 0; j < ins.length; j++) { ins[j].autocomplete = 'off'; ins[j].spellcheck = false; }
   }
   function setTheme(t) {
-    if (t !== 'huddy' && t !== 'github-dark' && t !== 'slate') { return; }
+    if (t === 'github-dark') { t = 'slate'; }  /* 0.14.0: GitHub Dark is gone; a saved github-dark opens Slate */
+    if (t !== 'huddy' && t !== 'slate') { return; }
     root.setAttribute('data-theme', t);
     try { localStorage.setItem(KEY, t); } catch (e) { /* ignore */ }
     mark();
@@ -254,6 +255,7 @@
       go({ select: pick.getAttribute('data-host') || pick.getAttribute('data-select'), action: '' });
     }
   });
+  if (root.getAttribute('data-theme') === 'github-dark') { setTheme('slate'); }
   mark();
   try {
     new PerformanceObserver(function (list) {

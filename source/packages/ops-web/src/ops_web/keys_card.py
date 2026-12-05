@@ -11,6 +11,12 @@ host, not on one key chosen by fingerprint. 0.7.0 (S16.1, SSHush 1.1.2): Retire 
 key by fingerprint through the same preview -> typed approval -> SSHush run (``APPROVE RETIRE <fp>`` /
 ``APPROVE COPY PUBLIC <fp>``); Retire shows SSHush's undo command; SSHush copies to the clipboard and never prints key
 text.
+
+Ops Centre 0.14.0 (ops-web 0.14.0): the card re-reads SSHush when its copy is over 5 minutes old (it said "checked"
+with the time of the first read forever) and says the date with the time; Install / Remove on host refuse BotMachine
+(ops-core 0.11.2) and the card says to use the ops-read installer; the ops-read row lists BotMachine, whose grokbot
+account holds the ops-read lines the ops-read installer wrote (outside SSHush), with the collector's last login there;
+the ops-act and ops-models rows say BotMachine does not take them (a read-only host).
 """
 
 from __future__ import annotations
@@ -44,7 +50,32 @@ from .actions import ActionError
 
 ET = ZoneInfo("America/New_York")
 DASH = "\u2014"
-SCOPE = "Install and Remove act on this Mac's whole mesh key block on the target host, not on one key by fingerprint."
+SCOPE = ("Install and Remove act on this Mac's whole mesh key block on the target host, not on one key by fingerprint. "
+         "BotMachine is never a target: its ops-read keys come from the ops-read installer.")
+REFRESH_S = 300.0  # 0.14.0: the card's SSHush listing is read again when it is older than this
+BOT_READ = {"ok": "login ok", "undocked": "login ok", "key-refused": "key not accepted",
+            "hostkey-untrusted": "host key not trusted", "no-forced-command": "forced command did not run"}
+
+
+def checked_et(text: str) -> str:
+    """0.14.0: ``Dec 5, 10:46 AM ET`` (date and time) from an ISO time."""
+    try:
+        when = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return DASH
+    if when.tzinfo is None:
+        return DASH
+    return when.astimezone(ET).strftime("%b %-d, %-I:%M %p ET")
+
+
+def bot_note(purpose: str, bot_state: str) -> str:
+    """What the Installed-on cell says about BotMachine for a key of this purpose."""
+    if purpose == "ops-read":
+        seen = BOT_READ.get(bot_state, "not checked yet")
+        return f"BotMachine (ops-read installer; {seen})"
+    if purpose in ("ops-act", "ops-models"):
+        return "not BotMachine (read-only host)"
+    return ""
 def fp_short(fp: str) -> str:
     """0.13.11: the table shows ``SHA256:`` + the first 8 and last 6 characters (the full fingerprint is the cell's
     tooltip and what Copy public key / Retire act on), so the ten columns fit a 1024 px window without a scroll box."""
@@ -91,28 +122,33 @@ def pending_text(v: Any) -> str:
     return "yes" if v is True else "no"
 
 
-def row_view(k: Mapping[str, Any], selected: str) -> dict[str, Any]:
+def row_view(k: Mapping[str, Any], selected: str, bot_state: str = "") -> dict[str, Any]:
     pend = pending_text(k["rekey_pending"])
+    on = [str(x) for x in k["installed_on"]]
+    note = "" if k["retired"] or any(str(x).lower().startswith("botmachine") for x in on) else \
+        bot_note(str(k["purpose"]), bot_state)
     tone = "muted" if k["retired"] else "warn" if pend != "no" else "ok"
     return {"id": k["id"], "purpose": k["purpose"], "type": k["type"], "fingerprint": k["fingerprint"],
             "comment": k["comment"], "created": created_et(k["created_at"]),
             "passphrase": "yes" if k["has_passphrase"] else "no", "retired": "yes" if k["retired"] else "no",
-            "installed_on": ", ".join(k["installed_on"]) or DASH, "age": age_text(k["age_s"]), "pending": pend,
+            "installed_on": ", ".join(on + ([note] if note else [])) or DASH, "age": age_text(k["age_s"]),
+            "pending": pend,
             "rekey_id": pend if pend.startswith("rk_") else "", "tone": tone, "selected": k["id"] == selected}
 
 
 def keys_view(doc: Mapping[str, Any] | None, selected: str = "", enabled: bool = False,
-              pending: Mapping[str, Any] | None = None) -> dict[str, Any]:
+              pending: Mapping[str, Any] | None = None, bot_state: str = "") -> dict[str, Any]:
     """The Keys card as data: rows from an ``ops-keys/1`` record (``invalid-keys`` shows its reason only)."""
     d = dict(doc or {})
     state = str(d.get("state") or "none")
     raw = d.get("keys")
     keys = raw if state == "ok" and isinstance(raw, list) else []
-    rows = [row_view(k, selected) for k in keys]
+    rows = [row_view(k, selected, bot_state) for k in keys]
     sel = next((r for r in rows if r["selected"]), None)
     src = d.get("source") if isinstance(d.get("source"), dict) else {}
     return {"state": state, "reason": str(d.get("reason") or "")[:120], "n_keys": len(rows),
-            "checked": created_et(str(d.get("checked_at") or "")) if d.get("checked_at") else DASH,
+            "checked": checked_et(str(d.get("read_at") or d.get("checked_at") or ""))
+            if d.get("read_at") or d.get("checked_at") else DASH,
             "source_version": str((src or {}).get("version") or ""), "rows": rows,
             "selected": sel["id"] if sel else "", "enabled": enabled, "pending": dict(pending) if pending else None,
             "scope": SCOPE}
@@ -192,14 +228,22 @@ class KeysBackend:
         self.journal = HandoffJournal(Path(journal_dir) if journal_dir else self.cli.state.parent / "ops-keys-journal")
         self.pending: dict[str, dict[str, Any]] = {}
         self.latest: dict[str, Any] | None = None
+        self.latest_at: datetime | None = None
         self._lock = threading.Lock()
 
     def refresh(self) -> dict[str, Any]:
-        self.latest = self.cli.keys_json(self.clock())
+        now = self.clock()
+        # 0.14.0 (REVIEW R1): "checked" is when this page last read SSHush, not a time carried in SSHush's reply
+        self.latest = dict(self.cli.keys_json(now)) | {"read_at": now.astimezone(UTC).isoformat()}
+        self.latest_at = now
         return self.latest
 
     def doc(self) -> dict[str, Any]:
-        return self.latest if self.latest is not None else self.refresh()
+        """0.14.0: SSHush's listing, read again once the copy is over 5 minutes old (never frozen at first read)."""
+        if self.latest is None or self.latest_at is None or \
+                (self.clock() - self.latest_at).total_seconds() > REFRESH_S:
+            return self.refresh()
+        return self.latest
 
     def get(self, aid: str) -> dict[str, Any] | None:
         return self.pending.get(aid)

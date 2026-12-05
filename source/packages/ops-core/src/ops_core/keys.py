@@ -227,6 +227,19 @@ def refuse_real_state(state_dir: str | Path, real_home: str | Path, allow_real: 
     return p
 
 
+# Ops Centre 0.14.0 (ops-core 0.11.2): BotMachine never takes SSHush "Install on host" (that writes the whole mesh key
+# block into its authorized_keys). Its read-only ops-read lines come only from the ops-read installer.
+OPS_READ_INSTALLER = ("the ops-read installer: paste block-ops-read-keydrop-r4.zsh (through its wrapper) on each Mac, "
+                      "then ops-read-install-grokbot-r4.py runs as grokbot on BotMachine")
+BOTMACHINE_REFUSAL = ("BotMachine is not an SSHush Install on host target. Its read-only ops-read keys come from "
+                      + OPS_READ_INSTALLER + ".")
+
+
+def is_botmachine(host: str) -> bool:
+    """BotMachine under any of its names (``botmachine``, ``botmachine.local``, ``BotMachine-TB``, ``bot-machine``)."""
+    return re.sub(r"[^a-z]", "", host.lower()).startswith("botmachine")
+
+
 def handoff_argv(action: str, params: Mapping[str, Any]) -> list[str]:
     """The SSHush 1.1.0 CLI words for a Keys-card action (without the binary, ``--state`` or ``--confirm``)."""
     if action in DISABLED_KEY_ACTIONS:
@@ -256,6 +269,8 @@ def handoff_argv(action: str, params: Mapping[str, Any]) -> list[str]:
     if action in ("keys-install", "keys-remove"):
         host = str(params.get("host") or "")
         via = str(params.get("via") or "lan")
+        if is_botmachine(host):  # 0.11.2: first, so any spelling of BotMachine gets the right pointer
+            raise KeysRefused(BOTMACHINE_REFUSAL)
         if not NAME.match(host) or _is_address(host):
             raise KeysRefused("install / remove: a fleet member name is required (no addresses)")
         if via not in ("lan", "tb"):

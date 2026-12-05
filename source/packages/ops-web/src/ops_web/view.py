@@ -3,6 +3,12 @@
 Everything a person sees (and everything ``/api/state`` returns) comes from :func:`build_view`, and the whole dict
 goes through ``ops_core.scrub.scrub_obj`` before it is rendered, so no secret-like value can reach HTML or JSON.
 Times shown are ET. Minecraft shows a player **count** only; names are never read into the view.
+
+Ops Centre 0.14.0 (ops-web 0.14.0): every Mac's status is worked out once (:func:`host_status`) and the card badge,
+the Live system status row, the header count and Oversight all read that one record; swap uses ops_core.swaplimits
+(one threshold source, one unit format, a 4 GB bar scale); Thunderbolt alerts come only from the link strip's own
+state; BotMachine's key hint points to the ops-read installer; empty address rows are left out; the Library tile is
+one fact per row; the Dirlume tile shows the Work SSD and the index age the collector reads.
 """
 
 from __future__ import annotations
@@ -13,6 +19,8 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from ops_core.scrub import scrub_obj
+from ops_core.swaplimits import STOP_MB, WARN_MB, bar_pct, fmt_mb
+from ops_core.swaplimits import tone as swap_tone
 
 from . import __version__
 from .layout import Layout, Machine
@@ -73,12 +81,13 @@ def age(seconds: Any) -> str:
     return f"{s // 86400}d ago"
 
 
-SWAP_WARN_MB = 1024.0  # 0.13.1: amber from 1 GB of swap, red from 4 GB (1.56 MB is normal, not a warning)
-SWAP_DOWN_MB = 4096.0
+SWAP_WARN_MB = WARN_MB  # 0.14.0: ops_core.swaplimits is the one source (amber 1 GB, red 4 GB)
+SWAP_DOWN_MB = STOP_MB
 
 
 def swap_label(mb: float) -> str:
-    return f"{mb / 1024:.2f}G" if mb >= 1024 else f"{mb:.2f}M"
+    """0.14.0: the one swap format (``300 MB``, ``1.08 GB``)."""
+    return fmt_mb(mb)
 
 
 def _dict(v: Any) -> dict[str, Any]:
@@ -113,9 +122,8 @@ def metrics(sample: dict[str, Any] | None) -> list[dict[str, Any]]:
     if swap is None:
         rows.append({"label": "Swap", **dash})
     else:
-        tone = "down" if swap >= SWAP_DOWN_MB else "warn" if swap >= SWAP_WARN_MB else "ok"
-        rows.append({"label": "Swap", "width": round(min(100.0, swap / 10.24)), "value": swap_label(swap),
-                     "tone": tone})
+        # 0.14.0: the bar's full width is the 4 GB red line (1 GB of swap is a quarter bar, not a full one)
+        rows.append({"label": "Swap", "width": bar_pct(swap), "value": fmt_mb(swap), "tone": swap_tone(swap)})
     temp = _dict(sample.get("temperature"))
     c = _num(temp.get("celsius", temp.get("c")))
     if c is None:  # 0.13.11: hidden (TEMP_NOTE says why) instead of a dash on every Mac
@@ -131,6 +139,15 @@ CONN_BADGES = {"hostkey-untrusted": ("Host key untrusted", "down"), "key-refused
                "no-forced-command": ("Forced cmd not run", "down")}
 KEY_HINT = ("ops-read key not installed on {name}. To fix: open SSHush \u203a Install on host \u203a {name}, paste the "
             "install block SSHush prepares into Terminal on {name}, then wait for the next check.")
+# 0.14.0: BotMachine is never an SSHush Install on host target; its ops-read lines come from the ops-read installer
+BOT_KEY_HINT = ("BotMachine did not accept the ops-read key. To fix: run the ops-read installer (paste "
+                "block-ops-read-keydrop-r4.zsh through its wrapper on this Mac; ops-read-install-grokbot-r4.py then "
+                "runs as grokbot on BotMachine), then wait for the next check. Not SSHush Install on host.")
+BOT_KEY_TEXT = "ops-read key not accepted (install it with the ops-read installer, never SSHush Install on host)"
+
+
+def key_hint(mid: str, name: str) -> str:
+    return BOT_KEY_HINT if mid == "botmachine" else KEY_HINT.format(name=name)
 TEMP_NOTE = ("Temp is hidden: macOS gives temperature sensors to root only, and ops-agent never runs as root, so "
              "no Mac reports one.")
 # 0.13.11: the drive model carries one of four canonical states; the page shows its label (exact UI words)
@@ -173,9 +190,12 @@ def badge(host: dict[str, Any] | None, snap: Snapshot) -> tuple[str, str]:
 
 def link_chip(m: Machine, host: dict[str, Any] | None, snap: Snapshot, tb_up: bool = False) -> tuple[str, str]:
     """(label, tone): ``ETHERNET`` for Ethernet machines, else the path. 0.13.11: a Mac whose Thunderbolt Bridge
-    segment is up on the link strip (the samples' own bridge state) says ``Via TB`` too, so card and strip agree."""
+    segment is up on the link strip (the samples' own bridge state) says ``Via TB`` too, so card and strip agree.
+    0.14.0: a Mac that did not answer this check has no path (never the path of the attempt that failed)."""
     if m.link == "ethernet":
         return ("Ethernet", "lan")
+    if host is not None and str(host.get("state") or "") not in ONLINE_STATES:
+        return ("No path", "muted")
     endpoint = host.get("endpoint") if host and snap.status != "offline" else None
     if endpoint == "thunderbolt" or (tb_up and snap.status != "offline"):
         return ("Via TB", "tb")
@@ -186,16 +206,18 @@ def link_chip(m: Machine, host: dict[str, Any] | None, snap: Snapshot, tb_up: bo
     return ("No path", "muted")
 
 
-def addresses(m: Machine, addr: dict[str, Any], sample: dict[str, Any] | None = None) -> list[dict[str, str]]:
+def addresses(m: Machine, addr: dict[str, Any], sample: dict[str, Any] | None = None,
+              seg_state: str = "") -> list[dict[str, str]]:
+    """0.14.0: no row without a value (no lone dash); the TB row without an address says the link strip's state."""
     lan = addr.get("lan_address") or addr.get("local_name")
-    rows = [{"label": "ETH" if m.link == "ethernet" else "LAN", "value": str(lan) if lan else "\u2014"}]
+    rows = [{"label": "ETH" if m.link == "ethernet" else "LAN", "value": str(lan)}] if lan else []
     if m.link == "thunderbolt":
         # 0.13.11: the Mac's own sample (network.thunderbolt, the source of the link strip) first, then the map
         tbs = _dict(_dict(sample.get("network")).get("thunderbolt")) if isinstance(sample, dict) else {}
         tb = tbs.get("address") or addr.get("thunderbolt_address")
-        link = tb_state(sample)
-        rows.append({"label": "TB", "value": str(tb) if tb else "link up" if link == "up" else
-                     "link down" if link == "down" else "\u2014"})
+        link = seg_state or tb_state(sample)
+        rows.append({"label": "TB", "value": str(tb) if tb and link != "down" else "link up" if link == "up" else
+                     "link down" if link == "down" else "link not confirmed"})
     else:
         rows.append({"label": "LINK", "value": "Ethernet"})
     return rows
@@ -217,6 +239,12 @@ def app_rows(health: dict[str, Any], host_id: str) -> list[dict[str, str]]:
         if not isinstance(p, dict):
             continue
         status = p.get("status") if p.get("status") in ("ok", "warn", "down") else "unknown"
+        if p.get("summary") == "invalid-health" and p.get("app") == "unknown":  # 0.14.0 (REVIEW R3)
+            chk = p.get("checks") if isinstance(p.get("checks"), list) else []
+            det = str(chk[0].get("detail") or "") if chk and isinstance(chk[0], dict) else ""
+            out.append({"app": "health check " + ("timed out" if "timed out" in det else "reply not readable"),
+                        "version": "", "status": "unknown", "summary": ""})
+            continue
         out.append({"app": str(p.get("app", "unknown"))[:40], "version": str(p.get("version") or "")[:20],
                     "status": str(status), "summary": str(p.get("summary") or "")[:60]})
     return out[:MAX_APPS]
@@ -307,18 +335,45 @@ def bridge_note(layout: Layout, segs: list[dict[str, Any]], names: dict[str, str
 
 def key_not_installed(a: dict[str, Any]) -> bool:
     """0.13.8: the ops-read key is not installed on that Mac (rule ``key-refused``). It is fixed with SSHush › Install
-    on host, so the alert is amber (warn) like the card badge. A red level stored by an older collector, whose alert
-    book never lowers a level, is shown amber too. Only an untrusted host key stays red."""
+    on host (BotMachine: the ops-read installer), so the alert is amber (warn) like the card badge. A red level stored
+    by an older collector, whose alert book never lowers a level, is shown amber too. Only an untrusted host key stays
+    red."""
     return (a.get("rule") in ("key-refused", "conn-key-refused")
-            or "ops-read key not installed" in str(a.get("text") or ""))
+            or "ops-read key not installed" in str(a.get("text") or "")
+            or "ops-read key not accepted" in str(a.get("text") or ""))
 
 
 def alert_rows(snap: Snapshot, segs: list[dict[str, Any]], names: dict[str, str], now: datetime | None = None,
-               observe: set[str] | frozenset[str] = frozenset()) -> list[dict[str, Any]]:
+               observe: set[str] | frozenset[str] = frozenset(),
+               status: dict[str, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """0.13.7: an observe-only Mac's alerts are neutral (``muted``, tag ``Observe``), never red or warn; a time that
-    is not today (ET) carries its date."""
+    is not today (ET) carries its date.
+
+    0.14.0: one source of truth. A Thunderbolt alert from the collector is not shown (the OK / Link row below is the
+    link strip's own state); a connection alert of a Mac that answered this check is not shown (an older collector's
+    leftover); a swap alert is re-read against the one threshold source with the Mac's current swap (and dropped when
+    it is under the amber line); BotMachine's key alert names the ops-read installer."""
     rows: list[dict[str, Any]] = []
+    status = status or {}
     for a in snap.alerts:
+        host = str(a.get("host") or "")
+        rule = str(a.get("rule") or "")
+        st = status.get(host) or {}
+        text = str(a.get("text") or "")
+        if rule == "link" or str(a.get("key") or "").startswith("link:"):
+            continue
+        if str(a.get("key") or "").startswith("conn:") and st.get("online"):
+            continue
+        if rule == "swap" and st:
+            mb = st.get("swap_mb")
+            if isinstance(mb, (int, float)):
+                if mb < WARN_MB:
+                    continue
+                a = dict(a, level="red" if mb >= STOP_MB else "warn")
+                text = (f"{host} swap {fmt_mb(mb)} (" + (f"red from {fmt_mb(STOP_MB)}" if mb >= STOP_MB else
+                                                          f"amber from {fmt_mb(WARN_MB)}") + ")")
+        if host == "botmachine" and key_not_installed(a):
+            text = f"botmachine: {BOT_KEY_TEXT}"
         level = "red" if a.get("level") == "red" else "warn"
         if level == "red" and key_not_installed(a):  # 0.13.8: amber like the "Key not installed" badge
             level = "warn"
@@ -330,9 +385,8 @@ def alert_rows(snap: Snapshot, segs: list[dict[str, Any]], names: dict[str, str]
             last = min(last, snap.updated_at) if last is not None else None
         if first is not None and last is not None:
             first = min(first, last)
-        host = str(a.get("host") or "")
         tag = {"red": "Red", "warn": "Warn"}.get(level, "Observe")
-        rows.append({"level": level, "tag": tag, "text": str(a.get("text") or "")[:160],
+        rows.append({"level": level, "tag": tag, "text": text[:160],
                      "host": names.get(host, host)[:32],
                      "when": f"{et_when(first, now)} \u00b7 last {et_when(last, now)}",
                      "acked": bool(a.get("acked"))})
@@ -363,17 +417,18 @@ def tiles_view(tiles: dict[str, Any], names: dict[str, str]) -> dict[str, list[d
     lib = sect("library")
     rows: list[dict[str, str]] = []
     prim = lib.get("primary") if isinstance(lib.get("primary"), dict) else None
-    if prim:
-        rows.append({"k": f"Primary \u00b7 {names.get(str(prim.get('host')), str(prim.get('host', '?')))}",
-                     "v": f"{age(prim.get('age_s'))} \u00b7 {str(prim.get('checksum') or DASH)[:12]}"
-                              + (f" \u00b7 {int(prim['notes'])} notes" if isinstance(prim.get("notes"), int) else ""),
-                     "tone": ""})
+    if prim:  # 0.14.0: one fact per row, so nothing wraps unevenly
+        rows.append({"k": "Primary", "v": names.get(str(prim.get("host")), str(prim.get("host", "?"))), "tone": ""})
+        rows.append({"k": "Last change", "v": age(prim.get("age_s")), "tone": ""})
+        if isinstance(prim.get("notes"), int):
+            rows.append({"k": "Notes", "v": str(int(prim["notes"])), "tone": ""})
+        rows.append({"k": "Checksum", "v": str(prim.get("checksum") or DASH)[:12], "tone": ""})
     for r in lib.get("replicas", []) if isinstance(lib.get("replicas"), list) else []:
         if isinstance(r, dict):
             rows.append({"k": f"Replica \u00b7 {names.get(str(r.get('host')), str(r.get('host', '?')))}",
                          "v": f"{age(r.get('age_s'))} \u00b7 {str(r.get('checksum') or DASH)[:12]}",
                          "tone": "warn" if r.get("match") is False else ""})
-    out["library"] = rows[:5] or none
+    out["library"] = rows[:7] or none
     bk = sect("backups")
     out["backups"] = backup_rows(bk) if bk else none
     mc = sect("minecraft")
@@ -389,7 +444,7 @@ def tiles_view(tiles: dict[str, Any], names: dict[str, str]) -> dict[str, list[d
     else:
         out["minecraft"] = none
     dl = sect("dirlume")
-    status_keys = ("state", "index_age_s", "pending", "plan_approved", "undo_journals", "work_ssd")
+    status_keys = ("state", "index_age_s", "pending", "plan_approved", "undo_journals", "work_ssd", "index")
     if dl and all(dl.get(k) in (None, "", "unknown") for k in status_keys):  # 0.13.7: no dashes without a reason
         out["dirlume"] = ([{"k": "Version", "v": str(dl["version"])[:16], "tone": ""}] if dl.get("version") else []) + [
             {"k": "Status", "v": "not reported", "tone": "muted"},
@@ -400,13 +455,16 @@ def tiles_view(tiles: dict[str, Any], names: dict[str, str]) -> dict[str, list[d
         out["dirlume"] = ([{"k": "Version", "v": str(dl["version"])[:16], "tone": ""}] if dl.get("version") else []) + [
             {"k": "State", "v": str(dl.get("state") or "unknown")[:16], "tone": "warn" if dl.get("state") == "paused"
              else ""},
-            {"k": "Index", "v": age(dl.get("index_age_s")), "tone": ""},
+            {"k": "Index", "v": age(dl.get("index_age_s")) if isinstance(dl.get("index_age_s"), (int, float))
+             else "no index yet" if dl.get("index") == "none" else "not reported",
+             "tone": "" if isinstance(dl.get("index_age_s"), (int, float)) else "muted"},
             {"k": "Pending plan items", "v": str(dl.get("pending", "\u2014"))[:8], "tone": ""},
             {"k": "Plan hash approved", "v": "yes" if approved is True else "no" if approved is False else "\u2014",
              "tone": ""},
             {"k": "Undo journals", "v": str(dl.get("undo_journals", "\u2014"))[:8], "tone": ""},
-            {"k": "Work SSD", "v": str(dl.get("work_ssd"))[:16] if dl.get("work_ssd") else "not reported",
-             "tone": "" if dl.get("work_ssd") else "muted"},
+            {"k": "Work SSD", "v": str(dl.get("work_ssd"))[:32] if dl.get("work_ssd") else "not reported",
+             "tone": ("ok" if str(dl.get("work_ssd")).startswith("mounted") else "warn") if dl.get("work_ssd")
+             else "muted"},
         ]
     else:
         out["dirlume"] = none
@@ -443,12 +501,28 @@ def with_replicas(tiles: dict[str, list[dict[str, str]]], reloc: dict[str, Any],
     extra = replica_rows(reloc, names) if isinstance(reloc, dict) else []
     if extra:
         lib = [r for r in tiles.get("library", []) if r.get("v") != "no data yet"]
-        tiles["library"] = (lib + extra)[:5]
+        tiles["library"] = (lib + extra)[:7]
     return tiles
 
 
+def host_status(m: Machine, host: dict[str, Any] | None, snap: Snapshot) -> dict[str, Any]:
+    """0.14.0: a Mac's status, worked out once from its one fleet.json entry. The card badge, the Live system status
+    row, the header's "N of 5 online" and Oversight's "Online now" all read this record, so they cannot disagree."""
+    state = str(host.get("state") or "unknown") if host else "offline"
+    raw = host.get("sample") if host and state in ONLINE_STATES else None
+    sample = raw if isinstance(raw, dict) else None
+    observe = m.observe_only or bool(host and host.get("status") == "observe-only")
+    label, tone = badge(host, snap)
+    if observe and tone in ("warn", "down"):  # 0.13.7: observe-only (MediaServer) is never a red or amber alert
+        tone = "muted"
+    return {"state": state, "sample": sample, "observe": observe, "label": label if host else "offline",
+            "badge": label, "tone": tone, "online": state in ONLINE_STATES,
+            "uptime": uptime(sample.get("uptime_s")) if sample else "\u2014",
+            "swap_mb": _num(sample.get("swap_used_mb")) if sample else None}
+
+
 def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str = "all",
-               plan: dict[str, str] | None = None, move: str = "") -> dict[str, Any]:
+               plan: dict[str, str] | None = None, move: str = "", this_mac: str = "") -> dict[str, Any]:
     """The whole page as data, scrubbed (inputs are scrubbed before any truncation, and the result again)."""
     clean_in, _ = scrub_obj({"hosts": snap.hosts, "health": snap.health, "alerts": snap.alerts, "tiles": snap.tiles,
                              "addresses": snap.addresses, "models": snap.models,
@@ -458,42 +532,38 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
                    relocation=clean_in["relocation"])
     hosts = {str(h.get("id")): h for h in snap.hosts}
     names = {m.id: m.name for m in layout.machines}
-    samples: dict[str, dict[str, Any] | None] = {}
     cards: list[dict[str, Any]] = []
     live: list[dict[str, Any]] = []
-    online = 0
-    for m in layout.machines:  # 0.13.11: samples first, so the TB card rows can use the link strip's own state
-        host = hosts.get(m.id) if snap.status != "offline" else None
-        state = str(host.get("state") or "unknown") if host else "offline"
-        raw = host.get("sample") if host and state in ONLINE_STATES else None
-        samples[m.id] = raw if isinstance(raw, dict) else None
+    status = {m.id: host_status(m, hosts.get(m.id) if snap.status != "offline" else None, snap)
+              for m in layout.machines}  # 0.14.0: the one status record per Mac
+    samples: dict[str, dict[str, Any] | None] = {mid: st["sample"] for mid, st in status.items()}
+    online = sum(1 for st in status.values() if st["online"])
     segs = link_segments(layout, samples, snap)
     tb_up = {str(s[x]) for s in segs if s["kind"] == "tb" and s["state"] == "up" for x in ("from", "to")}
+    seg_of: dict[str, str] = {}
+    for s in segs:  # a Mac's TB row says its own segments' state: up when one is up, down when one is down
+        if s["kind"] == "tb":
+            for x in (str(s["from"]), str(s["to"])):
+                cur = seg_of.get(x, "")
+                seg_of[x] = "up" if "up" in (cur, s["state"]) else "down" if "down" in (cur, s["state"]) else "unknown"
     for m in layout.machines:
         host = hosts.get(m.id) if snap.status != "offline" else None
-        state = str(host.get("state") or "unknown") if host else "offline"
-        raw = host.get("sample") if host and state in ONLINE_STATES else None
-        sample = raw if isinstance(raw, dict) else None
-        samples[m.id] = sample
-        observe = m.observe_only or bool(host and host.get("status") == "observe-only")
-        if state in ONLINE_STATES:
-            online += 1
-        label, tone = badge(host, snap)
-        if observe and tone in ("warn", "down"):  # 0.13.7: observe-only (MediaServer) is never a red or amber alert
-            tone = "muted"
+        st = status[m.id]
+        state, sample, observe, label, tone = st["state"], st["sample"], st["observe"], st["badge"], st["tone"]
         chip, chip_tone = link_chip(m, host, snap, m.id in tb_up)
         endpoint = str(host.get("endpoint") or "") if host else ""
         chip_title = ("Thunderbolt Bridge up (the link strip's state from both Macs' samples)"
                       + ("; the collector's last poll went over Wi-Fi" if endpoint == "wifi" else "")
                       if m.id in tb_up and m.link == "thunderbolt" and snap.status != "offline" else "")
-        up = uptime(sample.get("uptime_s")) if sample else "\u2014"
+        up = st["uptime"]
         role_tone = "muted" if tone == "muted" else tone if tone in ("warn", "down") else "ok"
         cards.append({
             "id": m.id, "name": m.name, "glyph": m.glyph, "model": m.model, "badge": label, "tone": tone,
             "observe_only": observe, "link": chip, "link_tone": chip_tone, "link_title": chip_title, "state": state,
-            "reason": (KEY_HINT.format(name=m.name) if state == "key-refused"
+            "reason": (key_hint(m.id, m.name) if state == "key-refused"
                        else str(host.get("reason") or "")[:80] if host else ""),
-            "addresses": addresses(m, snap.addresses.get(m.id, {}), sample),
+            "addresses": addresses(m, snap.addresses.get(m.id, {}), sample,
+                                   seg_of.get(m.id, "") if snap.status != "offline" else ""),
             # S25: a Mac in a connection state has no sample: no empty bars, the state and its reason say it all
             "metrics": [] if state in CONN_BADGES else metrics(sample), "uptime": up,
             "roles": [{"name": r.name, "class": r.cls, "glyph": r.glyph, "pinned": r.pinned, "tone": role_tone}
@@ -501,8 +571,8 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
             "drives": drive_states(m, sample), "apps": app_rows(snap.health, m.id) if snap.status != "offline" else [],
             "tb_peers": [names[p] for p in layout.tb_peers(m.id)],
         })
-        live.append({"id": m.id, "name": m.name, "tone": tone, "state": label if host else "offline", "uptime": up})
-    alerts = alert_rows(snap, segs, names, now, frozenset(c["id"] for c in cards if c["observe_only"]))
+        live.append({"id": m.id, "name": m.name, "tone": tone, "state": st["label"], "uptime": up})
+    alerts = alert_rows(snap, segs, names, now, frozenset(c["id"] for c in cards if c["observe_only"]), status)
     link_note = bridge_note(layout, segs, names)
     counts = {"all": len(alerts), "red": sum(a["level"] == "red" for a in alerts),
               "warn": sum(a["level"] == "warn" for a in alerts)}
@@ -537,7 +607,7 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
                       "cadence": f"{snap.cadence_s:g} s" if snap.cadence_s else "\u2014",
                       "mode": "Read-only"},
         "tiles": with_replicas(tiles_view(snap.tiles, names), snap.relocation, names),
-        "models": models_view(snap.models, names, snap.status == "offline", plan or {}),
+        "models": models_view(snap.models, names, snap.status == "offline", plan or {}, this_mac),
         "relocation": relocation_view(snap.relocation, move, snap.status == "offline"),
     }
     clean, _ = scrub_obj(view)

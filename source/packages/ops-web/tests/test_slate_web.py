@@ -30,15 +30,15 @@ def slate_block(css: str) -> dict[str, str]:
 
 
 def test_version_0_12_0() -> None:
-    assert __version__ == "0.13.11"
+    assert __version__ == "0.14.0"
 
 
 def test_slate_is_opt_in_only() -> None:
-    assert render.THEMES == (("huddy", "HUDdy"), ("github-dark", "GitHub Dark"))
-    assert render.THEME_IDS == ("huddy", "github-dark", "slate")
-    assert render.theme_links("huddy") == render.THEMES
-    assert render.theme_links("github-dark") == render.THEMES
-    assert render.theme_links("slate")[-1] == ("slate", "Slate")
+    # 0.14.0 (defect 17): the switch says HUDdy | Slate; HUDdy is the default, Slate the opt-in
+    assert render.THEMES == (("huddy", "HUDdy"), ("slate", "Slate"))
+    assert render.THEME_IDS == ("huddy", "slate", "github-dark")
+    assert render.theme_links("huddy") == render.THEMES == render.theme_links("slate")
+    assert render.canon_theme("github-dark") == "slate" and render.canon_theme("nope") == "huddy"
 
 
 def test_stylesheet_default_head_is_unchanged_then_slate_block() -> None:
@@ -59,11 +59,11 @@ def test_slate_glass_rule_is_slate_only() -> None:
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b", lay)
 
 
-def test_default_page_has_no_slate_link(client: Client) -> None:
+def test_default_page_is_huddy_and_names_no_github_dark(client: Client) -> None:
     for path in ("/", "/?theme=github-dark", "/partial", "/grokbot"):
         body = client.get(path)
-        assert "theme=slate" not in body and '"slate"' not in body, path
-    assert 'data-theme="huddy"' in client.get("/")
+        assert "GitHub Dark" not in body and 'data-theme="github-dark"' not in body, path
+    assert 'data-theme="huddy"' in client.get("/") and 'data-theme="slate"' in client.get("/?theme=github-dark")
 
 
 @pytest.mark.parametrize("path", ["/?theme=slate", "/partial?theme=slate", "/grokbot?theme=slate"])
@@ -93,7 +93,7 @@ def test_scripts_accept_slate() -> None:
 def test_bind_refusal_names_0_12_2() -> None:
     from ops_web.server import NotLoopback, check_host
 
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.11 binds to loopback only"):
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.14\.0 binds to loopback only"):
         check_host("0.0.0.0")
 
 

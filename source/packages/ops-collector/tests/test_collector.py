@@ -27,7 +27,7 @@ def files_text(state) -> str:
 
 
 def test_version():
-    assert ops_collector.__version__ == "0.13.7" == version("ops-collector")
+    assert ops_collector.__version__ == "0.13.8" == version("ops-collector")
 
 
 def test_cadence_10_60_and_5_minutes(clock):
@@ -105,7 +105,7 @@ def test_alert_rules_dedupe_et_and_notifier(state, hostmap_path, clock, ff, tmp_
     usage = tmp_path / "usage.json"
     usage.write_text(json.dumps({"weekly_pct": 87.0}))
     col = ff.make_collector(str(state), hostmap_path, clock, transport=tr, notifier=note, usage_file=str(usage))
-    tr.samples["airhub"] = ff.fake_sample("airhub", swap=700, ram_used=15500)
+    tr.samples["airhub"] = ff.fake_sample("airhub", swap=1126.4, ram_used=15500)  # 0.13.8: amber from 1 GB
     col.cycle()
     keys = {a["key"]: a for a in json.loads((state / "alerts.json").read_text())["alerts"]}
     assert keys["swap:airhub"]["level"] == "warn" and "ram:airhub" not in keys  # RAM needs 2 minutes
@@ -118,7 +118,7 @@ def test_alert_rules_dedupe_et_and_notifier(state, hostmap_path, clock, ff, tmp_
     clock.tick(60)
     col.cycle()
     clock.tick(60)
-    tr.samples["airhub"] = ff.fake_sample("airhub", swap=1500, ram_used=15500, tb="down")
+    tr.samples["airhub"] = ff.fake_sample("airhub", swap=4300, ram_used=15500, tb="down")  # red from 4 GB
     tr.behaviour["mediaserver"] = "silent"
     usage.write_text(json.dumps({"weekly_pct": 90.0}))
     col.cycle()
@@ -211,7 +211,7 @@ def test_cli_version_and_import_inert():
     from pathlib import Path
 
     exe = Path(sys.executable).parent / "ops-collector"
-    assert subprocess.run([str(exe), "--version"], capture_output=True, text=True, check=True).stdout.strip() == "0.13.7"
+    assert subprocess.run([str(exe), "--version"], capture_output=True, text=True, check=True).stdout.strip() == "0.13.8"
     code = ("import sys\nbad=[]\nsys.addaudithook(lambda e,a: bad.append(e) if e in ('socket.bind','socket.connect',"
             "'subprocess.Popen','_thread.start_new_thread') else None)\n"
             "import ops_collector, ops_collector.collector, ops_collector.cli\nprint(bad)")

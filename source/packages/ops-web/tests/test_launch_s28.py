@@ -97,7 +97,7 @@ def test_a_refused_dry_run_blocks_approval():
 def test_card_row_enabled_only_on_this_mac():
     mine, other = card_row("airhub", "airhub"), card_row("alphapro", "airhub")
     assert 'data-lact="launch-btop"' in mine and 'data-lact="launch-ops"' in mine and "disabled" not in mine
-    assert other.count("disabled") == 2
+    assert other == ""  # 0.14.0: the other Macs' cards show no launcher
     assert card_row("mediaserver", "airhub") == ""
 
 
@@ -114,7 +114,7 @@ def test_launchers_over_http_and_on_the_cards(tmp_path: Path):
         assert json.loads(s.req("GET", "/healthz")[2])["launch"] == "csrf-loopback"
         page = s.open()
         assert "data-lact=launch-btop data-lp-host=airhub>" in page  # the page is compacted: safe attribute quotes drop
-        assert "data-lact=launch-btop data-lp-host=alphapro disabled" in page
+        assert "data-lp-host=alphapro" not in page  # 0.14.0: no launcher on the other Macs' cards
         code, p = s.post("plan", {"kind": "launch-btop", "params": {"host": "airhub"}})
         assert code == 200 and p["id"].startswith("gl-")
         card = s.open(f"/?action={p['id']}")
@@ -155,7 +155,9 @@ def test_library_tile_shows_the_note_count_and_muted_no_data():
     from ops_web.view import tiles_view
 
     rows = tiles_view({"library": {"primary": {"host": "airhub", "age_s": 7200, "checksum": "abcdef012345", "notes": 42}}}, {})
-    assert rows["library"][0]["v"].endswith("abcdef012345 \u00b7 42 notes")
+    lib = {r["k"]: r["v"] for r in rows["library"]}  # 0.14.0: one fact per row, nothing wraps unevenly
+    assert [r["k"] for r in rows["library"]] == ["Primary", "Last change", "Notes", "Checksum"]
+    assert lib["Primary"] == "airhub" and lib["Notes"] == "42" and lib["Checksum"] == "abcdef012345"
     assert tiles_view({}, {})["library"] == [{"k": "Status", "v": "no data yet", "tone": "muted"}]
 
 

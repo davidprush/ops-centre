@@ -93,6 +93,7 @@ def test_collector_writes_the_new_tiles_and_routes(state, hostmap_path, clock, f
     col.cycle()
     tiles = json.loads((state / "tiles.json").read_text())
     assert tiles["minecraft"] == {"state": "up", "version": "1.21", "players": 0}
-    assert tiles["dirlume"] == {"state": "idle", "pending": 0}
+    dl = {k: v for k, v in tiles["dirlume"].items() if k not in ("index", "index_age_s", "work_ssd")}  # 0.13.8
+    assert dl == {"state": "idle", "pending": 0}
     models = json.loads((state / "models.json").read_text())
     assert models["routes"] and models["routes"][0]["app"] == "Notes"

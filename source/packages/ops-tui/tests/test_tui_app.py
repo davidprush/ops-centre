@@ -43,7 +43,7 @@ async def test_fleet_rows_states_and_observe_badge(state, make_app):
         assert "INVALID" in rows["AirClient"][2]
         assert "UNDOCKED" in rows["BotMachine"][2] and rows["BotMachine"][7] == "Wi-Fi"
         assert "OBSERVE-ONLY" in rows["MediaServer"][8] and rows["MediaServer"][0] == "◇"
-        assert "4 active" in text(app, "#alertline")
+        assert "5 active" in text(app, "#alertline")  # 0.14.0: + the link alert
         assert "refreshed 20:43 ET" in text(app, "#statusbar") and "THEME" in text(app, "#statusbar")
 
 
@@ -129,7 +129,7 @@ async def test_alerts_acknowledge(state, make_app):
         await pilot.press("escape")
         await pilot.pause()
         assert "acknowledged 1 alert" in text(app, "#activity")
-        assert "3 unacked" in text(app, "#alertline")
+        assert "4 unacked" in text(app, "#alertline")  # 0.14.0: + the link alert
     assert json.loads((state / "acks.json").read_text()) == ["health:airclient:unknown:invalid"]
 
 

@@ -12,6 +12,8 @@
 // the ops-web origin, offers an NSOpenPanel for the drop box's file chooser, and keeps no cookies on disk.
 // --grokbot opens it at launch; with --measure-out / --snapshot-out the Grok Bot window is the one measured, and
 // --windows-out <file> writes one JSON line listing the app's native windows (verification only).
+// 0.12.1 (Ops Centre 0.14.0): View > Theme is HUDdy (default) or Slate (opt-in); GitHub Dark is gone (an old
+// ?theme=github-dark opens Slate).
 // 0.11.0 (S24): View > Theme picks HUDdy (default), GitHub Dark or the opt-in HUDdy Slate for this session (it reloads
 // both windows with ?theme=...); nothing is saved, so the next launch starts in the theme of --url (HUDdy by default).
 // 0.11.1 (S25 0.12.2): the offline local view, the retry page and the window chrome follow the session theme,
@@ -335,7 +337,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         viewMenu.addItem(NSMenuItem.separator())
         let themeItem = NSMenuItem(title: "Theme", action: nil, keyEquivalent: "")
         let themeMenu = NSMenu(title: "Theme")
-        for (tid, label) in [("huddy", "HUDdy (default)"), ("github-dark", "GitHub Dark"), ("slate", "HUDdy Slate (opt-in)")] {
+        for (tid, label) in [("huddy", "HUDdy (default)"), ("slate", "Slate (opt-in)")] {
             let it = NSMenuItem(title: label, action: #selector(pickTheme(_:)), keyEquivalent: "")
             it.representedObject = tid
             it.target = self
@@ -373,6 +375,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     var currentTheme: String {
         let raw = URLComponents(url: options.url, resolvingAgainstBaseURL: false)?.queryItems?
             .first { $0.name == "theme" }?.value ?? "huddy"
+        if raw == "github-dark" { return "slate" }  // 0.12.1: GitHub Dark is gone; an old link opens Slate
         return knownThemes.contains(raw) ? raw : "huddy"
     }
 

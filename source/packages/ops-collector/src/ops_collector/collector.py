@@ -11,6 +11,11 @@ real-fleet.toml and the engine Mac (``this``) is read locally with no ssh. State
 
 S25 (0.12.1): at start-up the legacy ``cm-*`` ControlMaster sockets an older collector left are closed (``ssh -O exit``,
 logged as a count only); this collector uses ``s25-*`` sockets and closes them when it stops.
+
+Ops Centre 0.14.0 (ops-collector 0.13.8): a refusal is kept through sshd's "closed the connection" penalty only for
+10 minutes after the last real refusal (it never pins a Mac on "Key not installed" after its key went in); alerts of
+Macs outside the fleet are dropped at start; BotMachine and MediaServer (Ethernet) are never "undocked"; the Dirlume
+tile carries this Mac's Work SSD state and free space and the age of Dirlume's newest index (read-only).
 """
 
 from __future__ import annotations
@@ -41,6 +46,8 @@ UI_HEARTBEAT = "ui-open"
 ACKS = "acks.json"
 # transport failure -> machine state (S25): each one is its own state, alert and badge
 STICKY_CLOSED = "the Mac closed the connection"
+STICKY_S = 600.0  # 0.13.8: how long a refusal outlives sshd's penalty close (then the honest state shows)
+ETHERNET_HOSTS = frozenset({"botmachine", "mediaserver"})  # no Thunderbolt Bridge: never "undocked"
 CONN_STATES = {"hostkey": "hostkey-untrusted", "auth": "key-refused", "dns": "no-dns", "unreachable": "unreachable",
                "forced": "no-forced-command"}
 
@@ -53,6 +60,19 @@ class Refused(Exception):
 
 def _iso(now: float) -> str:
     return iso_z(datetime.fromtimestamp(now, UTC))
+
+
+def _age_s(iso: Any, now: float) -> float | None:
+    if not isinstance(iso, str):
+        return None
+    try:
+        return now - datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def is_tb_host(m: dict[str, Any]) -> bool:
+    return m.get("link") == "thunderbolt" or (m.get("link") != "ethernet" and m["name"] not in ETHERNET_HOSTS)
 
 
 def parse_json(raw: bytes) -> Any:
@@ -100,6 +120,9 @@ class Collector:
         self.cadence = Cadence(status_enabled=bool(cfg.status_file))
         self.book = AlertBook()
         self.book.load(read_json(self.state / "alerts.json"))
+        dropped = self.book.prune({str(m["name"]) for m in self.machines})
+        if dropped:
+            self.log.info("alerts: dropped %d alert(s) of Macs that are not in the fleet", dropped)
         prev = read_json(self.state / "fleet.json") or {}
         self.hosts: dict[str, dict[str, Any]] = {h["id"]: h for h in prev.get("hosts", []) if "id" in h}
         self.health: dict[str, Any] = (read_json(self.state / "health.json") or {}).get("hosts", {})
@@ -137,7 +160,8 @@ class Collector:
         if reply.status == "ok" and isinstance(sample, dict) and not machine_errors(sample, False) \
                 and sample.get("host") == hid:
             tb = sample["network"]["thunderbolt"]["link"]
-            entry.update(state="undocked" if tb == "down" else "ok", sample=sample, last_seen=_iso(now), failures=0)
+            entry.update(state="undocked" if tb == "down" and is_tb_host(m) else "ok", sample=sample,
+                         last_seen=_iso(now), failures=0)
         elif reply.status == "ok":
             reason = "secret-like content" if scan_obj(reply.stdout.decode("utf-8", "replace")) else "invalid-health"
             entry.update(state="unknown", reason="invalid-health", sample=None, failures=0)
@@ -145,10 +169,14 @@ class Collector:
         elif reply.status in CONN_STATES:
             entry["failures"] += 1
             entry.update(state=CONN_STATES[reply.status], reason=reply.detail[:160] or None)
+            if entry["state"] in ("key-refused", "hostkey-untrusted"):
+                entry["refused_at"] = _iso(now)
+            since = _age_s(prev.get("refused_at"), now)
             if (reply.status == "unreachable" and STICKY_CLOSED in reply.detail
-                    and prev.get("state") in ("key-refused", "hostkey-untrusted")):
+                    and prev.get("state") in ("key-refused", "hostkey-untrusted")
+                    and since is not None and since <= STICKY_S):
                 # sshd stops answering a source after repeated refusals (PerSourcePenalties): the cause is unchanged
-                entry.update(state=prev["state"], endpoint=prev.get("endpoint"),
+                entry.update(state=prev["state"], endpoint=prev.get("endpoint"), refused_at=prev.get("refused_at"),
                              reason=f"{str(prev.get('reason') or '').split(' [')[0]} [repeat attempts paused by sshd]")
         else:
             entry["failures"] += 1
@@ -158,7 +186,7 @@ class Collector:
         self.hosts[hid] = entry
         self.book.connection(hid, entry["state"], entry.get("reason") or "", now)
         self.book.machine(hid, entry["sample"] if entry["state"] in ("ok", "undocked") else None,
-                          entry["failures"], now, self.cfg.swap_warn_mb, self.cfg.swap_stop_mb)
+                          entry["failures"], now, self.cfg.swap_warn_mb, self.cfg.swap_stop_mb, is_tb_host(m))
         if entry["state"] in ("ok", "undocked"):
             s = entry["sample"]
             append_capped(self.state / "history.jsonl", {
@@ -289,7 +317,13 @@ class Collector:
                                     "check": str(bk.get("check") or "")[:16] or None}
             except ValueError:
                 pass
-        from .tiles_extra import dirlume_installed, dirlume_status, minecraft_status, timemachine_status
+        from .tiles_extra import (
+            dirlume_index_age,
+            dirlume_installed,
+            dirlume_status,
+            minecraft_status,
+            timemachine_status,
+        )
 
         if not (isinstance(bk, dict) and isinstance(bk.get("last_snapshot_at"), str)) and self.cfg.timemachine != "off":
             tm = self._cached("timemachine", 300.0, now, lambda: timemachine_status(now))
@@ -306,9 +340,33 @@ class Collector:
                 dl["version"] = ver
                 dl.setdefault("state", "installed")
         if dl:
+            dl = dict(dl)
+            work = self.work_ssd(this)
+            if work:  # 0.13.8: this Mac's own Work drive reading (the card's Work pill), not "not reported"
+                dl["work_ssd"] = work
+            if dl.get("index_age_s") is None:
+                idx = dirlume_index_age(now, self.cfg.dirlume_cache)
+                dl["index_age_s"] = idx
+                dl["index"] = "none" if idx is None else "found"
             tiles["dirlume"] = dl
         if tiles:
             write_json(self.state / "tiles.json", tiles)
+
+    def work_ssd(self, host: str) -> str:
+        """``mounted · 599 GB free`` from the host's last sample (ops-agent's Work volume state and free space)."""
+        s = (self.hosts.get(host) or {}).get("sample")
+        if not isinstance(s, dict):
+            return ""
+        vols: dict[str, Any] = s["volumes"] if isinstance(s.get("volumes"), dict) else {}
+        state = {"mounted-writable": "mounted", "mounted-readonly": "read-only", "not-mounted": "not mounted",
+                 "absent": "not mounted", "check-failed": "check failed"}.get(str(vols.get("work")), "")
+        if not state:
+            return ""
+        disks: list[Any] = s["disks"] if isinstance(s.get("disks"), list) else []
+        gb = next((d.get("free_gb") for d in disks if isinstance(d, dict) and d.get("volume") == "Work"), None)
+        if state in ("mounted", "read-only") and isinstance(gb, (int, float)) and not isinstance(gb, bool):
+            return f"{state} \u00b7 {gb:.0f} GB free"
+        return state
 
     def poll_status(self, now: float) -> None:
         """S19: read ``grokbot-status.json`` (every 5 min) with the shared ``ops_core.status`` loader and cache the

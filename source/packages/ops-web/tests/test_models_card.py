@@ -42,11 +42,12 @@ def section(html: str) -> str:
 def test_matrix_machines_models_and_loaded_state(mclient: Client) -> None:
     s = section(mclient.get("/"))
     heads = re.findall(r'<th[^>]*><b>([^<]+)</b>', s)
-    assert heads == ["AirHub", "AlphaPro", "AirClient", "BotMachine"]  # MediaServer is observe-only, not a model host
+    assert heads == ["AirHub", "AlphaPro", "AirClient"]  # MediaServer is observe-only, not a model host
+    assert "No column: BotMachine (no model server answering, no model on disk)." in s  # 0.14.0: no dash column
     rows = re.findall(r'<tr><th>([^<]+)<i>([^<]+)</i>', s)
     assert ("qwen3:8b", "5.2 GB") in rows and ("qwen3:30b", "18.6 GB") in rows and ("llama3.3:70b", "42.5 GB") in rows
     assert s.count('class="st ok">loaded<') == 2 and 'class="st accent">ready<' in s
-    assert "14.5 GB free of 24" in s and 'class="hb ' in s and "swap 0.00M" in s and "Ollama down" in s
+    assert "14.5 GB free of 24" in s and 'class="hb ' in s and "swap 0 MB" in s and "Ollama down" not in s  # 0.14.0
     v = json.loads(mclient.get("/api/state"))["models"]
     assert v["status"] == "live" and v["this_mac"] == "AirHub" and v["fallback"] == "on"
 
@@ -54,7 +55,7 @@ def test_matrix_machines_models_and_loaded_state(mclient: Client) -> None:
 def test_lmstudio_absent_is_a_muted_dash_never_a_warning(mclient: Client) -> None:
     s = section(mclient.get("/"))
     lm = re.findall(r'<i class="?([a-z]+)"? title="LM Studio">LM Studio ([^<]+)</i>', s)
-    assert lm == [("muted", "\u2014"), ("ok", "up"), ("muted", "\u2014"), ("muted", "\u2014")]
+    assert lm == [("muted", "\u2014"), ("ok", "up"), ("muted", "\u2014")]  # 0.14.0: no BotMachine column
     assert not re.search(r'LM Studio[^<]*(error|warn|missing|not found)', s, re.I)
     assert 'class=warn title="LM Studio"' not in s and 'class=down title="LM Studio"' not in s
 
@@ -68,8 +69,8 @@ def test_active_route_per_app(mclient: Client) -> None:
 
 def test_action_links_are_plain_get_plans(mclient: Client) -> None:
     s = section(mclient.get("/"))
-    labels = set(re.findall(r'<a class=ma href="\?[^"]*plan=(use|pull|unload)[^"]*">([^<]+)</a>', s))
-    assert labels == {("use", "Use on this Mac"), ("pull", "Pull model"), ("unload", "Unload")}
+    labels = set(re.findall(r'<a class=ma href="\?[^"]*plan=(use|pull|unload)[^"]*"(?: title="[^"]*")?>([^<]+)</a>', s))
+    assert labels == {("use", "Use on AirHub"), ("pull", "Pull model"), ("unload", "Unload")}  # 0.14.0
     for bad in ("<form", "<button", "<input", "method=", "onclick"):
         assert bad not in s
 
@@ -103,8 +104,8 @@ def test_pull_swap_at_the_300_mb_guard_is_allowed(fleet: tuple[Path, Path]) -> N
         srv.server_close()
     # 0.13.11: the guard is 300 MB (it was 0 MB, which refused every Pull on a Mac with any swap)
     # AirClient has 9.5 GB free for a 12.1 GB need, so the plan is refused for RAM, never for its 300 MB swap
-    assert "swap 300.00M \u00b7 guard 300 MB" in html and "Refused: swap" not in html
-    assert "swap 300.00M" in section(html) and "swap 300.00M over guard" not in section(html)  # 0.13.1: card flags from 1 GB
+    assert "swap 300 MB \u00b7 model load guard 300 MB" in html and "Refused: swap" not in html
+    assert "swap 300 MB" in section(html) and "over guard" not in section(html)  # 0.14.0: amber from 1 GB  # 0.13.1: card flags from 1 GB
 
 
 def test_unload_plan_is_keep_alive_zero(mclient: Client) -> None:

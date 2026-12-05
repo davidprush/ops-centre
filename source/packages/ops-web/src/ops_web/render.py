@@ -24,16 +24,23 @@ from urllib.parse import urlencode
 from . import __version__, deploy_card, keys_card, models_card, relocation_card, research_card
 from .compact import compact
 
-THEMES = (("huddy", "HUDdy"), ("github-dark", "GitHub Dark"))
-# S24 (0.11.0): HUDdy Slate is opt-in only (``?theme=slate``, Ops.app View > Theme). Its link joins the header only
-# while it is the theme on screen, so the default page (and its /partial size) is unchanged.
-OPT_IN_THEMES = (("slate", "Slate"),)
-THEME_IDS = tuple(t for t, _ in THEMES + OPT_IN_THEMES)
+# 0.14.0: the switch is HUDdy | Slate. HUDdy is the default; Slate is opt-in (picked here, never the default). The
+# old "GitHub Dark" choice is gone: a saved or linked github-dark opens Slate.
+THEMES = (("huddy", "HUDdy"), ("slate", "Slate"))
+OPT_IN_THEMES: tuple[tuple[str, str], ...] = ()
+THEME_ALIASES = {"github-dark": "slate"}
+THEME_IDS = tuple(t for t, _ in THEMES) + tuple(THEME_ALIASES)
+
+
+def canon_theme(theme: str) -> str:
+    """``huddy`` or ``slate`` (an old ``github-dark`` is Slate; anything else is HUDdy)."""
+    t = THEME_ALIASES.get(theme, theme)
+    return t if t in ("huddy", "slate") else "huddy"
 
 
 def theme_links(theme: str) -> tuple[tuple[str, str], ...]:
-    """The header's theme links: the two default-list themes, plus an opt-in theme while it is in use."""
-    return THEMES + tuple(x for x in OPT_IN_THEMES if x[0] == theme)
+    """The header's theme links: HUDdy | Slate."""
+    return THEMES
 REFRESH_MS = 10000
 CURRENT = ' aria-current="true"'
 OBSERVE = ' data-observe-only="true"'
@@ -48,8 +55,9 @@ EYE = '<svg class="eye" aria-hidden="true"><use href="#i-ey"/></svg>'
 PLANNED_ACTIONS = ("Rename", "Change IP", "Merge roles into\u2026", "Remove computer", "Add computer")
 ACTION_IDS = ("rename", "change-ip", "merge", "remove", "add")
 SELECTED = ' aria-selected="true"'
-# S19: the Grok Bot window's entry, in the page shell (outside #ops-root: no /partial bytes) and positioned over the
-# header's empty middle, so no card moves. Ops.app opens it as its own window; a browser opens /grokbot.
+# S19: the Grok Bot window's entry. Ops.app opens it as its own window; a browser opens /grokbot. 0.14.0: it sits in
+# the header's tool row beside the theme switch (it floated over the header's middle), and only while the Grok Bot
+# window is on.
 GROKBOT_ENTRY = '<a class="gentry" href="/grokbot" target="_blank" rel="noopener">Grok Bot window \u2197</a>'
 
 
@@ -89,8 +97,9 @@ def header(v: dict[str, Any], theme: str) -> str:
         '<header class="top"><div>'
         f'<div class="kicker"><span class="live-dot {live_tone}"></span>{e(h["kicker"])}</div>'
         f'<h1>{e(h["title"])}</h1><p class="sub">{e(h["subtitle"])}</p></div>'
-        '<div class="header-right">'
-        f'<nav class="theme-toggle" aria-label="Theme">{links}</nav>'
+        '<div class="header-right"><div class="hdr-tools">'
+        + (GROKBOT_ENTRY if v.get("grokbot_window") else "")
+        + f'<nav class="theme-toggle" aria-label="Theme">{links}</nav></div>'
         f'<div class="label">{e(h["fleet"])}</div>'
         f'<div class="value"><span class="online">{e(h["online"])}</span> \u00b7 last check '
         f'<span class="mono">{e(h["last_check"])}</span></div>'
@@ -422,7 +431,7 @@ def body(v: dict[str, Any], theme: str) -> str:
 
 
 def page(v: dict[str, Any], theme: str = "huddy", csrf: str = "") -> str:
-    theme = theme if theme in THEME_IDS else "huddy"
+    theme = canon_theme(theme)
     meta = f'<meta name="ops-csrf" content="{e(csrf)}">' if csrf else ""
     return (
         '<!DOCTYPE html>\n'
@@ -434,7 +443,7 @@ def page(v: dict[str, Any], theme: str = "huddy", csrf: str = "") -> str:
         f'<body>{ICONS}<div class="canvas">'
         '<div class="unreachable" role="status"><span class="tag">ops-web not answering</span>'
         '<span>Showing the last view. Retrying every 10 s.</span></div>'
-        f'<div class="frame">{GROKBOT_ENTRY}<div id="ops-root">{body(v, theme)}</div>{legend()}</div>'
+        f'<div class="frame"><div id="ops-root">{body(v, theme)}</div>{legend()}</div>'
         '</div></body></html>\n')
 
 

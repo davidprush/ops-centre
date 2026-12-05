@@ -33,6 +33,9 @@ routes_file = ""              # Models routes: optional JSON list of {app, model
 # 0.13.3 status writers (read-only, on the Mac the collector runs on; "off" turns one off)
 timemachine = ""              # tiles.json Backups: Time Machine (tmutil latestbackup) if no status file
 dirlume_probe = ""            # tiles.json Dirlume: the installed version (dirlume --version, else the pipx venv)
+# 0.13.8
+dirlume_cache = ""            # Dirlume's cache folder for the index age ($XDG_CACHE_HOME/dirlume, ~/.cache/dirlume)
+# swap_warn_mb / swap_stop_mb default to 1024 / 4096 (ops_core.swaplimits; the page and Models use the same)
 ```
 """
 
@@ -62,8 +65,8 @@ class CollectorConfig:
     usage_warn_pct: float = 87.0
     usage_hard_pct: float = 90.0
     notify: bool = True
-    swap_warn_mb: int = 512
-    swap_stop_mb: int = 1024
+    swap_warn_mb: int = 1024  # 0.13.8: ops_core.swaplimits WARN_MB / STOP_MB (the page and Models use the same)
+    swap_stop_mb: int = 4096
     real_fleet: str = "~/.config/ops-centre/real-fleet.toml"
     sshush_dir: str = ""
     agent: str = ""
@@ -80,6 +83,7 @@ class CollectorConfig:
     routes_file: str = ""
     timemachine: str = ""
     dirlume_probe: str = ""
+    dirlume_cache: str = ""
     sources: dict[str, str] = field(default_factory=dict)
 
     @property

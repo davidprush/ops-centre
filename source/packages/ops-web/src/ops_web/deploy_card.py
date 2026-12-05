@@ -45,10 +45,15 @@ def e(v: Any) -> str:
 
 
 def et(iso: str) -> str:
+    """0.14.0: ``Dec 5, 10:46 AM ET`` (the date as well as the time)."""
     try:
-        return datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(ET).strftime("%-I:%M %p ET")
+        return datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(ET).strftime("%b %-d, %-I:%M %p ET")
     except ValueError:
         return "\u2014"
+
+
+REFRESH_S = 600.0  # 0.14.0: inventories are read again when older than this (they were cached until an apply)
+APP_NAMES = {"ghostty": "Ghostty", "btop": "btop", "vscode": "VS Code", "obsidian": "Obsidian"}
 
 
 # ---- backend -------------------------------------------------------------------------------------------------------
@@ -67,11 +72,14 @@ class DeployBackend:
         self.clock = clock or (lambda: datetime.now(UTC))
         self.journal = d.DeployJournal(Path(self.cfg["journal"]) / "ops-web")
         self.inv: dict[str, dict[str, Any]] = {}
+        self.inv_at: datetime | None = None
         self.pending: dict[str, dict[str, Any]] = {}
         self._lock = threading.Lock()
 
     # inventory (cached; refreshed after an apply)
     def refresh(self, host: str | None = None) -> None:
+        if not host:
+            self.inv_at = self.clock()
         for hid in [host] if host else list(self.hosts):
             try:
                 self.inv[hid] = self.hosts[hid].inventory(self.clock())
@@ -79,7 +87,7 @@ class DeployBackend:
                 self.inv[hid] = {"host": hid, "refused": str(exc)[:120]}
 
     def inventories(self) -> dict[str, dict[str, Any]]:
-        if not self.inv:
+        if not self.inv or self.inv_at is None or (self.clock() - self.inv_at).total_seconds() > REFRESH_S:
             self.refresh()
         return self.inv
 
@@ -257,6 +265,7 @@ def _row(
     wanted: Mapping[str, Any],
     pack: Mapping[str, str],
     selected: str,
+    apps: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     r: dict[str, Any] = {
         "id": hid,
@@ -276,6 +285,9 @@ def _row(
             "missing": sorted(set(core["brew"]) - set(f)) + sorted(set(core["cask"]) - set(c)),
             "differ": [k for k, v in wanted.items() if st.get(k) != v],
             "current": sum(1 for rel, h in pack.items() if th.get(rel) == h),
+            # 0.14.0: which apps' theme files are not current (by app, in pack order)
+            "stale": list(dict.fromkeys(APP_NAMES.get((apps or {}).get(rel, ""), (apps or {}).get(rel, rel))
+                                        for rel, h in pack.items() if th.get(rel) != h)),
             "n_themes": len(pack),
             "settings": st,
             "themes": th,
@@ -303,8 +315,9 @@ def deploy_view(
         wanted = {}
     pk = d.pack_files()
     pack = {rel: d.sha256_bytes(pk[pf]) for _, pf, rel in d.theme_targets()}
+    apps = {rel: app for app, _, rel in d.theme_targets()}
     rows = [
-        _row(hid, backend.meta[hid], invs.get(hid) or {"refused": "no inventory"}, core, wanted, pack, selected)
+        _row(hid, backend.meta[hid], invs.get(hid) or {"refused": "no inventory"}, core, wanted, pack, selected, apps)
         for hid in backend.hosts
     ]
     sel = next((r for r in rows if r["selected"]), None)
@@ -453,7 +466,10 @@ def render(dv: Mapping[str, Any]) -> str:
             f'<td colspan="4">refused: {e(r["refused"])}</td></tr>'
             if r["refused"]
             else f"<td>{e(r['brew'])}</td><td>{len(r['missing'])}</td><td>{len(r['differ'])}</td>"
-            f"<td>{int(r['current'])}/{int(r['n_themes'])}</td><td>{e(r['collected'])}</td></tr>"
+            f"<td>{int(r['current'])}/{int(r['n_themes'])}"
+            + (f'<small class="dstale">not current: {e(", ".join(r["stale"]))}</small>' if r.get("stale")
+               else '<small class="dstale">all current</small>')
+            + f"</td><td>{e(r['collected'])}</td></tr>"
         )
         for r in dv["rows"]
     )

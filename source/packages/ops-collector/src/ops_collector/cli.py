@@ -11,6 +11,10 @@ rotation) unless collector.toml sets ``log_file``.
 
 S25 (0.12.1): ``run`` turns SIGTERM (launchctl stop, ``kickstart -k``) into a normal exit, so the collector's own ssh
 masters are closed on the way out instead of outliving it.
+
+Ops Centre 0.14.0 (ops-collector 0.13.8): ``check <mac> [--real-fleet]`` makes one read-only call to one Mac with the
+collector's own ssh settings (the same fleet source, account, ops-read key and pinned host key) and prints only the
+result: the state, the path, the host key status and the ops-read key fingerprint. No address is printed.
 """
 
 from __future__ import annotations
@@ -30,7 +34,7 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="ops-collector", description="Ops Centre collector (read-only, no inbound port).")
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--config", default=None, help="collector.toml (default ~/.config/ops-centre/collector.toml)")
-    sub = p.add_subparsers(dest="command", metavar="{run,status,plist}")
+    sub = p.add_subparsers(dest="command", metavar="{run,status,plist,check}")
     r = sub.add_parser("run", help="poll in the foreground (the LaunchAgent runs this)")
     r.add_argument("--once", action="store_true", help="one cycle, then exit")
     r.add_argument("--cycles", type=int, default=0, help="stop after N cycles")
@@ -39,6 +43,9 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("status", help="print the cached fleet picture")
     pl = sub.add_parser("plist", help="print the LaunchAgent plist for this install")
     pl.add_argument("--real-fleet", action="store_true", help="S16.1: the plist runs 'run --real-fleet'")
+    ck = sub.add_parser("check", help="0.13.8: one read-only call to one Mac as the collector makes it")
+    ck.add_argument("mac", help="fleet member id, e.g. botmachine")
+    ck.add_argument("--real-fleet", action="store_true", help="use real-fleet.toml, like the LaunchAgent")
     return p
 
 
@@ -85,6 +92,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                                 "<string>run</string><string>--real-fleet</string></array>")
         print(text)
         return 0
+    if args.command == "check":
+        from .checkone import check_one
+
+        cfg = load_config(args.config)
+        if not args.real_fleet:
+            cfg.loopback_only = True
+        code, lines = check_one(cfg, args.mac, bool(args.real_fleet))
+        for line in lines:
+            print(line)
+        return code
     parser().print_help()
     return 0
 

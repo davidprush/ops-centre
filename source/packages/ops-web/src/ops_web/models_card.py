@@ -20,6 +20,8 @@ from urllib.parse import urlencode
 
 from ops_core.backend import HEADROOM_GB, ModelSettings, pick_backend, placement, route_label
 from ops_core.models import host_inventory
+from ops_core.swaplimits import MODEL_GUARD_MB, fmt_mb, limits_text
+from ops_core.swaplimits import tone as swap_tone
 
 MATRIX_HOSTS = ("airhub", "alphapro", "airclient", "botmachine")
 ACTIONS = ("use", "pull", "unload")
@@ -42,16 +44,15 @@ def _gb(v: Any) -> str:
 
 
 SWAP_FLAG_MB = 1024.0
-DEFAULT_SWAP_GUARD_MB = 300.0  # 0.13.11: a 0 MB guard refused every Pull on a Mac with any swap (1.56 MB is normal)
+DEFAULT_SWAP_GUARD_MB = MODEL_GUARD_MB  # 0.14.0: ops_core.swaplimits (the model load guard, 300 MB)
 
 
-def _swap(mb: Any, guard: float) -> tuple[str, str]:
+def _swap(mb: Any, guard: float = MODEL_GUARD_MB) -> tuple[str, str]:
+    """0.14.0: ``swap 1.08 GB`` in the one swap format, toned by the one fleet threshold source (amber 1 GB, red
+    4 GB). The model load guard (``guard``) decides only whether a Pull waits; the plan line says so."""
     if not isinstance(mb, (int, float)) or isinstance(mb, bool):
         return f"swap {DASH}", "muted"
-    label = f"swap {mb / 1024:.2f}G" if mb >= 1024 else f"swap {mb:.2f}M"
-    # 0.13.1: the card only flags swap from 1 GB up (ops-core's 0 MB guard still decides whether a Pull is allowed)
-    limit = max(guard, SWAP_FLAG_MB)
-    return (label, "ok") if mb <= limit else (label + " (over 1 GB)", "warn")
+    return f"swap {fmt_mb(float(mb))}", swap_tone(float(mb))
 
 
 def _href(theme: str, **q: str) -> str:
@@ -70,20 +71,61 @@ def settings_of(data: dict[str, Any]) -> ModelSettings:
     return s
 
 
-def models_view(data: dict[str, Any], names: dict[str, str], offline: bool, plan: dict[str, str]) -> dict[str, Any]:
-    """The Models card as plain data (scrubbed later with the rest of the view)."""
+def serves(d: dict[str, Any] | None) -> bool:
+    """A Mac with a model server answering (Ollama or LM Studio up) or a model on disk."""
+    if not isinstance(d, dict):
+        return False
+    o, lm = _d(d.get("ollama")), _d(d.get("lmstudio"))
+    return o.get("state") == "up" or lm.get("state") == "up" or bool(o.get("models")) or bool(lm.get("models"))
+
+
+def default_pick(docs: dict[str, Any], invs: dict[str, Any], s: ModelSettings, this_mac: str,
+                 hosts: tuple[str, ...]) -> tuple[str, Any] | tuple[None, list[str]]:
+    """0.14.0: the default route resolves to a model that is installed on a Mac that answered (Ollama first, LM
+    Studio as the silent fallback): this Mac's loaded models, then its installed ones, then the other Macs' (loaded
+    first). The first one ops-core can route is the pick; None when no installed model can be routed."""
+    cands: list[str] = []
+    order = [this_mac] + [h for h in hosts if h != this_mac]
+    for loaded in (True, False):
+        for hid in order:
+            d = _d(docs.get(hid))
+            if not serves(d):
+                continue
+            for src in ("ollama", "lmstudio"):
+                for x in _d(d.get(src)).get("models") or []:
+                    if isinstance(x, dict) and isinstance(x.get("name"), str) and bool(x.get("loaded")) == loaded \
+                            and x["name"] not in cands:
+                        cands.append(x["name"])
+    others = [v for k, v in invs.items() if k != this_mac]
+    why: list[str] = []
+    for name in cands:
+        dec = pick_backend(name, s, invs.get(this_mac), others)
+        if dec.route not in ("rules-only", "none", "refused"):
+            return name, dec
+        why += [f"{name}: {c}" for c in dec.considered if "refused" in c and f"{name}: {c}" not in why]
+    return None, why
+
+
+def models_view(data: dict[str, Any], names: dict[str, str], offline: bool, plan: dict[str, str],
+                this_mac: str = "") -> dict[str, Any]:
+    """The Models card as plain data (scrubbed later with the rest of the view). 0.14.0: ``this_mac`` is the Mac
+    this ops-web runs on (the mirror of AirHub's cache says AirHub); a Mac with no model server answering and no
+    model has no column (listed in a note instead of a column of dashes)."""
     docs = {str(h.get("host")): h for h in data.get("hosts") or [] if isinstance(h, dict)
             and h.get("schema") == "ops-models/1" and h.get("host") in MATRIX_HOSTS}
     if offline or not docs:
         return {"status": "none", "text": "No model inventory yet. The card fills in when the agents report Ollama "
                                           "and LM Studio; apps keep working locally meanwhile.", "plan": None}
     s = settings_of(data)
-    this_mac = str(data.get("this_mac") or "airhub")
+    this_mac = this_mac or str(data.get("this_mac") or "airhub")
     this_mac = this_mac if this_mac in MATRIX_HOSTS else "airhub"
+    shown = tuple(h for h in MATRIX_HOSTS if h == this_mac or serves(docs.get(h)))
+    hidden = [names.get(h, h) for h in MATRIX_HOSTS if h not in shown]
+    here_name = names.get(this_mac, this_mac)
     catalog = {str(c.get("name")): c.get("size_gb") for c in data.get("catalog") or [] if isinstance(c, dict)}
     machines: list[dict[str, Any]] = []
     models: dict[str, dict[str, Any]] = {}
-    for hid in MATRIX_HOSTS:
+    for hid in shown:
         d = docs.get(hid)
         if d is None:
             machines.append({"id": hid, "name": names.get(hid, hid), "ollama": DASH, "ollama_tone": "muted",
@@ -95,7 +137,7 @@ def models_view(data: dict[str, Any], names: dict[str, str], offline: bool, plan
         pct = int(max(0, min(100, 100 * float(free) / float(total)))) if isinstance(free, (int, float)) and \
             isinstance(total, (int, float)) and total > 0 else 0
         headroom = (free - HEADROOM_GB) if isinstance(free, (int, float)) else None
-        swap, swap_tone = _swap(d.get("swap_used_mb"), s.swap_guard_mb)
+        swap, sw_tone = _swap(d.get("swap_used_mb"), s.swap_guard_mb)
         lm_state = str(lm.get("state"))
         machines.append({
             "id": hid, "name": names.get(hid, hid), "ollama": str(o.get("state")),
@@ -105,7 +147,7 @@ def models_view(data: dict[str, Any], names: dict[str, str], offline: bool, plan
             "lm_tone": "ok" if lm_state == "up" else "muted",
             "free": f"{_gb(free)} free" + (f" of {float(total):g}" if isinstance(total, (int, float)) else ""),
             "pct": pct, "tone": "ok" if headroom is not None and headroom >= 8 else "mid" if headroom and headroom > 0
-            else "warn", "swap": swap, "swap_tone": swap_tone, "here": hid == this_mac})
+            else "warn", "swap": swap, "swap_tone": sw_tone, "here": hid == this_mac})
         for m in o.get("models") or []:
             if isinstance(m, dict) and isinstance(m.get("name"), str):
                 models.setdefault(m["name"], {})[hid] = m
@@ -116,14 +158,17 @@ def models_view(data: dict[str, Any], names: dict[str, str], offline: bool, plan
         size = next((m.get("size_gb") for m in models[name].values() if m.get("size_gb") is not None),
                     catalog.get(name))
         cells = []
-        for hid in MATRIX_HOSTS:
+        for hid in shown:
             m = models[name].get(hid)
             up = _d(_d(docs.get(hid)).get("ollama")).get("state") == "up"
             if m and m.get("loaded"):
                 cell = {"state": "loaded", "tone": "ok", "act": "unload", "label": "Unload"}
             elif m:
+                # 0.14.0: the button names the Mac it is used on (the column is the Mac it runs on)
                 cell = {"state": "ready", "tone": "accent", "act": "" if hid == this_mac else "use",
-                        "label": "" if hid == this_mac else "Use on this Mac"}
+                        "label": "" if hid == this_mac else f"Use on {here_name}",
+                        "title": "" if hid == this_mac else
+                        f"runs on {names.get(hid, hid)}; {here_name} uses it through the ops-models tunnel (a plan)"}
             elif up:
                 cell = {"state": DASH, "tone": "muted", "act": "pull", "label": "Pull model"}
             else:
@@ -143,20 +188,26 @@ def models_view(data: dict[str, Any], names: dict[str, str], offline: bool, plan
                        "tone": tone, "from": names.get(origin, origin)})
     default_route = False
     if not routes:  # 0.13.11: no app reported a route: show the route any app on this Mac gets by default
-        here = _d(_d(docs.get(this_mac)).get("ollama")).get("models") or []
-        named = [x for x in here if isinstance(x, dict) and isinstance(x.get("name"), str)]
-        pick: str | None = next((str(x["name"]) for x in named if x.get("loaded")), None) \
-            or (str(named[0]["name"]) if named else None) or (str(rows[0]["model"]) if rows else None)
-        if pick:
-            dec = pick_backend(pick, s, invs.get(this_mac), [v for k, v in invs.items() if k != this_mac])
+        got = default_pick(docs, invs, s, this_mac, MATRIX_HOSTS)
+        if got[0] is not None:  # 0.14.0: an installed model on a Mac that answered, never a catalogue name
+            pick, dec = str(got[0]), got[1]
             tone = {"local-ollama": "ok", "alphapro-tunnel": "accent",
                     "remote-tunnel": "accent"}.get(dec.route, "muted")
             routes.append({"app": "Any app", "model": pick[:60], "label": route_label(dec), "tone": tone,
-                           "from": names.get(this_mac, this_mac)})
-            default_route = True
-    return {"status": "live", "this_mac": names.get(this_mac, this_mac), "machines": machines, "rows": rows,
+                           "from": here_name})
+        elif got[1]:  # installed somewhere, but every candidate is refused (say why, e.g. the model load guard)
+            why: list[str] = list(got[1])
+            routes.append({"app": "Any app", "model": "no route now", "tone": "warn", "from": here_name,
+                           "label": "; ".join(why[:2])[:160]})
+        else:
+            routes.append({"app": "Any app", "model": "no installed model", "tone": "muted", "from": here_name,
+                           "label": "no Mac that answered has a model installed (Pull one first)"})
+        default_route = True
+    return {"status": "live", "this_mac": here_name, "machines": machines, "rows": rows,
             "routes": routes, "default_route": default_route, "fallback": "on" if s.lmstudio_fallback else "off",
-            "guard": f"{s.swap_guard_mb:g} MB", "plan": plan_view(plan, docs, models, catalog, s, names, this_mac)}
+            "guard": fmt_mb(s.swap_guard_mb), "limits": limits_text(),
+            "hidden": ", ".join(hidden),
+            "plan": plan_view(plan, docs, models, catalog, s, names, this_mac)}
 
 
 def plan_view(q: dict[str, str], docs: dict[str, Any], models: dict[str, Any], catalog: dict[str, Any],
@@ -178,7 +229,7 @@ def plan_view(q: dict[str, str], docs: dict[str, Any], models: dict[str, Any], c
         phrase = f"pull {model} on {host}"
         lines = [f"Download size {_gb(size)}",
                  f"Free RAM {_gb(inv.ram_free_gb)} \u00b7 needs {_gb(p.need_gb)} (model + {HEADROOM_GB:g} GB headroom)",
-                 f"{_swap(inv.swap_used_mb, s.swap_guard_mb)[0]} \u00b7 guard {s.swap_guard_mb:g} MB"]
+                 f"{_swap(inv.swap_used_mb, s.swap_guard_mb)[0]} \u00b7 model load guard {fmt_mb(s.swap_guard_mb)}"]
         if not p.ok:
             return {"action": act, "title": f"Pull {model} on {hname}", "tone": "refused", "lines": lines,
                     "verdict": f"Refused: {p.reason.removeprefix('refused, ')}. Nothing is downloaded.",
@@ -218,7 +269,8 @@ def render(mv: dict[str, Any], theme: str) -> str:
     for r in mv["rows"]:
         tds = "".join(
             f'<td><span class="st {e(c["tone"])}">{e(c["state"])}</span>'
-            + (f'<a class="ma" href="{e(_href(theme, plan=c["act"], m=r["model"], h=c["host"]))}">{e(c["label"])}</a>'
+            + (f'<a class="ma" href="{e(_href(theme, plan=c["act"], m=r["model"], h=c["host"]))}"'
+               + (f' title="{e(c["title"])}"' if c.get("title") else "") + f'>{e(c["label"])}</a>'
                if c["act"] else "") + "</td>" for c in r["cells"])
         body.append(f'<tr><th scope="row">{e(r["model"])}<i>{e(r["size"])}</i></th>{tds}</tr>')
     routes = "".join(f'<li><b>{e(r["app"])}</b> {e(r["model"])} <span class="rt {e(r["tone"])}">{e(r["label"])}'
@@ -237,5 +289,8 @@ def render(mv: dict[str, Any], theme: str) -> str:
     return (head + f'<div class="mgrid"><table class="mx"><thead><tr><th scope="col">Model</th>{cols}</tr></thead>'
             f'<tbody>{"".join(body)}</tbody></table><div class="mside"><h3>Active route per app</h3>'
             f'<ul class="routes">{routes}</ul><p class="mnote">This Mac: {e(mv["this_mac"])} \u00b7 LM Studio fallback '
-            f'{e(mv["fallback"])} \u00b7 swap guard {e(mv["guard"])} (a Pull waits while swap is above it)</p>'
-            f'{plan}</div></div></section>')
+            f'{e(mv["fallback"])} \u00b7 model load guard {e(mv["guard"])} (a Pull waits while swap is above it) '
+            f'\u00b7 {e(mv.get("limits") or "")}</p>'
+            + (f'<p class="mnote">No column: {e(mv["hidden"])} (no model server answering, no model on disk).</p>'
+               if mv.get("hidden") else "")
+            + f'{plan}</div></div></section>')

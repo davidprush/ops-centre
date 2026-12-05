@@ -69,9 +69,9 @@ def test_card_tb_row_and_chip_follow_the_link_strip_source() -> None:
     rows = addresses(ac, {"lan_address": "lan"}, _sample())
     assert rows[1] == {"label": "TB", "value": "tb-addr"}
     no_addr = _sample(network={"thunderbolt": {"link": "up"}})
-    assert addresses(ac, {}, no_addr)[1]["value"] == "link up"
-    assert addresses(ac, {}, None)[1]["value"] == "\u2014"
-    host = {"endpoint": "wifi"}
+    assert addresses(ac, {}, no_addr) == [{"label": "TB", "value": "link up"}]  # 0.14.0: no empty LAN row
+    assert addresses(ac, {}, None) == [{"label": "TB", "value": "link not confirmed"}]
+    host = {"endpoint": "wifi", "state": "ok"}  # 0.14.0: a Mac that did not answer has no path
     assert link_chip(ac, host, LIVE, tb_up=True) == ("Via TB", "tb")  # type: ignore[arg-type]
     assert link_chip(ac, host, LIVE, tb_up=False) == ("Via Wi-Fi", "wifi")  # type: ignore[arg-type]
     html = render.card(_card())
@@ -104,7 +104,7 @@ def test_launchers_on_other_macs_say_why_they_are_off() -> None:
     mine = card_row("alphapro", "alphapro")
     other = card_row("airhub", "alphapro")
     assert "lwhy" not in mine and " disabled" not in mine
-    assert '<span class="lwhy">opens on this Mac only' in other and other.count(" disabled") == 2
+    assert other == ""  # 0.14.0: hidden instead of dim, disabled buttons that looked broken
 
 
 def test_keys_table_last_column_wraps() -> None:
@@ -133,7 +133,7 @@ def test_routes_show_the_default_route_when_no_app_reports_one() -> None:
     mv = models_view(_models(), {"alphapro": "AlphaPro"}, False, {})
     assert mv["default_route"] is True and mv["routes"][0]["app"] == "Any app"
     html = render_models(mv, "huddy")
-    assert "Any app" in html and "default route on AlphaPro" in html and "swap guard 300 MB" in html
+    assert "Any app" in html and "default route on AlphaPro" in html and "model load guard 300 MB" in html
     mv2 = models_view(_models(routes=[{"app": "Dirlume", "model": "qwen3:8b", "from": "alphapro"}]),
                       {"alphapro": "AlphaPro"}, False, {})
     assert mv2["default_route"] is False and mv2["routes"][0]["app"] == "Dirlume"

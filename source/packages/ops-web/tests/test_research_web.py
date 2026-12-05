@@ -139,9 +139,9 @@ def test_card_at_rest_shows_suitability_usage_and_defaults(rweb) -> None:
     c = card(page)
     assert page.index('id="deploy"') < page.index('id="research"') if 'id="deploy"' in page else True
     assert "local model first · AlphaPro default" in c
-    assert re.search(r'data-rrow="alphapro" tabindex="0"><td>AlphaPro ★</td><td>23 GB</td><td>0.00M</td>'
+    assert re.search(r'data-rrow="alphapro" tabindex="0"><td>AlphaPro ★</td><td>23 GB</td><td>0 MB</td>'
                      r'<td>3 models</td><td>up</td>', c)
-    assert re.search(r'data-rrow="airhub" tabindex="0"><td>AirHub</td><td>14.5 GB</td><td>0.00M</td><td>2 models</td>'
+    assert re.search(r'data-rrow="airhub" tabindex="0"><td>AirHub</td><td>14.5 GB</td><td>0 MB</td><td>2 models</td>'
                      r'<td>—</td>', c)  # LM Studio absent: a muted dash
     assert "Grok Bot usage <b>31.5%</b> · cap <b>OK</b> · resets Sat Dec 5, 12:52 AM ET · status 20 min old" in c
     assert "botmachine" not in c.lower() and "mediaserver" not in c.lower()
@@ -307,9 +307,9 @@ def test_research_off_is_503_and_read_only_card(fleet: tuple[Path, Path]) -> Non
 
 
 def test_bind_refusal_reports_090() -> None:
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.13\.11 binds to loopback only"):
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.14\.0 binds to loopback only"):
         check_host("0.0.0.0")
-    assert "ops-web 0.13.11" in render.legend()
+    assert "ops-web 0.14.0" in render.legend()
 
 
 def test_bad_config_and_bad_params_are_refused(tmp_path: Path) -> None:

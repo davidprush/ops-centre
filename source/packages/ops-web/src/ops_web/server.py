@@ -125,7 +125,8 @@ class App:
             krow = drow = ""
         now = self.clock()
         snap = self.reader.read(now)
-        v = build_view(self.layout, snap, now, alerts_filter, plan, move)
+        v = build_view(self.layout, snap, now, alerts_filter, plan, move, self.this_mac())
+        v["grokbot_window"] = self.grokbot is not None
         a, k = self.actions, self.keys
         pending = a.get(action) if a is not None and action.startswith("ga-") else None
         v["actions"] = {"enabled": a is not None, "machines": a.machines() if a is not None else [],
@@ -133,7 +134,8 @@ class App:
                         "show_dry": bool(getattr(a, "show_dry", False))}
         kp = k.get(action) if k is not None and action.startswith("gk-") else None
         doc = k.doc() if k is not None else snap.keys
-        kv, _ = scrub_obj(keys_view(doc, krow[:64], k is not None, k.public(kp) if kp else None))
+        bot = next((str(h.get("state") or "") for h in snap.hosts if h.get("id") == "botmachine"), "")
+        kv, _ = scrub_obj(keys_view(doc, krow[:64], k is not None, k.public(kp) if kp else None, bot))
         v["keys"] = kv
         dp = self.deploy.get(action) if self.deploy is not None and action.startswith("gd-") else None
         dv, _ = scrub_obj(deploy_view(self.deploy, drow[:48], self.deploy.public(dp) if dp else None))
@@ -153,6 +155,14 @@ class App:
         if lb is not None:
             v["launch_live"] = {"host": lb.host, "pending": lb.public(lp) if lp else None}
         return v
+
+    def this_mac(self) -> str:
+        """0.14.0: the Mac this ops-web runs on (its launcher / models backend host), or "" when not known."""
+        for b in (self.launch_actions, self.models_actions):
+            h = str(getattr(b, "host", "") or "") if b is not None else ""
+            if h:
+                return h
+        return ""
 
     def gview(self, selected: str = "") -> dict[str, Any]:
         return grokbot_view(self.grokbot, selected[:40])
@@ -478,7 +488,7 @@ class Handler(BaseHTTPRequestHandler):
         parts = urlsplit(self.path)
         qs = parse_qs(parts.query)
         path = parts.path
-        theme = _one(qs, "theme", render.THEME_IDS, "huddy")
+        theme = render.canon_theme(_one(qs, "theme", render.THEME_IDS, "huddy"))
         filt = _one(qs, "alerts", ALERT_FILTERS, "all")
         plan = {k: (qs.get(k) or [""])[0][:96] for k in ("plan", "m", "h")}
         move = (qs.get("move") or [""])[0][:40]

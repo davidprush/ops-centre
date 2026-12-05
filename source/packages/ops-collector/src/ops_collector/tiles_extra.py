@@ -145,6 +145,28 @@ _VERSION = re.compile(r"(?<![0-9.])([0-9]+(?:\.[0-9]+){1,3}(?:-?(?:a|b|rc)[0-9]+
 _TM_STAMP = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})-([0-9]{6})(?:\.backup)?/*$")
 
 
+def dirlume_index_age(now: float, cache: str = "") -> int | None:
+    """0.13.8: seconds since Dirlume's newest index was written: the newest ``indexes/*.sqlite`` in Dirlume's cache
+    folder (``cache``, else ``$XDG_CACHE_HOME/dirlume``, else ``~/.cache/dirlume``; Dirlume's own layout). Only file
+    times are read, never the index. None when there is no index."""
+    import os
+    from pathlib import Path
+
+    root = Path(cache).expanduser() if cache else Path(os.environ.get("XDG_CACHE_HOME") or "~/.cache").expanduser() \
+        / "dirlume"
+    newest: float | None = None
+    try:
+        for p in (root / "indexes").glob("*.sqlite"):
+            try:
+                t = p.stat().st_mtime
+            except OSError:
+                continue
+            newest = t if newest is None else max(newest, t)
+    except OSError:
+        return None
+    return None if newest is None else max(0, int(now - newest))
+
+
 def dirlume_installed(home: str | None = None, run: Callable[..., Any] = subprocess.run) -> str | None:
     """The installed Dirlume version, read only: ``dirlume --version`` from the usual install places, else the
     version in the pipx venv's package metadata (nothing is run for that). None when Dirlume is not found."""

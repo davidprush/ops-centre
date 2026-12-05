@@ -77,8 +77,9 @@ class LaunchBackend(ModelsBackend):
 
 
 def card_row(card_id: str, host: str) -> str:
-    """The launcher buttons on a machine card: live on this Mac's card, disabled on the other two Macs' cards."""
-    if card_id not in MACS:
+    """The launcher buttons on a machine card: live on this Mac's own card. 0.14.0: the other Macs' cards show no
+    launcher at all (dim, disabled buttons there looked broken; each Mac opens its own windows from its own Ops)."""
+    if card_id not in MACS or card_id != host:
         return ""
     mine = card_id == host
     off = "" if mine else ' disabled title="opens a window on this Mac only; use the TUI (L / O) for this Mac"'

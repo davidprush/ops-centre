@@ -475,9 +475,9 @@ def window_body(v: Mapping[str, Any], theme: str) -> str:
 
 
 def window_page(v: Mapping[str, Any], theme: str, csrf: str) -> str:
-    from .render import REFRESH_MS, THEME_IDS
+    from .render import REFRESH_MS, canon_theme
 
-    theme = theme if theme in THEME_IDS else "huddy"
+    theme = canon_theme(theme)
     meta = f'<meta name="ops-csrf" content="{e(csrf)}">' if csrf else ""
     return ('<!DOCTYPE html>\n'
             f'<html lang="en" data-theme="{theme}" data-refresh-ms="{REFRESH_MS}" data-partial="/grokbot/partial">'

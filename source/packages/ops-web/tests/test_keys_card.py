@@ -40,12 +40,12 @@ WANT_ROWS = [  # what the card must show for stubsshush.fixture_keys(), field fo
      "6h 20m", "rk_0a1b2c3d4e5f"),
     ("mesh-tasks", "ed25519", "key_tasks1", "mesh-tasks@botmachine", "Nov 20, 2026, 9:16 AM ET", "no", "no",
      "airhub, alphapro, airclient", "8d 0h", "no"),
-    ("ops-read", "ed25519", "key_opsread1", "ops-read@botmachine", "Nov 26, 2026, 11:02 AM ET", "no", "no", "airhub",
-     "2d 0h", "no"),
-    ("ops-act", "ed25519", "key_opsact1", "ops-act@botmachine", "Nov 26, 2026, 11:02 AM ET", "no", "no", "\u2014",
-     "2d 0h", "no"),
+    ("ops-read", "ed25519", "key_opsread1", "ops-read@botmachine", "Nov 26, 2026, 11:02 AM ET", "no", "no",
+     "airhub, BotMachine (ops-read installer; login ok)", "2d 0h", "no"),  # 0.14.0: defect 8
+    ("ops-act", "ed25519", "key_opsact1", "ops-act@botmachine", "Nov 26, 2026, 11:02 AM ET", "no", "no",
+     "not BotMachine (read-only host)", "2d 0h", "no"),
     ("ops-models", "ed25519", "key_opsmodels1", "ops-models@botmachine", "Nov 26, 2026, 11:02 AM ET", "no", "no",
-     "\u2014", "45m", "no"),
+     "not BotMachine (read-only host)", "45m", "no"),
 ]
 
 
@@ -391,7 +391,7 @@ def test_keys_endpoints_need_csrf_and_loopback(kweb) -> None:
     for verb in ("GET", "HEAD"):
         assert s.req(verb, "/api/actions/plan")[0] == 405
     hz = json.loads(s.req("GET", "/healthz")[2])
-    assert hz["keys"] == "csrf-loopback" and hz["actions"] == "off" and hz["version"] == "0.13.11"
+    assert hz["keys"] == "csrf-loopback" and hz["actions"] == "off" and hz["version"] == "0.14.0"
 
 
 def test_keys_off_answers_503_and_actions_routes_stay_separate(fleet: tuple[Path, Path]) -> None:

@@ -42,9 +42,10 @@ def test_a_megabyte_or_two_of_swap_is_not_a_warning() -> None:
     assert tone(0.0) == "ok" and tone(1.56) == "ok" and tone(512.0) == "ok"
     assert tone(1024.0) == "warn" and tone(5000.0) == "down"
     label, t = models_card._swap(1.56, 0.0)
-    assert label == "swap 1.56M" and t == "ok" and "guard" not in label  # honest units, no 'over guard'
+    assert label == "swap 1.6 MB" and t == "ok" and "guard" not in label  # 0.14.0: the one swap format
     label, t = models_card._swap(2048.0, 0.0)
-    assert label == "swap 2.00G (over 1 GB)" and t == "warn"
+    assert label == "swap 2.00 GB" and t == "warn"
+    assert models_card._swap(4096.0)[1] == "down"
 
 
 def test_lmstudio_down_while_ollama_is_up_reads_not_used(fleet: tuple[Path, Path]) -> None:

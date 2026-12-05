@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
 
+from .swaplimits import MODEL_GUARD_MB
+
 BACKENDS: tuple[str, ...] = ("ollama", "lmstudio", "rules-only")
 POLICIES: tuple[str, ...] = ("ollama-first", "rules-only")
 ROUTES: tuple[str, ...] = ("local-ollama", "alphapro-tunnel", "remote-tunnel", "lmstudio-local", "lmstudio-remote",
@@ -36,7 +38,7 @@ class ModelSettings:
     lmstudio_fallback: bool = True
     ollama_url: str = "http://127.0.0.1:11434"
     lmstudio_url: str = "http://127.0.0.1:1234"
-    swap_guard_mb: float = 300.0  # refuse placement when swap is above this (0.11.1: 300 MB; 0 refused every Pull)
+    swap_guard_mb: float = MODEL_GUARD_MB  # the model load guard (0.11.2: from ops_core.swaplimits; 300 MB)
 
     def __post_init__(self) -> None:
         if self.policy not in POLICIES:

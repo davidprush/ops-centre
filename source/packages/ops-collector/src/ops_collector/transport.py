@@ -151,6 +151,7 @@ class SshTransport:
             return Reply(HOSTKEY, endpoint=eps[0][0], detail=problem)
         failed: list[tuple[str, str]] = []
         last = Reply("refused", detail="no endpoint")
+        timed_out = False
         user = str(machine.get("user") or "")
         for kind, endpoint in eps:
             if self.loopback_only and self.resolved_host(endpoint, mac) not in LOOPBACK:
@@ -166,7 +167,11 @@ class SshTransport:
                 out = subprocess.run(argv + [endpoint, command], capture_output=True, timeout=self.command_timeout,
                                      check=False, env=_clean_env())
             except subprocess.TimeoutExpired:
-                return Reply("timeout", endpoint=kind, detail="no answer in time")
+                # 0.13.8: a timeout on one path (a Thunderbolt Bridge that stopped passing traffic) tries the next
+                # one, like a refused connection does; the Mac is a timeout only when no path answered
+                last = Reply("timeout", endpoint=kind, detail="no answer in time")
+                timed_out = True
+                continue
             except OSError:
                 last = Reply("error", endpoint=kind, detail="ssh not runnable")
                 continue
@@ -183,6 +188,9 @@ class SshTransport:
             if out.returncode == 0:
                 return Reply("ok", out.stdout[:262144], kind)
             return Reply("error", out.stdout[:4096], kind, detail=f"exit {out.returncode}")
+        if timed_out and not failed:  # no path answered at all; a path that did answer (refused, ...) says more
+            return last if last.status == "timeout" else Reply("timeout", endpoint=last.endpoint,
+                                                                detail="no answer in time")
         if failed:
             kind, best = max(failed, key=lambda f: FAILURE_RANK[f[1]])
             detail = "; ".join(f"{k}: {FAILURE_LABEL[v]}" for k, v in failed)
