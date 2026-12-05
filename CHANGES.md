@@ -1,3 +1,71 @@
+# Ops Centre 0.14.0: Brainstorm's 17 defects in one build. CHANGES
+
+- **Brief:** Dec 5, 10:45 AM ET, David's go-ahead in Brainstorm: one consolidated build closing all 17 defects. Tree
+  `s31-fixes-0.14.0/` (branch release-0.14.0 from the v0.13.11 head), zip `releases/ops-centre-s31-0.14.0.zip`, annotated
+  tag `v0.14.0`. MIT, David P. Rush. 0.13.11 and every earlier tree and release are untouched. No remote, no push.
+- **What moves:** ops-web 0.13.11 to 0.14.0, ops-collector 0.13.7 to 0.13.8, ops-core 0.11.1 to 0.11.2 (BotMachine
+  refusal, the one swap threshold source `ops_core.swaplimits`), Ops.app 0.12.0 to 0.12.1 (theme menu HUDdy | Slate).
+  Unchanged and byte-identical in `dist/`: ops-agent 0.11.3, huddy-theme 0.2.1, ops-tui 0.1.16 (paused), Ops Web.app.
+- **Block:** `paste-blocks/block-ops-0.14.0.zsh` (one universal block for AirHub, AlphaPro, AirClient) through
+  `wrapper-ops-0.14.0.zsh`. New on AirHub: it pins BotMachine's host key for the collector (a real `ssh-keyscan`, written
+  only when the fingerprint is `SHA256:NSSnL1xOOJ1eUHxhMaVSJ5vOxU468zCk7hWJuebQdmU`, undo restores the file), restarts
+  the collector and runs `ops-collector check botmachine --real-fleet` (prints state, path kind, host key status and the
+  ops-read key fingerprint; a failure is a WARN, never a STOP). Phrase `APPROVE OPS 0.14.0 <zip sha8>`; undo
+  `APPROVE OPS 0.14.0 UNDO` (back to 0.13.11). Backups `*.before-s31.0`.
+
+## The 17 defects
+
+1. **BotMachine "Key not installed" / "ops-read key not accepted" (stale).** Cause: real-fleet.toml never named BotMachine's
+   account, so the collector logged in as the local user, whose authorized_keys has no ops-read line, and was refused.
+   The ops-read lines live in `grokbot`'s authorized_keys (forced command `/Users/grokbot/.local/bin/ops-agent
+   read-only`). ops-collector 0.13.8 always reads BotMachine as `grokbot` at `botmachine.local` in real-fleet mode (a
+   different user is overridden and noted), pins its host key (block step), and clears alerts after a fresh success: a
+   refusal is kept through sshd's penalty close only for 10 minutes, a successful read clears the connection alert, and
+   alerts of Macs no longer in the fleet are dropped at start. The page hides a key alert for a Mac that answered.
+2. **Fix text pointed to SSHush "Install on host".** The card, the alert and the Keys card name the ops-read installer
+   (`block-ops-read-keydrop-r4.zsh` through its wrapper, then `ops-read-install-grokbot-r4.py` as grokbot). ops-core
+   0.11.2 refuses Install on host (and Remove) for BotMachine under any spelling, before any other check.
+3. **AirClient TIMEOUT vs Live HEALTHY; header 2 vs Oversight 3 of 5.** One status record per Mac (`host_status`) feeds
+   the card badge, the Live row, the header count and Oversight. A Thunderbolt timeout now falls back to Wi-Fi before
+   the Mac is called a timeout; a Mac that did not answer shows "No path", never the failed attempt's path.
+4. **Thunderbolt OK alert, link line, TB row and Wi-Fi chip disagreed.** The collector's link alert is the link's state
+   now (raised while down, cleared once up; Ethernet hosts never "undocked"); the page does not repeat it, the TB row
+   says the link strip's word ("link up" / "link down" / "link not confirmed"), the chip says Via TB when the segment is up.
+5. **Swap thresholds 1024 vs 300, mixed units.** `ops_core.swaplimits`: amber from 1.00 GB, red from 4.00 GB, model load
+   guard 300 MB (Models only, labelled as such). One format everywhere: `300 MB`, `1.08 GB`. Old cached swap alerts are
+   re-read against the current swap.
+6. **AlphaPro's swap bar full at ~1 GB.** The bar's full width is the 4 GB red line (1.08 GB is about a quarter).
+7. **Keys and Deploy "checked" with a stale time.** Keys re-reads SSHush after 5 minutes, Deploy re-reads inventories
+   after 10; both show `Dec 5, 10:46 AM ET` (date and time).
+8. **Keys table omitted BotMachine.** ops-read: "airhub, BotMachine (ops-read installer; login ok)" (or the refusal);
+   ops-act and ops-models: "not BotMachine (read-only host)".
+9. **Dirlume "Work SSD not reported", Index empty.** The collector reads this Mac's Work drive ("mounted · 599 GB free" /
+   "not mounted") and the index age from Dirlume's cache (`indexes/*.sqlite`, newest); "no index yet" when none.
+10. **Default route picked an uninstalled gemma4:12b.** The default route is an installed model on a Mac that answered
+    (this Mac's loaded, then installed, then the others'); when every candidate is refused it says why (for example the
+    model load guard); a catalogue name nobody has is never the route.
+11. **"Use on this Mac" in other columns.** The button names the Mac it is used on ("Use on AirHub") and is absent from
+    that Mac's own column.
+12. **Deploy "Themes current 1/6" without names.** The row lists the apps whose theme files are not current.
+13. **Dim disabled launcher buttons on other Macs' cards.** Other Macs' cards show no launcher row.
+14. **MediaServer's lone ETH dash; BotMachine's Models column of dashes.** No address row without a value; a Mac with no
+    model server answering and no model on disk has no column (named in a note instead).
+15. **Library row wrapped unevenly.** One fact per row: Primary, Last change, Notes, Checksum, then replicas.
+16. **"Grok Bot window ↗" floated.** It sits in the header's tool row, left of the theme switch, at its height.
+17. **"GitHub Dark" renamed Slate.** The switch is HUDdy | Slate (HUDdy default, Slate opt-in, the existing Slate
+    palette); a saved or linked `github-dark` opens Slate (server, page script, Ops.app 0.12.1 menu).
+
+## Found in the screenshot review (evidence/REVIEW.md)
+
+- R1. The Keys card's "checked" time is when the page last read SSHush (it showed a time carried in SSHush's reply).
+- R2. Research shows swap in the one format (`1.6 MB`, `1.08 GB`; it said `1.56M`).
+- R3. A failed health read shows "health check timed out" or "health check reply not readable" under Apps, not an app
+  called "unknown" at version 0.
+
+## Verification
+
+See `evidence/VERIFY-0.14.0.md` (tests, block harness, Harness run-all, screenshots and REVIEW.md) and `HANDOVER.md`.
+
 # Ops Centre 0.13.11: fixes from David's screenshots of the real Ops.app. CHANGES
 
 - **Brief:** Dec 4, 11:23 AM ET, Brainstorm card "Yes, start Round 1", approved by David; specifics added 12:04 PM ET so the
