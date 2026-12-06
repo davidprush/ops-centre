@@ -61,6 +61,11 @@
 - R2. Research shows swap in the one format (`1.6 MB`, `1.08 GB`; it said `1.56M`).
 - R3. A failed health read shows "health check timed out" or "health check reply not readable" under Apps, not an app
   called "unknown" at version 0.
+- R4. Harness check 8 (text wraps at 1280): the failed-health row under Apps wraps in full instead of cutting at an ellipsis
+  (`.afail`, only that row), and the Keys table's fingerprint stays on one line from 1280 px up, as it did in 0.13.11 (it broke
+  after the "..." once the longer Installed-on text took the width). Nothing else on the page changed.
+- R5. The release zip now ships `source/packages/ops-agent/tests`, so Harness check 9 (relocate test phrase) runs instead of
+  reporting not-run.
 
 ## Verification
 
