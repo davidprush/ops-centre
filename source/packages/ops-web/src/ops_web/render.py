@@ -170,7 +170,8 @@ def card(c: dict[str, Any], drag: dict[str, str] | None = None, selected: str = 
                   f'<div class="drive-list">{pills}</div></div>')
     apps = ""
     if c["apps"]:
-        rows = "".join(f'<div class="app{" afail" if a.get("fail") else ""}"><span class="hdot {e(a["status"])}"></span><span class="aname">{e(a["app"])}'
+        rows = "".join(f'<div class="app{" afail" if a.get("fail") else ""}">'
+                       f'<span class="hdot {e(a["status"])}"></span><span class="aname">{e(a["app"])}'
                        f'</span><span class="aver">{e(a["version"])}</span></div>' for a in c["apps"])
         apps = f'<div class="apps"><div class="section-label">Apps</div>{rows}</div>'
     peers = (f'<span class="peers">TB to {breakable(", ".join(c["tb_peers"]))}</span>' if c["tb_peers"] else "")
