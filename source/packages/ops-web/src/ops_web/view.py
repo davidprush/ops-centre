@@ -243,7 +243,7 @@ def app_rows(health: dict[str, Any], host_id: str) -> list[dict[str, str]]:
             chk = p.get("checks") if isinstance(p.get("checks"), list) else []
             det = str(chk[0].get("detail") or "") if chk and isinstance(chk[0], dict) else ""
             out.append({"app": "health check " + ("timed out" if "timed out" in det else "reply not readable"),
-                        "version": "", "status": "unknown", "summary": ""})
+                        "version": "", "status": "unknown", "summary": "", "fail": "1"})
             continue
         out.append({"app": str(p.get("app", "unknown"))[:40], "version": str(p.get("version") or "")[:20],
                     "status": str(status), "summary": str(p.get("summary") or "")[:60]})

@@ -608,3 +608,7 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
 .tile .kv .v { overflow-wrap: break-word; }
 .mnote + .mnote { margin-top: 4px; }
 @media (max-width: 1279px) { .keys .kx th, .keys .kx td { padding: 5px 5px; } .keys .kx { font-size: 12px; } }
+
+/* ops-web 0.14.0 r2: a failed health read names itself in full (wraps); the fingerprint stays on one line from 1280 px, as in 0.13.11 */
+.app.afail .aname, .app.afail .an { white-space: normal; overflow: visible; text-overflow: clip; }
+@media (min-width: 1280px) { .keys .kx td:nth-child(3) { white-space: nowrap; } }

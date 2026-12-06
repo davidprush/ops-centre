@@ -187,11 +187,25 @@ def test_r3_failed_health_is_not_an_app_called_unknown() -> None:
     bad = {"app": "unknown", "summary": "invalid-health", "status": "unknown", "version": "0",
            "checks": [{"detail": "timed out", "id": "invalid-health", "status": "unknown"}]}
     rows = app_rows({"alphapro": {"apps": [bad]}}, "alphapro")
-    assert rows == [{"app": "health check timed out", "version": "", "status": "unknown", "summary": ""}]
+    assert rows == [{"app": "health check timed out", "version": "", "status": "unknown", "summary": "", "fail": "1"}]
     bad["checks"] = [{"detail": "invalid"}]
     assert app_rows({"x": {"apps": [bad]}}, "x")[0]["app"] == "health check reply not readable"
     ok = {"app": "sample-notes", "status": "ok", "version": "1.0.0", "summary": "fine"}
     assert app_rows({"x": {"apps": [ok]}}, "x")[0]["app"] == "sample-notes"
+
+
+def test_r4_failed_health_row_and_fingerprint_cell_are_the_only_wrapping_rules(fleet: tuple[Path, Path]) -> None:
+    """0.14.0 r2 (Harness check 8): the failed-health row wraps (only it); the fingerprint stays on one line at 1280+."""
+    v = api(*fleet)
+    c = dict(next(x for x in v["cards"] if x["apps"]))
+    bad = {"app": "health check reply not readable", "version": "", "status": "unknown", "summary": "", "fail": "1"}
+    c["apps"] = [dict(c["apps"][0]), bad]
+    html = render.card(c)
+    assert html.count('class="app afail"') == 1 and html.count('class="app"') == 1
+    css = (Path(render.__file__).parent / "static" / "ops.css").read_text()
+    assert ".app.afail .aname, .app.afail .an { white-space: normal; overflow: visible; text-overflow: clip; }" in css
+    assert "@media (min-width: 1280px) { .keys .kx td:nth-child(3) { white-space: nowrap; } }" in css
+    assert ".app .aname, .app .an { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }" in css
 
 
 # ---- defect 7: Keys and Deploy refresh, with a date -------------------------------------------------------------------
