@@ -204,7 +204,7 @@ def test_r4_failed_health_row_and_fingerprint_cell_are_the_only_wrapping_rules(f
     assert html.count('class="app afail"') == 1 and html.count('class="app"') == 1
     css = (Path(render.__file__).parent / "static" / "ops.css").read_text()
     assert ".app.afail .aname, .app.afail .an { white-space: normal; overflow: visible; text-overflow: clip; }" in css
-    assert "@media (min-width: 1280px) { .keys .kx td:nth-child(3) { white-space: nowrap; } }" in css
+    assert "@media (min-width: 1280px) { .keys .kx td:nth-child(3) { white-space: nowrap; } .keys .kx td:nth-child(3) wbr { display: none; } }" in css
     assert ".app .aname, .app .an { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }" in css
 
 
