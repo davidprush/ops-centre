@@ -1,0 +1,388 @@
+===== on / 200 200
+t @@ -5,0 +6 @@
+t +GROK BOT WINDOW ↗
+t @@ -9 +10 @@
+t -4 of 5 online · last check 1:32 PM ET
+t +4 of 5 trusted · last check 1:32 PM ET
+t @@ -199,3 +200 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -208,3 +207 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -217,3 +214 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -226,3 +221 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -233,5 +226,2 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t +Pull model ⇥ 
+t @@ -244,3 +234 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -253,3 +241 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -262,3 +248,79 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t +Pull model
+t +llama3.2:3b
+t +2 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +ready
+t +Use on AirHub ⇥ 
+t +Pull model
+t +mistral:7b
+t +4.1 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +nomic-embed-text:latest
+t +0.3 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +phi4-mini:3.8b
+t +2.5 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +qwen2.5-coder:1.5b
+t +1 GB
+t + ⇥ 
+t +loaded
+t +Unload ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +qwen2.5-coder:7b
+t +4.7 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +qwen2.5:7b
+t +4.7 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +qwen3:14b
+t +9.3 GB
+t + ⇥ 
+t +Pull model ⇥ 
+t +ready
+t +Use on AirHub ⇥ 
+t +Pull model
+t +qwen3:4b
+t +2.6 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +qwen3:8b
+t +5.2 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +smollm2:1.7b
+t +1.8 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t @@ -314 +376 @@
+t -—
+t +reachable, key not pinned
+t @@ -341 +403 @@
+t -4 of 5 online
+t +4 of 5 trusted
+t @@ -380 +442 @@
+t -—
+t +not reported
+t @@ -382 +444 @@
+t -—
+t +not reported
+t @@ -384 +446 @@
+t -—
+t +not reported
+t @@ -391,5 +453,5 @@
+t -mesh-admin ⇥ ed25519 ⇥ SHA256:D9WEfETU…RZH8jM ⇥ mesh-admin@botmachine ⇥ Nov 20, 2026, 9:15 AM ET ⇥ yes ⇥ no ⇥ airhub, alphapro ⇥ 8d 3h ⇥ no
+t -mesh-sync ⇥ ed25519 ⇥ SHA256:9TKpSFYg…24OdSQ ⇥ mesh-sync@botmachine ⇥ Nov 1, 2026, 7:00 AM ET ⇥ no ⇥ yes ⇥ airhub ⇥ 27d 0h ⇥ no
+t -mesh-sync ⇥ ed25519 ⇥ SHA256:/Emn0MJR…Klyb44 ⇥ mesh-sync@botmachine ⇥ Nov 27, 2026, 10:40 PM ET ⇥ no ⇥ no ⇥ alphapro ⇥ 6h 20m ⇥ rk_0a1b2c3d4e5f
+t -mesh-tasks ⇥ ed25519 ⇥ SHA256:RtPKE9rn…qDMzYk ⇥ mesh-tasks@botmachine ⇥ Nov 20, 2026, 9:16 AM ET ⇥ no ⇥ no ⇥ airhub, alphapro, airclient ⇥ 8d 0h ⇥ no
+t -ops-read ⇥ ed25519 ⇥ SHA256:ePbfwH8E…m+Qy6I ⇥ ops-read@botmachine ⇥ Nov 26, 2026, 11:02 AM ET ⇥ no ⇥ no ⇥ airhub, BotMachine (ops-read installer; login ok) ⇥ 2d 0h ⇥ no
+t +mesh-admin ⇥ ed25519 ⇥ SHA256:D9WEfETU…RZH8jM ⇥ mesh-admin@botmachine ⇥ Nov 20, 2026, 9:15 AM ET ⇥ yes ⇥ no ⇥ AirHub, AlphaPro ⇥ 8d 3h ⇥ no
+t +mesh-sync ⇥ ed25519 ⇥ SHA256:9TKpSFYg…24OdSQ ⇥ mesh-sync@botmachine ⇥ Nov 1, 2026, 7:00 AM ET ⇥ no ⇥ yes ⇥ AirHub ⇥ 27d 0h ⇥ no
+t +mesh-sync ⇥ ed25519 ⇥ SHA256:/Emn0MJR…Klyb44 ⇥ mesh-sync@botmachine ⇥ Nov 27, 2026, 10:40 PM ET ⇥ no ⇥ no ⇥ AlphaPro ⇥ 6h 20m ⇥ rk_0a1b2c3d4e5f
+t +mesh-tasks ⇥ ed25519 ⇥ SHA256:RtPKE9rn…qDMzYk ⇥ mesh-tasks@botmachine ⇥ Nov 20, 2026, 9:16 AM ET ⇥ no ⇥ no ⇥ AirHub, AlphaPro, AirClient ⇥ 8d 0h ⇥ no
+t +ops-read ⇥ ed25519 ⇥ SHA256:ePbfwH8E…m+Qy6I ⇥ ops-read@botmachine ⇥ Nov 26, 2026, 11:02 AM ET ⇥ no ⇥ no ⇥ AirHub, BotMachine (ops-read installer; login ok) ⇥ 2d 0h ⇥ no
+t @@ -398 +460 @@
+t -gh-main ⇥ ed25519 ⇥ SHA256:7T/I4WoO…2HC/GY ⇥ gh-main@botmachine ⇥ Nov 28, 2026, 10:00 AM ET ⇥ no ⇥ no ⇥ — ⇥ 8d 0h ⇥ no
+t +gh-main ⇥ ed25519 ⇥ SHA256:7T/I4WoO…2HC/GY ⇥ gh-main@botmachine ⇥ Nov 28, 2026, 10:00 AM ET ⇥ no ⇥ no ⇥ not installed ⇥ 8d 0h ⇥ no
+t @@ -404,0 +467,3 @@
+t +
+t +Rekey, Undo rekey, Copy public key, Retire: select a key first.
+t +
+t @@ -414 +479 @@
+t -not current: btop, VS Code
+t +not current: btop, VS Code (2 files)
+t @@ -420,2 +485,2 @@
+t -not current: Ghostty, btop, VS Code, Obsidian
+t - ⇥ Dec 7, 12:31 AM ET
+t +not current: Ghostty, btop, VS Code (2 files), Obsidian (2 files)
+t + ⇥ Dec 7, 12:30 AM ET
+t @@ -423,2 +488,2 @@
+t -not current: Ghostty, btop, VS Code, Obsidian
+t - ⇥ Dec 7, 12:31 AM ET
+t +not current: Ghostty, btop, VS Code (2 files), Obsidian (2 files)
+t + ⇥ Dec 7, 12:30 AM ET
+t @@ -434,3 +499,3 @@
+t -AirHub ⇥ 9.5 GB ⇥ 0 MB ⇥ 17 models ⇥ not used ⇥ yes ⇥ —
+t -AlphaPro ★ ⇥ 40 GB ⇥ 1.08 GB ⇥ 2 models ⇥ not used ⇥ yes ⇥ —
+t -AirClient ⇥ 6 GB ⇥ 0 MB ⇥ 0 models ⇥ not used ⇥ yes ⇥ —
+t +AirHub ⇥ 9.5 GB ⇥ 0 MB ⇥ 17 models ⇥ not used ⇥ yes ⇥ none
+t +AlphaPro ★ ⇥ 40 GB ⇥ 1.08 GB ⇥ 2 models ⇥ not used ⇥ yes ⇥ none
+t +AirClient ⇥ 6 GB ⇥ 0 MB ⇥ 0 models ⇥ not used ⇥ yes ⇥ none
+t @@ -448 +513 @@
+t -ops-web 0.14.0 · GET is read-only; actions need a plan and a typed approval · times in ET
+t +ops-web 0.14.1 · GET is read-only; actions need a plan and a typed approval · times in ET
+b @@ -15,4 +15,4 @@
+b -Rekey |  | disabled
+b -Undo rekey |  | disabled
+b -Copy public key |  | disabled
+b -Retire |  | disabled
+b +Rekey | select a key first | disabled
+b +Undo rekey | select a key first | disabled
+b +Copy public key | select a key first | disabled
+b +Retire | select a key first | disabled
+===== on /grokbot 200 200
+t @@ -4 +4 @@
+t -usage, bots and the drop box · ops-web 0.14.0 · times in ET
+t +usage, bots and the drop box · ops-web 0.14.1 · times in ET
+===== off / 200 200
+t @@ -5,0 +6 @@
+t +GROK BOT WINDOW ↗
+t @@ -9 +10 @@
+t -4 of 5 online · last check 1:32 PM ET
+t +4 of 5 trusted · last check 1:32 PM ET
+t @@ -191,3 +192 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -200,3 +199 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -209,3 +206 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -218,3 +213 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -225,5 +218,2 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t +Pull model ⇥ 
+t @@ -236,3 +226 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -245,3 +233 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t @@ -254,3 +240,79 @@
+t -—
+t -Pull model ⇥ 
+t -—
+t +Pull model ⇥ 
+t +Pull model
+t +llama3.2:3b
+t +2 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +ready
+t +Use on AirHub ⇥ 
+t +Pull model
+t +mistral:7b
+t +4.1 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +nomic-embed-text:latest
+t +0.3 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +phi4-mini:3.8b
+t +2.5 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +qwen2.5-coder:1.5b
+t +1 GB
+t + ⇥ 
+t +loaded
+t +Unload ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +qwen2.5-coder:7b
+t +4.7 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +qwen2.5:7b
+t +4.7 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +qwen3:14b
+t +9.3 GB
+t + ⇥ 
+t +Pull model ⇥ 
+t +ready
+t +Use on AirHub ⇥ 
+t +Pull model
+t +qwen3:4b
+t +2.6 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +qwen3:8b
+t +5.2 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t +Pull model
+t +smollm2:1.7b
+t +1.8 GB
+t + ⇥ 
+t +ready
+t + ⇥ 
+t +Pull model ⇥ 
+t @@ -306 +368 @@
+t -—
+t +reachable, key not pinned
+t @@ -333 +395 @@
+t -4 of 5 online
+t +4 of 5 trusted
+t @@ -372 +434 @@
+t -—
+t +not reported
+t @@ -374 +436 @@
+t -—
+t +not reported
+t @@ -376 +438 @@
+t -—
+t +not reported
+t @@ -383,5 +445,5 @@
+t -mesh-admin ⇥ ed25519 ⇥ SHA256:D9WEfETU…RZH8jM ⇥ mesh-admin@botmachine ⇥ Nov 20, 2026, 9:15 AM ET ⇥ yes ⇥ no ⇥ airhub, alphapro ⇥ 8d 3h ⇥ no
+t -mesh-sync ⇥ ed25519 ⇥ SHA256:9TKpSFYg…24OdSQ ⇥ mesh-sync@botmachine ⇥ Nov 1, 2026, 7:00 AM ET ⇥ no ⇥ yes ⇥ airhub ⇥ 27d 0h ⇥ no
+t -mesh-sync ⇥ ed25519 ⇥ SHA256:/Emn0MJR…Klyb44 ⇥ mesh-sync@botmachine ⇥ Nov 27, 2026, 10:40 PM ET ⇥ no ⇥ no ⇥ alphapro ⇥ 6h 20m ⇥ rk_0a1b2c3d4e5f
+t -mesh-tasks ⇥ ed25519 ⇥ SHA256:RtPKE9rn…qDMzYk ⇥ mesh-tasks@botmachine ⇥ Nov 20, 2026, 9:16 AM ET ⇥ no ⇥ no ⇥ airhub, alphapro, airclient ⇥ 8d 0h ⇥ no
+t -ops-read ⇥ ed25519 ⇥ SHA256:ePbfwH8E…m+Qy6I ⇥ ops-read@botmachine ⇥ Nov 26, 2026, 11:02 AM ET ⇥ no ⇥ no ⇥ airhub, BotMachine (ops-read installer; login ok) ⇥ 2d 0h ⇥ no
+t +mesh-admin ⇥ ed25519 ⇥ SHA256:D9WEfETU…RZH8jM ⇥ mesh-admin@botmachine ⇥ Nov 20, 2026, 9:15 AM ET ⇥ yes ⇥ no ⇥ AirHub, AlphaPro ⇥ 8d 3h ⇥ no
+t +mesh-sync ⇥ ed25519 ⇥ SHA256:9TKpSFYg…24OdSQ ⇥ mesh-sync@botmachine ⇥ Nov 1, 2026, 7:00 AM ET ⇥ no ⇥ yes ⇥ AirHub ⇥ 27d 0h ⇥ no
+t +mesh-sync ⇥ ed25519 ⇥ SHA256:/Emn0MJR…Klyb44 ⇥ mesh-sync@botmachine ⇥ Nov 27, 2026, 10:40 PM ET ⇥ no ⇥ no ⇥ AlphaPro ⇥ 6h 20m ⇥ rk_0a1b2c3d4e5f
+t +mesh-tasks ⇥ ed25519 ⇥ SHA256:RtPKE9rn…qDMzYk ⇥ mesh-tasks@botmachine ⇥ Nov 20, 2026, 9:16 AM ET ⇥ no ⇥ no ⇥ AirHub, AlphaPro, AirClient ⇥ 8d 0h ⇥ no
+t +ops-read ⇥ ed25519 ⇥ SHA256:ePbfwH8E…m+Qy6I ⇥ ops-read@botmachine ⇥ Nov 26, 2026, 11:02 AM ET ⇥ no ⇥ no ⇥ AirHub, BotMachine (ops-read installer; login ok) ⇥ 2d 0h ⇥ no
+t @@ -390 +452 @@
+t -gh-main ⇥ ed25519 ⇥ SHA256:7T/I4WoO…2HC/GY ⇥ gh-main@botmachine ⇥ Nov 28, 2026, 10:00 AM ET ⇥ no ⇥ no ⇥ — ⇥ 8d 0h ⇥ no
+t +gh-main ⇥ ed25519 ⇥ SHA256:7T/I4WoO…2HC/GY ⇥ gh-main@botmachine ⇥ Nov 28, 2026, 10:00 AM ET ⇥ no ⇥ no ⇥ not installed ⇥ 8d 0h ⇥ no
+t @@ -396,0 +459,3 @@
+t +
+t +Rekey, Undo rekey, Copy public key, Retire: select a key first.
+t +
+t @@ -406 +471 @@
+t -not current: btop, VS Code
+t +not current: btop, VS Code (2 files)
+t @@ -412 +477 @@
+t -not current: Ghostty, btop, VS Code, Obsidian
+t +not current: Ghostty, btop, VS Code (2 files), Obsidian (2 files)
+t @@ -415 +480 @@
+t -not current: Ghostty, btop, VS Code, Obsidian
+t +not current: Ghostty, btop, VS Code (2 files), Obsidian (2 files)
+t @@ -426,3 +491,3 @@
+t -AirHub ⇥ 9.5 GB ⇥ 0 MB ⇥ 17 models ⇥ not used ⇥ yes ⇥ —
+t -AlphaPro ★ ⇥ 40 GB ⇥ 1.08 GB ⇥ 2 models ⇥ not used ⇥ yes ⇥ —
+t -AirClient ⇥ 6 GB ⇥ 0 MB ⇥ 0 models ⇥ not used ⇥ yes ⇥ —
+t +AirHub ⇥ 9.5 GB ⇥ 0 MB ⇥ 17 models ⇥ not used ⇥ yes ⇥ none
+t +AlphaPro ★ ⇥ 40 GB ⇥ 1.08 GB ⇥ 2 models ⇥ not used ⇥ yes ⇥ none
+t +AirClient ⇥ 6 GB ⇥ 0 MB ⇥ 0 models ⇥ not used ⇥ yes ⇥ none
+t @@ -440 +505 @@
+t -ops-web 0.14.0 · GET is read-only; actions need a plan and a typed approval · times in ET
+t +ops-web 0.14.1 · GET is read-only; actions need a plan and a typed approval · times in ET
+b @@ -3,4 +3,4 @@
+b -Rekey |  | disabled
+b -Undo rekey |  | disabled
+b -Copy public key |  | disabled
+b -Retire |  | disabled
+b +Rekey | select a key first | disabled
+b +Undo rekey | select a key first | disabled
+b +Copy public key | select a key first | disabled
+b +Retire | select a key first | disabled
+===== off /grokbot 200 200
+t @@ -4 +4 @@
+t -usage, bots and the drop box · ops-web 0.14.0 · times in ET
+t +usage, bots and the drop box · ops-web 0.14.1 · times in ET

@@ -1,0 +1,370 @@
+{
+ "_doc": "0.14.1 allowlist shipped by the build: every intended difference from the accepted 0.14.0, mapped to its item (0 = the version bump itself). Anything else is a defect.",
+ "version": "0.14.1",
+ "items": {
+  "1": "Actions panel covering the link strip",
+  "2": "Models lists every installed model",
+  "3": "Deploy count and names agree",
+  "4": "Words instead of lone dashes",
+  "5": "Grok Bot window button beside the theme switch",
+  "6": "Display names (Keys, Selected:)",
+  "7": "CPU / RAM / Swap rows align across cards",
+  "8": "Wrapped launcher buttons align",
+  "9": "'· this Mac' spaced",
+  "10": "Disabled Keys buttons say why",
+  "11": "'N of 5 trusted' wording",
+  "12": "One theme source (no flip back to Slate)",
+  "13": "Live Thunderbolt link (cable out shows Wi-Fi)",
+  "14": "Slate tokens = 0.13.11 GitHub Dark tokens",
+  "15": "Null drag source in the role-chip handler (NuzeHub server / ops collector status lines): no console error, no visual change"
+ },
+ "entries": [
+  {
+   "item": 1,
+   "sections": [
+    "actions",
+    "link-strip",
+    "link-note"
+   ],
+   "screens": [
+    "fleet"
+   ],
+   "vps": [
+    "*"
+   ],
+   "themes": [
+    "*"
+   ],
+   "note": "panel fit measures the whole fleet block, so it follows the cards when it would cover the strip"
+  },
+  {
+   "item": 2,
+   "sections": [
+    "models"
+   ],
+   "note": "installed models cut off by the 8-row cap are added (alphabetical; the 0.14.0 rows stay); the page below grows (cascade)"
+  },
+  {
+   "item": 2,
+   "profiles": [
+    "items"
+   ],
+   "sections": [
+    "control"
+   ],
+   "kinds": [
+    "controls"
+   ],
+   "note": "the extra installed-model rows surface their Use / Unload links (items fixture)"
+  },
+  {
+   "item": 2,
+   "sections": [
+    "PAGE"
+   ],
+   "kinds": [
+    "pagepx"
+   ],
+   "note": "listing every installed model lengthens the page (the 0.14.0 cap cut rows off)"
+  },
+  {
+   "item": 3,
+   "sections": [
+    "deploy"
+   ],
+   "note": "'not current:' names carry '(N files)' so the names add up to the count"
+  },
+  {
+   "item": 4,
+   "sections": [
+    "card-mediaserver",
+    "monitor",
+    "tile-*",
+    "research",
+    "keys",
+    "models"
+   ],
+   "note": "Live row 'reachable, key not pinned'; Dirlume 'not reported' x3; Research Role 'none'; gh-main 'not installed'; Pull cell 'not installed' (CSS)"
+  },
+  {
+   "item": 5,
+   "sections": [
+    "header",
+    "theme-toggle",
+    "grokbot-entry",
+    "control"
+   ],
+   "kinds": [
+    "*"
+   ],
+   "note": "GROK BOT WINDOW button always rendered left of the switch (inventory target is control)"
+  },
+  {
+   "item": 6,
+   "sections": [
+    "keys",
+    "actions"
+   ],
+   "note": "Installed on and 'Selected:' use AirClient / AlphaPro / AirHub / BotMachine / MediaServer"
+  },
+  {
+   "item": 7,
+   "sections": [
+    "cards",
+    "card-*",
+    "link-strip",
+    "link-note",
+    "relocate",
+    "alerts",
+    "actions"
+   ],
+   "kinds": [
+    "resized"
+   ],
+   "note": "item 7 lengthens the shorter cards 10-16 px; the strip, footnote, alerts and relocate block below shift with them (resized; pct is 100)"
+  },
+  {
+   "item": 7,
+   "sections": [
+    "cards",
+    "card-*",
+    "link-strip",
+    "link-note",
+    "relocate",
+    "alerts",
+    "actions"
+   ],
+   "kinds": [
+    "pixel"
+   ],
+   "max_pct": 20,
+   "note": "the same 10-16 px cascade as a pixel diff in those sections (under 20%)"
+  },
+  {
+   "item": 7,
+   "sections": [
+    "PAGE"
+   ],
+   "kinds": [
+    "pagepx"
+   ],
+   "note": "the 10-16 px card-row alignment lengthens the page"
+  },
+  {
+   "item": 8,
+   "sections": [
+    "cards",
+    "card-*"
+   ],
+   "max_pct": 15,
+   "note": "launcher buttons in their own wrapping box beside the label (only with --launch-agent)"
+  },
+  {
+   "item": 9,
+   "sections": [
+    "models"
+   ],
+   "note": "'· this Mac' gets its space"
+  },
+  {
+   "item": 10,
+   "sections": [
+    "keys",
+    "control"
+   ],
+   "note": "a why line under the key table and the disabled buttons' titles (inventory target is control)"
+  },
+  {
+   "item": 11,
+   "sections": [
+    "header",
+    "fleet-status",
+    "monitor"
+   ],
+   "note": "'4 of 5 trusted' while a host key is not pinned"
+  },
+  {
+   "item": 13,
+   "profiles": [
+    "items"
+   ],
+   "sections": [
+    "cards",
+    "card-*",
+    "link-strip",
+    "link-note",
+    "monitor",
+    "alerts",
+    "fleet-status"
+   ],
+   "note": "only when a live sample says the bridge is down (cable-out fixture): Via Wi-Fi, no TB address, peer list, strip down, no bridge footnote, alert gone"
+  },
+  {
+   "item": 14,
+   "themes": [
+    "slate"
+   ],
+   "sections": [
+    "*"
+   ],
+   "screens": [
+    "*"
+   ],
+   "note": "every Slate screen: the GitHub Dark colours; no glass panel"
+  }
+ ],
+ "tokens": [
+  {
+   "item": 14,
+   "themes": [
+    "slate"
+   ],
+   "names": [
+    "*"
+   ],
+   "note": "the Slate block is the 0.13.11 GitHub Dark block byte for byte (selector and label renamed); HUDdy unchanged"
+  }
+ ],
+ "behaviours": [
+  {
+   "item": 12,
+   "what": "?theme= in an address is saved, applied and then removed from the address (replaceState); links and go() no longer copy it"
+  },
+  {
+   "item": 12,
+   "what": "Ops.app remembers the theme across launches (UserDefaults 'theme'); View > Theme and the page switch push to each other"
+  },
+  {
+   "item": 13,
+   "what": "ops-agent link=auto: up only with an active bridge0 member port and a bridge neighbour answering (when one is known); docked/undocked overrides unchanged"
+  },
+  {
+   "item": 13,
+   "what": "ops-agent reports no Thunderbolt address unless the live link is up"
+  },
+  {
+   "item": 14,
+   "what": "ops-agent's offline local view: Slate uses the GitHub Dark palette"
+  },
+  {
+   "item": 15,
+   "what": "ops.js: pressing a role chip no longer throws TypeError (null.from); dropCard takes the source card. JS only, no markup or style change. Consequence: a real drop on another machine now reaches planMove (before it threw first); a press with no move says Drag cancelled in the drag status line instead of staying on drag in progress"
+  },
+  {
+   "item": 13,
+   "what": "view model: card tb_peers stays the cabling (accepted Harness check 2); new tb_live_peers drives the page's TB to line, dropping a peer whose segment is down"
+  },
+  {
+   "item": 5,
+   "what": "the Grok Bot window entry is rendered on every page (was hidden without a Grok Bot config)"
+  },
+  {
+   "item": 0,
+   "what": "versions: ops-web 0.14.1, ops-agent 0.11.4, Ops.app 0.12.2 (version strings in the page footer and /healthz)"
+  }
+ ],
+ "frozen_tests": [
+  {
+   "item": 0,
+   "nodeid": "packages/ops-web/tests/test_actions_web.py::test_bind_refusal_reports_the_current_version",
+   "test": "packages/ops-web/tests/test_actions_web.py::test_bind_refusal_reports_the_current_version",
+   "why": "version 0.14.1 in the bind refusal"
+  },
+  {
+   "item": 0,
+   "nodeid": "packages/ops-web/tests/test_cli.py::test_version",
+   "test": "packages/ops-web/tests/test_cli.py::test_version",
+   "why": "version 0.14.1"
+  },
+  {
+   "item": 0,
+   "nodeid": "packages/ops-web/tests/test_deploy_web.py::test_bind_refusal_reports_080",
+   "test": "packages/ops-web/tests/test_deploy_web.py::test_bind_refusal_reports_080",
+   "why": "version 0.14.1 in the bind refusal"
+  },
+  {
+   "item": 0,
+   "nodeid": "packages/ops-web/tests/test_deploy_web.py::test_page_render_without_backends_keeps_the_card_honest",
+   "test": "packages/ops-web/tests/test_deploy_web.py::test_page_render_without_backends_keeps_the_card_honest",
+   "why": "footer says ops-web 0.14.1"
+  },
+  {
+   "item": 0,
+   "nodeid": "packages/ops-web/tests/test_keys_card.py::test_keys_endpoints_need_csrf_and_loopback",
+   "test": "packages/ops-web/tests/test_keys_card.py::test_keys_endpoints_need_csrf_and_loopback",
+   "why": "healthz version 0.14.1"
+  },
+  {
+   "item": 0,
+   "nodeid": "packages/ops-web/tests/test_render.py::test_api_state_shape",
+   "test": "packages/ops-web/tests/test_render.py::test_api_state_shape",
+   "why": "view version 0.14.1"
+  },
+  {
+   "item": 0,
+   "nodeid": "packages/ops-web/tests/test_research_web.py::test_bind_refusal_reports_090",
+   "test": "packages/ops-web/tests/test_research_web.py::test_bind_refusal_reports_090",
+   "why": "version 0.14.1 in the bind refusal"
+  },
+  {
+   "item": 0,
+   "nodeid": "packages/ops-web/tests/test_slate_web.py::test_version_0_12_0",
+   "test": "packages/ops-web/tests/test_slate_web.py::test_version_0_12_0",
+   "why": "version 0.14.1"
+  },
+  {
+   "item": 0,
+   "nodeid": "packages/ops-web/tests/test_slate_web.py::test_bind_refusal_names_0_12_2",
+   "test": "packages/ops-web/tests/test_slate_web.py::test_bind_refusal_names_0_12_2",
+   "why": "version 0.14.1 in the bind refusal"
+  },
+  {
+   "item": 6,
+   "nodeid": "packages/ops-web/tests/test_keys_card.py::test_rows_match_the_fixture_field_for_field",
+   "test": "packages/ops-web/tests/test_keys_card.py::test_rows_match_the_fixture_field_for_field",
+   "why": "Keys Installed on shows display names (AirHub, AlphaPro)"
+  },
+  {
+   "item": 6,
+   "nodeid": "packages/ops-web/tests/test_s31_web.py::test_keys_rows_name_botmachine",
+   "test": "packages/ops-web/tests/test_s31_web.py::test_keys_rows_name_botmachine",
+   "why": "Keys Installed on shows display names"
+  },
+  {
+   "item": 5,
+   "nodeid": "packages/ops-web/tests/test_s31_web.py::test_grokbot_button_sits_with_the_theme_switch",
+   "test": "packages/ops-web/tests/test_s31_web.py::test_grokbot_button_sits_with_the_theme_switch",
+   "why": "the Grok Bot window entry is always beside the theme switch"
+  },
+  {
+   "item": 14,
+   "nodeid": "packages/ops-web/tests/test_slate_web.py::test_stylesheet_default_head_is_unchanged_then_slate_block",
+   "test": "packages/ops-web/tests/test_slate_web.py::test_stylesheet_default_head_is_unchanged_then_slate_block",
+   "why": "Slate block is the 0.13.11 GitHub Dark"
+  },
+  {
+   "item": 14,
+   "nodeid": "packages/ops-web/tests/test_slate_web.py::test_slate_glass_rule_is_slate_only",
+   "test": "packages/ops-web/tests/test_slate_web.py::test_slate_glass_rule_is_slate_only",
+   "why": "GitHub Dark has no glass sheet"
+  },
+  {
+   "item": 0,
+   "nodeid": "packages/ops-agent/tests/test_agent.py::test_versions_and_installed_wheel",
+   "test": "packages/ops-agent/tests/test_agent.py::test_versions_and_installed_wheel",
+   "why": "ops-agent 0.11.4"
+  },
+  {
+   "item": 14,
+   "nodeid": "packages/ops-agent/tests/test_launchd_localview.py::test_offline_local_view_uses_the_theme_tokens",
+   "test": "packages/ops-agent/tests/test_launchd_localview.py::test_offline_local_view_uses_the_theme_tokens",
+   "why": "offline view Slate = GitHub Dark"
+  },
+  {
+   "item": 13,
+   "nodeid": "packages/ops-agent/tests/test_offline_view_s30e.py::test_bridge_address_only_when_up_and_unconfigured",
+   "test": "packages/ops-agent/tests/test_offline_view_s30e.py::test_bridge_address_only_when_up_and_unconfigured",
+   "why": "the live link probe is stubbed to up"
+  }
+ ]
+}
