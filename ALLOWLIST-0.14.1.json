@@ -15,7 +15,8 @@
   "11": "'N of 5 trusted' wording",
   "12": "One theme source (no flip back to Slate)",
   "13": "Live Thunderbolt link (cable out shows Wi-Fi)",
-  "14": "Slate tokens = 0.13.11 GitHub Dark tokens"
+  "14": "Slate tokens = 0.13.11 GitHub Dark tokens",
+  "15": "Null drag source in the role-chip handler (NuzeHub server / ops collector status lines): no console error, no visual change"
  },
  "entries": [
   {
@@ -182,6 +183,14 @@
   {
    "item": 14,
    "what": "ops-agent's offline local view: Slate uses the GitHub Dark palette"
+  },
+  {
+   "item": 15,
+   "what": "ops.js: pressing a role chip no longer throws TypeError (null.from); dropCard takes the source card. JS only, no markup or style change. Consequence: a real drop on another machine now reaches planMove (before it threw first); a press with no move says Drag cancelled in the drag status line instead of staying on drag in progress"
+  },
+  {
+   "item": 13,
+   "what": "view model: card tb_peers stays the cabling (accepted Harness check 2); new tb_live_peers drives the page's TB to line, dropping a peer whose segment is down"
   },
   {
    "item": 5,

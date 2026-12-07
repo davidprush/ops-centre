@@ -23,6 +23,14 @@ Reviewed by eye: side-by-side crops in `ev/look2`.
 6. Item 1 at 1440x900 with actions on: 0.14.0 pinned the panel (sticky@828) over the link strip; 0.14.1 lets it follow
    the cards (relative@909, 9 px below the fold, no peek). Mapped.
 7. No white anywhere (whites={} in every summary), no horizontal scroll, no clipped labels, no overlaps in either version.
+9. Item 15 (from Brainstorm's gate on 0.14.0): a press-release on a movable role chip threw null.from because endDrag cleared
+   `drag` before dropCard read `drag.from`. Reproduced on 0.14.0 and on this build before the fix (actions on); zero page errors
+   after (`ev/i15`). JS only: no markup or style change. Consequence, mapped to item 15: a real drop on another machine now reaches
+   planMove (the server may answer 409 for a refused plan) where it used to throw first; a press with no move now says
+   'Drag cancelled' in the drag status line instead of staying on 'drag in progress'.
+10. Harness run-all check 2 (accepted: a card's tb_peers are exactly the strip's segments) failed on the first candidate: item 13 had
+   removed a down segment's peer from the view model. FIXED (fix141f): tb_peers is the cabling again (as 0.14.0); the page's
+   'TB to' line follows the new tb_live_peers, which drops a peer whose segment is down. Test in test_s32_web.
 8. Launcher row (item 8) is only drawn with --launch-agent on the Mac's own card; not in these captures. Evidence is the
    CSS / markup test (`test_s32_web`), not a screenshot. Caveat for David's checklist.
 
@@ -47,6 +55,7 @@ Reviewed by eye: side-by-side crops in `ev/look2`.
 | 15 | Keys under the table | - | 'Rekey, Undo rekey, Copy public key, Retire: select a key first.' + button titles | 10 |
 | 16 | Deploy not current | btop, VS Code | btop, VS Code (2 files) (names add up to the count) | 3 |
 | 17 | every Slate screen | HUDdy-derived Slate (#06090f, glass) | GitHub Dark (#0d1117 / #161b22 / #30363d / #4493f8) | 14 |
+| 21 | role chip press (NuzeHub server / ops collector), actions on | throws null.from; status stays on drag in progress | no error; status says Drag cancelled | 15 |
 | 18 | footer, Grok Bot page | ops-web 0.14.0 | ops-web 0.14.1 | version |
 | 19 | Computer actions 'Selected:' | airclient | AirClient (unit test; needs a selection) | 6 |
 | 20 | cable-out fixture only: AirClient card, AlphaPro TB-to, strip, footnote, alert, Live row | TB | Wi-Fi / down / no bridge claim | 13 |

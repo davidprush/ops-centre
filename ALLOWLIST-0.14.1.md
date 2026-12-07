@@ -36,6 +36,8 @@ defect. Machine-readable copy: `ALLOWLIST-0.14.1.json` (same entry shape as the 
 | 13 | ops-agent link=auto: up only with an active bridge0 member port and a bridge neighbour answering (when one is known); docked/undocked overrides unchanged |
 | 13 | ops-agent reports no Thunderbolt address unless the live link is up |
 | 14 | ops-agent's offline local view: Slate uses the GitHub Dark palette |
+| 15 | ops.js: pressing a role chip no longer throws TypeError (null.from); dropCard takes the source card. JS only, no markup or style change. Consequence: a real drop on another machine now reaches planMove (before it threw first); a press with no move says Drag cancelled in the drag status line instead of staying on drag in progress |
+| 13 | view model: card tb_peers stays the cabling (accepted Harness check 2); new tb_live_peers drives the page's TB to line, dropping a peer whose segment is down |
 | 5 | the Grok Bot window entry is rendered on every page (was hidden without a Grok Bot config) |
 | version | versions: ops-web 0.14.1, ops-agent 0.11.4, Ops.app 0.12.2 (version strings in the page footer and /healthz) |
 
