@@ -1,0 +1,52 @@
+# ALLOWLIST 0.14.1
+
+Every intended change against the accepted 0.14.0, mapped to its item. Anything not listed here is a
+defect. Machine-readable copy: `ALLOWLIST-0.14.1.json` (same entry shape as the accepted-baseline gate).
+
+## Screens and regions
+
+| Item | Sections | Change |
+|---|---|---|
+| 1 | actions, link-strip, link-note | panel fit measures the whole fleet block, so it follows the cards when it would cover the strip |
+| 2 | models | installed models cut off by the 8-row cap are added (alphabetical; the 0.14.0 rows stay); the page below grows (cascade) |
+| 3 | deploy | 'not current:' names carry '(N files)' so the names add up to the count |
+| 4 | card-mediaserver, monitor, tile-*, research, keys, models | Live row 'reachable, key not pinned'; Dirlume 'not reported' x3; Research Role 'none'; gh-main 'not installed'; Pull cell 'not installed' (CSS) |
+| 5 | header, theme-toggle, grokbot-entry | GROK BOT WINDOW button always rendered left of the switch |
+| 6 | keys, actions | Installed on and 'Selected:' use AirClient / AlphaPro / AirHub / BotMachine / MediaServer |
+| 7 | cards, card-* | metric rows get a top margin so each visual row lines up with the lowest card (AlphaPro's two-line TB label) |
+| 8 | cards, card-* | launcher buttons in their own wrapping box beside the label (only with --launch-agent) |
+| 9 | models | '· this Mac' gets its space |
+| 10 | keys | a why line under the key table and the disabled buttons' titles |
+| 11 | header, fleet-status, monitor | '4 of 5 trusted' while a host key is not pinned |
+| 13 | cards, card-*, link-strip, link-note, monitor, alerts, fleet-status (items fixture) | only when a live sample says the bridge is down (cable-out fixture): Via Wi-Fi, no TB address, peer list, strip down, no bridge footnote, alert gone |
+| 14 | * | every Slate screen: the GitHub Dark colours; no glass panel |
+
+## Tokens
+
+| Item | Theme | Change |
+|---|---|---|
+| 14 | slate | the Slate block is the 0.13.11 GitHub Dark block byte for byte (selector and label renamed); HUDdy unchanged |
+
+## Behaviour
+
+| Item | Change |
+|---|---|
+| 12 | ?theme= in an address is saved, applied and then removed from the address (replaceState); links and go() no longer copy it |
+| 12 | Ops.app remembers the theme across launches (UserDefaults 'theme'); View > Theme and the page switch push to each other |
+| 13 | ops-agent link=auto: up only with an active bridge0 member port and a bridge neighbour answering (when one is known); docked/undocked overrides unchanged |
+| 13 | ops-agent reports no Thunderbolt address unless the live link is up |
+| 14 | ops-agent's offline local view: Slate uses the GitHub Dark palette |
+| 5 | the Grok Bot window entry is rendered on every page (was hidden without a Grok Bot config) |
+| version | versions: ops-web 0.14.1, ops-agent 0.11.4, Ops.app 0.12.2 (version strings in the page footer and /healthz) |
+
+## Frozen 0.14.0 tests that change
+
+| Item | Test | Why |
+|---|---|---|
+| version | ops-agent/tests/test_agent.py::test_versions_and_installed_wheel | version 0.11.4 |
+| version | ops-web/tests/test_cli.py::test_version | version 0.14.1 |
+| version | ops-web/tests/test_actions_web.py, test_deploy_web.py, test_research_web.py, test_slate_web.py, test_render.py (bind-refusal / version pins) | version 0.14.1 |
+| 6 | ops-web/tests/test_keys_card.py (WANT_ROWS), test_s31_web.py::test_keys_rows_name_botmachine | display names |
+| 5 | ops-web/tests/test_s31_web.py::test_grokbot_button_sits_with_the_theme_switch | the entry is always present |
+| 14 | ops-web/tests/test_slate_web.py (head = css_all + slate_css, no glass), ops-agent/tests/test_launchd_localview.py::test_offline_local_view_uses_the_theme_tokens | Slate = GitHub Dark |
+| 13 | ops-agent/tests/test_offline_view_s30e.py::test_bridge_address_only_when_up_and_unconfigured | the live link probe is stubbed to up |

@@ -1,0 +1,232 @@
+{
+ "_doc": "0.14.1 allowlist shipped by the build: every intended difference from the accepted 0.14.0, mapped to its item (0 = the version bump itself). Anything else is a defect.",
+ "version": "0.14.1",
+ "items": {
+  "1": "Actions panel covering the link strip",
+  "2": "Models lists every installed model",
+  "3": "Deploy count and names agree",
+  "4": "Words instead of lone dashes",
+  "5": "Grok Bot window button beside the theme switch",
+  "6": "Display names (Keys, Selected:)",
+  "7": "CPU / RAM / Swap rows align across cards",
+  "8": "Wrapped launcher buttons align",
+  "9": "'· this Mac' spaced",
+  "10": "Disabled Keys buttons say why",
+  "11": "'N of 5 trusted' wording",
+  "12": "One theme source (no flip back to Slate)",
+  "13": "Live Thunderbolt link (cable out shows Wi-Fi)",
+  "14": "Slate tokens = 0.13.11 GitHub Dark tokens"
+ },
+ "entries": [
+  {
+   "item": 1,
+   "sections": [
+    "actions",
+    "link-strip",
+    "link-note"
+   ],
+   "screens": [
+    "fleet"
+   ],
+   "vps": [
+    "*"
+   ],
+   "themes": [
+    "*"
+   ],
+   "note": "panel fit measures the whole fleet block, so it follows the cards when it would cover the strip"
+  },
+  {
+   "item": 2,
+   "sections": [
+    "models"
+   ],
+   "note": "installed models cut off by the 8-row cap are added (alphabetical; the 0.14.0 rows stay); the page below grows (cascade)"
+  },
+  {
+   "item": 3,
+   "sections": [
+    "deploy"
+   ],
+   "note": "'not current:' names carry '(N files)' so the names add up to the count"
+  },
+  {
+   "item": 4,
+   "sections": [
+    "card-mediaserver",
+    "monitor",
+    "tile-*",
+    "research",
+    "keys",
+    "models"
+   ],
+   "note": "Live row 'reachable, key not pinned'; Dirlume 'not reported' x3; Research Role 'none'; gh-main 'not installed'; Pull cell 'not installed' (CSS)"
+  },
+  {
+   "item": 5,
+   "sections": [
+    "header",
+    "theme-toggle",
+    "grokbot-entry"
+   ],
+   "note": "GROK BOT WINDOW button always rendered left of the switch"
+  },
+  {
+   "item": 6,
+   "sections": [
+    "keys",
+    "actions"
+   ],
+   "note": "Installed on and 'Selected:' use AirClient / AlphaPro / AirHub / BotMachine / MediaServer"
+  },
+  {
+   "item": 7,
+   "sections": [
+    "cards",
+    "card-*"
+   ],
+   "max_pct": 15,
+   "note": "metric rows get a top margin so each visual row lines up with the lowest card (AlphaPro's two-line TB label)"
+  },
+  {
+   "item": 8,
+   "sections": [
+    "cards",
+    "card-*"
+   ],
+   "max_pct": 15,
+   "note": "launcher buttons in their own wrapping box beside the label (only with --launch-agent)"
+  },
+  {
+   "item": 9,
+   "sections": [
+    "models"
+   ],
+   "note": "'· this Mac' gets its space"
+  },
+  {
+   "item": 10,
+   "sections": [
+    "keys"
+   ],
+   "note": "a why line under the key table and the disabled buttons' titles"
+  },
+  {
+   "item": 11,
+   "sections": [
+    "header",
+    "fleet-status",
+    "monitor"
+   ],
+   "note": "'4 of 5 trusted' while a host key is not pinned"
+  },
+  {
+   "item": 13,
+   "profiles": [
+    "items"
+   ],
+   "sections": [
+    "cards",
+    "card-*",
+    "link-strip",
+    "link-note",
+    "monitor",
+    "alerts",
+    "fleet-status"
+   ],
+   "note": "only when a live sample says the bridge is down (cable-out fixture): Via Wi-Fi, no TB address, peer list, strip down, no bridge footnote, alert gone"
+  },
+  {
+   "item": 14,
+   "themes": [
+    "slate"
+   ],
+   "sections": [
+    "*"
+   ],
+   "screens": [
+    "*"
+   ],
+   "note": "every Slate screen: the GitHub Dark colours; no glass panel"
+  }
+ ],
+ "tokens": [
+  {
+   "item": 14,
+   "themes": [
+    "slate"
+   ],
+   "names": [
+    "*"
+   ],
+   "note": "the Slate block is the 0.13.11 GitHub Dark block byte for byte (selector and label renamed); HUDdy unchanged"
+  }
+ ],
+ "behaviours": [
+  {
+   "item": 12,
+   "what": "?theme= in an address is saved, applied and then removed from the address (replaceState); links and go() no longer copy it"
+  },
+  {
+   "item": 12,
+   "what": "Ops.app remembers the theme across launches (UserDefaults 'theme'); View > Theme and the page switch push to each other"
+  },
+  {
+   "item": 13,
+   "what": "ops-agent link=auto: up only with an active bridge0 member port and a bridge neighbour answering (when one is known); docked/undocked overrides unchanged"
+  },
+  {
+   "item": 13,
+   "what": "ops-agent reports no Thunderbolt address unless the live link is up"
+  },
+  {
+   "item": 14,
+   "what": "ops-agent's offline local view: Slate uses the GitHub Dark palette"
+  },
+  {
+   "item": 5,
+   "what": "the Grok Bot window entry is rendered on every page (was hidden without a Grok Bot config)"
+  },
+  {
+   "item": 0,
+   "what": "versions: ops-web 0.14.1, ops-agent 0.11.4, Ops.app 0.12.2 (version strings in the page footer and /healthz)"
+  }
+ ],
+ "frozen_tests": [
+  {
+   "item": 0,
+   "test": "ops-agent/tests/test_agent.py::test_versions_and_installed_wheel",
+   "why": "version 0.11.4"
+  },
+  {
+   "item": 0,
+   "test": "ops-web/tests/test_cli.py::test_version",
+   "why": "version 0.14.1"
+  },
+  {
+   "item": 0,
+   "test": "ops-web/tests/test_actions_web.py, test_deploy_web.py, test_research_web.py, test_slate_web.py, test_render.py (bind-refusal / version pins)",
+   "why": "version 0.14.1"
+  },
+  {
+   "item": 6,
+   "test": "ops-web/tests/test_keys_card.py (WANT_ROWS), test_s31_web.py::test_keys_rows_name_botmachine",
+   "why": "display names"
+  },
+  {
+   "item": 5,
+   "test": "ops-web/tests/test_s31_web.py::test_grokbot_button_sits_with_the_theme_switch",
+   "why": "the entry is always present"
+  },
+  {
+   "item": 14,
+   "test": "ops-web/tests/test_slate_web.py (head = css_all + slate_css, no glass), ops-agent/tests/test_launchd_localview.py::test_offline_local_view_uses_the_theme_tokens",
+   "why": "Slate = GitHub Dark"
+  },
+  {
+   "item": 13,
+   "test": "ops-agent/tests/test_offline_view_s30e.py::test_bridge_address_only_when_up_and_unconfigured",
+   "why": "the live link probe is stubbed to up"
+  }
+ ]
+}

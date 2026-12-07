@@ -1,3 +1,33 @@
+# Ops Centre 0.14.1 (O1.1)
+
+Fourteen defects fixed against 0.14.0, nothing else. ops-web 0.14.1, ops-agent 0.11.4, Ops.app 0.12.2. Unchanged:
+ops-core 0.11.2, ops-collector 0.13.8, huddy-theme 0.2.1, ops-tui 0.1.16 (paused), Ops Web.app.
+
+1. The Computer actions panel never covers the link strip (the fit check measures the whole fleet block).
+2. Models lists every installed model (the default route qwen2.5-coder:1.5b included), then catalogue-only extras.
+3. Deploy names every out-of-date theme with its file count, so the count and the names agree.
+4. Words instead of lone dashes: MediaServer Live row, Dirlume pending plan / plan hash / undo journals ("not reported"),
+   Research Role ("none"), gh-main Installed on ("not installed"), the Models Pull cell ("not installed").
+5. The Grok Bot window button is always beside the theme switch (both themes, every size).
+6. Keys and Computer actions name Macs by their display names (AirClient, AlphaPro, AirHub, BotMachine, MediaServer).
+7. CPU / RAM / Swap rows line up across the Mac cards.
+8. Wrapped "Open ops" launcher buttons line up with the first button, not under the Ghostty label.
+9. "· this Mac" has its space.
+10. Disabled Keys buttons say why (a line under the table and the button title).
+11. A Mac whose host key is not pinned counts as reachable: "4 of 5 trusted" in the header and Oversight; its Live row
+    says "reachable, key not pinned".
+12. One theme source. The page switch and Ops.app's View > Theme always agree; the choice survives every click, a reload
+    and a relaunch. Root cause: Ops.app kept the theme in the page address (?theme=) while the page switch kept it in
+    local storage, and every link and refresh copied the stale address back.
+13. A Thunderbolt cable pulled out shows as Wi-Fi within one cycle on the card, the peer's card, the link strip, the
+    footnote, the alerts and the Live row, and returns to Thunderbolt when it goes back in. Root cause: ops-agent
+    reported the link up whenever an interface named bridge* existed; bridge0 and its self-assigned address outlive the
+    cable. ops-agent 0.11.4 reads the bridge's member ports and the peers' live answers.
+14. Slate has the approved GitHub Dark colours again (byte-identical to 0.13.11; only the name changed). HUDdy is
+    byte-identical to 0.14.0.
+
+Paste: `paste-blocks/wrapper-ops-0.14.1.zsh` (phrase `APPROVE OPS 0.14.1 <zip sha8>`; undo back to 0.14.0).
+
 # Ops Centre 0.14.0: Brainstorm's 17 defects in one build. CHANGES
 
 - **Brief:** Dec 5, 10:45 AM ET, David's go-ahead in Brainstorm: one consolidated build closing all 17 defects. Tree
