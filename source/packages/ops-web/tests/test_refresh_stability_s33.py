@@ -8,8 +8,7 @@ uptime, and everything below them moved up, then down again when the next export
 (an online Mac's sample down to its uptime, its apps gone) did the same through the page's own cache reader. In 0.14.1 the first
 paint could also come before ops.js placed the Computer actions panel, so the panel and everything after it jumped
 once after a reload. 0.14.2 keeps the last good copy through up to ``KEEP_FETCHES`` partial exports, the cache reader
-keeps each Mac's last complete entry through a thin or missing one for ``state.HOLD_S`` seconds, and ops.js is a render-blocking script at the end of the body, so the first paint already has the rows
-and the panel placed.
+keeps each Mac's last complete entry through a thin or missing one for ``state.HOLD_S`` seconds, and the first paint waits for ops.js (``blocking="render"``); align and fit run before that paint, not 120 ms later.
 
 The mirror tests always run. The browser test runs when Playwright, a Chromium (OPS_CHROME) and Playwright's WebKit
 are available (OPS_PLAYWRIGHT_NODE_MODULES); the focused refresh run sets both. It serves the AirClient mirror config

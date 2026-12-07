@@ -451,14 +451,13 @@ def page(v: dict[str, Any], theme: str = "huddy", csrf: str = "") -> str:
         f'<head><meta charset="utf-8">{meta}<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<meta name="color-scheme" content="dark"><title>Ops Centre</title>'
         '<link rel="stylesheet" href="/static/ops.css"><script src="/static/boot.js"></script>'
-        # 0.14.2 (item 16): ops.js is at the end of the body, render-blocking, so the first paint already has the rows
-        # aligned and the actions panel placed: nothing moves after it (WebKit has no blocking="render").
-        '</head>'
+        # 0.14.2 (item 16): first paint waits for ops.js (row alignment, actions panel fit): nothing moves after it
+        '<script src="/static/ops.js" defer blocking="render"></script></head>'
         f'<body>{ICONS}<div class="canvas">'
         '<div class="unreachable" role="status"><span class="tag">ops-web not answering</span>'
         '<span>Showing the last view. Retrying every 10 s.</span></div>'
         f'<div class="frame"><div id="ops-root">{body(v, theme)}</div>{legend()}</div>'
-        '</div><script src="/static/ops.js"></script></body></html>\n')
+        '</div></body></html>\n')
 
 
 def not_found() -> str:
