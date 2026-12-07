@@ -1,0 +1,111 @@
+{
+ "_doc": "What 0.14.2 may change against the ACCEPTED 0.14.1 baseline (goldens/0.14.1), and nothing else. A separate file: allowlist/allowlist-0.14.1.json is unchanged. Item 16 (David, Dec 7, 5:38 AM ET) changes no settled pixel: it keeps each Mac's last complete data through a thin, partial or late copy and makes the first paint wait for ops.js. The only settled difference allowed is the version string 'ops-web 0.14.2' (the footnote inside the monitor section, and the Grok Bot window's subtitle), at most 1% of the section's pixels. frozen_tests: the 14 item-0 entries of allowlist-0.14.1.json copied verbatim (0.14.0 frozen tests that pin a version string); nothing added. tokens: none (any token change fails).",
+ "version": "0.14.2",
+ "items": {
+  "0": "version string (carried from allowlist-0.14.1.json frozen_tests)",
+  "16": "AirClient fleet cards go half-empty after a reload / refresh and the page jumps"
+ },
+ "entries": [
+  {
+   "item": 16,
+   "sections": [
+    "monitor"
+   ],
+   "kinds": [
+    "text",
+    "pixel"
+   ],
+   "max_pct": 1.0,
+   "note": "footnote 'ops-web 0.14.1' -> 'ops-web 0.14.2' (version only)"
+  },
+  {
+   "item": 16,
+   "screens": [
+    "grokbot-window"
+   ],
+   "sections": [
+    "header",
+    "gb-window"
+   ],
+   "kinds": [
+    "text",
+    "pixel"
+   ],
+   "max_pct": 1.0,
+   "note": "Grok Bot window subtitle 'ops-web 0.14.2' (version only)"
+  }
+ ],
+ "tokens": [],
+ "frozen_tests": [
+  {
+   "nodeid": "packages/ops-web/tests/test_actions_web.py::test_bind_refusal_reports_the_current_version",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_cli.py::test_version",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_deploy_web.py::test_bind_refusal_reports_080",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_deploy_web.py::test_page_render_without_backends_keeps_the_card_honest",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_keys_card.py::test_rows_match_the_fixture_field_for_field",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_keys_card.py::test_keys_endpoints_need_csrf_and_loopback",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_render.py::test_api_state_shape",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_research_web.py::test_bind_refusal_reports_090",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_s31_web.py::test_keys_rows_name_botmachine",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_s31_web.py::test_grokbot_button_sits_with_the_theme_switch",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_slate_web.py::test_version_0_12_0",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_slate_web.py::test_stylesheet_default_head_is_unchanged_then_slate_block",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_slate_web.py::test_slate_glass_rule_is_slate_only",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  },
+  {
+   "nodeid": "packages/ops-web/tests/test_slate_web.py::test_bind_refusal_names_0_12_2",
+   "item": 0,
+   "note": "0.14.0 frozen test asserts a version or 0.14.0-specific string/shape; accepted at 0.14.1 promotion"
+  }
+ ]
+}

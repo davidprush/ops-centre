@@ -1,3 +1,22 @@
+# Ops Centre 0.14.2 (item 16)
+
+One defect fixed against the accepted 0.14.1 baseline, nothing else. ops-web 0.14.2 only. Unchanged: ops-agent 0.11.4,
+Ops.app 0.12.2, ops-core 0.11.2, ops-collector 0.13.8, huddy-theme 0.2.1, ops-tui 0.1.16 (paused), Ops Web.app.
+
+16. On a Mac that mirrors AirHub (AirClient, cable out), the five Mac cards no longer drop their bars, roles, drives and
+    launchers after a reload or a refresh, and nothing on the page moves after it first appears. Root causes (present
+    since the mirror arrived in 0.13.2, so already in 0.14.0): the mirror copied each export exactly as it came, so a
+    partial or late export deleted cache files (health, tiles, host map) and a thin fleet.json (an online Mac's sample
+    down to its uptime, its apps gone, or a Mac missing) went straight onto the cards until the next whole one; the
+    cards shrank and everything below jumped. 0.14.1 added a one-off jump after a reload (the Computer actions panel was
+    placed after the first paint). Fix: the mirror keeps a missing file and a missing sample or Mac for up to 3 fetches;
+    the cache reader keeps each Mac's last complete entry through a thin or missing one for up to 90 s (fresh fields
+    laid over it; after that the file is shown as it is); the first paint waits for ops.js (`blocking="render"`).
+    New test: `tests/test_refresh_stability_s33.py` (Chromium and WebKit, 3 sizes, HUDdy and Slate, 20 reloads with
+    5 refreshes each, a fake AirHub whose data changes every fetch and whose answers are slow, partial, thin and late).
+
+Paste: `paste-blocks/wrapper-ops-0.14.2.zsh` (phrase `APPROVE OPS 0.14.2 <zip sha8>`; undo back to 0.14.1).
+
 # Ops Centre 0.14.1 (O1.1)
 
 Fourteen defects fixed against 0.14.0, nothing else. ops-web 0.14.1, ops-agent 0.11.4, Ops.app 0.12.2. Unchanged:
