@@ -9,6 +9,10 @@ it is re-validated and scrubbed (``ops_core.keys.load_cached``) on every read an
 its reason.
 The cache is **offline** when ``fleet.json`` is missing, unreadable or not a fleet document, and **stale** when its
 ``updated_at`` is older than ``stale_after_s`` (or three collector cadences, whichever is longer).
+
+0.14.2 (item 16): a thin or partial ``fleet.json`` (an online Mac whose sample lost fields it had, its ``apps``
+gone, or the Mac missing from ``hosts``) no longer blanks or drops its card. The last complete copy is kept for up to
+``HOLD_S`` seconds, with whatever fresh fields did arrive laid over it; after that the file is shown as it is.
 """
 
 from __future__ import annotations
@@ -33,6 +37,9 @@ LOCAL_NETWORK_HELP = ("macOS is stopping the background ops-web from reaching Ai
                       "Security > Local Network, turn on the entry for Ops Web (or Python, if that is what is listed), "
                       "then restart ops-web (or paste the Ops 0.13.4 block again; it checks and waits for the change).")
 MAX_FILE_BYTES = 4 * 1024 * 1024
+# 0.14.2 (item 16): how long a Mac's last complete entry covers a thin or missing one
+HOLD_S = 90.0
+ONLINE = ("ok", "undocked")
 
 
 def state_dir(explicit: str | None = None) -> Path:
@@ -86,6 +93,8 @@ class StateReader:
         self.stale_after_s = stale_after_s
         self._last_good: datetime | None = None
         self._lock = threading.Lock()
+        self._good: dict[str, dict[str, Any]] = {}  # 0.14.2: each Mac's last complete online entry
+        self._gap: dict[str, datetime] = {}  # 0.14.2: when a Mac's entry first came in thin or missing
 
     def addresses(self) -> dict[str, dict[str, Any]]:
         data = read_json(self.hostmap) if self.hostmap else None
@@ -121,6 +130,44 @@ class StateReader:
             if when is not None and (self._last_good is None or when > self._last_good):
                 self._last_good = when
             return self._last_good
+
+    def _held(self, key: str, now: datetime) -> bool:
+        since = self._gap.setdefault(key, now)
+        return (now - since).total_seconds() < HOLD_S
+
+    def _steady(self, hosts: list[dict[str, Any]], now: datetime) -> list[dict[str, Any]]:
+        """0.14.2 (item 16): each Mac's last complete entry, kept through a thin or missing one for ``HOLD_S``."""
+        with self._lock:
+            out: list[dict[str, Any]] = []
+            seen: set[str] = set()
+            for h in hosts:
+                hid = str(h.get("id"))
+                seen.add(hid)
+                good = self._good.get(hid)
+                if str(h.get("state") or "") not in ONLINE:
+                    self._gap.pop("s:" + hid, None)
+                    out.append(h)
+                    continue
+                raw, old = h.get("sample"), good.get("sample") if good else None
+                samp: dict[str, Any] = raw if isinstance(raw, dict) else {}
+                gs: dict[str, Any] = old if isinstance(old, dict) else {}
+                thin = good is not None and (any(k not in samp for k in gs)
+                                             or any(k in good and k not in h for k in ("apps",)))
+                if thin and good is not None and self._held("s:" + hid, now):
+                    out.append({**good, **h, "apps": h.get("apps", good.get("apps")), "sample": {**gs, **samp}})
+                    continue
+                self._gap.pop("s:" + hid, None)
+                self._good[hid] = h
+                out.append(h)
+            for hid, good in list(self._good.items()):
+                if hid in seen:
+                    self._gap.pop("h:" + hid, None)
+                elif self._held("h:" + hid, now):
+                    out.append(good)
+                else:
+                    self._good.pop(hid, None)
+                    self._gap.pop("h:" + hid, None)
+            return out
 
     def read(self, now: datetime) -> Snapshot:
         addresses = self.addresses()
@@ -158,7 +205,7 @@ class StateReader:
         blocked = status != "live" and self._mirror_blocked()
         health = read_json(self.state / "health.json")
         alerts = read_json(self.state / "alerts.json")
-        hosts = [h for h in fleet["hosts"] if isinstance(h, dict)]
+        hosts = self._steady([h for h in fleet["hosts"] if isinstance(h, dict)], now)
         return Snapshot(
             status=status, reason=reason, updated_at=updated, last_known=last, cadence_s=cadence_s, hosts=hosts,
             health=health["hosts"] if isinstance(health, dict) and isinstance(health.get("hosts"), dict) else {},

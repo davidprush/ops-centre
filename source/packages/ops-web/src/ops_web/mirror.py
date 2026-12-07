@@ -20,6 +20,11 @@ all fail the mirror uses the LAN name and tries Thunderbolt again a minute later
 Nothing is invented: ``fleet.json`` keeps the collector's own ``updated_at``, so when AirHub or the mirror stops,
 the page turns stale and says why. ``mirror.json`` records the last fetch (``ops-mirror/1``).
 
+0.14.2 (item 16): a partial export no longer blanks the cards for a cycle. A cache file missing from one export (or a
+Mac's sample missing while the Mac is still online, or a Mac missing from ``fleet.json``) keeps its last good copy for
+up to ``KEEP_FETCHES`` fetches in a row; only after that is it treated as really gone. The kept sample keeps its own
+``sampled_at`` and ``fleet.json`` its ``updated_at``, so nothing is made fresher than it is.
+
 0.13.3: macOS Local Network privacy can stop a LaunchAgent (this ops-web) from reaching AirHub while a Terminal still
 can: every path then fails with ``No route to host`` (EHOSTUNREACH). Under launchd that is recorded as
 ``local-network-blocked`` in ``mirror.json``, and the page says which System Settings entry to switch on. Nothing is
@@ -69,6 +74,8 @@ NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,30}$")
 LINK_LOCAL_RE = re.compile(r"^169\.254\.[0-9]{1,3}\.[0-9]{1,3}$")
 NO_ROUTE = b"no route to host"  # EHOSTUNREACH: what macOS Local Network privacy answers a blocked LaunchAgent
 SSH_KEYS = frozenset({"user", "identity", "known_hosts", "lan", "alias", "name", "port"})
+KEEP_FETCHES = 3  # 0.14.2: fetches in a row a missing file / sample / Mac keeps its last good copy
+ONLINE = ("ok", "undocked")  # the Mac states whose card shows a sample (ops_web.view.ONLINE_STATES)
 TB_RETRY_S = 60.0  # 0.13.7: after every Thunderbolt path failed, the LAN name alone until this many seconds pass
 
 
@@ -267,6 +274,42 @@ class Mirror:
         self._stop = threading.Event()
         self.last_ok: str | None = None
         self.error: str | None = None
+        self._missing: dict[str, int] = {}  # 0.14.2: "file" or "host:<id>" -> fetches in a row it was missing
+
+    def _held(self, key: str, missing: bool) -> bool:
+        """0.14.2: True while a missing piece still keeps its last good copy (fewer than KEEP_FETCHES in a row)."""
+        if not missing:
+            self._missing.pop(key, None)
+            return False
+        self._missing[key] = self._missing.get(key, 0) + 1
+        return self._missing[key] < KEEP_FETCHES
+
+    def _steady(self, doc: dict[str, Any]) -> dict[str, Any]:
+        """0.14.2: ``fleet.json`` with each Mac's last good entry / sample kept through a partial export."""
+        old = read_json(self.dest / "fleet.json")
+        prev = {str(h.get("id")): h for h in old.get("hosts", []) if isinstance(h, dict)} \
+            if isinstance(old, dict) and isinstance(old.get("hosts"), list) else {}
+        hosts = doc.get("hosts") if isinstance(doc.get("hosts"), list) else None
+        if hosts is None or not prev:
+            return doc
+        out: list[Any] = []
+        seen: set[str] = set()
+        for h in hosts:
+            if not isinstance(h, dict):
+                out.append(h)
+                continue
+            hid = str(h.get("id"))
+            seen.add(hid)
+            p = prev.get(hid) or {}
+            gap = (str(h.get("state") or "") in ONLINE and not isinstance(h.get("sample"), dict)
+                   and isinstance(p.get("sample"), dict))
+            out.append({**h, "sample": p["sample"]} if self._held("sample:" + hid, gap) else h)
+        for hid, p in prev.items():
+            if hid not in seen and self._held("host:" + hid, True):
+                out.append(p)
+        for key in [k for k in self._missing if k.startswith("host:") and k[5:] in seen]:
+            self._missing.pop(key, None)
+        return {**doc, "hosts": out}
 
     @staticmethod
     def _http(url: str) -> bytes:
@@ -300,8 +343,9 @@ class Mirror:
             for name in FILES:
                 doc = files.get(name)
                 if isinstance(doc, dict):
-                    _write(self.dest / name, doc)
-                elif name != "fleet.json":
+                    self._held(name, False)
+                    _write(self.dest / name, self._steady(doc) if name == "fleet.json" else doc)
+                elif name != "fleet.json" and not self._held(name, (self.dest / name).exists()):
                     (self.dest / name).unlink(missing_ok=True)
             self.last_ok = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
             self.error = None
