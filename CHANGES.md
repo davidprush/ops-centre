@@ -11,7 +11,7 @@ Ops.app 0.12.2, ops-core 0.11.2, ops-collector 0.13.8, huddy-theme 0.2.1, ops-tu
     cards shrank and everything below jumped. 0.14.1 added a one-off jump after a reload (the Computer actions panel was
     placed after the first paint). Fix: the mirror keeps a missing file and a missing sample or Mac for up to 3 fetches;
     the cache reader keeps each Mac's last complete entry through a thin or missing one for up to 90 s (fresh fields
-    laid over it; after that the file is shown as it is); the first paint waits for ops.js (`blocking="render"`).
+    laid over it; after that the file is shown as it is); ops.js is a render-blocking script at the end of the body, so the first paint already has the rows and the panel placed.
     New test: `tests/test_refresh_stability_s33.py` (Chromium and WebKit, 3 sizes, HUDdy and Slate, 20 reloads with
     5 refreshes each, a fake AirHub whose data changes every fetch and whose answers are slow, partial, thin and late).
 

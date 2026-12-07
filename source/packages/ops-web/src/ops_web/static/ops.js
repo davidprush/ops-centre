@@ -326,6 +326,9 @@
         if (html !== null && !busy()) {
           document.getElementById('ops-root').innerHTML = html;
           mark();
+          // 0.14.2 (item 16): place rows and the panel before the next paint, so nothing jumps
+          if (window.opsAlignMetrics) { window.opsAlignMetrics(); }
+          if (window.opsFitActions) { window.opsFitActions.fit(); }
         }
       })
       .catch(function () { root.setAttribute('data-unreachable', '1'); })
@@ -375,6 +378,7 @@
   window.opsAlignMetrics = align;
   window.addEventListener('resize', soon);
   window.addEventListener('load', soon);
+  align();  /* 0.14.2 (item 16): before first paint, not 120 ms later */
   var root = document.getElementById('ops-root');
   if (root && window.MutationObserver) {
     new window.MutationObserver(soon).observe(root, { childList: true, subtree: true });
@@ -429,6 +433,7 @@
   window.opsFitActions = { shouldPin: shouldPin, fit: fit, PEEK: PEEK };
   window.addEventListener('resize', soon);
   window.addEventListener('load', soon);
+  fit();  /* 0.14.2 (item 16): before first paint, not 120 ms later */
   var opsRoot = document.getElementById('ops-root');
   if (opsRoot && window.MutationObserver) {
     new window.MutationObserver(soon).observe(opsRoot, { childList: true, subtree: true, attributes: true,
