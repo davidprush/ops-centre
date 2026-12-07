@@ -247,6 +247,90 @@ def mount_options() -> dict[str, list[str]]:
     return mount_table() or {}
 
 
+BRIDGE = "bridge0"
+PEER_PORT = 22  # Remote Login: every fleet Mac answers it (a refusal is an answer too)
+PEER_TIMEOUT_S = 0.7
+MAX_PEERS = 4
+_IFACE = re.compile(r"^([A-Za-z0-9]+): flags=")
+_ARP = re.compile(r"\((\d{1,3}(?:\.\d{1,3}){3})\) at [0-9a-fA-F]{1,2}(?::[0-9a-fA-F]{1,2}){5} on bridge0\b")
+
+
+def parse_ifconfig(text: str) -> dict[str, dict[str, Any]]:
+    """0.11.4: ``ifconfig`` output -> ``{iface: {"status": "active" | "inactive" | None, "members": [...]}}``."""
+    out: dict[str, dict[str, Any]] = {}
+    cur: dict[str, Any] | None = None
+    for line in text.splitlines():
+        m = _IFACE.match(line)
+        if m:
+            cur = out.setdefault(m.group(1), {"status": None, "members": []})
+            continue
+        s = line.strip()
+        if cur is None:
+            continue
+        if s.startswith("member: ") and len(s.split()) > 1:
+            cur["members"].append(s.split()[1])
+        elif s.startswith("status: "):
+            cur["status"] = s.split(":", 1)[1].strip()
+    return out
+
+
+def bridge_neighbours(arp_text: str, own: str | None = None) -> list[str]:
+    """Complete ARP entries on bridge0 (``arp -an -i bridge0``), without this Mac's own address. Used only to probe;
+    never reported or printed."""
+    seen: list[str] = []
+    for line in arp_text.splitlines():
+        m = _ARP.search(line)
+        if m and m.group(1) != own and m.group(1) not in seen and "permanent" not in line:
+            seen.append(m.group(1))
+    return seen[:MAX_PEERS]
+
+
+def peer_answers(addrs: list[str], port: int = PEER_PORT, timeout: float = PEER_TIMEOUT_S) -> bool:
+    """True when one bridge neighbour answers within ``timeout`` (a connect or a refusal); False when all time out."""
+    for a in addrs:
+        try:
+            with socket.create_connection((a, port), timeout=timeout):
+                return True
+        except ConnectionRefusedError:
+            return True
+        except OSError:
+            continue
+    return False
+
+
+def bridge_link_from(ifconfig_text: str | None, arp_text: str | None, answer: Any = peer_answers,
+                     own: str | None = None) -> str:
+    """0.11.4 (Ops Centre 0.14.1): the Thunderbolt Bridge link from live evidence only.
+
+    ``down``: no bridge0, or none of its member ports (en*) is ``status: active`` (the cable is out; bridge0 itself
+    and its self-assigned address outlive the cable), or every known bridge neighbour timed out. ``up``: a member
+    port is active and a neighbour answered (or none is known yet: a fresh cable). ``unknown``: ifconfig failed."""
+    if ifconfig_text is None:
+        return "unknown"
+    ifs = parse_ifconfig(ifconfig_text)
+    br = ifs.get(BRIDGE)
+    if br is None:
+        return "down"
+    if not any((ifs.get(m) or {}).get("status") == "active" for m in br["members"]):
+        return "down"
+    peers = bridge_neighbours(arp_text or "", own)
+    if not peers:
+        return "up"
+    return "up" if answer(peers) else "down"
+
+
+def bridge_link() -> str:
+    """Live: ``/sbin/ifconfig`` (members and their status), then ``/usr/sbin/arp -an -i bridge0`` (read only)."""
+    text = run(["/sbin/ifconfig"])
+    if text is None:
+        return "unknown"
+    ifs = parse_ifconfig(text)
+    br = ifs.get(BRIDGE)
+    if br is None or not any((ifs.get(m) or {}).get("status") == "active" for m in br["members"]):
+        return "down"
+    return bridge_link_from(text, run(["/usr/sbin/arp", "-an", "-i", BRIDGE]), peer_answers, bridge_address())
+
+
 def bridge_address() -> str | None:
     """This Mac's own Thunderbolt Bridge (``bridge0``) IPv4 address, from ``ipconfig getifaddr bridge0`` (read only).
 

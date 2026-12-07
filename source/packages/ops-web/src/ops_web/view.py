@@ -188,7 +188,8 @@ def badge(host: dict[str, Any] | None, snap: Snapshot) -> tuple[str, str]:
     return ("Unknown", "warn")
 
 
-def link_chip(m: Machine, host: dict[str, Any] | None, snap: Snapshot, tb_up: bool = False) -> tuple[str, str]:
+def link_chip(m: Machine, host: dict[str, Any] | None, snap: Snapshot, tb_up: bool = False,
+              tb_down: bool = False) -> tuple[str, str]:
     """(label, tone): ``ETHERNET`` for Ethernet machines, else the path. 0.13.11: a Mac whose Thunderbolt Bridge
     segment is up on the link strip (the samples' own bridge state) says ``Via TB`` too, so card and strip agree.
     0.14.0: a Mac that did not answer this check has no path (never the path of the attempt that failed)."""
@@ -197,8 +198,10 @@ def link_chip(m: Machine, host: dict[str, Any] | None, snap: Snapshot, tb_up: bo
     if host is not None and str(host.get("state") or "") not in ONLINE_STATES:
         return ("No path", "muted")
     endpoint = host.get("endpoint") if host and snap.status != "offline" else None
-    if endpoint == "thunderbolt" or (tb_up and snap.status != "offline"):
-        return ("Via TB", "tb")
+    if (endpoint == "thunderbolt" and not tb_down) or (tb_up and snap.status != "offline"):
+        return ("Via TB", "tb")  # 0.14.1: a stale TB session never outvotes the Mac's own live "down"
+    if endpoint == "thunderbolt":
+        return ("Via Wi-Fi", "wifi")
     if endpoint == "wifi":
         return ("Via Wi-Fi", "wifi")
     if endpoint == "local":
@@ -458,10 +461,13 @@ def tiles_view(tiles: dict[str, Any], names: dict[str, str]) -> dict[str, list[d
             {"k": "Index", "v": age(dl.get("index_age_s")) if isinstance(dl.get("index_age_s"), (int, float))
              else "no index yet" if dl.get("index") == "none" else "not reported",
              "tone": "" if isinstance(dl.get("index_age_s"), (int, float)) else "muted"},
-            {"k": "Pending plan items", "v": str(dl.get("pending", "\u2014"))[:8], "tone": ""},
-            {"k": "Plan hash approved", "v": "yes" if approved is True else "no" if approved is False else "\u2014",
-             "tone": ""},
-            {"k": "Undo journals", "v": str(dl.get("undo_journals", "\u2014"))[:8], "tone": ""},
+            # 0.14.1: a value Dirlume did not report says "not reported" (muted), never a lone dash
+            {"k": "Pending plan items", "v": str(dl["pending"])[:8] if dl.get("pending") not in (None, "") else
+             "not reported", "tone": "" if dl.get("pending") not in (None, "") else "muted"},
+            {"k": "Plan hash approved", "v": "yes" if approved is True else "no" if approved is False else
+             "not reported", "tone": "" if isinstance(approved, bool) else "muted"},
+            {"k": "Undo journals", "v": str(dl["undo_journals"])[:8] if dl.get("undo_journals") not in (None, "")
+             else "not reported", "tone": "" if dl.get("undo_journals") not in (None, "") else "muted"},
             {"k": "Work SSD", "v": str(dl.get("work_ssd"))[:32] if dl.get("work_ssd") else "not reported",
              "tone": ("ok" if str(dl.get("work_ssd")).startswith("mounted") else "warn") if dl.get("work_ssd")
              else "muted"},
@@ -521,6 +527,19 @@ def host_status(m: Machine, host: dict[str, Any] | None, snap: Snapshot) -> dict
             "swap_mb": _num(sample.get("swap_used_mb")) if sample else None}
 
 
+def live_word(state: str) -> str:
+    """0.14.1: the Live row's right-hand words for a Mac with no uptime (never a lone dash)."""
+    return "reachable, key not pinned" if state == "hostkey-untrusted" else "no reading"
+
+
+def fleet_count(online: int, total: int, status: dict[str, dict[str, Any]]) -> str:
+    """0.14.1: the header's and Oversight's count. A Mac whose host key is not trusted answered, so it is not
+    "offline": while one is, the count says "trusted", which is what the Live row and its card say."""
+    if any(st["state"] == "hostkey-untrusted" for st in status.values()):
+        return f"{online} of {total} trusted"
+    return f"{online} of {total} online"
+
+
 def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str = "all",
                plan: dict[str, str] | None = None, move: str = "", this_mac: str = "") -> dict[str, Any]:
     """The whole page as data, scrubbed (inputs are scrubbed before any truncation, and the result again)."""
@@ -540,6 +559,7 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
     online = sum(1 for st in status.values() if st["online"])
     segs = link_segments(layout, samples, snap)
     tb_up = {str(s[x]) for s in segs if s["kind"] == "tb" and s["state"] == "up" for x in ("from", "to")}
+    pair_state = {frozenset((str(s["from"]), str(s["to"]))): str(s["state"]) for s in segs if s["kind"] == "tb"}
     seg_of: dict[str, str] = {}
     for s in segs:  # a Mac's TB row says its own segments' state: up when one is up, down when one is down
         if s["kind"] == "tb":
@@ -550,7 +570,7 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
         host = hosts.get(m.id) if snap.status != "offline" else None
         st = status[m.id]
         state, sample, observe, label, tone = st["state"], st["sample"], st["observe"], st["badge"], st["tone"]
-        chip, chip_tone = link_chip(m, host, snap, m.id in tb_up)
+        chip, chip_tone = link_chip(m, host, snap, m.id in tb_up, tb_state(sample) == "down")
         endpoint = str(host.get("endpoint") or "") if host else ""
         chip_title = ("Thunderbolt Bridge up (the link strip's state from both Macs' samples)"
                       + ("; the collector's last poll went over Wi-Fi" if endpoint == "wifi" else "")
@@ -569,9 +589,11 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
             "roles": [{"name": r.name, "class": r.cls, "glyph": r.glyph, "pinned": r.pinned, "tone": role_tone}
                       for r in m.roles],
             "drives": drive_states(m, sample), "apps": app_rows(snap.health, m.id) if snap.status != "offline" else [],
-            "tb_peers": [names[p] for p in layout.tb_peers(m.id)],
+            # 0.14.1 (item 13): a peer whose segment is DOWN (either Mac's live link) is not listed; unconfirmed stays
+            "tb_peers": [names[p] for p in layout.tb_peers(m.id) if pair_state.get(frozenset((m.id, p))) != "down"],
         })
-        live.append({"id": m.id, "name": m.name, "tone": tone, "state": st["label"], "uptime": up})
+        live.append({"id": m.id, "name": m.name, "tone": tone, "state": st["label"],
+                     "uptime": up if up != DASH else live_word(state)})
     alerts = alert_rows(snap, segs, names, now, frozenset(c["id"] for c in cards if c["observe_only"]), status)
     link_note = bridge_note(layout, segs, names)
     counts = {"all": len(alerts), "red": sum(a["level"] == "red" for a in alerts),
@@ -592,18 +614,19 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
                   "text": f"Last update {et_stamp(snap.updated_at)} \u00b7 {snap.reason} \u00b7 showing last-known "
                           "values; this page keeps checking."}
     total = len(layout.machines)
+    count = fleet_count(online, total, status)
     view: dict[str, Any] = {
         "schema": "ops-web-view/1", "version": __version__, "read_only": True, "status": snap.status,
         "generated_et": et_stamp(now), "banner": banner,
         "header": {"kicker": "Operations Centre \u00b7 Live", "title": "Operations Centre",
                    "subtitle": "Fleet overview \u00b7 read-only", "fleet": f"Fleet \u00b7 {total} computers",
-                   "online": f"{online} of {total} online" if snap.status != "offline" else f"\u2014 of {total} online",
+                   "online": count if snap.status != "offline" else f"\u2014 of {total} online",
                    "last_check": et_time(snap.updated_at) if snap.updated_at else "never"},
         "cards": cards, "links": segs, "link_note": link_note, "live": live,
         "temp_note": TEMP_NOTE if not any(m["label"] == "Temp" for c in cards for m in c["metrics"]) else "",
         "alerts": {"filter": filt, "counts": counts, "items": shown},
         "oversight": {"last_check": et_time(snap.updated_at) if snap.updated_at else "never",
-                      "fleet_uptime": f"{online} of {total} online",
+                      "fleet_uptime": count,
                       "cadence": f"{snap.cadence_s:g} s" if snap.cadence_s else "\u2014",
                       "mode": "Read-only"},
         "tiles": with_replicas(tiles_view(snap.tiles, names), snap.relocation, names),

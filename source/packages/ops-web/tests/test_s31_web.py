@@ -237,12 +237,12 @@ def _key(purpose: str, on: list[str]) -> dict[str, Any]:
 
 def test_keys_rows_name_botmachine() -> None:
     assert row_view(_key("ops-read", ["airhub"]), "", "ok")["installed_on"] == \
-        "airhub, BotMachine (ops-read installer; login ok)"
+        "AirHub, BotMachine (ops-read installer; login ok)"  # 0.14.1 item 6
     assert row_view(_key("ops-read", []), "", "key-refused")["installed_on"] == \
         "BotMachine (ops-read installer; key not accepted)"
     for p in ("ops-act", "ops-models"):
         assert row_view(_key(p, []), "", "ok")["installed_on"] == "not BotMachine (read-only host)"
-    assert row_view(_key("mesh-sync", ["airhub"]), "", "ok")["installed_on"] == "airhub"
+    assert row_view(_key("mesh-sync", ["airhub"]), "", "ok")["installed_on"] == "AirHub"  # 0.14.1 item 6
 
 
 # ---- defect 9: Dirlume -------------------------------------------------------------------------------------------------
@@ -329,7 +329,8 @@ def test_grokbot_button_sits_with_the_theme_switch() -> None:
     h = render.header(_v(grokbot_window=True), "huddy")
     assert re.search(r'<div class="hdr-tools"><a class="gentry"[^>]*>Grok Bot window \u2197</a><nav class="theme-toggle"',
                      h)
-    assert "gentry" not in render.header(_v(), "huddy")
+    # 0.14.1 item 5: always there (0.14.0 showed it only with a Grok Bot config, so David's Macs never had it)
+    assert re.search(r'<div class="hdr-tools"><a class="gentry"', render.header(_v(), "huddy"))
     css = (STATIC / "ops.css").read_text()
     gentry = " ".join(re.findall(r"\.gentry\s*\{([^}]*)\}", css))
     assert "position: absolute" not in gentry and "position: fixed" not in gentry

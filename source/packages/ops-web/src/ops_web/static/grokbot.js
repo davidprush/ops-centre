@@ -27,6 +27,10 @@
   function mark() {
     var t = root.getAttribute('data-theme');
     ensureSlateToggle(t);
+    if (typeof window !== 'undefined' && window.opsTheme) {  // 0.14.1 (item 12)
+      var tl = document.querySelectorAll('a[href*="theme="]:not([data-theme-set])');
+      for (var x = 0; x < tl.length; x++) { tl[x].setAttribute('href', window.opsTheme.strip(tl[x].getAttribute('href'))); }
+    }
     var links = document.querySelectorAll('[data-theme-set]');
     for (var i = 0; i < links.length; i++) {
       if (links[i].getAttribute('data-theme-set') === t) { links[i].setAttribute('aria-current', 'true'); } else { links[i].removeAttribute('aria-current'); }
@@ -59,6 +63,7 @@
   }
   function pick(name) {
     var q = new URLSearchParams(location.search);
+    q.delete('theme');  // 0.14.1 (item 12)
     if (name) { q.set('gb', name); } else { q.delete('gb'); }
     location.href = '/grokbot?' + q.toString();
   }
@@ -69,13 +74,16 @@
     else if (op === 'wake-setting') { post(op, { on: btn.getAttribute('data-on') === '1' }); }
     else { post(op, {}); }
   }
+  if (typeof window !== 'undefined' && window.opsTheme) { window.opsTheme.onChange(function () { mark(); }); }
   document.addEventListener('click', function (ev) {
     var a = ev.target.closest ? ev.target.closest('[data-theme-set]') : null;
     if (a) {
       ev.preventDefault();
       var t = a.getAttribute('data-theme-set');
-      root.setAttribute('data-theme', t);
-      try { localStorage.setItem(KEY, t); } catch (e) { /* ignore */ }
+      if (typeof window !== 'undefined' && window.opsTheme) { window.opsTheme.set(t); } else {
+        root.setAttribute('data-theme', t);
+        try { localStorage.setItem(KEY, t); } catch (e) { /* ignore */ }
+      }
       mark(); return;
     }
     var btn = ev.target.closest ? ev.target.closest('button[data-gact]') : null;

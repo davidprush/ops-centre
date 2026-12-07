@@ -88,4 +88,6 @@ def card_row(card_id: str, host: str) -> str:
     # 0.13.11: a disabled button shows no tooltip in WebKit, so the reason is visible text on the other Macs' cards
     why = "" if mine else '<span class="lwhy">opens on this Mac only \u00b7 use that Mac&#39;s own Ops</span>'
     tip = "" if mine else ' title="opens a window on this Mac only; use that Mac&#39;s own Ops.app or the TUI (L / O)"'
-    return f'<div class="launch-row" aria-label="Launchers"{tip}><span class="ro">Ghostty</span>{btns}{why}</div>'
+    # 0.14.1: the buttons sit in their own wrapping box beside the label, so a wrapped button lines up with them
+    return (f'<div class="launch-row" aria-label="Launchers"{tip}><span class="ro">Ghostty</span>'
+            f'<div class="lbtns">{btns}</div>{why}</div>')

@@ -52,18 +52,25 @@ def load_shared() -> dict[str, Any]:
 
 
 def thunderbolt_link(cfg: AgentConfig, names: set[str]) -> str:
+    """0.11.4 (Ops Centre 0.14.1): live evidence decides (probes.bridge_link: an active bridge0 member port, and a
+    bridge neighbour answering when one is known). Before, a bridge interface merely EXISTING read as up, and
+    bridge0 exists with the cable out. This is the ``auto`` mode every install uses; the explicit ``docked`` /
+    ``undocked`` overrides still force up / down, as in 0.14.0."""
     if cfg.link == "docked":
         return "up"
     if cfg.link == "undocked":
         return "down"
-    return "up" if any(n.startswith("bridge") for n in names) else "down"
+    if not any(n.startswith("bridge") for n in names):
+        return "down"
+    return probes.bridge_link()
 
 
-def tb_address(cfg: AgentConfig, names: set[str]) -> str | None:
-    """The configured Thunderbolt address, else (0.11.2) this Mac's own bridge0 address while the bridge is up."""
-    if cfg.thunderbolt_address:
-        return cfg.thunderbolt_address
-    return probes.bridge_address() if thunderbolt_link(cfg, names) == "up" else None
+def tb_address(cfg: AgentConfig, names: set[str], link: str | None = None) -> str | None:
+    """The configured Thunderbolt address, else this Mac's own bridge0 address, and (0.11.4) only while the live
+    link is up: a dead bridge reports no address."""
+    if (link or thunderbolt_link(cfg, names)) != "up":
+        return None
+    return cfg.thunderbolt_address or probes.bridge_address()
 
 
 def _parallel(jobs: dict[str, Callable[[], Any]]) -> dict[str, Any]:
@@ -126,6 +133,7 @@ def collect(cfg: AgentConfig, shared: dict[str, Any] | None = None, now: float |
             if d is not None:
                 fastpath.write_private(d / fastpath.SLOW_FILE, slow)
     names = probes.interfaces()
+    tbl = thunderbolt_link(cfg, names)  # 0.11.4: one live probe per sample
     ram = r.get("ram")
     load = [0.0, 0.0, 0.0]
     try:
@@ -154,7 +162,7 @@ def collect(cfg: AgentConfig, shared: dict[str, Any] | None = None, now: float |
         "power": dict(slow["power"]),
         "network": {
             "lan": {"address": cfg.lan_address, "link": "up" if any(n.startswith("en") for n in names) else "unknown"},
-            "thunderbolt": {"address": tb_address(cfg, names), "link": thunderbolt_link(cfg, names)},
+            "thunderbolt": {"address": tb_address(cfg, names, tbl), "link": tbl},
         },
         "models": dict(slow["models"]),
         "apps": {k: str(v["version"]) for k, v in cfg.apps.items() if v.get("version")},

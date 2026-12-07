@@ -247,7 +247,8 @@ svg.icons { position: absolute; width: 0; height: 0; overflow: hidden; }
 .mx th, .mx td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .mx thead th { font-weight: 400; color: var(--soft); }
 .mx thead th b { display: block; color: var(--ink); font-size: 13px; font-weight: 600; }
-.mx thead th.here b::after { content: " \00b7 this Mac"; color: var(--accent); font-weight: 400; }
+.mx thead th.here b::after { content: " \00b7  this Mac"; color: var(--accent); font-weight: 400; }  /* 0.14.1: the
+   escape eats one space; the second one is the space after the dot */
 .mx i { display: block; font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--soft); }
 .mx i.ok, .st.ok, .rt.ok { color: var(--ok); }
 .mx i.warn, .st.warn { color: var(--warn); }
@@ -509,10 +510,7 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
 .gmeta { color: var(--muted); font-size: 11px; white-space: nowrap; }
 #gdest { width: 100%; margin: 4px 0 6px; box-sizing: border-box; }
 
-/* S24 (0.11.0): opt-in HUDdy Slate only. Plan / approval sheets sit on the see-through glass (the frame shows through);
-   the default themes never match this selector. Colours are the Slate variables (no literals). */
-[data-theme="slate"] .approval { background: var(--glass); -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter); }
+/* 0.14.1 (item 14): the old HUDdy Slate glass sheet is gone with its palette; Slate is GitHub Dark, which has none. */
 
 .launch-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 .launch-row .lbtn { font-size: 12.5px; }
@@ -612,3 +610,9 @@ footer.legend { display: flex; align-items: center; justify-content: space-betwe
 /* ops-web 0.14.0 r2: a failed health read names itself in full (wraps); the fingerprint stays on one line from 1280 px, as in 0.13.11 */
 .app.afail .aname, .app.afail .an { white-space: normal; overflow: visible; text-overflow: clip; }
 @media (min-width: 1280px) { .keys .kx td:nth-child(3) { white-space: nowrap; } .keys .kx td:nth-child(3) wbr { display: none; } }
+
+/* ops-web 0.14.1 */
+.launch-row { flex-wrap: nowrap; }
+.launch-row > .lbtns { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.launch-row > .ro, .launch-row > i.ro { flex: 0 0 auto; }
+.mx span.st.muted:empty::before, .mx i.st.muted:empty::before { content: "not installed"; }

@@ -257,6 +257,15 @@ class DeployBackend:
 
 
 # ---- view ----------------------------------------------------------------------------------------------------------
+def stale_names(apps: list[str]) -> list[str]:
+    """0.14.1: one entry per app in pack order; an app with more than one theme file behind says how many, so the
+    named files add up to the count (``1/6``: ``Ghostty (2 files), btop, VS Code, Obsidian``)."""
+    n: dict[str, int] = {}
+    for a in apps:
+        n[a] = n.get(a, 0) + 1
+    return [a if c == 1 else f"{a} ({c} files)" for a, c in n.items()]
+
+
 def _row(
     hid: str,
     meta: Mapping[str, Any],
@@ -286,8 +295,8 @@ def _row(
             "differ": [k for k, v in wanted.items() if st.get(k) != v],
             "current": sum(1 for rel, h in pack.items() if th.get(rel) == h),
             # 0.14.0: which apps' theme files are not current (by app, in pack order)
-            "stale": list(dict.fromkeys(APP_NAMES.get((apps or {}).get(rel, ""), (apps or {}).get(rel, rel))
-                                        for rel, h in pack.items() if th.get(rel) != h)),
+            "stale": stale_names([APP_NAMES.get((apps or {}).get(rel, ""), (apps or {}).get(rel, rel))
+                                  for rel, h in pack.items() if th.get(rel) != h]),
             "n_themes": len(pack),
             "settings": st,
             "themes": th,

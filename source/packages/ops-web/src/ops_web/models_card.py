@@ -26,7 +26,7 @@ from ops_core.swaplimits import tone as swap_tone
 MATRIX_HOSTS = ("airhub", "alphapro", "airclient", "botmachine")
 ACTIONS = ("use", "pull", "unload")
 DASH = "\u2014"
-MAX_MODELS = 8
+MAX_MODELS = 8  # 0.14.1: the rows 0.14.0 showed stay; every installed model is added (item 2)
 MAX_ROUTES = 6
 TUNNEL_LOCAL_PORT = 11501
 
@@ -154,7 +154,8 @@ def models_view(data: dict[str, Any], names: dict[str, str], offline: bool, plan
     for name in catalog:
         models.setdefault(name, {})
     rows = []
-    for name in sorted(models)[:MAX_MODELS]:
+    keep = set(sorted(models)[:MAX_MODELS]) | {n for n in models if models[n]}
+    for name in sorted(keep):
         size = next((m.get("size_gb") for m in models[name].values() if m.get("size_gb") is not None),
                     catalog.get(name))
         cells = []
@@ -170,9 +171,9 @@ def models_view(data: dict[str, Any], names: dict[str, str], offline: bool, plan
                         "title": "" if hid == this_mac else
                         f"runs on {names.get(hid, hid)}; {here_name} uses it through the ops-models tunnel (a plan)"}
             elif up:
-                cell = {"state": DASH, "tone": "muted", "act": "pull", "label": "Pull model"}
+                cell = {"state": "", "tone": "muted", "act": "pull", "label": "Pull model"}
             else:
-                cell = {"state": DASH, "tone": "muted", "act": "", "label": ""}
+                cell = {"state": "", "tone": "muted", "act": "", "label": ""}
             cell["host"] = hid
             cells.append(cell)
         rows.append({"model": name, "size": _gb(size), "cells": cells})

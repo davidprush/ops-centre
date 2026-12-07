@@ -122,16 +122,25 @@ def pending_text(v: Any) -> str:
     return "yes" if v is True else "no"
 
 
+DISPLAY_NAMES = {"airhub": "AirHub", "alphapro": "AlphaPro", "airclient": "AirClient", "botmachine": "BotMachine",
+                 "mediaserver": "MediaServer"}
+
+
+def display_name(host: str) -> str:
+    """0.14.1: a host SSHush names by id (``alphapro``) shows as its display name (``AlphaPro``)."""
+    return DISPLAY_NAMES.get(host.strip().lower(), host)
+
+
 def row_view(k: Mapping[str, Any], selected: str, bot_state: str = "") -> dict[str, Any]:
     pend = pending_text(k["rekey_pending"])
-    on = [str(x) for x in k["installed_on"]]
+    on = [display_name(str(x)) for x in k["installed_on"]]
     note = "" if k["retired"] or any(str(x).lower().startswith("botmachine") for x in on) else \
         bot_note(str(k["purpose"]), bot_state)
     tone = "muted" if k["retired"] else "warn" if pend != "no" else "ok"
     return {"id": k["id"], "purpose": k["purpose"], "type": k["type"], "fingerprint": k["fingerprint"],
             "comment": k["comment"], "created": created_et(k["created_at"]),
             "passphrase": "yes" if k["has_passphrase"] else "no", "retired": "yes" if k["retired"] else "no",
-            "installed_on": ", ".join(on + ([note] if note else [])) or DASH, "age": age_text(k["age_s"]),
+            "installed_on": ", ".join(on + ([note] if note else [])) or "not installed", "age": age_text(k["age_s"]),
             "pending": pend,
             "rekey_id": pend if pend.startswith("rk_") else "", "tone": tone, "selected": k["id"] == selected}
 
@@ -155,10 +164,31 @@ def keys_view(doc: Mapping[str, Any] | None, selected: str = "", enabled: bool =
 
 
 # ---- render --------------------------------------------------------------------------------------------------------
-def _btn(label: str, kact: str, on: bool, **params: str) -> str:
+def _btn(label: str, kact: str, on: bool, why: str = "", **params: str) -> str:
+    """``why`` (0.14.1) is for tests and the docs only: ops.js writes the reason beside the buttons."""
     data = "".join(f' data-kp-{e(k)}="{e(v)}"' for k, v in params.items() if v)
     return (f'<button class="act kact" data-kact="{e(kact)}"{data}'
             f'{"" if on else " disabled"}>{e(label)}</button>')
+
+
+def why_off(sel: Mapping[str, Any] | None) -> dict[str, str]:
+    """0.14.1: why each selection-bound Keys button is disabled (empty when it is not)."""
+    if sel is None:
+        return dict.fromkeys(("Rekey", "Undo rekey", "Copy public key", "Retire"), "select a key first")
+    out: dict[str, str] = {}
+    if sel["retired"] != "no":
+        out["Rekey"] = out["Retire"] = "the selected key is retired"
+    if not sel["rekey_id"]:
+        out["Undo rekey"] = "the selected key has no pending rekey"
+    return out
+
+
+def why_line(why: Mapping[str, str]) -> str:
+    """``Rekey, Undo rekey, Copy public key, Retire: select a key first.`` (grouped by reason)."""
+    by: dict[str, list[str]] = {}
+    for name, reason in why.items():
+        by.setdefault(reason, []).append(name)
+    return " ".join(f"{', '.join(names)}: {reason}." for reason, names in by.items())
 
 
 def actions_bar(kv: Mapping[str, Any]) -> str:
@@ -170,15 +200,17 @@ def actions_bar(kv: Mapping[str, Any]) -> str:
                 f'{e(kv["scope"])}</p>')
     live = sel is not None and sel["retired"] == "no"
     fp = sel["fingerprint"] if sel else ""
-    off = (_btn("Copy public key", "keys-copy-public", sel is not None, fingerprint=fp)
-           + _btn("Retire", "keys-retire", live, fingerprint=fp))
+    why = why_off(sel)
+    off = (_btn("Copy public key", "keys-copy-public", sel is not None, why.get("Copy public key", ""), fingerprint=fp)
+           + _btn("Retire", "keys-retire", live, why.get("Retire", ""), fingerprint=fp))
     btns = (_btn("Create mesh keys", "keys-create", True, set="mesh")
             + _btn("Create Ops keys", "keys-create", True, set="ops")
-            + _btn("Rekey", "keys-rekey", live, purpose=sel["purpose"] if sel else "")
-            + _btn("Undo rekey", "keys-undo-rekey", bool(sel and sel["rekey_id"]),
+            + _btn("Rekey", "keys-rekey", live, why.get("Rekey", ""), purpose=sel["purpose"] if sel else "")
+            + _btn("Undo rekey", "keys-undo-rekey", bool(sel and sel["rekey_id"]), why.get("Undo rekey", ""),
                    rekey_id=sel["rekey_id"] if sel else ""))
+    whyp = ""  # 0.14.1: ops.js adds <p class="knote kwhy"> (why_line wording) and each disabled button's title
     # S17: the Install / Remove host fields are built by ops.js into this bar (same markup, smaller /partial)
-    return (f'<div class="kbar">{btns}{off}</div><div class="kbar" data-kf></div>'
+    return (f'<div class="kbar">{btns}{off}</div>{whyp}<div class="kbar" data-kf></div>'
             f'<p class="knote">{e(kv["scope"])} Every change opens SSHush\'s own preview and typed approval.</p>')
 
 

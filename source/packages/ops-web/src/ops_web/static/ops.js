@@ -39,6 +39,11 @@
   function mark() {
     var t = root.getAttribute('data-theme');
     ensureSlateToggle(t);
+    // 0.14.1 (item 12): links rendered with ?theme= (filters, rows) lose it: the saved choice decides
+    if (typeof window !== 'undefined' && window.opsTheme) {
+      var tl = document.querySelectorAll('a[href*="theme="]:not([data-theme-set])');
+      for (var x = 0; x < tl.length; x++) { tl[x].setAttribute('href', window.opsTheme.strip(tl[x].getAttribute('href'))); }
+    }
     var links = document.querySelectorAll('[data-theme-set]');
     for (var i = 0; i < links.length; i++) {
       if (links[i].getAttribute('data-theme-set') === t) { links[i].setAttribute('aria-current', 'true'); }
@@ -55,16 +60,44 @@
           '">Preview plan</button></div>';
       }).join(''));
     }
+    keyReasons();
     var kf = document.querySelector('[data-kf]');
     if (kf && !kf.firstChild) { kf.innerHTML = KF; }
     var ins = document.querySelectorAll('input');
     for (var j = 0; j < ins.length; j++) { ins[j].autocomplete = 'off'; ins[j].spellcheck = false; }
   }
+  /* 0.14.1: a disabled Keys button says why (its title, and one visible line: WebKit shows no tooltip on a disabled
+     button). Copy public key is off only with no key selected; Rekey / Retire off with a key selected means it is
+     retired; Undo rekey off with a key selected means no rekey is pending. */
+  function keyReasons() {
+    var bar = document.querySelector('#keys .kbar');
+    if (!bar || bar.getAttribute('data-why') === '1') { return; }
+    var picked = !!document.querySelector('#keys button[data-kact="keys-copy-public"]:not([disabled])');
+    var names = { 'keys-rekey': 'Rekey', 'keys-undo-rekey': 'Undo rekey', 'keys-copy-public': 'Copy public key', 'keys-retire': 'Retire' };
+    var by = {}, order = [], k, b, why;
+    for (k in names) {
+      if (!Object.prototype.hasOwnProperty.call(names, k)) { continue; }
+      b = bar.querySelector('button[data-kact="' + k + '"][disabled]');
+      if (!b) { continue; }
+      why = !picked ? 'select a key first' : k === 'keys-undo-rekey' ? 'the selected key has no pending rekey' : 'the selected key is retired';
+      b.title = why;
+      if (!by[why]) { by[why] = []; order.push(why); }
+      by[why].push(names[k]);
+    }
+    bar.setAttribute('data-why', '1');
+    if (!order.length) { return; }
+    var p = document.createElement('p');
+    p.className = 'knote kwhy';
+    p.textContent = order.map(function (w) { return by[w].join(', ') + ': ' + w + '.'; }).join(' ');
+    bar.parentNode.insertBefore(p, bar.nextSibling);
+  }
   function setTheme(t) {
     if (t === 'github-dark') { t = 'slate'; }  /* 0.14.0: GitHub Dark is gone; a saved github-dark opens Slate */
     if (t !== 'huddy' && t !== 'slate') { return; }
-    root.setAttribute('data-theme', t);
-    try { localStorage.setItem(KEY, t); } catch (e) { /* ignore */ }
+    if (typeof window !== 'undefined' && window.opsTheme) { window.opsTheme.set(t); } else {
+      root.setAttribute('data-theme', t);
+      try { localStorage.setItem(KEY, t); } catch (e) { /* ignore */ }
+    }
     mark();
   }
   function csrf() {
@@ -77,6 +110,7 @@
   }
   function go(params) {
     var q = new URLSearchParams(location.search);
+    q.delete('theme');  // 0.14.1 (item 12): never carry a theme in the address
     Object.keys(params).forEach(function (k) { if (params[k]) { q.set(k, params[k]); } else { q.delete(k); } });
     location.href = '/?' + q.toString() + (params.action ? '#approval' : '');
   }
@@ -256,6 +290,7 @@
     }
   });
   if (root.getAttribute('data-theme') === 'github-dark') { setTheme('slate'); }
+  if (typeof window !== 'undefined' && window.opsTheme) { window.opsTheme.onChange(function () { mark(); }); }  // Ops.app's menu, other tabs
   mark();
   try {
     new PerformanceObserver(function (list) {
@@ -299,6 +334,54 @@
   setTimeout(tick, every);
 }());
 
+/* ops-web 0.14.1: the CPU / RAM / Swap rows line up across the cards that share a row of the grid. A card whose
+   address or path line wraps (AlphaPro's "TB to AirHub, AirClient") no longer sits lower than its neighbours: each
+   card's metrics block gets the extra top margin that brings it level with the lowest one in its row. Checked again
+   on resize and after each quiet refresh. Without script nothing moves (as in 0.14.0). */
+(function () {
+  'use strict';
+  if (!document.querySelectorAll || !document.getElementById) { return; }
+  var queued = false;
+  function align() {
+    queued = false;
+    var ms = document.querySelectorAll('.fleet .cards .card > .mts, .fleet .cards .card > .metrics');
+    var rows = {}, i, m, key, list, max, d, base;
+    for (i = 0; i < ms.length; i++) { if (ms[i].style.marginTop) { ms[i].style.marginTop = ''; } }
+    for (i = 0; i < ms.length; i++) {
+      m = ms[i];
+      if (!m.firstElementChild || !m.parentNode) { continue; }
+      key = String(Math.round(m.parentNode.getBoundingClientRect().top));
+      (rows[key] = rows[key] || []).push([m, m.getBoundingClientRect().top]);
+    }
+    for (key in rows) {
+      if (!Object.prototype.hasOwnProperty.call(rows, key)) { continue; }
+      list = rows[key]; max = 0;
+      for (i = 0; i < list.length; i++) { max = Math.max(max, list[i][1]); }
+      for (i = 0; i < list.length; i++) {
+        d = max - list[i][1];
+        if (d > 0.5) {
+          base = parseFloat(window.getComputedStyle(list[i][0]).marginTop) || 0;
+          list[i][0].style.marginTop = (base + d) + 'px';
+        }
+      }
+    }
+  }
+  function soon() {
+    if (queued) { return; }
+    queued = true;
+    if (window.requestAnimationFrame) { window.requestAnimationFrame(align); }
+    window.setTimeout(align, 120);
+  }
+  window.opsAlignMetrics = align;
+  window.addEventListener('resize', soon);
+  window.addEventListener('load', soon);
+  var root = document.getElementById('ops-root');
+  if (root && window.MutationObserver) {
+    new window.MutationObserver(soon).observe(root, { childList: true, subtree: true });
+  }
+  soon();
+}());
+
 /* ops-web 0.13.10: below 1600 px the Computer actions panel follows the cards. It is pinned to the bottom of the window
    (class "pin") only while the whole panel fits below every card at the top of the page, so it never covers card content
    (drive rows, app rows, roles), at rest or while scrolling; otherwise it stays in the page after the cards (at
@@ -317,7 +400,9 @@
   function fit() {
     queued = false;
     var a = document.querySelector('.fleet > .actions');
-    var cards = document.querySelector('.fleet .cards');
+    // 0.14.1: measured to the bottom of the whole fleet column (cards, link strip, its notes), so a pinned panel
+    // never covers the strip's dots, labels or the Temp note
+    var cards = document.querySelector('.fleet .flm, .fleet .fleet-main') || document.querySelector('.fleet .cards');
     if (!a) { return; }
     var pin = !!cards && shouldPin(cards.getBoundingClientRect().bottom + window.scrollY, a.offsetHeight,
       window.innerHeight, narrow.matches);

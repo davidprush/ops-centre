@@ -141,7 +141,7 @@ def test_offline_local_view_uses_the_theme_tokens() -> None:
     slate = render(SAMPLE, None, "slate")
     assert "background:#080e19" in hud and "color:#5ee1ff" in hud
     assert "background:#0d1117" in gh and "color:#4493f8" in gh
-    assert "background:#06090f" in slate and "color:#78c8dc" in slate
+    assert "background:#0d1117" in slate and "color:#4493f8" in slate  # 0.14.1 item 14: Slate is GitHub Dark
     for page in (hud, gh, slate):  # 0.11.2: HUDdy fonts and an amber outlined chip, no bright accent banner
         assert "#ffffff" not in page.lower() and "#fff;" not in page.lower() and ".bar{" not in page
         assert "IBM Plex Sans" in page and "IBM Plex Mono" in page and 'class="chip"' in page

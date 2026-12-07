@@ -368,7 +368,7 @@ def render(rv: Mapping[str, Any]) -> str:
         f'<tr class="rrow" data-rrow="{e(x["id"])}" tabindex="0"{SEL if x["selected"] else ""}>'
         f'<td>{e(x["name"])}{" ★" if x["default"] else ""}</td><td>{e(x["free"])}</td>'
         f'<td>{e(x["swap"])}</td><td>{e(x["ollama"])}</td><td>{e(x["lmstudio"])}</td><td>{e(x["docked"])}</td>'
-        f'<td>{"research" if x["role"] else DASH}</td></tr>' for x in rv["rows"])
+        f'<td>{"research" if x["role"] else "none"}</td></tr>' for x in rv["rows"])
     table = ('<table class="kx"><thead><tr><th>Mac</th><th>Free RAM</th><th>Swap</th><th>Ollama</th>'
              '<th>LM Studio</th><th>Docked</th><th>Role</th></tr></thead>'
              f'<tbody>{trs}</tbody></table><p class="mnote">Ollama is the default; LM Studio is optional '

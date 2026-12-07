@@ -1,0 +1,19 @@
+/* HUDdy (huddy) */
+:root, [data-theme="huddy"] {
+  --color-bg: #080e19;
+  --surface-solid: #0d192c;
+  --surface-2-solid: #112138;
+  --color-fg: #c2cfdc;
+  --color-ink-high: #d6e4f2;
+  --color-muted: #7d93ad;
+  --color-secondary: #93a8bf;
+  --color-accent: #5ee1ff;
+  --color-accent-fg: #080e19;
+  --color-title: #5ee1ff;
+  --color-up: #3dffa8;
+  --color-warn: #ffb547;
+  --color-down: #ff5470;
+  --color-line: #1b2e41;
+  --color-pane: #275e6d;
+  --color-selected: #142c3d;
+}

@@ -33,15 +33,15 @@ FORBIDDEN = ("private_path", "public_text", "BEGIN OPENSSH", "PRIVATE KEY", "AAA
              "StubStubStub")
 WANT_ROWS = [  # what the card must show for stubsshush.fixture_keys(), field for field (created in ET)
     ("mesh-admin", "ed25519", "key_admin1", "mesh-admin@botmachine", "Nov 20, 2026, 9:15 AM ET", "yes", "no",
-     "airhub, alphapro", "8d 3h", "no"),
-    ("mesh-sync", "ed25519", "key_sync1", "mesh-sync@botmachine", "Nov 1, 2026, 7:00 AM ET", "no", "yes", "airhub",
+     "AirHub, AlphaPro", "8d 3h", "no"),  # 0.14.1 item 6
+    ("mesh-sync", "ed25519", "key_sync1", "mesh-sync@botmachine", "Nov 1, 2026, 7:00 AM ET", "no", "yes", "AirHub",
      "27d 0h", "no"),
-    ("mesh-sync", "ed25519", "key_sync2", "mesh-sync@botmachine", "Nov 27, 2026, 10:40 PM ET", "no", "no", "alphapro",
+    ("mesh-sync", "ed25519", "key_sync2", "mesh-sync@botmachine", "Nov 27, 2026, 10:40 PM ET", "no", "no", "AlphaPro",
      "6h 20m", "rk_0a1b2c3d4e5f"),
     ("mesh-tasks", "ed25519", "key_tasks1", "mesh-tasks@botmachine", "Nov 20, 2026, 9:16 AM ET", "no", "no",
-     "airhub, alphapro, airclient", "8d 0h", "no"),
+     "AirHub, AlphaPro, AirClient", "8d 0h", "no"),
     ("ops-read", "ed25519", "key_opsread1", "ops-read@botmachine", "Nov 26, 2026, 11:02 AM ET", "no", "no",
-     "airhub, BotMachine (ops-read installer; login ok)", "2d 0h", "no"),  # 0.14.0: defect 8
+     "AirHub, BotMachine (ops-read installer; login ok)", "2d 0h", "no"),  # 0.14.0: defect 8
     ("ops-act", "ed25519", "key_opsact1", "ops-act@botmachine", "Nov 26, 2026, 11:02 AM ET", "no", "no",
      "not BotMachine (read-only host)", "2d 0h", "no"),
     ("ops-models", "ed25519", "key_opsmodels1", "ops-models@botmachine", "Nov 26, 2026, 11:02 AM ET", "no", "no",
@@ -391,7 +391,7 @@ def test_keys_endpoints_need_csrf_and_loopback(kweb) -> None:
     for verb in ("GET", "HEAD"):
         assert s.req(verb, "/api/actions/plan")[0] == 405
     hz = json.loads(s.req("GET", "/healthz")[2])
-    assert hz["keys"] == "csrf-loopback" and hz["actions"] == "off" and hz["version"] == "0.14.0"
+    assert hz["keys"] == "csrf-loopback" and hz["actions"] == "off" and hz["version"] == "0.14.1"
 
 
 def test_keys_off_answers_503_and_actions_routes_stay_separate(fleet: tuple[Path, Path]) -> None:

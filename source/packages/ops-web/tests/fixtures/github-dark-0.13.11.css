@@ -1,0 +1,19 @@
+/* GitHub Dark (github-dark) */
+[data-theme="github-dark"] {
+  --color-bg: #0d1117;
+  --surface-solid: #161b22;
+  --surface-2-solid: #30363d;
+  --color-fg: #e6edf3;
+  --color-ink-high: #e6edf3;
+  --color-muted: #8b949e;
+  --color-secondary: #bc8cff;
+  --color-accent: #4493f8;
+  --color-accent-fg: #0d1117;
+  --color-title: #39c5cf;
+  --color-up: #3fb950;
+  --color-warn: #d29922;
+  --color-down: #f85149;
+  --color-line: #30363d;
+  --color-pane: #234571;
+  --color-selected: #1c293c;
+}

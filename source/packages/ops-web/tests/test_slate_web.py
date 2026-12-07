@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from webhelpers import Client
 
-from huddy_theme import SLATE
+from huddy_theme import GITHUB_DARK, SLATE
 from huddy_theme.export import css_all, css_slate, css_variables
 from ops_web import __version__, assets, render
 
@@ -30,7 +30,7 @@ def slate_block(css: str) -> dict[str, str]:
 
 
 def test_version_0_12_0() -> None:
-    assert __version__ == "0.14.0"
+    assert __version__ == "0.14.1"
 
 
 def test_slate_is_opt_in_only() -> None:
@@ -43,19 +43,17 @@ def test_slate_is_opt_in_only() -> None:
 
 def test_stylesheet_default_head_is_unchanged_then_slate_block() -> None:
     css = assets.stylesheet().decode()
-    assert css.startswith(css_all() + "\n" + css_slate())
+    # 0.14.1 item 14: the default head is unchanged; the Slate block is GitHub Dark's (test_s32_web pins it to 0.13.11)
+    assert css.startswith(css_all() + "\n" + assets.slate_css())
     assert ":root, [data-theme=\"huddy\"]" in css and ":root, [data-theme=\"slate\"]" not in css
-    b = slate_block(css)
-    for k, v in SLATE_WEB.items():
-        assert b[k] == v, k
-    assert {k: v for k, v in css_variables(SLATE).items() if k not in SLATE_WEB} == {
-        k: v for k, v in b.items() if k in css_variables(SLATE) and k not in SLATE_WEB}
+    assert slate_block(css) == {k: v for k, v in css_variables(GITHUB_DARK).items()}
+    assert css_slate() not in css and SLATE.id == "slate"
 
 
 def test_slate_glass_rule_is_slate_only() -> None:
     lay = assets.layout_css()
-    rule = re.search(r'\[data-theme="slate"\] \.approval\s*\{([^}]*)\}', lay)
-    assert rule and "background: var(--glass)" in rule.group(1) and "backdrop-filter: var(--glass-filter)" in rule.group(1)
+    # 0.14.1 item 14: GitHub Dark never had the HUDdy Slate glass sheet; it is gone with that palette
+    assert not re.search(r'\[data-theme="slate"\] \.approval', lay) and "var(--glass" not in lay
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b", lay)
 
 
@@ -93,7 +91,7 @@ def test_scripts_accept_slate() -> None:
 def test_bind_refusal_names_0_12_2() -> None:
     from ops_web.server import NotLoopback, check_host
 
-    with pytest.raises(NotLoopback, match=r"ops-web 0\.14\.0 binds to loopback only"):
+    with pytest.raises(NotLoopback, match=r"ops-web 0\.14\.1 binds to loopback only"):
         check_host("0.0.0.0")
 
 

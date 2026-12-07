@@ -98,7 +98,7 @@ def header(v: dict[str, Any], theme: str) -> str:
         f'<div class="kicker"><span class="live-dot {live_tone}"></span>{e(h["kicker"])}</div>'
         f'<h1>{e(h["title"])}</h1><p class="sub">{e(h["subtitle"])}</p></div>'
         '<div class="header-right"><div class="hdr-tools">'
-        + (GROKBOT_ENTRY if v.get("grokbot_window") else "")
+        + GROKBOT_ENTRY  # 0.14.1: always shown; /grokbot says "unavailable" when no Grok Bot config is set
         + f'<nav class="theme-toggle" aria-label="Theme">{links}</nav></div>'
         f'<div class="label">{e(h["fleet"])}</div>'
         f'<div class="value"><span class="online">{e(h["online"])}</span> \u00b7 last check '
@@ -284,6 +284,15 @@ def _dry_title(m: dict[str, Any]) -> str:
     return f' title="dry-run name for {e(real)}"' if real else ""
 
 
+def sel_name(a: dict[str, Any], sel: str) -> str:
+    """0.14.1: the selected Mac's display name (``AirClient``), not its id."""
+    from .keys_card import display_name
+    for m in a["machines"]:
+        if m["id"] == sel and not m.get("stands_in_for"):
+            return str(m["name"])
+    return display_name(sel)
+
+
 def actions_panel(a: dict[str, Any] | None = None) -> str:
     a = a or {"enabled": False, "machines": [], "pending": None, "selected": ""}
     if not a["enabled"]:
@@ -309,7 +318,8 @@ def actions_panel(a: dict[str, Any] | None = None) -> str:
     fields = ""  # S17: ops.js builds the hidden per-action field forms from FIELDS (same markup, smaller /partial)
     pend = approval_card(a["pending"]) if a["pending"] else ""
     return ('<aside class="actions" aria-label="Computer actions"><h2>Computer actions</h2>'
-            f'<div class="on-machine">{("Selected: " + e(sel)) if sel else "Select a machine card"} \u00b7 drag a '
+            f'<div class="on-machine">{("Selected: " + e(sel_name(a, sel))) if sel else "Select a machine card"}'
+            ' \u00b7 drag a '
             'service role onto a machine (or press m on it) to plan a move.'
             + (' The fake-* names are dry-run stand-ins for your Macs.' if any(m.get("stands_in_for")
                for m in shown) else '') + '</div>'

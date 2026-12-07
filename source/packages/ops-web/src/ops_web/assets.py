@@ -8,16 +8,24 @@ from __future__ import annotations
 from functools import cache
 from importlib.resources import files
 
-from huddy_theme.export import css_all, css_slate
+from huddy_theme.export import css, css_all
 
 
 def _text(name: str) -> str:
     return (files(__package__) / "static" / name).read_text(encoding="utf-8")
 
 
+def slate_css() -> str:
+    """0.14.1 (item 14): Slate is GitHub Dark under its new name: huddy-theme's GitHub Dark block with only the
+    selector and the label changed (the tokens are byte-identical to 0.13.11's GitHub Dark)."""
+    block = css("github-dark")
+    return (block.replace("/* GitHub Dark (github-dark) */", "/* Slate (slate): the GitHub Dark tokens */", 1)
+            .replace('[data-theme="github-dark"]', '[data-theme="slate"]', 1))
+
+
 @cache
 def theme_css() -> str:
-    return css_all() + "\n" + css_slate()
+    return css_all() + "\n" + slate_css()
 
 
 @cache

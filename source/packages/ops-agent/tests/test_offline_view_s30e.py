@@ -56,11 +56,12 @@ def test_bridge_address_only_when_up_and_unconfigured(monkeypatch: pytest.Monkey
     from ops_agent.config import AgentConfig
 
     monkeypatch.setattr(probes, "run", lambda argv, timeout=1.0: "169.254.10.20\n")
+    monkeypatch.setattr(probes, "bridge_link", lambda: "up")  # 0.14.1 item 13: the live link decides
     cfg = AgentConfig()
     cfg.link = "docked"
-    assert sample.tb_address(cfg, set()) == "169.254.10.20"
+    assert sample.tb_address(cfg, {"bridge0"}) == "169.254.10.20"
     cfg.link = "undocked"
-    assert sample.tb_address(cfg, set()) is None
+    assert sample.tb_address(cfg, {"bridge0"}) is None
     monkeypatch.setattr(probes, "run", lambda argv, timeout=1.0: "not an address")
     cfg.link = "docked"
-    assert sample.tb_address(cfg, set()) is None
+    assert sample.tb_address(cfg, {"bridge0"}) is None

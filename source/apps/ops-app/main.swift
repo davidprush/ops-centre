@@ -12,6 +12,12 @@
 // the ops-web origin, offers an NSOpenPanel for the drop box's file chooser, and keeps no cookies on disk.
 // --grokbot opens it at launch; with --measure-out / --snapshot-out the Grok Bot window is the one measured, and
 // --windows-out <file> writes one JSON line listing the app's native windows (verification only).
+// 0.12.2 (Ops Centre 0.14.1, item 12): ONE theme. The app keeps the last choice (its defaults, key theme; a --url
+// ?theme= is a choice too) and every page load carries it; the page saves it and drops it from its address. A
+// change on the page's switch comes back through the opsTheme message (from the ops-web origin only): the app saves
+// it, ticks View > Theme and pushes it to the other window. A View > Theme pick is pushed into both pages
+// (window.opsSetTheme), or reloads a page that cannot take it. --theme-flip <huddy|slate> (verification only)
+// clicks the page's own switch, then a card, and measures after that navigation.
 // 0.12.1 (Ops Centre 0.14.0): View > Theme is HUDdy (default) or Slate (opt-in); GitHub Dark is gone (an old
 // ?theme=github-dark opens Slate).
 // 0.11.0 (S24): View > Theme picks HUDdy (default), GitHub Dark or the opt-in HUDdy Slate for this session (it reloads
@@ -33,10 +39,8 @@ let knownThemes: Set<String> = ["huddy", "github-dark", "slate"]
 
 func themeColor(_ theme: String) -> NSColor {
     switch theme {
-    case "github-dark":
+    case "github-dark", "slate":  // 0.12.2 (item 14): Slate is GitHub Dark
         return NSColor(srgbRed: 13.0 / 255.0, green: 17.0 / 255.0, blue: 23.0 / 255.0, alpha: 1.0)
-    case "slate":
-        return NSColor(srgbRed: 6.0 / 255.0, green: 9.0 / 255.0, blue: 15.0 / 255.0, alpha: 1.0)
     default:
         return opsBackground
     }
@@ -48,12 +52,9 @@ struct RetryTokens {
 
 func retryTokens(_ theme: String) -> RetryTokens {
     switch theme {
-    case "github-dark":
+    case "github-dark", "slate":  // 0.12.2 (item 14)
         return RetryTokens(bg: "#0d1117", text: "#e6edf3", muted: "#8b949e", panel: "#161b22",
                            line: "#30363d", accent: "#4493f8", onAccent: "#0d1117", title: "#e6edf3")
-    case "slate":
-        return RetryTokens(bg: "#06090f", text: "#d9e4f1", muted: "#7d93ad", panel: "#090e18",
-                           line: "#162139", accent: "#78c8dc", onAccent: "#090e18", title: "#e2ebf6")
     default:
         return RetryTokens(bg: "#080e19", text: "#c2cfdc", muted: "#93a8bf", panel: "#0d192c",
                            line: "#275e6d", accent: "#5ee1ff", onAccent: "#080e19", title: "#d6e4f2")
@@ -68,6 +69,13 @@ struct Options {
     var agentPath: String
     var grokbot: Bool
     var windowsOut: String?
+    var themeFlip: String? = nil
+}
+
+func canonTheme(_ raw: String?) -> String? {
+    guard let r = raw else { return nil }
+    if r == "github-dark" { return "slate" }
+    return (r == "huddy" || r == "slate") ? r : nil
 }
 
 func configuredURL() -> String? {
@@ -88,6 +96,7 @@ func parseOptions() -> Options {
     var agent = NSHomeDirectory() + "/.local/bin/ops-agent"
     var grokbot = false
     var windows: String? = nil
+    var flip: String? = nil
     let args = Array(CommandLine.arguments.dropFirst())
     var i = 0
     while i < args.count {
@@ -98,13 +107,14 @@ func parseOptions() -> Options {
         if a == "--snapshot-out", i + 1 < args.count { snapshot = args[i + 1]; i += 2; continue }
         if a == "--agent", i + 1 < args.count { agent = args[i + 1]; i += 2; continue }
         if a == "--grokbot" { grokbot = true; i += 1; continue }
+        if a == "--theme-flip", i + 1 < args.count { flip = canonTheme(args[i + 1]); i += 2; continue }
         if a == "--windows-out", i + 1 < args.count { windows = args[i + 1]; i += 2; continue }
         i += 1  // ignore anything else (for example -NS* defaults or -psn_ from Launch Services)
     }
     var url = URL(string: text) ?? URL(string: defaultURL)!
     if url.scheme != "http" && url.scheme != "https" { url = URL(string: defaultURL)! }
     return Options(url: url, autoPort: !explicit, measureOut: measure, snapshotOut: snapshot, agentPath: agent,
-                   grokbot: grokbot, windowsOut: windows)
+                   grokbot: grokbot, windowsOut: windows, themeFlip: flip)
 }
 
 func htmlEscape(_ s: String) -> String {
@@ -138,8 +148,10 @@ func retryPage(_ url: String, _ reason: String, _ theme: String = "huddy") -> St
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     var options: Options
+    var theme = "huddy"  // 0.12.2: the one theme (see the header)
+    var flipStage = 0
     var window: NSWindow!
     var web: WKWebView!
     var retryTimer: Timer?
@@ -155,9 +167,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let fromURL = canonTheme(URLComponents(url: options.url, resolvingAgainstBaseURL: false)?.queryItems?
+            .first { $0.name == "theme" }?.value)
+        theme = fromURL ?? canonTheme(UserDefaults.standard.string(forKey: "theme")) ?? "huddy"
+        UserDefaults.standard.set(theme, forKey: "theme")
         buildMenu()
         let config = WKWebViewConfiguration()
         config.websiteDataStore = WKWebsiteDataStore.nonPersistent()
+        config.userContentController.add(self, name: "opsTheme")
         web = WKWebView(frame: NSRect(x: 0, y: 0, width: 1440, height: 900), configuration: config)
         web.setValue(false, forKey: "drawsBackground")
         web.underPageBackgroundColor = opsBackground
@@ -192,9 +209,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     // ---- S19: the Grok Bot window (its own NSWindow + WKWebView) ----
     var grokbotURL: URL {
         var c = URLComponents(url: options.url, resolvingAgainstBaseURL: false)!
-        let theme = c.queryItems?.first { $0.name == "theme" }
         c.path = "/grokbot"
-        c.queryItems = theme.map { [$0] }
+        c.queryItems = [URLQueryItem(name: "theme", value: theme)]
         return c.url!
     }
 
@@ -210,6 +226,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         }
         let config = WKWebViewConfiguration()
         config.websiteDataStore = WKWebsiteDataStore.nonPersistent()
+        config.userContentController.add(self, name: "opsTheme")
         let gw = WKWebView(frame: NSRect(x: 0, y: 0, width: 1440, height: 900), configuration: config)
         gw.setValue(false, forKey: "drawsBackground")
         gw.underPageBackgroundColor = opsBackground
@@ -366,17 +383,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         retryTimer?.invalidate()
         retryTimer = nil
         showingRetry = false
-        web.load(URLRequest(url: options.url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5))
+        web.load(URLRequest(url: pageURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5))
     }
 
     @objc func reloadPage(_ sender: Any?) { load() }
 
     // ---- S24: View > Theme (session only) ----
-    var currentTheme: String {
-        let raw = URLComponents(url: options.url, resolvingAgainstBaseURL: false)?.queryItems?
-            .first { $0.name == "theme" }?.value ?? "huddy"
-        if raw == "github-dark" { return "slate" }  // 0.12.1: GitHub Dark is gone; an old link opens Slate
-        return knownThemes.contains(raw) ? raw : "huddy"
+    var currentTheme: String { return theme }  // 0.12.2: the one theme, not the launch URL's
+
+    /// The page address with the current theme (always explicit, so the page saves this one).
+    var pageURL: URL {
+        var c = URLComponents(url: options.url, resolvingAgainstBaseURL: false)!
+        c.queryItems = (c.queryItems ?? []).filter { $0.name != "theme" } + [URLQueryItem(name: "theme", value: theme)]
+        return c.url ?? options.url
+    }
+
+    func chooseTheme(_ t: String, from source: WKWebView?) {
+        theme = t
+        UserDefaults.standard.set(t, forKey: "theme")
+        applyChrome()
+        for wv in [web, gbWeb] {
+            guard let w = wv, w !== source else { continue }
+            w.evaluateJavaScript("window.opsSetTheme ? window.opsSetTheme('\(t)') === true : false") { [weak self] r, _ in
+                guard let self = self, (r as? Bool) != true else { return }
+                if w === self.web { self.load() } else { w.load(URLRequest(url: self.grokbotURL)) }
+            }
+        }
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        let o = message.frameInfo.securityOrigin
+        let want = options.url.port ?? (options.url.scheme == "https" ? 443 : 80)
+        guard message.name == "opsTheme", o.host == options.url.host, o.port == want,
+              let t = canonTheme(message.body as? String) else { return }
+        if t != theme { chooseTheme(t, from: message.webView) }
     }
 
     func applyChrome() {
@@ -390,15 +430,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     @objc func pickTheme(_ sender: NSMenuItem) {
-        guard let tid = sender.representedObject as? String else { return }
-        var c = URLComponents(url: options.url, resolvingAgainstBaseURL: false)!
-        var items = (c.queryItems ?? []).filter { $0.name != "theme" }
-        if tid != "huddy" { items.append(URLQueryItem(name: "theme", value: tid)) }
-        c.queryItems = items.isEmpty ? nil : items
-        options.url = c.url!
-        applyChrome()
-        load()
-        if let gw = gbWeb { gw.load(URLRequest(url: grokbotURL)) }
+        guard let tid = canonTheme(sender.representedObject as? String) else { return }
+        chooseTheme(tid, from: nil)  // 0.12.2: into both pages; a page that cannot take it reloads
     }
 
     @objc func validateMenuItem(_ item: NSMenuItem) -> Bool {
@@ -485,6 +518,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             let fmt = ISO8601DateFormatter()
             UserDefaults.standard.set(fmt.string(from: Date()), forKey: "lastSeen")
         }
+        if let f = options.themeFlip, !showingRetry, flipStage < 2 {  // 0.12.2: verification only
+            if flipStage == 0 {
+                flipStage = 1
+                webView.evaluateJavaScript("(function(){var a=document.querySelector('[data-theme-set=\"\(f)\"]');"
+                    + "if(a){a.click();}return !!a;})()") { _, _ in }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                    self?.flipStage = 2
+                    self?.web.evaluateJavaScript("(function(){var c=document.querySelector('.card[data-host]');"
+                        + "if(c){c.click();}return !!c;})()") { _, _ in }
+                }
+            }
+            return
+        }
         if (options.measureOut != nil || options.snapshotOut != nil || options.windowsOut != nil) && !measured {
             measured = true
             perform(#selector(measureNow(_:)), with: showingRetry ? "retry" : "page", afterDelay: 2.0)
@@ -516,7 +562,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         dcl_ms:nav.domContentLoadedEventEnd?Math.round(nav.domContentLoadedEventEnd):null,
         load_ms:nav.loadEventEnd?Math.round(nav.loadEventEnd):null,
         cards:document.querySelectorAll('article.card').length,grokbot_rows:document.querySelectorAll('tr.grow').length,
-        theme:document.documentElement.getAttribute('data-theme'),
+        theme:document.documentElement.getAttribute('data-theme'),app_theme:'\(theme)',
+        saved_theme:(function(){try{return localStorage.getItem('ops-web-theme');}catch(e){return null;}})(),
+        current_switch:(document.querySelector('[data-theme-set][aria-current]')||{getAttribute:function(){return null;}}).getAttribute('data-theme-set'),
         title:document.title,url:location.href});})()
         """
         target.evaluateJavaScript(js) { result, error in

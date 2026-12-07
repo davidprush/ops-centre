@@ -26,8 +26,9 @@ THEMES = {
               "#3dffa8"),
     "github-dark": ("#0d1117", "#161b22", "#21262d", "#30363d", "#e6edf3", "#e6edf3", "#8b949e", "#4493f8", "#d29922",
                     "#3fb950"),
-    "slate": ("#06090f", "#090e18", "#10192b", "#162139", "#d9e4f1", "#e2ebf6", "#7d93ad", "#78c8dc", "#ffb547",
-              "#3dffa8"),
+    # 0.11.4 (Ops Centre 0.14.1, item 14): Slate is GitHub Dark
+    "slate": ("#0d1117", "#161b22", "#21262d", "#30363d", "#e6edf3", "#e6edf3", "#8b949e", "#4493f8", "#d29922",
+              "#3fb950"),
 }
 SANS = '"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif'
 MONO = '"IBM Plex Mono","SF Mono",ui-monospace,Menlo,monospace'
