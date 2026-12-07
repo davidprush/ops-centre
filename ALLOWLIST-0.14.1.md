@@ -43,10 +43,20 @@ defect. Machine-readable copy: `ALLOWLIST-0.14.1.json` (same entry shape as the 
 
 | Item | Test | Why |
 |---|---|---|
-| version | ops-agent/tests/test_agent.py::test_versions_and_installed_wheel | version 0.11.4 |
-| version | ops-web/tests/test_cli.py::test_version | version 0.14.1 |
-| version | ops-web/tests/test_actions_web.py, test_deploy_web.py, test_research_web.py, test_slate_web.py, test_render.py (bind-refusal / version pins) | version 0.14.1 |
-| 6 | ops-web/tests/test_keys_card.py (WANT_ROWS), test_s31_web.py::test_keys_rows_name_botmachine | display names |
-| 5 | ops-web/tests/test_s31_web.py::test_grokbot_button_sits_with_the_theme_switch | the entry is always present |
-| 14 | ops-web/tests/test_slate_web.py (head = css_all + slate_css, no glass), ops-agent/tests/test_launchd_localview.py::test_offline_local_view_uses_the_theme_tokens | Slate = GitHub Dark |
-| 13 | ops-agent/tests/test_offline_view_s30e.py::test_bridge_address_only_when_up_and_unconfigured | the live link probe is stubbed to up |
+| version | packages/ops-web/tests/test_actions_web.py::test_bind_refusal_reports_the_current_version | version 0.14.1 in the bind refusal |
+| version | packages/ops-web/tests/test_cli.py::test_version | version 0.14.1 |
+| version | packages/ops-web/tests/test_deploy_web.py::test_bind_refusal_reports_080 | version 0.14.1 in the bind refusal |
+| version | packages/ops-web/tests/test_deploy_web.py::test_page_render_without_backends_keeps_the_card_honest | footer says ops-web 0.14.1 |
+| version | packages/ops-web/tests/test_keys_card.py::test_keys_endpoints_need_csrf_and_loopback | healthz version 0.14.1 |
+| version | packages/ops-web/tests/test_render.py::test_api_state_shape | view version 0.14.1 |
+| version | packages/ops-web/tests/test_research_web.py::test_bind_refusal_reports_090 | version 0.14.1 in the bind refusal |
+| version | packages/ops-web/tests/test_slate_web.py::test_version_0_12_0 | version 0.14.1 |
+| version | packages/ops-web/tests/test_slate_web.py::test_bind_refusal_names_0_12_2 | version 0.14.1 in the bind refusal |
+| 6 | packages/ops-web/tests/test_keys_card.py::test_rows_match_the_fixture_field_for_field | Keys Installed on shows display names (AirHub, AlphaPro) |
+| 6 | packages/ops-web/tests/test_s31_web.py::test_keys_rows_name_botmachine | Keys Installed on shows display names |
+| 5 | packages/ops-web/tests/test_s31_web.py::test_grokbot_button_sits_with_the_theme_switch | the Grok Bot window entry is always beside the theme switch |
+| 14 | packages/ops-web/tests/test_slate_web.py::test_stylesheet_default_head_is_unchanged_then_slate_block | Slate block is the 0.13.11 GitHub Dark |
+| 14 | packages/ops-web/tests/test_slate_web.py::test_slate_glass_rule_is_slate_only | GitHub Dark has no glass sheet |
+| version | packages/ops-agent/tests/test_agent.py::test_versions_and_installed_wheel | ops-agent 0.11.4 |
+| 14 | packages/ops-agent/tests/test_launchd_localview.py::test_offline_local_view_uses_the_theme_tokens | offline view Slate = GitHub Dark |
+| 13 | packages/ops-agent/tests/test_offline_view_s30e.py::test_bridge_address_only_when_up_and_unconfigured | the live link probe is stubbed to up |
