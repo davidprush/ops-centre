@@ -438,7 +438,7 @@ sys.stdout.write(json.dumps(live) + "\n")' "$CFG" "$MAC" "$SSHUSH" "$AUSER" "$AH
   [[ $fc == 0.11.4 ]] || stop "~/.local/bin/ops-agent does not report 0.11.4 under the forced-command PATH (got: ${fc[1,80]}). $hint"
   print -r -- "  ~/.local/bin/ops-agent resolves in a clean zsh: ops-agent $fc"
   if "$VENV/bin/ops-agent" local-view --html --theme slate >"$WORK/lv.html" 2>"$WORK/lv.err"; then :; else stop "ops-agent local-view --theme slate failed: $(/usr/bin/head -c 160 "$WORK/lv.err"). $hint"; fi
-  /usr/bin/grep -q '#06090f' "$WORK/lv.html" && /usr/bin/grep -qi '#78c8dc' "$WORK/lv.html" || stop "the Slate offline view does not use the Slate colours. $hint"
+  /usr/bin/grep -q '#0d1117' "$WORK/lv.html" && /usr/bin/grep -qi '#4493f8' "$WORK/lv.html" || stop "the Slate offline view does not use the Slate (GitHub Dark) colours. $hint"
   print -r -- "  offline local view in Slate: OK (Slate background and accent)"
   au=$("$VENV/bin/python" -c 'import sys; from importlib.metadata import metadata; print(metadata(sys.argv[1]).get("Author-email", ""))' ops-agent 2>/dev/null) || au=""
   if [[ $au == *"David P. Rush"* ]]; then :; else stop "the installed ops-agent does not name David P. Rush as its author. $hint"; fi
