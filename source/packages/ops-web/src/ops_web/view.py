@@ -589,8 +589,10 @@ def build_view(layout: Layout, snap: Snapshot, now: datetime, alerts_filter: str
             "roles": [{"name": r.name, "class": r.cls, "glyph": r.glyph, "pinned": r.pinned, "tone": role_tone}
                       for r in m.roles],
             "drives": drive_states(m, sample), "apps": app_rows(snap.health, m.id) if snap.status != "offline" else [],
-            # 0.14.1 (item 13): a peer whose segment is DOWN (either Mac's live link) is not listed; unconfirmed stays
-            "tb_peers": [names[p] for p in layout.tb_peers(m.id) if pair_state.get(frozenset((m.id, p))) != "down"],
+            "tb_peers": [names[p] for p in layout.tb_peers(m.id)],
+            # 0.14.1 (item 13): the page's TB-to line drops a peer whose segment is DOWN (either Mac's live link);
+            # tb_peers stays the cabling, so card and strip keep agreeing in the model
+            "tb_live_peers": [names[p] for p in layout.tb_peers(m.id) if pair_state.get(frozenset((m.id, p))) != "down"],
         })
         live.append({"id": m.id, "name": m.name, "tone": tone, "state": st["label"],
                      "uptime": up if up != DASH else live_word(state)})

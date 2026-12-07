@@ -164,6 +164,8 @@ def test_item13_cable_out_on_every_surface(tmp_path: Path) -> None:
     assert "TB to AirHub" in ap and "AirClient" not in ap.split("TB to", 1)[1][:40]  # (b) the peer's card
     links = {(x["from"], x["to"]): x["state"] for x in api["links"]}
     assert links[("alphapro", "airclient")] == "down" and links[("airhub", "alphapro")] == "up"  # (c) the strip
+    cards = {c["id"]: c for c in api["cards"]}  # the model keeps card and strip in step (accepted Harness check 2)
+    assert cards["alphapro"]["tb_peers"] == ["AirHub", "AirClient"] and cards["alphapro"]["tb_live_peers"] == ["AirHub"]
     assert 'class="seg tb down"' in html
     page = text(html)
     assert "AirHub \u2014 AirClient via AlphaPro (Thunderbolt Bridge)" not in page  # (d) the footnote
