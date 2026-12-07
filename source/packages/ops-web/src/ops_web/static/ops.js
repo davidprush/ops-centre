@@ -133,10 +133,10 @@
   }
   /* ---- drag and drop with Pointer Events (mouse and touch) ---- */
   var drag = null;
-  function dropCard(x, y) {
+  function dropCard(x, y, from) {  /* 0.14.1 (item 15): the source card is passed in; endDrag has already cleared drag */
     var el = document.elementFromPoint(x, y);
     var c = el && el.closest ? el.closest('.card[data-host]') : null;
-    return c && c.getAttribute('data-drop') === 'true' && c !== drag.from ? c : null;
+    return c && c.getAttribute('data-drop') === 'true' && c !== from ? c : null;
   }
   document.addEventListener('pointerdown', function (ev) {
     var chip = ev.target && ev.target.closest ? ev.target.closest('.role[data-role]') : null;
@@ -157,7 +157,7 @@
   document.addEventListener('pointermove', function (ev) {
     if (!drag) { return; }
     drag.ghost.style.left = ev.clientX + 'px'; drag.ghost.style.top = ev.clientY + 'px';
-    var c = dropCard(ev.clientX, ev.clientY);
+    var c = dropCard(ev.clientX, ev.clientY, drag.from);
     if (drag.over && drag.over !== c) { drag.over.classList.remove('drop-target'); }
     if (c) { c.classList.add('drop-target'); }
     drag.over = c;
@@ -167,7 +167,7 @@
     var d = drag; drag = null;
     d.ghost.remove(); d.chip.classList.remove('ghost');
     if (d.over) { d.over.classList.remove('drop-target'); }
-    var c = cancelled ? null : dropCard(ev.clientX, ev.clientY);
+    var c = cancelled ? null : dropCard(ev.clientX, ev.clientY, d.from);
     if (c) { planMove(d.chip, c, d.type === 'touch' ? 'drag-touch' : 'drag-mouse'); }
     else { status('Drag cancelled: drop on a machine that accepts roles.'); }
   }

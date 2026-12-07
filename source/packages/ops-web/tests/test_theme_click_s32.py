@@ -72,3 +72,25 @@ def test_headless_click_through_keeps_the_theme(tmp_path: Path) -> None:
     res = json.loads((tmp_path / "res.json").read_text()) if (tmp_path / "res.json").exists() else {}
     assert r.returncode == 0 and res.get("failures") == [], (r.stdout[-2000:], r.stderr[-2000:])
     assert res["clicks"] >= 20 and res["checks"] >= 20
+
+
+@pytest.mark.skipif(not (os.environ.get('OPS_PLAYWRIGHT_NODE_MODULES') and os.environ.get('OPS_CHROME')
+                         and shutil.which('node')), reason='no Playwright / Chromium here')
+def test_open_with_theme_slate_switch_to_huddy_click_everywhere_stays_huddy(tmp_path: Path) -> None:
+    run = tmp_path / 'run'
+    run.mkdir()
+    shutil.copy(SCRIPT.parent / 'theme-url.mjs', run / 'theme-url.mjs')
+    (run / 'node_modules').symlink_to(os.environ['OPS_PLAYWRIGHT_NODE_MODULES'])
+    (tmp_path / 'st').mkdir()
+    state, hm = build_state(tmp_path / 'st')
+    srv, c = start(state, hm)
+    try:
+        r = subprocess.run([shutil.which('node') or 'node', str(run / 'theme-url.mjs'), f'http://127.0.0.1:{c.port}',
+                            os.environ['OPS_CHROME'], str(tmp_path / 'res.json')],
+                           capture_output=True, text=True, timeout=300, check=False)
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    res = json.loads((tmp_path / 'res.json').read_text()) if (tmp_path / 'res.json').exists() else {}
+    assert r.returncode == 0 and res.get('failures') == [], (r.stdout[-2000:], r.stderr[-2000:])
+    assert res['checks'] >= 8
