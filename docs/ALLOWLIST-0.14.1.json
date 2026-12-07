@@ -45,6 +45,29 @@
    "note": "installed models cut off by the 8-row cap are added (alphabetical; the 0.14.0 rows stay); the page below grows (cascade)"
   },
   {
+   "item": 2,
+   "profiles": [
+    "items"
+   ],
+   "sections": [
+    "control"
+   ],
+   "kinds": [
+    "controls"
+   ],
+   "note": "the extra installed-model rows surface their Use / Unload links (items fixture)"
+  },
+  {
+   "item": 2,
+   "sections": [
+    "PAGE"
+   ],
+   "kinds": [
+    "pagepx"
+   ],
+   "note": "listing every installed model lengthens the page (the 0.14.0 cap cut rows off)"
+  },
+  {
    "item": 3,
    "sections": [
     "deploy"
@@ -68,9 +91,13 @@
    "sections": [
     "header",
     "theme-toggle",
-    "grokbot-entry"
+    "grokbot-entry",
+    "control"
    ],
-   "note": "GROK BOT WINDOW button always rendered left of the switch"
+   "kinds": [
+    "*"
+   ],
+   "note": "GROK BOT WINDOW button always rendered left of the switch (inventory target is control)"
   },
   {
    "item": 6,
@@ -84,10 +111,44 @@
    "item": 7,
    "sections": [
     "cards",
-    "card-*"
+    "card-*",
+    "link-strip",
+    "link-note",
+    "relocate",
+    "alerts",
+    "actions"
    ],
-   "max_pct": 15,
-   "note": "metric rows get a top margin so each visual row lines up with the lowest card (AlphaPro's two-line TB label)"
+   "kinds": [
+    "resized"
+   ],
+   "note": "item 7 lengthens the shorter cards 10-16 px; the strip, footnote, alerts and relocate block below shift with them (resized; pct is 100)"
+  },
+  {
+   "item": 7,
+   "sections": [
+    "cards",
+    "card-*",
+    "link-strip",
+    "link-note",
+    "relocate",
+    "alerts",
+    "actions"
+   ],
+   "kinds": [
+    "pixel"
+   ],
+   "max_pct": 20,
+   "note": "the same 10-16 px cascade as a pixel diff in those sections (under 20%)"
+  },
+  {
+   "item": 7,
+   "sections": [
+    "PAGE"
+   ],
+   "kinds": [
+    "pagepx"
+   ],
+   "note": "the 10-16 px card-row alignment lengthens the page"
   },
   {
    "item": 8,
@@ -108,9 +169,10 @@
   {
    "item": 10,
    "sections": [
-    "keys"
+    "keys",
+    "control"
    ],
-   "note": "a why line under the key table and the disabled buttons' titles"
+   "note": "a why line under the key table and the disabled buttons' titles (inventory target is control)"
   },
   {
    "item": 11,

@@ -9,14 +9,18 @@ defect. Machine-readable copy: `ALLOWLIST-0.14.1.json` (same entry shape as the 
 |---|---|---|
 | 1 | actions, link-strip, link-note | panel fit measures the whole fleet block, so it follows the cards when it would cover the strip |
 | 2 | models | installed models cut off by the 8-row cap are added (alphabetical; the 0.14.0 rows stay); the page below grows (cascade) |
+| 2 | control (items fixture) | the extra installed-model rows surface their Use / Unload links (items fixture) |
+| 2 | PAGE | listing every installed model lengthens the page (the 0.14.0 cap cut rows off) |
 | 3 | deploy | 'not current:' names carry '(N files)' so the names add up to the count |
 | 4 | card-mediaserver, monitor, tile-*, research, keys, models | Live row 'reachable, key not pinned'; Dirlume 'not reported' x3; Research Role 'none'; gh-main 'not installed'; Pull cell 'not installed' (CSS) |
-| 5 | header, theme-toggle, grokbot-entry | GROK BOT WINDOW button always rendered left of the switch |
+| 5 | header, theme-toggle, grokbot-entry, control | GROK BOT WINDOW button always rendered left of the switch (inventory target is control) |
 | 6 | keys, actions | Installed on and 'Selected:' use AirClient / AlphaPro / AirHub / BotMachine / MediaServer |
-| 7 | cards, card-* | metric rows get a top margin so each visual row lines up with the lowest card (AlphaPro's two-line TB label) |
+| 7 | cards, card-*, link-strip, link-note, relocate, alerts, actions | item 7 lengthens the shorter cards 10-16 px; the strip, footnote, alerts and relocate block below shift with them (resized; pct is 100) |
+| 7 | cards, card-*, link-strip, link-note, relocate, alerts, actions | the same 10-16 px cascade as a pixel diff in those sections (under 20%) |
+| 7 | PAGE | the 10-16 px card-row alignment lengthens the page |
 | 8 | cards, card-* | launcher buttons in their own wrapping box beside the label (only with --launch-agent) |
 | 9 | models | '· this Mac' gets its space |
-| 10 | keys | a why line under the key table and the disabled buttons' titles |
+| 10 | keys, control | a why line under the key table and the disabled buttons' titles (inventory target is control) |
 | 11 | header, fleet-status, monitor | '4 of 5 trusted' while a host key is not pinned |
 | 13 | cards, card-*, link-strip, link-note, monitor, alerts, fleet-status (items fixture) | only when a live sample says the bridge is down (cable-out fixture): Via Wi-Fi, no TB address, peer list, strip down, no bridge footnote, alert gone |
 | 14 | * | every Slate screen: the GitHub Dark colours; no glass panel |
