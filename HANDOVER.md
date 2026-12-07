@@ -1,48 +1,50 @@
-# Ops Centre 0.14.1 handover (O1.1)
+# Ops Centre 0.14.2 handover (item 16)
 
-Release: `releases/ops-centre-s32-0.14.1.zip` (+ `.sha256`), tag `v0.14.1`, branch `release-0.14.1` (from v0.14.0; not
-pushed). Brief: `work/ops-0.14.1-brief/BRIEF.md` plus David's items 12-14, item 15 (the null.from JS error) and the HARD RULE (Dec 6-7). MIT, David P. Rush.
+Release: `releases/ops-centre-s33-0.14.2.zip` (+ `.sha256`), tag `v0.14.2`, branch `release-0.14.2` (from v0.14.1; not
+pushed). Brief: David's item 16 (Dec 7, 5:38 AM ET). MIT, David P. Rush. 0.14.1 is the accepted baseline; nothing else
+changed on purpose.
 
 ## Versions
 
-ops-web 0.14.1, ops-agent 0.11.4, Ops.app 0.12.2. Unchanged: ops-core 0.11.2, ops-collector 0.13.8, huddy-theme 0.2.1,
-ops-tui 0.1.16 (paused), Ops Web.app.
+ops-web 0.14.2 only. Unchanged: ops-agent 0.11.4, Ops.app 0.12.2, ops-core 0.11.2, ops-collector 0.13.8, huddy-theme
+0.2.1, ops-tui 0.1.16 (paused), Ops Web.app.
 
-## What changed (detail: CHANGES.md, ALLOWLIST-0.14.1.md)
+## What changed (detail: CHANGES.md, docs/REVIEW-0.14.2.md)
 
-1-11: actions panel clear of the link strip; every installed model listed (0.14.0 rows kept); Deploy names add up;
-words for lone dashes; Grok Bot window button always shown; display names; aligned CPU/RAM/Swap rows; launcher wrap;
-"· this Mac"; disabled Keys buttons say why; "4 of 5 trusted".
-12: one theme source (boot.js `opsTheme`; `?theme=` saved then stripped; Ops.app saves its choice and pushes it to
-the page, the page tells Ops.app). Root cause: three stores (URL, localStorage, Ops.app's URL) and links copying
-`?theme=` back to the server.
-13: ops-agent `auto` link = live evidence (an active bridge0 member port, and a bridge neighbour answering when one is
-known); no TB address unless up; the view drops a peer whose segment is down. Root cause: "a bridge* interface
-exists" read as up; bridge0 and its self-assigned address outlive the cable.
-14: Slate = the 0.13.11 GitHub Dark token block byte for byte (only the selector and label renamed); HUDdy unchanged.
-15: role-chip press threw null.from (dropCard read the cleared drag); fixed in ops.js, no visual change; test_item15_s32.
-
-## Accepted behaviour kept (HARD RULE)
-
-The `docked` / `undocked` overrides still force the link; the host-map TB address still shows unless a live sample says
-down; the 0.14.0 Models rows stay in their order. Changes to accepted behaviour are only the ones in
-ALLOWLIST-0.14.1.md (each mapped to its item).
+16. On a Mac that mirrors AirHub (AirClient, cable out), the five Mac cards keep their bars, roles, drives and launchers
+    through a reload and every refresh, and nothing on the page moves after it first appears. Root causes (already in
+    0.14.0; the mirror arrived in 0.13.2): a partial or late export deleted cache files and a thin `fleet.json` (an
+    online Mac's sample down to its uptime, its apps gone, or a Mac missing) went straight onto the cards; they shrank
+    and everything below jumped. 0.14.1 added a one-off jump after a reload (the actions panel was placed 120 ms after
+    first paint). Fix: the mirror keeps a missing file or sample for 3 fetches; the cache reader keeps each Mac's last
+    complete entry for 90 s; align and fit run before the next paint; first paint waits for ops.js (`blocking="render"`).
 
 ## Verification
 
-evidence/VERIFY-0.14.1.md: final suite from wheels, block harness (section 17: 0.14.0 -> 0.14.1 -> undo), Harness
-run-all, accepted-baseline gate, scans. evidence/visual-0.14.1: REVIEW.md (findings, difference table), drift JSON,
-text diff, theme click-through (0.14.0 reproduces the flip; 0.14.1 has none), real Ops.app theme runs.
+evidence/VERIFY-0.14.2.md: final suite from wheels, block harness (section 18: 0.14.1 -> 0.14.2 -> undo), our
+20-reload refresh-stability test (PASS; 0.14.1 FAIL), Harness run-all (9/0), accepted-baseline gate (FAIL; see caveats),
+scans. Three candidate zips were built; only the third is released (REVIEW says why).
 
 ## Install
 
-PASTE-BLOCKS-0.14.1.md / CHECKLIST-0.14.1.md: one universal wrapper, sha-pinned. Undo back to 0.14.0.
+PASTE-BLOCKS-0.14.2.md / CHECKLIST-0.14.2.md: one universal wrapper, sha-pinned. Phrase `APPROVE OPS 0.14.2 <zip sha8>`.
+Undo back to 0.14.1 (`OPS_UNDO=1`, `APPROVE OPS 0.14.2 UNDO`).
 
 ## Rules kept
 
 bm-gate for builds and tests; MediaServer untouched; no `sshush mesh authkeys install --to botmachine`; BotMachine's
-authorized_keys untouched; the accepted-baseline folder only read; no push; released trees and zips untouched (`cp -n`).
+authorized_keys untouched; accepted-baseline/ only read; no push; released trees and zips untouched (`cp -n`).
 
-## Caveat (item 15)
+## Caveats (for Brainstorm)
 
-A real drop of a role chip onto another machine now reaches planMove (before it threw first). The server may answer 409 for a refused plan. A press with no move says "Drag cancelled" in the drag status line instead of staying on "drag in progress". No visual change to the page chrome. For Brainstorm to judge against accepted behaviour.
+- The exact AirClient “Roles missing” field set was not reproduced: the server always renders the Roles block. The
+  matching mechanism is a thin or partial cache (header, LAN/TB, VIA/uptime left; bars, apps, drives gone).
+- Baseline gate (candidate, ITEM-16 allowlist only; allowlist-0.14.1.json unchanged): FAIL. Tokens, behaviours and
+  frozen tests are clean. 84 unmapped PAGE diffs are the footnote version string (the allowlist named `monitor`, which
+  does not include the footnote). One view only (base / fleet / HUDdy / 1024x768) lost the Keys “select a key first”
+  line; the same screen in Slate and the keys-row screen at 1024 are clean (likely a capture race). 11 “Pull model”
+  scrollIntoView timeouts on the items / Slate pass. The gate's own REFRESH-STABILITY failed 24/24: its judge names
+  sections by first class, so Deploy, Keys and Research all appear as `section.keys` and every sample flags
+  SECTION_SHIFT keys (same artefact as the 0.14.1 rejudge). accepted-baseline/ was not edited. Our own 20-reload test
+  (Chromium + WebKit, 3 sizes, both themes, AirClient mirror fixture) PASSES.
+- Brainstorm's low findings (404 page, asymmetric VIA TB, “not installed” on offline cells) were left alone.
