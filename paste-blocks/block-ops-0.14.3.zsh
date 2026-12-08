@@ -52,7 +52,7 @@
     if [[ $col == 0.13.8 || $col == 0.13.9 ]]; then :; else stop "AirHub runs ops-collector $col; 0.14.3 needs the 0.14.2 install (collector 0.13.8) first. Nothing changed."; fi
     colloaded || stop "AirHub's collector LaunchAgent (net.secondbrain.ops-collector) is not loaded. Paste the AirHub launchd block first. Nothing changed."
   else
-    if colloaded && ourcol; then :; elif colloaded || [[ -f $LCA ]]; then stop "a collector LaunchAgent that this block did not write is already on $MAC (~/Library/LaunchAgents/net.secondbrain.ops-collector.plist). Tell me about it before pasting again. Nothing changed."; fi
+    if ourcol; then :; elif colloaded || [[ -f $LCA ]]; then stop "a collector LaunchAgent that this block did not write is already on $MAC (~/Library/LaunchAgents/net.secondbrain.ops-collector.plist). Tell me about it before pasting again. Nothing changed."; fi
   fi
   TD=${TMPDIR:-/tmp}
   TD=${TD%/}
@@ -260,7 +260,7 @@ print(os.path.expanduser(str(sd)))' "$CFG/ops-web-live.json" "$SD" 2>/dev/null |
 d = json.load(open(sys.argv[1]))
 h = [x for x in d.get("hosts", []) if x.get("id") == sys.argv[2]]
 print(h[0].get("state") if h else "missing")' "$SDC/fleet.json" "$MAC" 2>/dev/null || print -r -- unreadable)
-  [[ $own == ok ]] || stop "this Mac's own card reads '$own', not ok. $hint"
-  print -r -- "  page: live from this Mac's own collector; own card ok (no other Mac needed)"
+  [[ $own == ok || $own == undocked ]] || stop "this Mac's own card reads '$own', not ok or undocked. $hint"
+  print -r -- "  page: live from this Mac's own collector; own card $own (no other Mac needed)"
   print -r -- "ops-0.14.3: PASS on $MAC (ops-web 0.14.3 on 127.0.0.1:$WEBPORT, ops-collector 0.13.9 local, page live, Ops.app $(av "$APP"))"
 )

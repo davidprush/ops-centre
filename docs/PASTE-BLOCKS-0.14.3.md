@@ -24,7 +24,7 @@ Per Mac:
   `mirror_ssh`. `hostmap.json` is written only if missing (the last mirrored copy, else names only).
 
 The check step needs: ops-web 0.14.3 answering on 127.0.0.1:8090 (AirHub) or 8091, the page `live`, `fleet.json`
-naming this Mac as `this_mac`, and this Mac's own card `ok`. PASS line: `ops-0.14.3: PASS on <mac> (...)`.
+naming this Mac as `this_mac`, and this Mac's own card `ok` (or `undocked` when its Thunderbolt Bridge is off). PASS line: `ops-0.14.3: PASS on <mac> (...)`.
 
 Rollback restores venv-s24 from `venv-s24.before-s35.3` and ops-web-live.json from `config.before-s35.3`, removes the
 local collector LaunchAgent and the files the block created, and restarts ops-web (AlphaPro and AirClient mirror AirHub

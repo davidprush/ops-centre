@@ -165,7 +165,7 @@ LCA=$H/Library/LaunchAgents/net.secondbrain.ops-collector.plist
 ! /usr/bin/grep -q mirror_ssh "$H/.config/ops-centre/ops-web-live.json" && /usr/bin/grep -q '"state_dir": "'"$H"'/Library/Application Support/ops-centre"' "$H/.config/ops-centre/ops-web-live.json" && /usr/bin/grep -q '"actions_fleet"' "$H/.config/ops-centre/ops-web-live.json"; verdict "AlphaPro: ops-web-live.json reads the local cache, mirror_ssh gone, other keys kept" $?
 /usr/bin/grep -qx 'this = "alphapro"' "$H/.config/ops-centre/real-fleet-local.toml" && ! /usr/bin/grep -q read_identity "$H/.config/ops-centre/real-fleet-local.toml" && [[ ! -e $H/.config/ops-centre/real-fleet.toml ]]; verdict "AlphaPro: real-fleet-local.toml names this Mac, no read key; real-fleet.toml untouched" $?
 FJ="$H/Library/Application Support/ops-centre/fleet.json"
-/usr/bin/grep -q '"this_mac":"alphapro"' "$FJ" && "$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); s={h["id"]: h["state"] for h in d["hosts"]}; r={h["id"]: h.get("reason") for h in d["hosts"]}; assert s["alphapro"] == "ok", s; assert all(r[k] == "not polled yet" for k in s if k != "alphapro"), r' "$FJ"; verdict "AlphaPro: the local collector read only this Mac (own card ok, others not polled yet)" $?
+/usr/bin/grep -q '"this_mac":"alphapro"' "$FJ" && "$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); s={h["id"]: h["state"] for h in d["hosts"]}; r={h["id"]: h.get("reason") for h in d["hosts"]}; assert s["alphapro"] in ("ok", "undocked"), s; assert all(r[k] == "not polled yet" for k in s if k != "alphapro"), r' "$FJ"; verdict "AlphaPro: the local collector read only this Mac (own card ok, others not polled yet)" $?
 st=$(state_of 8091); page=$(/usr/bin/curl -fsS -m 5 http://127.0.0.1:8091/ 2>/dev/null)
 [[ $st == *'"status":"live"'* && $st == *'"banner":null'* && ${(L)page} == *"operations centre"* && $page != *"Collector stale"* && ${(L)page} != *mirror* ]]; verdict "AlphaPro: page live, no banner, no mirror wording, with AirHub unresolvable" $?
 run_block ap-again alphapro OPS_TYPED="$P"
@@ -209,7 +209,7 @@ print -r -- "== AirHub: collector LaunchAgent, no peers reachable =="
 mkhome hub airhub 1 8090; verdict "fixture AirHub: 0.14.2 packages, collector 0.13.8" $?
 SDH="$H/Library/Application Support/ops-centre"; mkdir -p "$SDH"
 print -rl -- 'schema = "ops-real-fleet/1"' 'this = "airhub"' > "$H/.config/ops-centre/real-fleet.toml"
-print -rl -- "state_dir = \"$SDH\"" "agent = \"$V/bin/ops-agent\"" > "$H/.config/ops-centre/collector.toml"
+print -rl -- "state_dir = \"$SDH\"" "agent = \"$V/bin/ops-agent\"" "loopback_only = false" > "$H/.config/ops-centre/collector.toml"
 "$PY" -c 'import json, sys
 ms = [{"name": n, "display_name": n, "model": None, "lan_address": None, "local_name": None, "thunderbolt_address": None, "link": "unknown", "ssh_alias": None, "status": "active"} for n in ("airhub", "alphapro", "airclient")]
 print(json.dumps({"schema": "ops-hostmap/1", "machines": ms}))' > "$H/.config/ops-centre/hostmap.json"
