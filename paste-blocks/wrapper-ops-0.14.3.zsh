@@ -3,7 +3,7 @@
   stop() { print -r -- "STOP: $*"; exit 1; }
   print -r -- "step: fetch block-ops-0.14.3.zsh from BotMachine (install or update; the block runs the pre-check)"
   N=block-ops-0.14.3.zsh
-  WANT=7d2a25f31abc4d0b34b00409eb97e5b9d28d7b1d7236c31f146f0878cd547b45
+  WANT=d5dec10f37c545b89fec1627f1fac6689e0b91c6c6f7a8b06ff991e4f686acf7
   H=david@botmachine
   H=$H.local
   TD=${TMPDIR:-/tmp}
