@@ -183,7 +183,7 @@ sys.stdout.write(json.dumps({"schema": "ops-hostmap/1", "machines": ms}) + "\n")
       if [[ -f $RFL ]]; then :; else : > "$CFGBK/real-fleet-local-created"; fi
       print -rl -- 'schema = "ops-real-fleet/1"' "this = \"$MAC\"" > "$RFL"
       if [[ -f $CLT ]]; then :; else : > "$CFGBK/collector-local-created"; fi
-      print -rl -- "hostmap = \"$HM\"" "state_dir = \"$SD\"" "real_fleet = \"$RFL\"" "agent = \"$VENV/bin/ops-agent\"" "log_file = \"$HOME/Library/Logs/ops-centre/collector.log\"" > "$CLT"
+      print -rl -- "hostmap = \"$HM\"" "state_dir = \"$SD\"" "real_fleet = \"$RFL\"" "loopback_only = false" "agent = \"$VENV/bin/ops-agent\"" "log_file = \"$HOME/Library/Logs/ops-centre/collector.log\"" > "$CLT"
       /bin/chmod 600 "$RFL" "$CLT"
       print -r -- "  collector-local.toml and real-fleet-local.toml: this = $MAC, no read key, so only this Mac is read"
     fi

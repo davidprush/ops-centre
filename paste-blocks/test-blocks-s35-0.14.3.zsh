@@ -111,7 +111,8 @@ web_up() {  # web_up <port>: write and start the ops-web LaunchAgent the way 0.1
 }
 mirror_cfg() {  # the 0.14.2 config on AlphaPro / AirClient: mirror of AirHub over ssh; the AirHub name does not resolve
   local md="$H/Library/Application Support/ops-centre/mirror"
-  mkdir -p "$md" "$H/.config/ops-centre/mirror-ssh"
+  mkdir -p "$md" "$H/.config/ops-centre/mirror-ssh" "$H/.config/ops-centre/deploy/profiles"
+  : > "$H/.config/ops-centre/deploy/profiles/Brewfile.core"
   : > "$H/.config/ops-centre/mirror-ssh/id_ed25519"; : > "$H/.config/ops-centre/mirror-ssh/known_hosts"; chmod 600 "$H"/.config/ops-centre/mirror-ssh/*
   print -r -- '{"schema": "ops-deploy-live/1", "this_mac": "'$1'"}' > "$H/.config/ops-centre/deploy-live.json"
   print -r -- '{"schema": "ops-web-live/1", "deploy_fleet": "~/.config/ops-centre/deploy-live.json", "models_agent": "~/.local/share/ops-centre/venv-s24/bin/ops-agent", "launch_agent": "~/.local/share/ops-centre/venv-s24/bin/ops-agent", "state_dir": "~/Library/Application Support/ops-centre/mirror", "hostmap": "~/Library/Application Support/ops-centre/mirror/hostmap.json", "mirror_ssh": {"user": "david", "identity": "~/.config/ops-centre/mirror-ssh/id_ed25519", "known_hosts": "~/.config/ops-centre/mirror-ssh/known_hosts", "lan": "airhub.invalid", "alias": "ops-mirror-airhub"}, "actions_fleet": "~/.local/share/ops-centre/actions-fleet", "actions_real_fleet": true}' > "$H/.config/ops-centre/ops-web-live.json"
