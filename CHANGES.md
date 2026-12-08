@@ -1,3 +1,28 @@
+# Ops Centre 0.14.4 (item 5: every Mac reads every other desk Mac)
+
+Approved by David on Dec 8, 2026 (12:44 PM ET). ops-web 0.14.4 (version string only) and ops-collector 0.13.10.
+Unchanged: Ops.app 0.12.2, ops-agent 0.11.4, ops-core 0.11.2, huddy-theme 0.2.1, ops-tui 0.1.16 (paused), Ops Web.app.
+Look, layout and themes are unchanged (HUDdy default, Slate opt-in); the only visible change is that the peer cards on
+AlphaPro and AirClient fill with live data, and "not polled yet" stays for a Mac that cannot be read.
+
+5. AlphaPro and AirClient read the other desk Macs the way AirHub does (this Mac first, then each peer one at a time,
+   20 s at most each), with their own SSHush ops-read key and the same read-only forced command.
+    - ops-collector 0.13.10: when this Mac and peers are both read, this Mac's own reading is written to `fleet.json`
+      before the first peer is asked, so a slow or hung peer can never delay this Mac's own card. `real-fleet.toml` may
+      carry `peers = ["airhub", ...]`: only this Mac and those peers are read (BotMachine and MediaServer stay "not
+      polled yet" on AlphaPro and AirClient, as in 0.14.3).
+    - Paste block (one universal block): checks the three ops-read public keys it carries against their fingerprints and
+      against this Mac's own key; adds, to this Mac's `~/.ssh/authorized_keys` only, the OTHER Macs' ops-read lines
+      (`restrict,command="<HOME>/.local/bin/ops-agent read-only" ssh-ed25519 ... sshush:<mac>:ops-read`) between marker
+      lines, after a backup and a typed phrase; on AlphaPro and AirClient points `real-fleet-local.toml` at this Mac's own
+      ops-read key file and the peers (names taken from this Mac's SSHush config, never printed); health check per peer at
+      the end. No key is created, no other key or line is touched, `sshush mesh authkeys install` and
+      `administrators_authorized_keys` are never used. Rollback removes only the lines it added and puts 0.14.3 back.
+    New tests: `ops-collector/tests/test_peers_s36.py`, harness `paste-blocks/test-blocks-s36-0.14.4.zsh`.
+
+Paste: `paste-blocks/wrapper-ops-0.14.4.zsh` (phrase `APPROVE OPS 0.14.4 <zip sha8>`); rollback:
+`paste-blocks/rollback-ops-0.14.4.zsh` (phrase `APPROVE OPS 0.14.4 UNDO`).
+
 # Ops Centre 0.14.3 (item 17: independence)
 
 Ops.app works on each Mac on its own, approved by David on Dec 7, 2026 (7:03 PM ET). ops-web 0.14.3 and ops-collector

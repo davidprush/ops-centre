@@ -25,6 +25,10 @@ so one dead peer (or all of them) only adds its bounded time and can never stop 
 with no read identity (and no collector ssh_config) the collector reads only this Mac: the peers stay "not polled
 yet" and raise no alerts. ``fleet.json`` names ``this_mac`` so the page can tell this Mac's own sample from the
 peers'.
+
+Ops Centre 0.14.4 (ops-collector 0.13.10): when this Mac and peers are both polled, this Mac's own reading is
+written to ``fleet.json`` before the first peer is asked, so a slow or silent peer can delay only the peers' own
+cards, never this Mac's.
 """
 
 from __future__ import annotations
@@ -427,17 +431,14 @@ class Collector:
         polled = self.polled()
         cmds = (["sample --json"] if "machine" in due else []) + (["health --json", "models --json"]
                                                                    if "health" in due else [])
-        real = self.transport
-        self.transport = _Batch(real, self.prefetch(polled, cmds))
-        try:
-            for m in polled:
-                if "machine" in due:
-                    self.poll_machine(m, t)
-                if "health" in due:
-                    self.poll_health(m, t)
-                    self.poll_models(m, t)
-        finally:
-            self.transport = real
+        this = str(self.source.this or "")
+        mine = [m for m in polled if str(m["name"]) == this]
+        peers = [m for m in polled if str(m["name"]) != this]
+        groups = [mine, peers] if mine and peers else [polled]
+        for i, group in enumerate(groups):
+            self._poll_group(group, due, cmds, t)
+            if i == 0 and len(groups) == 2:
+                self.write(t, ui)  # 0.13.10: this Mac's own reading is published before any peer is asked
         if "status" in due:
             self.poll_status(t)
         if "health" in due:
@@ -454,10 +455,27 @@ class Collector:
         self.book.new = []
         return due
 
+    def _poll_group(self, group: list[dict[str, Any]], due: list[str], cmds: list[str], t: float) -> None:
+        """Read and process one group of Macs (this Mac alone, then the peers) with the cycle's prefetch."""
+        real = self.transport
+        self.transport = _Batch(real, self.prefetch(group, cmds))
+        try:
+            for m in group:
+                if "machine" in due:
+                    self.poll_machine(m, t)
+                if "health" in due:
+                    self.poll_health(m, t)
+                    self.poll_models(m, t)
+        finally:
+            self.transport = real
+
     def polled(self) -> list[dict[str, Any]]:
         """The Macs read this cycle: all of them, or only this Mac when peers have no key (0.13.9)."""
         if self.local_only:
             return [m for m in self.machines if m["name"] == self.source.this]
+        if self.source.peers is not None:  # 0.13.10: this Mac and the listed peers only
+            keep = {str(self.source.this), *self.source.peers}
+            return [m for m in self.machines if str(m["name"]) in keep]
         return list(self.machines)
 
     def prefetch(self, machines: list[dict[str, Any]], cmds: list[str]) -> dict[tuple[str, str], Reply]:

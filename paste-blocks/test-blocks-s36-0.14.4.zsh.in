@@ -1,0 +1,125 @@
+#!/bin/zsh
+# Harness for the Ops Centre 0.14.4 universal block (block-ops-0.14.4.zsh), its wrapper and its rollback wrapper.
+# BotMachine only; contacts no other Mac. launchctl is a stub that really starts the LaunchAgents' ProgramArguments in
+# throwaway HOMEs under TMPDIR. Three fixture Macs (AirHub, AlphaPro, AirClient) start as real 0.14.3 installs (the shipped
+# 0.14.3 block is run on a 0.14.2 fixture), each with its own FRESH ops-read key pair, an SSHush config naming its peers and a
+# throwaway sshd on 127.0.0.1 (own port, own authorized_keys, the forced command of the real lines), so peer reads are real ssh.
+# The block under test is rebuilt from its template with the fresh public keys (the production block's key list is checked
+# separately: its fingerprints, and that a Mac with another key is refused).
+# Usage: test-blocks-s36-0.14.4.zsh <python 3.13> <s36-0.14.4.zip> <s35-0.14.3.zip> <s33-0.14.2.zip>
+set -u
+PY=${1:a} ZIP=${2:a} Z143=${3:a} Z142=${4:a}
+here=${0:A:h}
+B=$here/block-ops-0.14.4.zsh
+BIN=$here/block-ops-0.14.4.zsh.in
+WR=$here/wrapper-ops-0.14.4.zsh
+RB=$here/rollback-ops-0.14.4.zsh
+pass=0 fail=0
+ok()  { print -r -- "PASS  $1"; (( pass++ )) }
+bad() { print -r -- "FAIL  $1"; (( fail++ )) }
+verdict() { if (( $2 == 0 )); then ok "$1"; else bad "$1"; [[ -n ${OUT:-} ]] && print -r -- "$OUT" | tail -16 | cut -c1-260 | /usr/bin/sed "s#$HOME#~#g"; fi }
+SAND=$(mktemp -d "${TMPDIR:-/tmp}/ops-s36-blocks.XXXXXX")
+answers() { /usr/bin/curl -fsS -m 2 "http://127.0.0.1:$1/healthz" >/dev/null 2>&1 }
+if answers 8090 || answers 8091 || /usr/bin/nc -z 127.0.0.1 2201 2>/dev/null || /usr/bin/nc -z 127.0.0.1 2202 2>/dev/null || /usr/bin/nc -z 127.0.0.1 2203 2>/dev/null; then print -r -- "FAIL  something already answers on 127.0.0.1 8090, 8091 or 2201-2203 on BotMachine; stop it first"; exit 1; fi
+reallist() { /bin/launchctl list 2>/dev/null | /usr/bin/awk '{print $3}' | /usr/bin/grep -F net.secondbrain | LC_ALL=C sort }
+reallist > "$SAND/list-before"
+tree_fp() { [[ -e $1 ]] || { print -r -- absent; return }; (cd "$1" && /usr/bin/find . -type f -print0 | LC_ALL=C sort -z | /usr/bin/xargs -0 /usr/bin/shasum -a 256 | /usr/bin/shasum -a 256 | /usr/bin/cut -c1-64) }
+fsha() { [[ -f $1 ]] && /usr/bin/shasum -a 256 "$1" | /usr/bin/cut -c1-64 || print -r -- absent }
+NOSWAP="total = 1024.00M  used = 0.00M  free = 1024.00M  (encrypted)"
+unz() { local d=$SAND/z-${1:t:r}; [[ -d $d ]] || { mkdir -p "$d"; /usr/bin/ditto -x -k "$1" "$d"; }; print -r -- $d/*(/[1]) }
+R=$(unz $ZIP); R143=$(unz $Z143); R142=$(unz $Z142)
+B143=$R143/paste-blocks/block-ops-0.14.3.zsh
+
+print -r -- "== static checks =="
+/bin/zsh -n "$B"; verdict "block: zsh syntax" $?
+/bin/zsh -n "$WR"; verdict "wrapper: zsh syntax" $?
+/bin/zsh -n "$RB"; verdict "rollback wrapper: zsh syntax" $?
+for f in "$B" "$WR" "$RB"; do
+  body=("${(@f)$(<"$f")}")
+  [[ ${body[1]} == '( set -e -o pipefail' && ${body[2]// /} == 'cd~' && ${body[-1]} == ')' ]]; verdict "${f:t}: opens with ( set -e -o pipefail, then cd ~; closes with )" $?
+  ! /usr/bin/grep -q '!' "$f"; verdict "${f:t}: no ! character anywhere (zsh history expansion)" $?
+  ! /usr/bin/grep -qE '^[[:space:]]*#' "$f"; verdict "${f:t}: no line starts with #" $?
+  ! /usr/bin/grep -qE 'Desktop|/Volumes/Work|\.local"' "$f"; verdict "${f:t}: no ~/Desktop, no /Volumes/Work, no literal .local\"" $?
+  ! /usr/bin/grep -qE '(^|[^0-9.])([0-9]{1,3}[.]){3}[0-9]{1,3}([^0-9.]|$)|([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}|BEGIN [A-Z ]*PRIVATE' "$f"; verdict "${f:t}: no IP address, no MAC address, no private key material" $?
+done
+/usr/bin/grep -q 'airhub\*) MAC=airhub' "$B" && /usr/bin/grep -q 'alphapro\*) MAC=alphapro' "$B" && /usr/bin/grep -q 'airclient\*) MAC=airclient' "$B"; verdict "block: one universal block, detects AirHub / AlphaPro / AirClient" $?
+/usr/bin/grep -qx '  BMH=david@botmachine' "$B" && /usr/bin/grep -qx '  BMH=$BMH.local' "$B"; verdict "block: fetches from david@botmachine.local (built in two steps)" $?
+got=$(/usr/bin/shasum -a 256 "$B" | /usr/bin/cut -c1-64)
+for f in "$WR" "$RB"; do
+  want=$(/usr/bin/awk -F= '/^  WANT=/ {print $2}' "$f")
+  [[ $want == $got ]] && /usr/bin/grep -qx '  H=david@botmachine' "$f" && /usr/bin/grep -qx '  H=$H.local' "$f" && /usr/bin/grep -qx '  TD=${TD%/}' "$f" && /usr/bin/grep -q 'mktemp -d "$TD/ops-s364-wrap' "$f"
+  verdict "${f:t}: fetches from david@botmachine.local into \${TMPDIR:-/tmp}, pinned to the block's sha256 ($got[1,12])" $?
+done
+/usr/bin/grep -q '^  /bin/zsh -f "$D/$N"$' "$WR"; verdict "wrapper: runs the block with /bin/zsh -f" $?
+/usr/bin/grep -q '^  /usr/bin/env OPS_UNDO=1 /bin/zsh -f "$D/$N"$' "$RB"; verdict "rollback wrapper: runs the block with OPS_UNDO=1 and /bin/zsh -f" $?
+/usr/bin/grep -qx '  TD=${TMPDIR:-/tmp}' "$B" && /usr/bin/grep -q 'mktemp -d "$TD/ops-s364-block' "$B"; verdict "block: staging only in \${TMPDIR:-/tmp}" $?
+(( $(/usr/bin/grep -c '/bin/launchctl' "$B") == 1 )) && /usr/bin/grep -q 'LCTL=${OPS_TEST_LAUNCHCTL:-/bin/launchctl}' "$B"; verdict "block: every launchctl call goes through \$LCTL" $?
+/usr/bin/grep -q 'APPROVE OPS 0.14.4 ${zsha\[1,8\]}' "$B" && /usr/bin/grep -q 'APPROVE OPS 0.14.4 UNDO' "$B"; verdict "block: typed approval for the change and for the rollback" $?
+! /usr/bin/grep -qE '0\.0\.0\.0|mesh authkeys install|admin_authorized|ssh-keygen -[a-zA-Z]*[tNb] ' "$B"; verdict "block: no wildcard bind, never runs mesh authkeys install, never names admin_authorized_keys, never makes a key" $?
+/usr/bin/grep -c 'restrict,command=' "$B" | /usr/bin/grep -qx 1; verdict "block: one forced-command form for every line it adds (restrict,command=ops-agent read-only)" $?
+/usr/bin/grep -qF 'read-only\" ssh-ed25519' "$B"; verdict "block: the forced command is ops-agent read-only" $?
+
+print -r -- "== zip =="
+[[ -f $R/dist/ops_web-0.14.4-py3-none-any.whl && -f $R/dist/ops_collector-0.13.10-py3-none-any.whl && ! -e $R/dist/ops_web-0.14.3-py3-none-any.whl && ! -e $R/dist/ops_collector-0.13.9-py3-none-any.whl ]]; verdict "zip: ops-web 0.14.4 and ops-collector 0.13.10 replace 0.14.3 / 0.13.9 in dist" $?
+same=0; for f in "$R143"/dist/*(.); do b=${f:t}; case $b in ops_web-*|ops_collector-*) ;; *) /usr/bin/cmp -s "$f" "$R/dist/$b" || same=1 ;; esac; done
+(( same == 0 )); verdict "zip: every other dist file is byte-identical to the shipped 0.14.3 zip" $?
+[[ $(tree_fp "$R/app/Ops.app") == $(tree_fp "$R143/app/Ops.app") && $(tree_fp "$R/app/Ops Web.app") == $(tree_fp "$R143/app/Ops Web.app") ]]; verdict "zip: Ops.app 0.12.2 and Ops Web.app byte-identical to 0.14.3 (no look change, no new macOS prompt)" $?
+(cd "$R" && /usr/bin/shasum -a 256 -c MANIFEST.sha256 >/dev/null 2>&1); verdict "zip: MANIFEST.sha256 checks" $?
+
+print -r -- "== the production key list =="
+PK=$SAND/prod-keys.txt
+/usr/bin/awk '/^@@KEYS@@$/ {next} 1' /dev/null > /dev/null
+/usr/bin/sed -n "/<<'KEYEOF'/,/^KEYEOF\$/p" "$B" | /usr/bin/sed '1d;$d' > "$PK"
+(( $(/usr/bin/grep -c '^ssh-ed25519 ' "$PK") == 3 )); verdict "block: carries exactly three ops-read public keys (airhub, alphapro, airclient)" $?
+for m in airhub alphapro airclient; do
+  /usr/bin/grep " sshush:$m:ops-read\$" "$PK" > "$SAND/pk-$m.pub"
+  fp=$(/usr/bin/ssh-keygen -lf "$SAND/pk-$m.pub" | /usr/bin/awk '{print $2}')
+  /usr/bin/grep -qF "'$fp'" "$B"; verdict "block: $m key $fp is the fingerprint it checks" $?
+done
+
+LC=$SAND/bin/launchctl; mkdir -p "$SAND/bin"
+@@FIXTURES@@
+
+cp "$ZIP" "$ZIP.sha256" "$SAND/"; RZ=$SAND/${ZIP:t}
+cp "$Z143" "$Z143.sha256" "$SAND/"; RZ143=$SAND/${Z143:t}
+ZSHA=$(/usr/bin/awk '{print $1}' "$ZIP.sha256"); P="APPROVE OPS 0.14.4 ${ZSHA[1,8]}"; U="APPROVE OPS 0.14.4 UNDO"
+ZSHA3=$(/usr/bin/awk '{print $1}' "$Z143.sha256"); P3="APPROVE OPS 0.14.3 ${ZSHA3[1,8]}"
+OUTS=$SAND/all-output.txt; : > "$OUTS"
+run_block() {  # run_block <label> <block> <host> <zip> [env...]; sets OUT, RC
+  local label=$1 blk=$2 hn=$3 zp=$4; shift 4
+  OUT=$(cd "$SAND" && /usr/bin/env -i HOME="$H" USER="$USER" LOGNAME="$USER" PATH=/usr/bin:/bin:/usr/sbin:/sbin TMPDIR="${TMPDIR:-/tmp}" \
+        OPS_OLLAMA_URL=http://127.0.0.1:9 OPS_TEST_LAUNCHCTL="$LC" OPS_TEST_HOST="$hn" OPS_TEST_SWAPUSAGE="$NOSWAP" OPS_ZIP="$zp" OPS_TEST_WAITS_PEERS=${PEERWAIT:-60} "$@" /bin/zsh -f "$blk" < /dev/null 2>&1); RC=$?
+  print -r -- "--- $label (rc=$RC)" >> "$OUTS"; print -r -- "$OUT" >> "$OUTS"
+}
+last() { local -a l; l=("${(@f)OUT}"); print -r -- "${l[-1]}" }
+state_of() { /usr/bin/curl -fsS -m 3 "http://127.0.0.1:$1/api/state" 2>/dev/null }
+host_state() {  # host_state <home> <id>: the state of one card in that Mac's collector cache
+  "$PY" -c 'import json,sys
+try:
+    d = json.load(open(sys.argv[1]))
+    h = [x for x in d["hosts"] if x["id"] == sys.argv[2]]
+    print(h[0]["state"] if h else "missing")
+except Exception:
+    print("unreadable")' "$1/Library/Application Support/ops-centre/fleet.json" "$2"
+}
+wait_state() {  # wait_state <home> <id> <state> <seconds>
+  local n; for (( n = 0; n < $4; n++ )); do [[ $(host_state "$1" "$2") == $3 ]] && return 0; sleep 1; done; return 1
+}
+
+print -r -- "== fresh keys, fixture Macs, throwaway sshd =="
+KD=$SAND/keys; mkdir -p $KD
+typeset -A PORT HH FP BLOB SSHPID
+PORT=(airhub 2201 alphapro 2202 airclient 2203)
+for m in airhub alphapro airclient; do
+  /usr/bin/ssh-keygen -q -t ed25519 -N '' -C "sshush:$m:ops-read" -f $KD/$m-opsread
+  /usr/bin/ssh-keygen -q -t ed25519 -N '' -C "host-$m" -f $KD/$m-host
+  FP[$m]=$(/usr/bin/ssh-keygen -lf $KD/$m-opsread.pub | /usr/bin/awk '{print $2}')
+  BLOB[$m]=$(/usr/bin/awk '{print $2}' $KD/$m-opsread.pub)
+done
+/usr/bin/ssh-keygen -q -t ed25519 -N '' -C "David-AirClient" -f $KD/admin
+[[ ${FP[airhub]} != ${FP[alphapro]} && ${FP[alphapro]} != ${FP[airclient]} && ${FP[airhub]} != $(/usr/bin/awk '{print $2}' <<< "$(/usr/bin/ssh-keygen -lf $SAND/pk-airhub.pub)") ]]; verdict "fresh ops-read keys: three new key pairs, none of them a production key" $?
+FK=$SAND/fresh-keys.txt; for m in airhub alphapro airclient; do print -r -- "ssh-ed25519 ${BLOB[$m]} sshush:$m:ops-read" >> $FK; done
+/opt/homebrew/bin/python3.13 "$here/mkblock144.py" "$BIN" "$SAND/block-fresh.zsh" "$FK" > /dev/null; verdict "block variant built from the template with the fresh public keys" $?
+BF=$SAND/block-fresh.zsh
+/usr/bin/diff <(/usr/bin/sed -E "s#ssh-ed25519 [A-Za-z0-9+/=]+ sshush:#K sshush:#; s#SHA256:[A-Za-z0-9+/]+#FP#g" "$B") <(/usr/bin/sed -E "s#ssh-ed25519 [A-Za-z0-9+/=]+ sshush:#K sshush:#; s#SHA256:[A-Za-z0-9+/]+#FP#g" "$BF") > /dev/null; verdict "fresh-key variant differs from the production block only in the key lines and fingerprints" $?
+@@MKWORLD@@

@@ -16,6 +16,10 @@ installer puts them there; the forced command runs ``/Users/grokbot/.local/bin/o
 never listed BotMachine, so the collector logged in as the local user, was refused, and kept the card on "Key not
 installed". In real-fleet mode BotMachine is now always read as ``grokbot`` at ``botmachine.local`` (unless
 real-fleet.toml names another endpoint for it); a different user there is overridden and noted in the log.
+
+
+Ops Centre 0.14.4 (ops-collector 0.13.10): an optional ``peers = ["airhub", ...]`` list in real-fleet.toml limits the
+Macs read to this Mac and those peers (the desk Macs); the others stay "not polled yet" and raise no alerts.
 """
 
 from __future__ import annotations
@@ -39,6 +43,7 @@ class FleetSource:
     read_identity: str = ""
     origin: str = "hostmap"
     notes: list[str] = field(default_factory=list)
+    peers: list[str] | None = None  # 0.13.10: when set, only this Mac and these Macs are read
 
 
 def _port(h: dict[str, Any], kind: str) -> int | None:
@@ -61,6 +66,8 @@ def load_fleet(hostmap: str, real_fleet: str, use_real: bool) -> FleetSource:
     if not isinstance(hosts, dict):
         raise ValueError(f"{p.name}: [hosts] must be a table")
     this = str(data.get("this") or "")
+    pr = data.get("peers")
+    peers = [str(x) for x in pr] if isinstance(pr, list) else None
     rid = str(Path(str(data["read_identity"])).expanduser()) if data.get("read_identity") else ""
     pairs = {frozenset(x) for x in data.get("no_thunderbolt") or [] if isinstance(x, list) and len(x) == 2}
     by = {m["name"]: m for m in machines}
@@ -96,4 +103,4 @@ def load_fleet(hostmap: str, real_fleet: str, use_real: bool) -> FleetSource:
             m["lan_address"] = DEFAULT_LAN[str(m["name"])]
         m.setdefault("ports", {"thunderbolt": None, "wifi": None, "alias": None})
         m["real_fleet"] = True
-    return FleetSource(machines, this, rid, "real-fleet.toml", notes)
+    return FleetSource(machines, this, rid, "real-fleet.toml", notes, peers)
