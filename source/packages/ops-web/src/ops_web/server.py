@@ -570,6 +570,7 @@ class Handler(BaseHTTPRequestHandler):
 class OpsWebServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    request_queue_size = 64  # 0.14.4: the socketserver default of 5 reset connections when a page and its scripts arrive together under load
 
 
 def make_server(app: App, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, quiet: bool = True) -> OpsWebServer:

@@ -5,6 +5,10 @@ Unchanged: Ops.app 0.12.2, ops-agent 0.11.4, ops-core 0.11.2, huddy-theme 0.2.1,
 Look, layout and themes are unchanged (HUDdy default, Slate opt-in); the only visible change is that the peer cards on
 AlphaPro and AirClient fill with live data, and "not polled yet" stays for a Mac that cannot be read.
 
+18. Server listen backlog raised (approved by David Dec 8 5:10 PM ET). ops-web 0.14.4: `OpsWebServer.request_queue_size = 64` (one line in
+    `server.py`; the socketserver default is 5). Under load a page and its scripts arrive together and connections were reset,
+    so ops.js (a render-blocking script) sometimes did not load and the page lacked its field forms. No visible change.
+
 5. AlphaPro and AirClient read the other desk Macs the way AirHub does (this Mac first, then each peer one at a time,
    20 s at most each), with their own SSHush ops-read key and the same read-only forced command.
     - ops-collector 0.13.10: when this Mac and peers are both read, this Mac's own reading is written to `fleet.json`
