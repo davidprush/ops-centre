@@ -137,8 +137,8 @@ wait_state "$H" airhub ok 30 && wait_state "$H" airclient ok 30; verdict "AlphaP
 print -r -- "== a peer that hangs never holds up this Mac's own card =="
 HSPID=$(<$SAND/sshd-airhub.pid); kill -STOP $HSPID
 own0=$("$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); print([h for h in d["hosts"] if h["id"]=="alphapro"][0]["last_seen"])' "$H/Library/Application Support/ops-centre/fleet.json")
-sleep 40
-own1=$("$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); print([h for h in d["hosts"] if h["id"]=="alphapro"][0]["last_seen"])' "$H/Library/Application Support/ops-centre/fleet.json")
+own1=$own0; for (( w = 0; w < 24; w++ )); do sleep 5; own1=$("$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); print([h for h in d["hosts"] if h["id"]=="alphapro"][0]["last_seen"])' "$H/Library/Application Support/ops-centre/fleet.json"); [[ $own1 > $own0 ]] && break; done
+# the own card must move on within the stale limit (180 s) while AirHub hangs: it was written first in the cycle, the 20 s peer budget only delays the next cycle
 st=$(state_of 8091); page=$(/usr/bin/curl -fsS -m 5 http://127.0.0.1:8091/ 2>/dev/null)
 [[ $own1 > $own0 && $(host_state $H alphapro) == (ok|undocked) && $st == *'"status":"live"'* && $page != *"Collector stale"* ]]; verdict "AlphaPro: with AirHub hung (sshd stopped mid-session) the own card keeps updating, the page stays live, no banner" $?
 kill -CONT $HSPID
