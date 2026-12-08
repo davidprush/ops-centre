@@ -9,9 +9,9 @@ banner wording below.
     Root cause of the "Collector stale ... AirHub mirror" banner on AlphaPro and AirClient: those Macs had no
     collector and copied AirHub's cache over ssh (Thunderbolt first, then the name `airhub.local`); when the cable was
     out and the name did not resolve, the page went stale although the Mac itself was fine.
-    - ops-collector 0.13.9: the Macs of one cycle are read in parallel (each Mac's calls within 20 s, peers started
-      0.25 s apart, this Mac first and never waiting on a peer); a Mac that fails at the connection level is asked
-      once per cycle, not three times. With `real-fleet.toml` and no `read_identity` (AlphaPro, AirClient) only this
+    - ops-collector 0.13.9: this Mac is read first, then the peers one at a time, each Mac's calls within 20 s (on
+      top of the 3 s connect / 5 s command ssh timeouts), so a dead or hung peer only adds bounded time; a Mac that
+      fails at the connection level is asked once per cycle, not three times. With `real-fleet.toml` and no `read_identity` (AlphaPro, AirClient) only this
       Mac is read: no ssh, no key, no listener; the other cards show "not polled yet". `fleet.json` names `this_mac`.
     - ops-web 0.14.3: the page is stale only when this Mac's own cache or its own sample is old; the AirHub mirror
       wording is gone from the banner. A peer that is off, unresolved or without Thunderbolt only changes its own card

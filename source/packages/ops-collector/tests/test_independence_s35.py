@@ -1,4 +1,4 @@
-"""Ops Centre 0.14.3 (ops-collector 0.13.9): every Mac collects itself; peers are optional, parallel, bounded."""
+"""Ops Centre 0.14.3 (ops-collector 0.13.9): every Mac collects itself; peers are optional, one at a time, bounded."""
 
 from __future__ import annotations
 
@@ -52,10 +52,10 @@ def test_dns_failing_is_name_unresolved_per_peer(state, hostmap_path, clock, ff)
 
 
 def test_all_peers_off_and_slow_never_hold_up_this_mac(state, hostmap_path, clock, ff, monkeypatch):
-    monkeypatch.setattr(colmod, "PEER_BUDGET_S", 2.0)
+    monkeypatch.setattr(colmod, "PEER_BUDGET_S", 0.5)
     beh = {p: _down("slow") for p in ("airhub", "alphapro", "botmachine", "mediaserver")}
     fleet, tr, took = _run(state, hostmap_path, clock, ff, "airclient", beh)
-    assert took < 2.0 + 1.5  # parallel and bounded (serial would be 4 Macs x 3 commands x 3 s)
+    assert took < 4 * 0.5 + 1.5  # each peer bounded (unbounded would be 4 Macs x 3 s)
     assert _host(fleet, "airclient")["state"] == "ok"
     for p in beh:
         assert _host(fleet, p)["state"] == "timeout"
@@ -67,7 +67,7 @@ def test_a_failed_peer_is_asked_once_per_cycle(state, hostmap_path, clock, ff):
     assert {c for h, c in tr.calls if h == "alphapro"} == {"sample --json", "health --json", "models --json"}
 
 
-def test_peers_are_read_in_parallel(state, hostmap_path, clock, ff):
+def test_macs_are_read_one_at_a_time_this_mac_first(state, hostmap_path, clock, ff):
     seen: set[str] = set()
     lock = threading.Lock()
     peak = [0]
@@ -84,8 +84,10 @@ def test_peers_are_read_in_parallel(state, hostmap_path, clock, ff):
                 live[0] -= 1
             return Reply("unreachable", endpoint="wifi", detail="x")
         return f
-    _run(state, hostmap_path, clock, ff, "alphapro", {p: slow_ok(p) for p in ("airhub", "airclient", "botmachine")})
-    assert peak[0] >= 2 and seen == {"airhub", "airclient", "botmachine"}
+    beh = {p: slow_ok(p) for p in ("airhub", "airclient", "botmachine")}
+    _, tr, _ = _run(state, hostmap_path, clock, ff, "alphapro", beh)
+    assert peak[0] == 1 and seen == {"airhub", "airclient", "botmachine"}  # ssh calls strictly ordered
+    assert tr.calls[0][0] == "alphapro"
 
 
 def test_real_fleet_without_a_read_key_reads_only_this_mac(state, hostmap_path, clock, ff, tmp_path):

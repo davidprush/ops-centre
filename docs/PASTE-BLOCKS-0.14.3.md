@@ -15,7 +15,7 @@ Needs: Ops Centre 0.14.2 on that Mac (paste the 0.14.2 wrapper first if not). Qu
 Per Mac:
 
 - **AirHub**: ops-web 0.14.3 and ops-collector 0.13.9 into venv-s24; the collector LaunchAgent is restarted (it
-  still reads the other Macs, now in parallel and bounded). A `mirror_ssh` entry in ops-web-live.json, if any, is dropped.
+  still reads the other Macs, one at a time, each bounded to 20 s). A `mirror_ssh` entry in ops-web-live.json, if any, is dropped.
   The 0.14.2 mirror-export key line in authorized_keys stays (unused; the 0.14.2 undo removes it).
 - **AlphaPro, AirClient**: the same packages, plus a local collector: `~/.config/ops-centre/collector-local.toml`,
   `real-fleet-local.toml` (`this = <mac>`, no read key), and the LaunchAgent `net.secondbrain.ops-collector` running

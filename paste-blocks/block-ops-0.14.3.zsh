@@ -137,7 +137,7 @@
     for w in $TODO; do print -r -- "  install ${${w:t}%-py3-none-any.whl} into venv-s24 (offline, from the zip, no other package changes)"; done
     print -r -- "  Ops.app 0.12.2, ops-agent, ops-core, huddy-theme and ops-tui stay as they are; the look, layout and themes do not change (HUDdy stays the default, Slate is opt-in)"
     if [[ $MAC == airhub ]]; then
-      print -r -- "  AirHub: its collector keeps reading this Mac locally and the other Macs as before; 0.13.9 reads the other Macs in parallel, each within 20 s, so a Mac that is off or unresolved never holds up this Mac's own card; restart the collector"
+      print -r -- "  AirHub: its collector keeps reading this Mac locally and the other Macs as before; 0.13.9 reads this Mac first and then each other Mac within 20 s, so a Mac that is off or unresolved never holds up this Mac's own card; restart the collector"
     else
       print -r -- "  $MAC: run its own read-only collector (LaunchAgent net.secondbrain.ops-collector, ops-collector 0.13.9 run --real-fleet with ~/.config/ops-centre/collector-local.toml); it reads only this Mac, through ops-agent read-only, with no ssh, no key and no listener; writes its cache to ~/Library/Application Support/ops-centre"
       print -r -- "  $MAC: ops-web reads that local cache; mirror_ssh is dropped from ops-web-live.json, so this Mac no longer copies AirHub's cache (no airhub.local name lookups, no Thunderbolt needed). The other Macs' cards show not polled yet; this Mac's own card, the page and the banner depend on this Mac only"

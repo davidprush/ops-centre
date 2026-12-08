@@ -18,21 +18,22 @@ Macs outside the fleet are dropped at start; BotMachine and MediaServer (Etherne
 tile carries this Mac's Work SSD state and free space and the age of Dirlume's newest index (read-only).
 
 Ops Centre 0.14.3 (ops-collector 0.13.9), independence: every Mac runs its own collector and reads itself locally.
-Peers are optional direct reads. They are read in parallel, each within ``PEER_BUDGET_S``; a peer whose sample fails
-is not asked for health or models in the same cycle, so one dead peer (or all of them) can never hold up this Mac's
-own reading or ``fleet.json``. In real-fleet mode with no read identity (and no collector ssh_config) the collector
-reads only this Mac: the peers stay "not polled yet" and raise no alerts. ``fleet.json`` names ``this_mac`` so the
-page can tell this Mac's own sample from the peers'.
+Peers are optional direct reads. This Mac is read first, then the peers one at a time, each within ``PEER_BUDGET_S``
+(on top of the per-call ssh timeouts); a peer whose sample fails is not asked for health or models in the same cycle,
+so one dead peer (or all of them) only adds its bounded time and can never stop this Mac's own reading or
+``fleet.json``. One at a time keeps the ssh calls of one cycle strictly ordered, as in 0.13.8. In real-fleet mode
+with no read identity (and no collector ssh_config) the collector reads only this Mac: the peers stay "not polled
+yet" and raise no alerts. ``fleet.json`` names ``this_mac`` so the page can tell this Mac's own sample from the
+peers'.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import threading
 import time
 from collections.abc import Callable, Mapping
-from concurrent.futures import ThreadPoolExecutor
-from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import UTC, datetime
 from typing import Any
 
@@ -62,12 +63,10 @@ CONN_STATES = {"hostkey": "hostkey-untrusted", "auth": "key-refused", "dns": "no
 
 
 PEER_BUDGET_S = 20.0  # 0.13.9: wall-clock budget for one peer's calls in one cycle (each call has its own timeouts)
-PEER_WORKERS = 6
-PEER_STAGGER_S = 0.25  # 0.13.9: peers start a quarter second apart (this Mac first, never delayed)
 
 
 class _Batch:
-    """0.13.9: the replies of one cycle, fetched in parallel per Mac before the (unchanged) polling code reads them."""
+    """0.13.9: the replies of one cycle, fetched Mac by Mac before the (unchanged) polling code reads them."""
 
     def __init__(self, inner: Transport, replies: dict[tuple[str, str], Reply]) -> None:
         self.inner = inner
@@ -462,43 +461,41 @@ class Collector:
         return list(self.machines)
 
     def prefetch(self, machines: list[dict[str, Any]], cmds: list[str]) -> dict[tuple[str, str], Reply]:
-        """0.13.9: each Mac's replies for this cycle, Macs in parallel. A Mac whose first call fails at the
-        connection level is not asked again this cycle (same reply reused); a peer over ``PEER_BUDGET_S`` is a
-        timeout. This Mac (local) is never waiting on a peer."""
+        """0.13.9: each Mac's replies for this cycle, this Mac first, then the peers one at a time. A Mac whose first
+        call fails at the connection level is not asked again this cycle (same reply reused); a Mac still busy after
+        ``PEER_BUDGET_S`` is a timeout and the cycle moves on."""
         if not cmds or not machines:
             return {}
 
         this = str(self.source.this or "")
         order = sorted(machines, key=lambda m: str(m.get("name")) != this)
 
-        def one(m: dict[str, Any], slot: int) -> list[Reply]:
-            if slot:
-                time.sleep(slot * PEER_STAGGER_S)
+        def one(m: dict[str, Any], box: dict[str, Any]) -> None:
             out: list[Reply] = []
-            for c in cmds:
-                if out and out[0].status not in ("ok", "error"):
-                    out.append(out[0])
-                    continue
-                out.append(self.transport.call(m, c))
-            return out
+            try:
+                for c in cmds:
+                    if out and out[0].status not in ("ok", "error"):
+                        out.append(out[0])
+                        continue
+                    out.append(self.transport.call(m, c))
+                box["replies"] = out
+            except Exception as exc:  # noqa: BLE001 - one Mac's failure never stops the cycle
+                box["error"] = str(exc)[:80]
 
         res: dict[tuple[str, str], Reply] = {}
-        pool = ThreadPoolExecutor(max_workers=max(1, min(PEER_WORKERS, len(machines))))
-        try:
-            futs = [(m, pool.submit(one, m, i)) for i, m in enumerate(order)]
-            start = time.monotonic()
-            for m, f in futs:
-                left = max(0.1, PEER_BUDGET_S - (time.monotonic() - start))
-                try:
-                    replies = f.result(timeout=left)
-                except FutureTimeout:
-                    replies = [Reply("timeout", detail="no answer in time")] * len(cmds)
-                except Exception as exc:  # noqa: BLE001 - one Mac's failure never stops the cycle
-                    replies = [Reply("error", detail=str(exc)[:80])] * len(cmds)
-                for c, r in zip(cmds, replies, strict=False):
-                    res[(str(m["name"]), c)] = r
-        finally:
-            pool.shutdown(wait=False, cancel_futures=True)
+        for m in order:
+            box: dict[str, Any] = {}
+            t = threading.Thread(target=one, args=(m, box), name=f"ops-read-{m.get('name')}", daemon=True)
+            t.start()
+            t.join(PEER_BUDGET_S)
+            if t.is_alive():
+                replies = [Reply("timeout", detail="no answer in time")] * len(cmds)
+            elif "error" in box:
+                replies = [Reply("error", detail=box["error"])] * len(cmds)
+            else:
+                replies = box["replies"]
+            for c, r in zip(cmds, replies, strict=False):
+                res[(str(m["name"]), c)] = r
         return res
 
     def write(self, now: float, ui: bool) -> None:
