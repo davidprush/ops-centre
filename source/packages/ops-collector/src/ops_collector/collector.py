@@ -16,6 +16,13 @@ Ops Centre 0.14.0 (ops-collector 0.13.8): a refusal is kept through sshd's "clos
 10 minutes after the last real refusal (it never pins a Mac on "Key not installed" after its key went in); alerts of
 Macs outside the fleet are dropped at start; BotMachine and MediaServer (Ethernet) are never "undocked"; the Dirlume
 tile carries this Mac's Work SSD state and free space and the age of Dirlume's newest index (read-only).
+
+Ops Centre 0.14.3 (ops-collector 0.13.9), independence: every Mac runs its own collector and reads itself locally.
+Peers are optional direct reads. They are read in parallel, each within ``PEER_BUDGET_S``; a peer whose sample fails
+is not asked for health or models in the same cycle, so one dead peer (or all of them) can never hold up this Mac's
+own reading or ``fleet.json``. In real-fleet mode with no read identity (and no collector ssh_config) the collector
+reads only this Mac: the peers stay "not polled yet" and raise no alerts. ``fleet.json`` names ``this_mac`` so the
+page can tell this Mac's own sample from the peers'.
 """
 
 from __future__ import annotations
@@ -23,7 +30,9 @@ from __future__ import annotations
 import json
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import UTC, datetime
 from typing import Any
 
@@ -50,6 +59,23 @@ STICKY_S = 600.0  # 0.13.8: how long a refusal outlives sshd's penalty close (th
 ETHERNET_HOSTS = frozenset({"botmachine", "mediaserver"})  # no Thunderbolt Bridge: never "undocked"
 CONN_STATES = {"hostkey": "hostkey-untrusted", "auth": "key-refused", "dns": "no-dns", "unreachable": "unreachable",
                "forced": "no-forced-command"}
+
+
+PEER_BUDGET_S = 20.0  # 0.13.9: wall-clock budget for one peer's calls in one cycle (each call has its own timeouts)
+PEER_WORKERS = 6
+PEER_STAGGER_S = 0.25  # 0.13.9: peers start a quarter second apart (this Mac first, never delayed)
+
+
+class _Batch:
+    """0.13.9: the replies of one cycle, fetched in parallel per Mac before the (unchanged) polling code reads them."""
+
+    def __init__(self, inner: Transport, replies: dict[tuple[str, str], Reply]) -> None:
+        self.inner = inner
+        self.replies = replies
+
+    def call(self, machine: Mapping[str, Any], command: str) -> Reply:
+        r = self.replies.get((str(machine.get("name")), command))
+        return r if r is not None else self.inner.call(machine, command)
 
 
 DEFAULT_LIBRARY_DIR = "~/SecondBrain"  # 0.13.1: David's Obsidian vault (used only if the folder exists)
@@ -91,6 +117,8 @@ class Collector:
         real = not cfg.loopback_only
         self.source = load_fleet(cfg.hostmap, cfg.real_fleet, real)
         self.machines = [m for m in self.source.machines if m.get("status") != "removed"]
+        # 0.13.9: real-fleet with no key to offer peers reads only this Mac (peers optional, never a dependency)
+        self.local_only = bool(real and self.source.this and not self.source.read_identity and not cfg.ssh_config)
         from . import logfile
 
         self.log: logging.Logger = logfile.setup(cfg.log_file, cfg.log_max_bytes, cfg.log_backups,
@@ -397,12 +425,20 @@ class Collector:
         acks = read_json(self.state / ACKS)
         if isinstance(acks, list):
             self.book.ack({str(k) for k in acks})
-        for m in self.machines:
-            if "machine" in due:
-                self.poll_machine(m, t)
-            if "health" in due:
-                self.poll_health(m, t)
-                self.poll_models(m, t)
+        polled = self.polled()
+        cmds = (["sample --json"] if "machine" in due else []) + (["health --json", "models --json"]
+                                                                   if "health" in due else [])
+        real = self.transport
+        self.transport = _Batch(real, self.prefetch(polled, cmds))
+        try:
+            for m in polled:
+                if "machine" in due:
+                    self.poll_machine(m, t)
+                if "health" in due:
+                    self.poll_health(m, t)
+                    self.poll_models(m, t)
+        finally:
+            self.transport = real
         if "status" in due:
             self.poll_status(t)
         if "health" in due:
@@ -418,6 +454,52 @@ class Collector:
                 self.notifier.notify("Ops Centre", f"{a.text} · {a.first_seen_et}")
         self.book.new = []
         return due
+
+    def polled(self) -> list[dict[str, Any]]:
+        """The Macs read this cycle: all of them, or only this Mac when peers have no key (0.13.9)."""
+        if self.local_only:
+            return [m for m in self.machines if m["name"] == self.source.this]
+        return list(self.machines)
+
+    def prefetch(self, machines: list[dict[str, Any]], cmds: list[str]) -> dict[tuple[str, str], Reply]:
+        """0.13.9: each Mac's replies for this cycle, Macs in parallel. A Mac whose first call fails at the
+        connection level is not asked again this cycle (same reply reused); a peer over ``PEER_BUDGET_S`` is a
+        timeout. This Mac (local) is never waiting on a peer."""
+        if not cmds or not machines:
+            return {}
+
+        this = str(self.source.this or "")
+        order = sorted(machines, key=lambda m: str(m.get("name")) != this)
+
+        def one(m: dict[str, Any], slot: int) -> list[Reply]:
+            if slot:
+                time.sleep(slot * PEER_STAGGER_S)
+            out: list[Reply] = []
+            for c in cmds:
+                if out and out[0].status not in ("ok", "error"):
+                    out.append(out[0])
+                    continue
+                out.append(self.transport.call(m, c))
+            return out
+
+        res: dict[tuple[str, str], Reply] = {}
+        pool = ThreadPoolExecutor(max_workers=max(1, min(PEER_WORKERS, len(machines))))
+        try:
+            futs = [(m, pool.submit(one, m, i)) for i, m in enumerate(order)]
+            start = time.monotonic()
+            for m, f in futs:
+                left = max(0.1, PEER_BUDGET_S - (time.monotonic() - start))
+                try:
+                    replies = f.result(timeout=left)
+                except FutureTimeout:
+                    replies = [Reply("timeout", detail="no answer in time")] * len(cmds)
+                except Exception as exc:  # noqa: BLE001 - one Mac's failure never stops the cycle
+                    replies = [Reply("error", detail=str(exc)[:80])] * len(cmds)
+                for c, r in zip(cmds, replies, strict=False):
+                    res[(str(m["name"]), c)] = r
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+        return res
 
     def write(self, now: float, ui: bool) -> None:
         apps_summary: dict[str, dict[str, int]] = {}
@@ -437,7 +519,8 @@ class Collector:
             hosts.append(e)
         write_json(self.state / "fleet.json", {
             "schema": FLEET_SCHEMA, "collector": __version__, "updated_at": _iso(now),
-            "cadence_s": machine_interval(ui), "ui_open": ui, "hosts": hosts, "grokbot": self.grokbot})
+            "cadence_s": machine_interval(ui), "ui_open": ui, "hosts": hosts, "grokbot": self.grokbot,
+            **({"this_mac": str(self.source.this)} if self.source.this else {})})
         write_json(self.state / "health.json", {"updated_at": _iso(now), "hosts": self.health})
         write_json(self.state / "alerts.json", self.book.to_json(now))
 

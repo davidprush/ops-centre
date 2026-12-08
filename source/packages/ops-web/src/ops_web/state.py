@@ -13,6 +13,10 @@ The cache is **offline** when ``fleet.json`` is missing, unreadable or not a fle
 0.14.2 (item 16): a thin or partial ``fleet.json`` (an online Mac whose sample lost fields it had, its ``apps``
 gone, or the Mac missing from ``hosts``) no longer blanks or drops its card. The last complete copy is kept for up to
 ``HOLD_S`` seconds, with whatever fresh fields did arrive laid over it; after that the file is shown as it is.
+
+0.14.3 (independence): every Mac runs its own collector, so the cache is this Mac's own. The page is stale only when
+``fleet.json`` itself is old or THIS Mac's own sample (``this_mac`` in ``fleet.json``) is old; a peer that does not
+answer never makes the page stale (its card says why). The reason no longer carries the AirHub mirror note.
 """
 
 from __future__ import annotations
@@ -169,6 +173,19 @@ class StateReader:
                     self._gap.pop("h:" + hid, None)
             return out
 
+    @staticmethod
+    def _own_stale(fleet: dict[str, Any], now: datetime, limit: float) -> bool:
+        """0.14.3: True when ``fleet.json`` names this Mac and this Mac's own last good reading is older than
+        ``limit`` (the collector runs but cannot read its own Mac). Peers never count."""
+        this = fleet.get("this_mac")
+        if not isinstance(this, str) or not this:
+            return False
+        own = next((h for h in fleet["hosts"] if isinstance(h, dict) and h.get("id") == this), None)
+        if own is None:
+            return False
+        seen = parse_time(own.get("last_seen"))
+        return seen is None or (now - seen).total_seconds() > limit
+
     def read(self, now: datetime) -> Snapshot:
         addresses = self.addresses()
         tiles = read_json(self.state / "tiles.json")
@@ -184,9 +201,6 @@ class StateReader:
             prev = parse_time(seen.get("updated_at")) if isinstance(seen, dict) else None
             last = self._remember(prev)
             why = "no collector cache" if not (self.state / "fleet.json").exists() else "collector cache unreadable"
-            note = self._mirror_note()
-            if note:
-                why = f"{why} ({note})"
             return Snapshot(status="offline", reason=why, last_known=last, tiles=tiles, addresses=addresses,
                             models=models, relocation=reloc, keys=keys, mirror_blocked=self._mirror_blocked())
         updated = parse_time(fleet.get("updated_at"))
@@ -197,11 +211,8 @@ class StateReader:
         status, reason = "live", ""
         if updated is None:
             status, reason = "stale", "collector cache has no update time"
-        elif (now - updated).total_seconds() > limit:
+        elif (now - updated).total_seconds() > limit or self._own_stale(fleet, now, limit):
             status, reason = "stale", "collector has not updated its cache"
-            note = self._mirror_note()
-            if note:
-                reason = f"{reason} ({note})"
         blocked = status != "live" and self._mirror_blocked()
         health = read_json(self.state / "health.json")
         alerts = read_json(self.state / "alerts.json")

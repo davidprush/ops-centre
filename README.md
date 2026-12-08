@@ -1,3 +1,5 @@
+> **0.14.3**: item 17, independence: every Mac runs its own read-only collector and its page needs no other Mac (no AirHub mirror); the stale banner shows only when this Mac's own data is old. ops-web 0.14.3 and ops-collector 0.13.9 only; look and themes unchanged. See CHANGES.md and docs/PASTE-BLOCKS-0.14.3.md.
+
 > **0.14.2**: one fix against 0.14.1 (item 16): the Mac cards keep their bars, roles, drives and launchers through every reload and refresh, also on a Mac that mirrors AirHub, and nothing moves after the page first appears. ops-web 0.14.2 only. See CHANGES.md and HANDOVER.md.
 
 > **0.14.1**: fourteen defects fixed against 0.14.0, nothing else: one theme source (Ops.app menu and page switch agree and the choice is kept), Slate back to the GitHub Dark colours, a pulled Thunderbolt cable shows as Wi-Fi everywhere within one cycle, every installed model listed, words instead of dashes, display names in Keys, aligned rows and buttons. ops-web 0.14.1, ops-agent 0.11.4, Ops.app 0.12.2. See CHANGES.md, ALLOWLIST-0.14.1.md and HANDOVER.md.

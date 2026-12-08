@@ -166,7 +166,7 @@ def test_mirror_json_records_the_code_and_the_reader_flags_it(tmp_path: Path) ->
     assert note["error"] == LOCAL_NETWORK and note["source"] == "ssh" and note["ok"] is False
     snap = StateReader(dest, None).read(LIVE_NOW)
     assert snap.status == "offline" and snap.mirror_blocked is True
-    assert "Local Network" in snap.reason and "169.254" not in snap.reason
+    assert "mirror" not in snap.reason and "169.254" not in snap.reason  # 0.14.3: the banner title says it (no mirror note)
 
 
 def banner_of(dest: Path, now: Any) -> dict[str, str] | None:
@@ -215,7 +215,7 @@ def test_other_mirror_errors_keep_the_old_collector_banner(tmp_path: Path) -> No
     assert snap.mirror_blocked is False
     b = banner_of(dest, LIVE_NOW)
     assert b is not None and b["title"] == "Collector offline"
-    assert "did not answer over ssh (unreachable)" in snap.reason
+    assert "mirror" not in snap.reason and "did not answer" not in snap.reason  # 0.14.3
 
 
 def test_the_help_names_the_setting_and_no_address() -> None:

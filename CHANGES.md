@@ -1,3 +1,28 @@
+# Ops Centre 0.14.3 (item 17: independence)
+
+Ops.app works on each Mac on its own, approved by David on Dec 7, 2026 (7:03 PM ET). ops-web 0.14.3 and ops-collector
+0.13.9 only. Unchanged: Ops.app 0.12.2, ops-agent 0.11.4, ops-core 0.11.2, huddy-theme 0.2.1, ops-tui 0.1.16 (paused),
+Ops Web.app. Look, layout and themes are unchanged (HUDdy is the default, Slate opt-in); the only visible change is the
+banner wording below.
+
+17. Every Mac (AirHub, AlphaPro, AirClient) runs its own read-only collector, and its page reads only that local cache.
+    Root cause of the "Collector stale ... AirHub mirror" banner on AlphaPro and AirClient: those Macs had no
+    collector and copied AirHub's cache over ssh (Thunderbolt first, then the name `airhub.local`); when the cable was
+    out and the name did not resolve, the page went stale although the Mac itself was fine.
+    - ops-collector 0.13.9: the Macs of one cycle are read in parallel (each Mac's calls within 20 s, peers started
+      0.25 s apart, this Mac first and never waiting on a peer); a Mac that fails at the connection level is asked
+      once per cycle, not three times. With `real-fleet.toml` and no `read_identity` (AlphaPro, AirClient) only this
+      Mac is read: no ssh, no key, no listener; the other cards show "not polled yet". `fleet.json` names `this_mac`.
+    - ops-web 0.14.3: the page is stale only when this Mac's own cache or its own sample is old; the AirHub mirror
+      wording is gone from the banner. A peer that is off, unresolved or without Thunderbolt only changes its own card
+      (the existing badges: Unreachable, Name unresolved, Timeout).
+    - Paste block: installs the local collector LaunchAgent on AlphaPro and AirClient, points ops-web at it and drops
+      `mirror_ssh`; on AirHub it updates the packages and restarts the collector. Rollback puts 0.14.2 back.
+    New tests: `ops-collector/tests/test_independence_s35.py`, `ops-web/tests/test_independence_web_s35.py`.
+
+Paste: `paste-blocks/wrapper-ops-0.14.3.zsh` (phrase `APPROVE OPS 0.14.3 <zip sha8>`); rollback:
+`paste-blocks/rollback-ops-0.14.3.zsh` (phrase `APPROVE OPS 0.14.3 UNDO`).
+
 # Ops Centre 0.14.2 (item 16)
 
 One defect fixed against the accepted 0.14.1 baseline, nothing else. ops-web 0.14.2 only. Unchanged: ops-agent 0.11.4,

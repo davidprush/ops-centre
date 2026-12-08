@@ -76,7 +76,7 @@ def test_when_airhub_stops_answering_the_page_turns_stale_and_says_why(tmp_path)
     assert json.loads((dest / "mirror.json").read_text())["ok"] is False
     assert (dest / "fleet.json").exists()  # the last good copy stays, never invented
     snap = StateReader(dest, None).read(LIVE_NOW + timedelta(seconds=3600))
-    assert snap.status == "stale" and "mirror: AirHub's ops-web did not answer" in snap.reason
+    assert snap.status == "stale" and snap.reason == "collector has not updated its cache"  # 0.14.3: no mirror note
 
 
 def test_a_mirror_that_never_got_data_says_offline_with_the_mirror_note(tmp_path):
@@ -84,7 +84,7 @@ def test_a_mirror_that_never_got_data_says_offline_with_the_mirror_note(tmp_path
     m = Mirror("http://127.0.0.1:19", dest)  # nothing listens on 19
     assert m.fetch_once() is False
     snap = StateReader(dest, None).read(LIVE_NOW)
-    assert snap.status == "offline" and snap.reason.startswith("no collector cache (mirror: AirHub")
+    assert snap.status == "offline" and snap.reason == "no collector cache"  # 0.14.3: no mirror note
 
 
 def test_a_source_that_is_not_an_export_is_refused(tmp_path):
