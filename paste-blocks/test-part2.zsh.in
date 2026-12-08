@@ -28,7 +28,7 @@ ak_fx() {  # ak_fx <mac>; H set: the authorized_keys that Mac has today
 }
 sshd_up() {  # sshd_up <mac>: a throwaway sshd on 127.0.0.1 for that fixture Mac (own authorized_keys, own host key)
   local m=$1 c=$SAND/sshd-$1.conf
-  print -rl -- "Port ${PORT[$m]}" "ListenAddress 127.0.0.1" "HostKey $KD/$m-host" "PidFile $SAND/sshd-$m.pid" "AuthorizedKeysFile ${HH[$m]}/.ssh/authorized_keys" "UsePAM no" "PasswordAuthentication no" "KbdInteractiveAuthentication no" "StrictModes no" "LogLevel ERROR" "AllowUsers $USER" > $c
+  print -rl -- "Port ${PORT[$m]}" "ListenAddress 127.0.0.1" "HostKey $KD/$m-host" "PidFile $SAND/sshd-$m.pid" "AuthorizedKeysFile ${HH[$m]}/.ssh/authorized_keys" "UsePAM no" "PasswordAuthentication no" "KbdInteractiveAuthentication no" "StrictModes no" "LogLevel ERROR" "SetEnv HOME=${HH[$m]}" "AllowUsers $USER" > $c
   /usr/sbin/sshd -f $c -E $SAND/sshd-$m.log
   local n; for n in {1..10}; do /usr/bin/nc -z 127.0.0.1 ${PORT[$m]} 2>/dev/null && return 0; sleep 1; done; return 1
 }
@@ -95,7 +95,7 @@ N1=$(/usr/bin/grep -c . $AKP0); N2=$(/usr/bin/grep -c . $AKP1)
 [[ $(fsha $H/.ssh/administrators_authorized_keys) == $ADM0 && $(/usr/bin/stat -f %Lp $AKP1) == 600 ]]; verdict "AlphaPro: authorized_keys stays mode 600; administrators_authorized_keys untouched" $?
 BK=("$H"/.local/share/ops-centre/config.before-s36.4/authorized_keys.before-*(N)); (( ${#BK} == 1 )) && /usr/bin/cmp -s $AKP0 ${BK[1]}; verdict "AlphaPro: authorized_keys was backed up first (byte-identical copy)" $?
 RFL=$H/.config/ops-centre/real-fleet-local.toml
-/usr/bin/grep -qx 'this = "alphapro"' $RFL && /usr/bin/grep -q "^read_identity = \"$H/.local/share/sshush/keys/ops-read/kalphapro\"\$" $RFL && /usr/bin/grep -qx 'peers = ["airhub", "airclient"]' $RFL && /usr/bin/grep -qx 'thunderbolt = "127.0.0.1"' $RFL && /usr/bin/grep -q 'wifi_port\|^port = ' $RFL && ! /usr/bin/grep -q 'PRIVATE' $RFL && [[ $(/usr/bin/stat -f %Lp $RFL) == 600 ]]; verdict "AlphaPro: real-fleet-local.toml points at this Mac's own ops-read key file and lists AirHub and AirClient (mode 600, no key material)" $?
+/usr/bin/grep -qx 'this = "alphapro"' $RFL && /usr/bin/grep -q "^read_identity = \"$H/.local/share/sshush/keys/ops-read/kalphapro\"\$" $RFL && /usr/bin/grep -qxF 'peers = ["airhub", "airclient"]' $RFL && /usr/bin/grep -qx 'thunderbolt = "127.0.0.1"' $RFL && /usr/bin/grep -q 'wifi_port\|^port = ' $RFL && ! /usr/bin/grep -q 'PRIVATE' $RFL && [[ $(/usr/bin/stat -f %Lp $RFL) == 600 ]]; verdict "AlphaPro: real-fleet-local.toml points at this Mac's own ops-read key file and lists AirHub and AirClient (mode 600, no key material)" $?
 st=$(state_of 8091); page=$(/usr/bin/curl -fsS -m 5 http://127.0.0.1:8091/ 2>/dev/null)
 [[ $st == *'"status":"live"'* && $st == *'"banner":null'* && $page != *"Collector stale"* && ${(L)page} != *mirror* ]]; verdict "AlphaPro: page live from its own collector, no banner" $?
 [[ $(host_state $H alphapro) == (ok|undocked) ]]; verdict "AlphaPro: own card ok" $?
@@ -110,7 +110,7 @@ H=${HH[airclient]}; lcup
 APPC0=$(tree_fp "$H/Applications/Ops.app")
 PEERWAIT=45 run_block ac-install "$BF" airclient "$RZ" OPS_TYPED="$P"
 (( RC == 0 )) && [[ $(last) == *"PASS on airclient"* && $(ver) == "0.14.4 0.13.10" && $(tree_fp "$H/Applications/Ops.app") == $APPC0 ]]; verdict "AirClient: apply PASS, ops-web 0.14.4, ops-collector 0.13.10, Ops.app untouched" $?
-[[ $OUT == *"airhub: SSHush on this Mac has no usable ops-read route to it; it stays not polled yet"* ]] && /usr/bin/grep -qx 'peers = ["alphapro"]' $H/.config/ops-centre/real-fleet-local.toml; verdict "AirClient: a peer with no SSHush route stays not polled yet, the routed peer is read" $?
+[[ $OUT == *"airhub: SSHush on this Mac has no usable ops-read route to it; it stays not polled yet"* ]] && /usr/bin/grep -qxF 'peers = ["alphapro"]' $H/.config/ops-centre/real-fleet-local.toml; verdict "AirClient: a peer with no SSHush route stays not polled yet, the routed peer is read" $?
 [[ $(/usr/bin/awk '/^# >>> ops-0.14.4/ {f=1; next} /^# <<< ops-0.14.4/ {f=0; next} f==0' $H/.ssh/authorized_keys) == $(<$AKC0) && $(/usr/bin/awk '/^# >>> ops-0.14.4/ {f=1; next} /^# <<< ops-0.14.4/ {f=0} f' $H/.ssh/authorized_keys | /usr/bin/grep -c 'sshush:alphapro:ops-read') == 1 ]]; verdict "AirClient: the AlphaPro line is added, the old lines are unchanged" $?
 st=$(state_of 8091); [[ $st == *'"status":"live"'* && $(host_state $H airclient) == (ok|undocked) ]]; verdict "AirClient: page live, own card ok" $?
 cp $H/.ssh/authorized_keys $SAND/ak-ac.after

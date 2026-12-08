@@ -103,7 +103,7 @@ except Exception:
     print("unreadable")' "$1/Library/Application Support/ops-centre/fleet.json" "$2"
 }
 wait_state() {  # wait_state <home> <id> <state> <seconds>
-  local n; for (( n = 0; n < $4; n++ )); do [[ $(host_state "$1" "$2") == $3 ]] && return 0; sleep 1; done; return 1
+  local n; for (( n = 0; n < $4; n++ )); do { local s=$(host_state "$1" "$2"); [[ $s == $3 || ( $3 == ok && $s == undocked ) ]] && return 0; }; sleep 1; done; return 1
 }
 
 print -r -- "== fresh keys, fixture Macs, throwaway sshd =="
