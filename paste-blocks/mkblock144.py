@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 tpl, out, keys = (pathlib.Path(a) for a in sys.argv[1:4])
-lines = [ln.strip() for ln in keys.read_text().splitlines() if ln.strip()]
+lines = sorted((ln.strip() for ln in keys.read_text().splitlines() if ln.strip()), key=lambda x: x.split()[2])
 fp = {}
 for ln in lines:
     mac = ln.split()[2].split(":")[1]

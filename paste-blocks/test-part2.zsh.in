@@ -9,7 +9,7 @@ sshush_fx() {  # sshush_fx <mac>; H set: this fixture Mac's SSHush state (its ow
     print -r -- "fx-$p $(/usr/bin/awk '{print $1, $2}' $KD/$p-host.pub)" >> $S/known_hosts
     local kinds=("")
     [[ ( $m == airhub && $p == alphapro ) || ( $m == alphapro && $p == airhub ) ]] && kinds+=("-tb")
-    local k; for k in $kinds; do
+    local k; for k in "${kinds[@]}"; do
       print -rl -- "Host $p$k-ops-read" "  HostName 127.0.0.1" "  HostKeyAlias fx-$p" "  User $USER" "  Port ${PORT[$p]}" "  IdentityFile $S/keys/ops-read/$id" "  IdentitiesOnly yes" "  IdentityAgent none" "  StrictHostKeyChecking yes" "" >> $S/ssh_config.d/sshush.conf
     done
   done

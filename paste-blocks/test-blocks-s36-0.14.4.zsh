@@ -55,7 +55,7 @@ done
 /usr/bin/grep -qx '  TD=${TMPDIR:-/tmp}' "$B" && /usr/bin/grep -q 'mktemp -d "$TD/ops-s364-block' "$B"; verdict "block: staging only in \${TMPDIR:-/tmp}" $?
 (( $(/usr/bin/grep -c '/bin/launchctl' "$B") == 1 )) && /usr/bin/grep -q 'LCTL=${OPS_TEST_LAUNCHCTL:-/bin/launchctl}' "$B"; verdict "block: every launchctl call goes through \$LCTL" $?
 /usr/bin/grep -q 'APPROVE OPS 0.14.4 ${zsha\[1,8\]}' "$B" && /usr/bin/grep -q 'APPROVE OPS 0.14.4 UNDO' "$B"; verdict "block: typed approval for the change and for the rollback" $?
-! /usr/bin/grep -qE '0\.0\.0\.0|mesh authkeys install|admin_authorized|ssh-keygen -[a-zA-Z]*[tNb] ' "$B"; verdict "block: no wildcard bind, never runs mesh authkeys install, never names admin_authorized_keys, never makes a key" $?
+! /usr/bin/grep -qE '0\.0\.0\.0|ssh-keygen -[a-zA-Z]*[tNbq] ' "$B" && ! { /usr/bin/grep -E 'authkeys|admin_authorized' "$B" | /usr/bin/grep -v 'print -r --' | /usr/bin/grep -q . ; }; verdict "block: no wildcard bind, never makes a key, never runs mesh authkeys install or names admin_authorized_keys except to say it does not" $?
 /usr/bin/grep -c 'restrict,command=' "$B" | /usr/bin/grep -qx 1; verdict "block: one forced-command form for every line it adds (restrict,command=ops-agent read-only)" $?
 /usr/bin/grep -qF 'read-only\" ssh-ed25519' "$B"; verdict "block: the forced command is ops-agent read-only" $?
 
@@ -193,7 +193,7 @@ sshush_fx() {  # sshush_fx <mac>; H set: this fixture Mac's SSHush state (its ow
     print -r -- "fx-$p $(/usr/bin/awk '{print $1, $2}' $KD/$p-host.pub)" >> $S/known_hosts
     local kinds=("")
     [[ ( $m == airhub && $p == alphapro ) || ( $m == alphapro && $p == airhub ) ]] && kinds+=("-tb")
-    local k; for k in $kinds; do
+    local k; for k in "${kinds[@]}"; do
       print -rl -- "Host $p$k-ops-read" "  HostName 127.0.0.1" "  HostKeyAlias fx-$p" "  User $USER" "  Port ${PORT[$p]}" "  IdentityFile $S/keys/ops-read/$id" "  IdentitiesOnly yes" "  IdentityAgent none" "  StrictHostKeyChecking yes" "" >> $S/ssh_config.d/sshush.conf
     done
   done
@@ -226,14 +226,14 @@ mk143() {  # mk143 <name> <mac> <collector 1|0> <web port>: a real 0.14.3 instal
   HH[$2]=$H
   if [[ $2 == airhub ]]; then
     SDH="$H/Library/Application Support/ops-centre"; mkdir -p "$SDH"
-    print -rl -- 'schema = "ops-real-fleet/1"' 'this = "airhub"' > "$H/.config/ops-centre/real-fleet.toml"
-    print -rl -- "state_dir = \"$SDH\"" "agent = \"$V/bin/ops-agent\"" "loopback_only = false" > "$H/.config/ops-centre/collector.toml"
-    "$PY" -c 'import json, sys
-    ms = [{"name": n, "display_name": n, "model": None, "lan_address": None, "local_name": None, "thunderbolt_address": None, "link": "unknown", "ssh_alias": None, "status": "active"} for n in ("airhub", "alphapro", "airclient")]
-    print(json.dumps({"schema": "ops-hostmap/1", "machines": ms}))' > "$H/.config/ops-centre/hostmap.json"
-    (HOME=$H; "$V/bin/ops-collector" plist --real-fleet > "$SAND/hubcol.plist" && "$V/bin/ops-agent" launchd write --which collector --from "$SAND/hubcol.plist" --plist-dir "$H/Library/LaunchAgents" >/dev/null) && print -r -- none > "$H/.lcstub/net.secondbrain.ops-collector.pid" && print -r -- "$H/Library/LaunchAgents/net.secondbrain.ops-collector.plist" > "$H/.lcstub/net.secondbrain.ops-collector.plist"; verdict "fixture AirHub: collector LaunchAgent written and marked loaded (0.13.8 not started: it would ssh; kickstart starts the installed one)" $?
-    print -r -- "{\"schema\": \"ops-web-live/1\", \"state_dir\": \"$SDH\", \"actions_fleet\": \"~/.local/share/ops-centre/actions-fleet\", \"actions_real_fleet\": true}" > "$H/.config/ops-centre/ops-web-live.json"
-    web_up 8090; verdict "fixture AirHub: ops-web 0.14.2 answers on 8090" $?
+print -rl -- 'schema = "ops-real-fleet/1"' 'this = "airhub"' > "$H/.config/ops-centre/real-fleet.toml"
+print -rl -- "state_dir = \"$SDH\"" "agent = \"$V/bin/ops-agent\"" "loopback_only = false" > "$H/.config/ops-centre/collector.toml"
+"$PY" -c 'import json, sys
+ms = [{"name": n, "display_name": n, "model": None, "lan_address": None, "local_name": None, "thunderbolt_address": None, "link": "unknown", "ssh_alias": None, "status": "active"} for n in ("airhub", "alphapro", "airclient")]
+print(json.dumps({"schema": "ops-hostmap/1", "machines": ms}))' > "$H/.config/ops-centre/hostmap.json"
+(HOME=$H; "$V/bin/ops-collector" plist --real-fleet > "$SAND/hubcol.plist" && "$V/bin/ops-agent" launchd write --which collector --from "$SAND/hubcol.plist" --plist-dir "$H/Library/LaunchAgents" >/dev/null) && print -r -- none > "$H/.lcstub/net.secondbrain.ops-collector.pid" && print -r -- "$H/Library/LaunchAgents/net.secondbrain.ops-collector.plist" > "$H/.lcstub/net.secondbrain.ops-collector.plist"; verdict "fixture AirHub: collector LaunchAgent written and marked loaded (0.13.8 not started: it would ssh; kickstart starts the installed one)" $?
+print -r -- "{\"schema\": \"ops-web-live/1\", \"state_dir\": \"$SDH\", \"actions_fleet\": \"~/.local/share/ops-centre/actions-fleet\", \"actions_real_fleet\": true}" > "$H/.config/ops-centre/ops-web-live.json"
+web_up 8090; verdict "fixture AirHub: ops-web 0.14.2 answers on 8090" $?
   else
     mirror_cfg $2; web_up $4 || return 1
   fi

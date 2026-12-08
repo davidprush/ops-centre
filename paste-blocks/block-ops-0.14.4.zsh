@@ -221,7 +221,7 @@ KEYEOF
           print -r -- ""
           print -r -- "[hosts.$m]"
           print -r -- "user = \"${HUSR[$m]}\""
-          if [[ -n ${HPORT[$m]:-} && ${HPORT[$m]} != 22 ]]; then print -r -- "port = ${HPORT[$m]}"; fi
+          if [[ -n ${HPORT[$m]:-} && ${HPORT[$m]} -ne 22 ]]; then print -r -- "port = ${HPORT[$m]}"; fi
           if [[ -n ${HTB[$m]:-} ]]; then print -r -- "thunderbolt = \"${HTB[$m]}\""; fi
           if [[ -n ${HLAN[$m]:-} ]]; then print -r -- "wifi = \"${HLAN[$m]}\""; fi
         done
@@ -325,8 +325,11 @@ KEYEOF
       fi
       put_ak "$WORK/ak.new"
       if /usr/bin/ssh-keygen -lf "$AK" >/dev/null 2>&1; then :; else restore_all "authorized_keys no longer reads as a key file after the change"; fi
+      for t in $AKLINES; do
+        if /usr/bin/grep -qxF -- "$t" "$AK"; then :; else restore_all "an added line is not in authorized_keys after the change"; fi
+      done
       for m in $PEERS; do
-        if /usr/bin/grep -qF -- "$PFX ${KBLOB[$m]}" "$AK"; then :; else restore_all "the $m line is not in authorized_keys after the change"; fi
+        if /usr/bin/grep -qF -- "${KBLOB[$m]}" "$AK"; then :; else restore_all "the $m key is not in authorized_keys after the change"; fi
       done
       print -r -- "  authorized_keys: ${#AKLINES} line(s) added ($(for t in $AKFP; do print -rn -- "${t#* } "; done))"
     fi
