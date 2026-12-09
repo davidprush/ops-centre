@@ -9,6 +9,15 @@ AlphaPro and AirClient fill with live data, and "not polled yet" stays for a Mac
     `server.py`; the socketserver default is 5). Under load a page and its scripts arrive together and connections were reset,
     so ops.js (a render-blocking script) sometimes did not load and the page lacked its field forms. No visible change.
 
+19. Own card waits up to 5 s for the other Macs; leftovers closed on stop (approved by David Dec 8 7:09 PM ET). ops-collector 0.13.10:
+    right after a start, this Mac's own reading is written to `fleet.json` once the peers' ssh masters are up or after 5 s
+    (`MASTER_GRACE_S`), whichever comes first; the peers' reads begin in the background at that point, in the same order.
+    Later cycles write at once, as before. On SIGTERM or any exit `SshTransport.close()` starts no new ssh, gives the calls
+    still running up to 4 s to end (one may be setting a master up), then sweeps the `s25-*` control folder (ssh's temporary
+    socket names too, `ssh -O exit`) until nothing is left (1.5 s at most). Cause: the own-first write of item 5 put
+    `fleet.json` on disk before the peer master existed, so a stop mid-connect could leave a master running for up to 120 s.
+    No visible change.
+
 5. AlphaPro and AirClient read the other desk Macs the way AirHub does (this Mac first, then each peer one at a time,
    20 s at most each), with their own SSHush ops-read key and the same read-only forced command.
     - ops-collector 0.13.10: when this Mac and peers are both read, this Mac's own reading is written to `fleet.json`

@@ -22,6 +22,8 @@ from __future__ import annotations
 import os
 import stat
 import subprocess
+import threading
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -77,6 +79,8 @@ def endpoint_port(machine: Mapping[str, Any], kind: str) -> int | None:
     return int(v) if isinstance(v, int) else None
 
 
+STOP_DRAIN_S = 4.0  # 0.13.10: on stop, how long the ssh calls still running may take to end (connect timeout is 3 s)
+STOP_SWEEP_S = 1.5  # 0.13.10: on stop, how long the sweep repeats while a socket is still there
 SOCKET_PATH_MAX = 100  # macOS sun_path is 104 bytes; ssh adds "/s25-" and a 40-character %C hash
 CONTROL_PREFIX = "s25-"  # 0.12.1: this collector's ControlMaster sockets, {control_dir}/s25-%C
 LEGACY_PREFIX = "cm-"  # 0.10.0 to 0.12.0 used {control_dir}/cm-%C: closed at start, never reused
@@ -118,6 +122,9 @@ class SshTransport:
         self.connect_timeout = connect_timeout
         self.command_timeout = command_timeout
         self.loopback_only = loopback_only
+        self._lock = threading.Lock()
+        self._inflight = 0  # 0.13.10: ssh calls running right now (a master may be being created by one of them)
+        self._closing = False
 
     def base(self, mac: str) -> list[str]:
         argv = [SSH, "-F", self.ssh_config,
@@ -157,12 +164,16 @@ class SshTransport:
             if self.loopback_only and self.resolved_host(endpoint, mac) not in LOOPBACK:
                 last = Reply("refused", endpoint=kind, detail="not loopback")
                 continue
+            if self._closing:  # 0.13.10: stopping: no new ssh (it could create a master after the sweep)
+                return Reply("error", endpoint=kind, detail="stopping")
             argv = self.base(mac)
             if user:
                 argv += ["-l", user]
             port = endpoint_port(machine, kind)
             if port:
                 argv += ["-p", str(port)]
+            with self._lock:
+                self._inflight += 1
             try:
                 out = subprocess.run(argv + [endpoint, command], capture_output=True, timeout=self.command_timeout,
                                      check=False, env=_clean_env())
@@ -175,6 +186,9 @@ class SshTransport:
             except OSError:
                 last = Reply("error", endpoint=kind, detail="ssh not runnable")
                 continue
+            finally:
+                with self._lock:
+                    self._inflight -= 1
             if out.returncode == 255:  # connection-level failure: say which, then try the next endpoint
                 why = connection_failure(out.stderr)
                 if why is None and (out.stdout.strip() or out.stderr.strip()):
@@ -197,23 +211,64 @@ class SshTransport:
             return Reply(UNREACHABLE if best == CLOSED else best, endpoint=kind, detail=detail)
         return last
 
-    def close(self, prefixes: tuple[str, ...] = (CONTROL_PREFIX, LEGACY_PREFIX)) -> int:
-        """Stop the ControlMaster sockets in the control folder (``ssh -O exit``): this collector's ``s25-*`` and any
-        legacy ``cm-*``. Returns how many masters answered and were told to exit. Other files are left alone."""
+    def masters_up(self) -> int:
+        """0.13.10: how many of this collector's ControlMasters are established (the final ``s25-<hash>`` socket exists;
+        ssh's temporary ``s25-<hash>.<random>`` name, used while a master is being set up, does not count)."""
         if self.control_dir is None or not self.control_dir.is_dir():
             return 0
-        closed = 0
+        n = 0
+        for sock in self.control_dir.glob(f"{CONTROL_PREFIX}*"):
+            if "." in sock.name:
+                continue
+            try:
+                n += stat.S_ISSOCK(sock.lstat().st_mode)
+            except OSError:
+                continue
+        return n
+
+    def _sweep(self, prefixes: tuple[str, ...]) -> tuple[int, int]:
+        """``ssh -O exit`` on every socket with one of the prefixes (a temporary name included): (answered, still there)."""
+        closed = left = 0
+        assert self.control_dir is not None
         for prefix in prefixes:
             for sock in sorted(self.control_dir.glob(f"{prefix}*")):
                 try:
                     if not stat.S_ISSOCK(sock.lstat().st_mode):
                         continue
+                    left += 1
                     out = subprocess.run([SSH, "-F", "/dev/null", "-o", f"ControlPath={sock}", "-O", "exit", "ops-cm"],
                                          capture_output=True, timeout=3, check=False, env=_clean_env())
                 except (OSError, subprocess.SubprocessError):
                     continue
                 closed += out.returncode == 0
-        return closed
+        return closed, left
+
+    def close(self, prefixes: tuple[str, ...] = (CONTROL_PREFIX, LEGACY_PREFIX)) -> int:
+        """Stop the ControlMaster sockets in the control folder (``ssh -O exit``): this collector's ``s25-*`` and any
+        legacy ``cm-*``. Returns how many masters answered and were told to exit. Other files are left alone.
+
+        0.13.10 (stop, not the start-up legacy close): no new ssh call is started, the calls still running get up to
+        ``STOP_DRAIN_S`` to end (one of them may be setting a master up), then the folder is swept until nothing is left
+        (at most ``STOP_SWEEP_S``), so a master created while the collector was being stopped is closed too."""
+        if self.control_dir is None or not self.control_dir.is_dir():
+            return 0
+        stopping = prefixes == (CONTROL_PREFIX, LEGACY_PREFIX)
+        if not stopping:
+            return self._sweep(prefixes)[0]
+        self._closing = True
+        try:
+            end = time.monotonic() + STOP_DRAIN_S
+            while self._inflight > 0 and time.monotonic() < end:
+                time.sleep(0.05)
+            closed, left = self._sweep(prefixes)
+            end = time.monotonic() + STOP_SWEEP_S
+            while left and time.monotonic() < end:
+                time.sleep(0.1)
+                more, left = self._sweep(prefixes)
+                closed += more
+            return closed
+        finally:
+            self._closing = False
 
     def close_legacy(self) -> int:
         """Close the masters an older collector left (``cm-*``), so none of them is ever reused."""
@@ -263,6 +318,9 @@ class FleetTransport:
         if self.local is not None and self.this and machine.get("name") == self.this:
             return self.local.call(machine, command)
         return self.ssh.call(machine, command)
+
+    def masters_up(self) -> int:
+        return self.ssh.masters_up()
 
     def close(self) -> int:
         return self.ssh.close()

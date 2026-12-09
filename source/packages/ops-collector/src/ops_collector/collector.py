@@ -66,6 +66,7 @@ CONN_STATES = {"hostkey": "hostkey-untrusted", "auth": "key-refused", "dns": "no
                "forced": "no-forced-command"}
 
 
+MASTER_GRACE_S = 5.0  # 0.13.10: first cycle after start: this Mac's own card waits at most this long for the peers' ssh masters
 PEER_BUDGET_S = 20.0  # 0.13.9: wall-clock budget for one peer's calls in one cycle (each call has its own timeouts)
 
 
@@ -435,10 +436,20 @@ class Collector:
         mine = [m for m in polled if str(m["name"]) == this]
         peers = [m for m in polled if str(m["name"]) != this]
         groups = [mine, peers] if mine and peers else [polled]
+        cold = not getattr(self, "_warm", False)
+        self._warm = True
+        ahead: tuple[threading.Thread, dict[str, Any]] | None = None
         for i, group in enumerate(groups):
-            self._poll_group(group, due, cmds, t)
+            self._poll_group(group, due, cmds, t, ahead)
             if i == 0 and len(groups) == 2:
-                self.write(t, ui)  # 0.13.10: this Mac's own reading is published before any peer is asked
+                # 0.13.10: this Mac's own reading is published before any peer is read. Right after a start (no ssh master
+                # exists yet) the peers' reads begin first and the write waits for their masters to be up, or MASTER_GRACE_S,
+                # whichever is first: a master being set up is never what a reader of fleet.json finds, and a hung peer
+                # still delays this Mac's card by 5 s at most. Later cycles write at once.
+                if cold and cmds and callable(getattr(self.transport, "masters_up", None)):
+                    ahead = self._start_peers(peers, cmds)
+                    self._await_masters(len(peers), ahead[0])
+                self.write(t, ui)
         if "status" in due:
             self.poll_status(t)
         if "health" in due:
@@ -455,10 +466,34 @@ class Collector:
         self.book.new = []
         return due
 
-    def _poll_group(self, group: list[dict[str, Any]], due: list[str], cmds: list[str], t: float) -> None:
+    def _start_peers(self, peers: list[dict[str, Any]], cmds: list[str]) -> tuple[threading.Thread, dict[str, Any]]:
+        """0.13.10: begin the peers' prefetch in the background (the same calls, in the same order, as ``prefetch``)."""
+        box: dict[str, Any] = {}
+
+        def go() -> None:
+            box["replies"] = self.prefetch(peers, cmds)
+
+        th = threading.Thread(target=go, name="ops-read-peers", daemon=True)
+        th.start()
+        return th, box
+
+    def _await_masters(self, want: int, th: threading.Thread) -> None:
+        """Wait until ``want`` ssh masters are established, the peers' reads have ended, or MASTER_GRACE_S has passed."""
+        up = getattr(self.transport, "masters_up", None)
+        end = time.monotonic() + MASTER_GRACE_S
+        while th.is_alive() and time.monotonic() < end and callable(up) and up() < want:
+            time.sleep(0.05)
+
+    def _poll_group(self, group: list[dict[str, Any]], due: list[str], cmds: list[str], t: float,
+                    ahead: tuple[threading.Thread, dict[str, Any]] | None = None) -> None:
         """Read and process one group of Macs (this Mac alone, then the peers) with the cycle's prefetch."""
         real = self.transport
-        self.transport = _Batch(real, self.prefetch(group, cmds))
+        if ahead is not None:
+            ahead[0].join()
+            replies = ahead[1].get("replies", {})
+        else:
+            replies = self.prefetch(group, cmds)
+        self.transport = _Batch(real, replies)
         try:
             for m in group:
                 if "machine" in due:
