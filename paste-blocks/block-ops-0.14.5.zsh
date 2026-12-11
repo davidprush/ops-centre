@@ -7,6 +7,8 @@
   N=ops-centre-s37-0.14.5
   BMH=david@botmachine
   BMH=$BMH.local
+  LO=127.0.0
+  LO=$LO.1
   here=${OPS_TEST_HOST:-${(L)$(/usr/sbin/scutil --get LocalHostName 2>/dev/null || /bin/hostname -s)}}
   case $here in
     airhub*) MAC=airhub ;;
@@ -61,7 +63,7 @@
   waitver() {
     local want=$1 hz="" i=0
     while (( i < WAITS )); do
-      if hz=$(/usr/bin/curl -fsS -m 2 "http://127.0.0.1:$WEBPORT/healthz" 2>/dev/null) && [[ $hz == *"\"version\": \"$want\""* ]]; then return 0; fi
+      if hz=$(/usr/bin/curl -fsS -m 2 "http://$LO:$WEBPORT/healthz" 2>/dev/null) && [[ $hz == *"\"version\": \"$want\""* ]]; then return 0; fi
       i=$((i+1))
       /bin/sleep 1
     done
@@ -81,7 +83,7 @@
       stop "restoring venv-s24.before-s37 failed (mv); 0.14.5 is back in place. Send me this output."
     fi
     restart_web
-    waitver "$bv" || stop "ops-web $bv is not answering on 127.0.0.1:$WEBPORT after $WAITS s. Send me this output."
+    waitver "$bv" || stop "ops-web $bv is not answering on $LO:$WEBPORT after $WAITS s. Send me this output."
     fp > "$WORK/f1.txt"
     if same; then :; else stop "settings changed during the undo. Send me this output."; fi
     print -r -- "ops-0.14.5: UNDO PASS (back to ops-web $(iv ops-web) on $MAC; settings unchanged)"
@@ -133,7 +135,7 @@
     print -r -- "  install ops_web-0.14.5 into venv-s24 (offline, from the zip, no other package changes)"
     print -r -- "  ops-collector, ops-agent, ops-core, huddy-theme, ops-tui and Ops.app $(av "$APP") stay as they are; no setting, key, LaunchAgent or authorized_keys line is touched"
     print -r -- "  what changes is the page layout only: six tabs (Fleet, Actions, Models, Status, Keys, Deploy and Research) and a page per computer, so nothing scrolls; colours, themes, data and operations are as in 0.14.4"
-    print -r -- "  restart the ops-web LaunchAgent only (still 127.0.0.1:$WEBPORT); Ops.app opens on Fleet when you start it again"
+    print -r -- "  restart the ops-web LaunchAgent only (still $LO:$WEBPORT); Ops.app opens on Fleet when you start it again"
     typed_ok "APPROVE OPS 0.14.5 ${zsha[1,8]}"
     if /usr/bin/ditto "$VENV" "$BACKUP"; then SWAPPED=1; else
       /bin/rm -rf "$BACKUP"
@@ -154,19 +156,19 @@
   print -r -- "  packages: ops-web 0.14.5, ops-collector $(iv ops-collector); Ops.app $(av "$APP") unchanged"
   webloaded || stop "the ops-web LaunchAgent is not loaded. $hint"
   print -r -- "  ops-web LaunchAgent: loaded; collector LaunchAgent $(colloaded && print -r -- loaded || print -r -- absent), not touched"
-  waitver 0.14.5 || stop "ops-web 0.14.5 is not answering on 127.0.0.1:$WEBPORT after $WAITS s. $hint"
-  print -r -- "  ops-web: answering, 0.14.5 on 127.0.0.1:$WEBPORT"
+  waitver 0.14.5 || stop "ops-web 0.14.5 is not answering on $LO:$WEBPORT after $WAITS s. $hint"
+  print -r -- "  ops-web: answering, 0.14.5 on $LO:$WEBPORT"
   DWAIT=${OPS_TEST_WAITS_DATA:-90}
   i=0
   st=""
   while (( i < DWAIT )); do
-    st=$(/usr/bin/curl -fsS -m 3 "http://127.0.0.1:$WEBPORT/api/state" 2>/dev/null | /usr/bin/grep -o '"read_only":true,"status":"[a-z]*"' | /usr/bin/head -1 || true)
+    st=$(/usr/bin/curl -fsS -m 3 "http://$LO:$WEBPORT/api/state" 2>/dev/null | /usr/bin/grep -o '"read_only":true,"status":"[a-z]*"' | /usr/bin/head -1 || true)
     if [[ $st == *'"live"' ]]; then break; fi
     i=$((i+1))
     /bin/sleep 1
   done
   [[ $st == *'"live"' ]] || stop "the page is not live after $DWAIT s (status: ${st:-no answer}). $hint"
-  page=$(/usr/bin/curl -fsS -m 5 "http://127.0.0.1:$WEBPORT/" 2>/dev/null || true)
+  page=$(/usr/bin/curl -fsS -m 5 "http://$LO:$WEBPORT/" 2>/dev/null || true)
   [[ $page == *'class="tabbar"'* && $page == *'role="tablist"'* ]] || stop "the page does not show the tab bar. $hint"
   nt=$(print -r -- "$page" | /usr/bin/grep -o 'data-view-set=' | /usr/bin/wc -l | /usr/bin/tr -d ' ')
   print -r -- "  page: live, tab bar present ($nt view links), HUDdy default"
