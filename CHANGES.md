@@ -1,3 +1,19 @@
+# Ops Centre, Dec 11, 2026: ops-collector 0.13.11 and 0.13.12, ops-core 0.11.3, AirClient collector launcher fix
+
+Built on Ops Centre 0.14.5 (ops-web 0.14.5). ops-web 0.14.5, Ops.app, ops-agent, themes and layouts are unchanged.
+
+- ops-collector 0.13.11 (AlphaPro and AirClient): the ssh ControlPath is quoted, so the ControlMaster works when the state
+  folder is ~/Library/Application Support/ops-centre (a space in the path). The apply script adds "botmachine" to peers in
+  ~/.config/ops-centre/real-fleet-local.toml and changes only that line.
+- ops-core 0.11.3: ssh command-line option errors ("command-line line 0", "extra arguments at end of line",
+  "garbage at end of line") are classed as a connection failure, never as FORCED CMD NOT RUN.
+- ops-collector 0.13.12 (AlphaPro and AirClient): SOCKET_PATH_MAX lowered from 100 to 80, so a ControlMaster socket folder
+  that leaves no room for ssh's 17-byte temp suffix falls back to the short private /tmp/ops-centre-<uid> folder.
+- AirClient collector launcher fix: apply-ops-collector-launcher.zsh runs ops-collector through Ops Web.app's
+  ops-web-launch (AssociatedBundleIdentifiers net.secondbrain.ops-web-helper), so the launchd collector is covered by the
+  Local Network permission Ops Web.app already has. rollback-ops-collector-launcher.zsh restores the backed-up plist.
+  After it, airhub, alphapro, airclient and botmachine were state=ok on AirClient.
+
 # Ops Centre 0.14.5 (interface layout only: six tabs, nothing scrolls)
 
 Approved by David on Dec 11, 2026 (9:50 AM ET; spacing, stylesheet size and relaunch behaviour 10:36 AM ET). ops-web 0.14.5 only.

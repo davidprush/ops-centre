@@ -40,7 +40,7 @@ def test_own_control_path_prefix_fits_the_socket_limit(tmp_path: Path) -> None:
     tr = SshTransport(SshPlan(tmp_path / "cfg", tmp_path / "kh", str(tmp_path / "ops-read"), trust), tmp_path / "cm")
     argv = tr.base("alphapro")
     paths = [a for a in argv if a.startswith("ControlPath=")]
-    assert paths == [f"ControlPath={tmp_path / 'cm'}/s25-%C"] and not any("/cm-%C" in a for a in argv)
+    assert paths == [f'ControlPath="{tmp_path / "cm"}/s25-%C"'] and not any("/cm-%C" in a for a in argv)
     short = Path(tempfile.mkdtemp(prefix="s25c-", dir="/tmp"))
     try:
         cdir = control_dir_for(short)

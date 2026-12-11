@@ -67,7 +67,10 @@ def strict_options(known_hosts: str | Path, alias: str, identity: str | Path | N
 CLOSED_HINTS = ("connection closed", "connection reset", "kex_exchange_identification", "banner exchange")
 UNREACHABLE_HINTS = ("connect to host", "connection refused", "timed out", "no route to host", "network is unreachable",
                      "host is down", "broken pipe", "mux_client", "control socket", "bad configuration option",
-                     "connection to ")
+                     "connection to ",
+                     # ops-core 0.11.3: ssh rejected its own command line (e.g. an unquoted ControlPath with a space):
+                     # no connection was made, so this is never the remote program's exit 255
+                     "command-line line 0", "extra arguments at end of line", "garbage at end of line")
 
 
 def classify_failure(stderr: bytes | str) -> str:

@@ -40,6 +40,7 @@ from ops_core.sshtrust import (
     connection_failure,
     host_key_alias,
     looks_like_json,
+    quote,
     strict_options,
 )
 
@@ -81,7 +82,9 @@ def endpoint_port(machine: Mapping[str, Any], kind: str) -> int | None:
 
 STOP_DRAIN_S = 4.0  # 0.13.10: on stop, how long the ssh calls still running may take to end (connect timeout is 3 s)
 STOP_SWEEP_S = 1.5  # 0.13.10: on stop, how long the sweep repeats while a socket is still there
-SOCKET_PATH_MAX = 100  # macOS sun_path is 104 bytes; ssh adds "/s25-" and a 40-character %C hash
+SOCKET_PATH_MAX = 80  # 0.13.12: macOS sun_path is 104 bytes; ssh adds "/s25-" and a 40-character %C hash, and
+# OpenSSH muxserver_listen() appends a 17-byte ".<16-random>" temp suffix before renaming, so
+# len(dir) + len("/s25-") + 40 must stay < 80 to fit inside the 104-byte sun_path
 CONTROL_PREFIX = "s25-"  # 0.12.1: this collector's ControlMaster sockets, {control_dir}/s25-%C
 LEGACY_PREFIX = "cm-"  # 0.10.0 to 0.12.0 used {control_dir}/cm-%C: closed at start, never reused
 
@@ -131,7 +134,8 @@ class SshTransport:
                 *strict_options(self.plan.known_hosts, host_key_alias(mac), self.plan.identity or None),
                 "-o", f"ConnectTimeout={int(max(1, self.connect_timeout))}", "-o", "LogLevel=ERROR", "-T"]
         if self.control_dir is not None:
-            argv += ["-o", "ControlMaster=auto", "-o", f"ControlPath={self.control_dir}/{CONTROL_PREFIX}%C",
+            argv += ["-o", "ControlMaster=auto",
+                     "-o", f"ControlPath={quote(f'{self.control_dir}/{CONTROL_PREFIX}%C')}",  # 0.13.11: quoted (a space)
                      "-o", "ControlPersist=120"]
         return argv
 
@@ -236,7 +240,7 @@ class SshTransport:
                     if not stat.S_ISSOCK(sock.lstat().st_mode):
                         continue
                     left += 1
-                    out = subprocess.run([SSH, "-F", "/dev/null", "-o", f"ControlPath={sock}", "-O", "exit", "ops-cm"],
+                    out = subprocess.run([SSH, "-F", "/dev/null", "-o", f"ControlPath={quote(str(sock))}", "-O", "exit", "ops-cm"],
                                          capture_output=True, timeout=3, check=False, env=_clean_env())
                 except (OSError, subprocess.SubprocessError):
                     continue
