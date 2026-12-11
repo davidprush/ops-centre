@@ -111,6 +111,8 @@
   function go(params) {
     var q = new URLSearchParams(location.search);
     q.delete('theme');  // 0.14.1 (item 12): never carry a theme in the address
+    var cv = document.documentElement.getAttribute('data-view');  // 0.14.5: the current view goes along
+    if (cv && !Object.prototype.hasOwnProperty.call(params, 'view')) { q.set('view', cv); }
     Object.keys(params).forEach(function (k) { if (params[k]) { q.set(k, params[k]); } else { q.delete(k); } });
     location.href = '/?' + q.toString() + (params.action ? '#approval' : '');
   }
@@ -119,6 +121,14 @@
       method: 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: { 'Content-Type': 'application/json', 'X-Ops-CSRF': csrf() }, body: JSON.stringify(body)
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, json: j }; }); });
+  }
+  function pickParams(el) {
+    /* 0.14.5: a machine card opens that computer's own page; a row in the Computer actions list selects it and keeps
+       the current view (the computer page follows it) */
+    var id = el.getAttribute('data-host') || el.getAttribute('data-select');
+    var cv = document.documentElement.getAttribute('data-view');
+    if (!cv) { return { select: id, action: '' }; }
+    return { select: id, action: '', view: el.matches('.card[data-host]') ? 'computer' : cv };
   }
   function selected() {
     return new URLSearchParams(location.search).get('select') || '';
@@ -186,6 +196,8 @@
     if (ev.key === 'm' && t && t.matches && t.matches('.role[data-role]')) {
       if (t.getAttribute('data-pinned') === 'true') { status(t.getAttribute('data-role') + ' is pinned: it never moves.'); return; }
       if (t.getAttribute('data-movable') !== 'true') { return; }
+      // 0.14.5: on the computer page the other cards are hidden: show Fleet so the target cards can be picked
+      if (document.documentElement.getAttribute('data-view') === 'computer' && window.opsView) { window.opsView.set('fleet'); }
       var cards = Array.prototype.filter.call(document.querySelectorAll('.card[data-drop="true"]'),
         function (c) { return c !== t.closest('.card'); });
       if (!cards.length) { return; }
@@ -211,7 +223,11 @@
       go({ krow: t.getAttribute('data-krow'), rrow: '', action: '' }); return;
     }
     if (ev.key === 'Enter' && t && t.matches && t.matches('.card[data-host], .mrow[data-select]')) {
-      go({ select: t.getAttribute('data-host') || t.getAttribute('data-select'), action: '' });
+      go(pickParams(t));
+    }
+    if (ev.key === 'Escape' && !kbd && !drag && document.documentElement.getAttribute('data-view') === 'computer' &&
+        !(t && t.tagName === 'INPUT')) {  // 0.14.5: Esc on the computer page goes back to Fleet
+      if (window.opsView) { window.opsView.set('fleet'); }
     }
   });
   /* ---- clicks: theme, machine selection, toolbar, approval card ---- */
@@ -286,7 +302,7 @@
     if (kr) { go({ krow: kr.getAttribute('data-krow'), rrow: '', action: '' }); return; }
     var pick = ev.target.closest ? ev.target.closest('.card[data-host], .mrow[data-select]') : null;
     if (pick && !(ev.target.closest('.role[data-role]'))) {
-      go({ select: pick.getAttribute('data-host') || pick.getAttribute('data-select'), action: '' });
+      go(pickParams(pick));
     }
   });
   if (root.getAttribute('data-theme') === 'github-dark') { setTheme('slate'); }
@@ -312,6 +328,7 @@
     if (busy()) { setTimeout(tick, every); return; }
     var q = new URLSearchParams(location.search);
     q.delete('theme');
+    q.delete('view');  // 0.14.5: the view is client-side only; the refresh asks for the same body as before
     var qs = q.toString();
     var headers = etag ? { 'If-None-Match': etag } : {};
     fetch('/partial' + (qs ? '?' + qs : ''), { cache: 'no-store', headers: headers, method: 'GET' })
@@ -326,6 +343,7 @@
         if (html !== null && !busy()) {
           document.getElementById('ops-root').innerHTML = html;
           mark();
+          if (window.opsView) { window.opsView.after(); }
           // 0.14.2 (item 16): place rows and the panel before the next paint, so nothing jumps
           if (window.opsAlignMetrics) { window.opsAlignMetrics(); }
           if (window.opsFitActions) { window.opsFitActions.fit(); }
@@ -408,6 +426,12 @@
     // never covers the strip's dots, labels or the Temp note
     var cards = document.querySelector('.fleet .flm, .fleet .fleet-main') || document.querySelector('.fleet .cards');
     if (!a) { return; }
+    var de = document.documentElement;
+    if (de && de.hasAttribute && de.hasAttribute('data-view')) {  // 0.14.5: Computer actions has its own view
+      if (a.classList.contains('pin')) { a.classList.remove('pin'); }
+      if (a.getAttribute('data-shift')) { a.removeAttribute('data-shift'); a.style.marginTop = ''; }
+      return;
+    }
     var pin = !!cards && shouldPin(cards.getBoundingClientRect().bottom + window.scrollY, a.offsetHeight,
       window.innerHeight, narrow.matches);
     if (a.classList.contains('pin') !== pin) { a.classList.toggle('pin', pin); }
@@ -441,4 +465,106 @@
   }
   if (window.ResizeObserver && document.body) { new window.ResizeObserver(soon).observe(document.body); }
   soon();
+}());
+
+/* ops-web 0.14.5: views (tabs) with no page scroll. boot.js picks the view before first paint; here the tabs switch it
+   in place (address and saved choice follow), the computer page gets its breadcrumb, switch chips and its own status
+   and alerts (copies of that computer's rows from Live system status and the Alerts feed), and a #target in the
+   address opens the view that holds it. Checked again after each quiet refresh. */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  if (!root || !root.hasAttribute || !root.hasAttribute('data-view') || !document.querySelector) { return; }
+  var KEY = 'ops-web-view';
+  function cur() { return root.getAttribute('data-view') || 'fleet'; }
+  function sel() { try { return new URLSearchParams(location.search).get('select') || ''; } catch (e) { return ''; } }
+  function address(v) {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('view', v); u.searchParams.delete('theme');
+      history.replaceState(history.state, '', u.pathname + '?' + u.searchParams.toString() + u.hash);
+    } catch (e) { /* ignore */ }
+  }
+  function set(v) {
+    if (v === 'computer' && !sel()) { v = 'fleet'; }
+    root.setAttribute('data-view', v);
+    try { localStorage.setItem(KEY, v); } catch (e) { /* ignore */ }
+    address(v);
+    after();
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+  }
+  function each(q, f) { Array.prototype.forEach.call(document.querySelectorAll(q), f); }
+  function after() {
+    var v = cur(), s = sel();
+    each('.tabbar [role=tab]', function (a) {
+      var on = a.getAttribute('data-view-set') === v || (v === 'computer' && a.getAttribute('data-view-set') === 'fleet');
+      a.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var sw = document.querySelector('.tabbar .cswitch');
+    if (sw && !sw.firstChild) {  // one chip per machine card, in card order
+      each('.cards > .card[data-host]', function (c) {
+        var a = document.createElement('a'), id = c.getAttribute('data-host'), n = c.querySelector('.card-name, .cna');
+        a.href = '/?select=' + encodeURIComponent(id) + '&view=computer';
+        a.setAttribute('data-select-chip', id);
+        a.textContent = n ? n.textContent : id;
+        sw.appendChild(a);
+      });
+    }
+    each('.tabbar [data-select-chip]', function (a) {
+      if (a.getAttribute('data-select-chip') === s) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+    });
+    var card = s ? document.getElementById('m-' + s) : null;
+    var nm = card ? card.querySelector('.card-name, .cna') : null;
+    var cn = document.querySelector('.tabbar .crumb-name');
+    var name = nm ? nm.textContent : s;
+    if (cn && cn.textContent !== name) { cn.textContent = name; }
+    var fleet = document.querySelector('.fleet');
+    var box = document.querySelector('.fleet > .cstat');
+    if (v !== 'computer' || !fleet) { if (box) { box.parentNode.removeChild(box); } return; }
+    var live = document.createElement('div'); live.className = 'dots';
+    each('#ops-root > .monitor .dot-row', function (r) {
+      var h = r.querySelector('.host');
+      if (h && h.textContent === name) { live.appendChild(r.cloneNode(true)); }
+    });
+    var al = document.createElement('div'); al.className = 'alerts';
+    each('#ops-root > .monitor .alert', function (r) {
+      var w = r.querySelector('.when');
+      if (w && w.textContent.indexOf(name + ' \u00b7') === 0) { al.appendChild(r.cloneNode(true)); }
+    });
+    if (!al.firstChild) {
+      al.innerHTML = '<div class="alert none"><span class="tag">None</span><div><div class="msg"></div></div></div>';
+      al.querySelector('.msg').textContent = 'No alerts for ' + name;
+    }
+    var html = '<div class="mon-col"><h2>Live system status</h2>' + live.outerHTML + '</div>' +
+      '<div class="mon-col"><h2>Alerts feed</h2>' + al.outerHTML + '</div>';
+    if (!box) { box = document.createElement('div'); box.className = 'monitor cstat'; fleet.appendChild(box); }
+    if (box.innerHTML !== html) { box.innerHTML = html; }
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('.tabbar [data-view-set]') : null;
+    if (a) { ev.preventDefault(); set(a.getAttribute('data-view-set')); return; }
+    var c = ev.target && ev.target.closest ? ev.target.closest('.tabbar [data-select-chip]') : null;
+    if (c) {
+      ev.preventDefault();
+      var q = new URLSearchParams(location.search);
+      q.delete('theme'); q.delete('action');
+      q.set('select', c.getAttribute('data-select-chip')); q.set('view', 'computer');
+      location.href = '/?' + q.toString();
+    }
+  });
+  /* a #target in the address (a plan link, an approval card) opens the view that holds it */
+  var h = location.hash ? location.hash.slice(1) : '';
+  var t = h && /^[A-Za-z][\w-]*$/.test(h) ? document.getElementById(h) : null;
+  var p = t;
+  while (p && p.parentNode && p.parentNode.id !== 'ops-root') { p = p.parentNode; }
+  var pv = !p || !p.parentNode ? '' : p.matches('.fleet, #approval') ? 'fleet' : p.matches('[data-p]') ? 'models' :
+    p.matches('#reloc, .monitor, .tiles') ? 'status' : p.matches('#keys') ? 'keys' : p.matches('#deploy, #research') ? 'deploy' : '';
+  if (pv) {
+    if (pv === 'fleet') { if (cur() !== 'computer' && cur() !== 'actions') { root.setAttribute('data-view', 'actions'); } }
+    else if (pv !== cur()) { root.setAttribute('data-view', pv); }
+    try { localStorage.setItem(KEY, cur()); } catch (e) { /* ignore */ }
+  }
+  if (sel()) { try { localStorage.setItem('ops-web-select', sel()); } catch (e) { /* ignore */ } }
+  window.opsView = { set: set, after: after, current: cur };
+  after();
 }());

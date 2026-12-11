@@ -64,4 +64,5 @@ def test_first_paint_critical_path_under_1s(fleet: tuple[Path, Path]) -> None:
 
 def test_page_size_reasonable(client: Client) -> None:
     assert len(client.get("/").encode()) < 64 * 1024
-    assert len(client.get("/static/ops.css").encode()) < 48 * 1024
+    # 0.14.5 (tabbed views, approved by David Dec 11, 2026): the views block adds about 5 KB to the stylesheet
+    assert len(client.get("/static/ops.css").encode()) < 56 * 1024

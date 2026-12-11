@@ -1,3 +1,19 @@
+# Ops Centre 0.14.5 (interface layout only: six tabs, nothing scrolls)
+
+Approved by David on Dec 11, 2026 (9:50 AM ET; spacing, stylesheet size and relaunch behaviour 10:36 AM ET). ops-web 0.14.5 only.
+Unchanged: ops-collector 0.13.10, Ops.app 0.12.2, ops-agent 0.11.4, ops-core 0.11.2, huddy-theme 0.2.1, ops-tui 0.1.16 (paused), Ops Web.app.
+Colours, themes (HUDdy default, Slate opt-in), data, polling, backend and operations are unchanged; only the page layout changes.
+
+20. Six tabs and a computer page (no page scroll at 1440x872): Fleet, Actions, Models, Status, Keys, Deploy & Research. `?view=` picks a tab;
+    `?select=<id>&view=computer` is a page for one computer (card on the left; Computer actions, that computer's live status row and its alerts
+    on the right; back via the Back button, the Fleet tab or Esc; five switch chips). The view and the selection persist across refresh,
+    reload and theme switches (address plus browser storage). A full Ops.app quit and relaunch opens on Fleet (the app keeps no storage).
+    Drag-to-move works on Fleet and the `m` key works everywhere (on the computer page it returns to Fleet first). A drag refusal shows as a small
+    notice at the bottom of Fleet. A failed refresh shows the unreachable notice as an overlay so nothing moves.
+    Outer and header padding trimmed about 12 to 16 px, role rows in the cards 1 to 2 px tighter (approved). Below 1400 px wide the tab bar wraps onto its own row.
+    Stylesheet limit raised from 48 KB to 56 KB (approved). Accepted-baseline rows C1 and F3 (panel pinned or pushed below the fold) are
+    superseded by the tab layout; B16 (panel wording) is unchanged.
+
 # Ops Centre 0.14.4 (item 5: every Mac reads every other desk Mac)
 
 Approved by David on Dec 8, 2026 (12:44 PM ET). ops-web 0.14.4 (version string only) and ops-collector 0.13.10.

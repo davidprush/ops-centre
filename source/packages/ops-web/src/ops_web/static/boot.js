@@ -53,3 +53,31 @@
   });
   tell(first);
 }());
+
+/* ops-web 0.14.5: the current view (tab) before first paint, on the main page only. ?view= in the address wins, then
+   the saved view (localStorage ops-web-view), then Fleet. The computer page needs a ?select=; without one it opens the
+   last selected computer (ops-web-select) or Fleet. Nothing is sent anywhere. */
+(function () {
+  'use strict';
+  if (location.pathname !== '/') { return; }
+  var V = ['fleet', 'actions', 'models', 'status', 'keys', 'deploy', 'computer'];
+  var KEY = 'ops-web-view', SK = 'ops-web-select';
+  var root = document.documentElement;
+  function ok(v) { return V.indexOf(v) >= 0 ? v : ''; }
+  function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function put(k, v) { try { if (localStorage.getItem(k) !== v) { localStorage.setItem(k, v); } } catch (e) { /* ignore */ } }
+  var q;
+  try { q = new URLSearchParams(location.search); } catch (e) { return; }
+  var sel = (q.get('select') || '').slice(0, 48);
+  var v = ok(q.get('view') || '') || ok(get(KEY)) || 'fleet';
+  if (v === 'computer' && !sel) {
+    var last = get(SK);
+    if (last && /^[a-z0-9-]+$/.test(last)) {
+      q.set('select', last); q.set('view', 'computer');
+      location.replace('/?' + q.toString() + location.hash);
+    } else { v = 'fleet'; }
+  }
+  root.setAttribute('data-view', v);
+  put(KEY, v);
+  if (sel) { put(SK, sel); }
+}());

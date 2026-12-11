@@ -1,3 +1,5 @@
+> **0.14.5**: interface layout only (item 20): six tabs (Fleet, Actions, Models, Status, Keys, Deploy & Research) and a page per computer, so no view scrolls at 1440x872; colours, themes, data, polling and operations unchanged. ops-web 0.14.5 only. See CHANGES.md.
+
 > **0.14.4**: item 5, peer reading: AlphaPro and AirClient read the other desk Macs like AirHub (own SSHush ops-read key, read-only forced command); this Mac's own reading is written before any peer is asked. ops-web 0.14.4 (version only) and ops-collector 0.13.10; look and themes unchanged. See CHANGES.md and docs/PASTE-BLOCKS-0.14.4.md.
 
 > **0.14.3**: item 17, independence: every Mac runs its own read-only collector and its page needs no other Mac (no AirHub mirror); the stale banner shows only when this Mac's own data is old. ops-web 0.14.3 and ops-collector 0.13.9 only; look and themes unchanged. See CHANGES.md and docs/PASTE-BLOCKS-0.14.3.md.

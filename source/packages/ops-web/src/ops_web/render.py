@@ -395,17 +395,38 @@ def tiles(v: dict[str, Any]) -> str:
     return f'<div class="tiles">{"".join(out)}</div>'
 
 
-def legend() -> str:
+def _legend_items() -> str:
     items = (('<span class="swatch ok"></span>Healthy'), ('<span class="swatch warn"></span>Warning'),
              ('<span class="swatch down"></span>Down'), ('<span class="swatch accent"></span>Accent'),
              (f'<span class="swatch-icon">{LOCK}</span>Pinned'),
              (f'<span class="swatch-icon">{EYE}</span>Observe-only'),
              ('<span class="swatch line"></span>Thunderbolt Bridge'),
              ('<span class="swatch dash"></span>Ethernet / LAN'))
-    legs = "".join(f'<div class="leg">{i}</div>' for i in items)
-    return (f'<footer class="legend"><div class="legend-items">{legs}</div>'
-            f'<div class="footnote">ops-web {e(__version__)} \u00b7 GET is read-only; actions need a plan and a typed '
-            'approval \u00b7 times in ET</div></footer>')
+    return "".join(f'<div class="leg">{i}</div>' for i in items)
+
+
+FOOTNOTE = 'GET is read-only; actions need a plan and a typed approval \u00b7 times in ET'
+
+
+def legend() -> str:
+    return (f'<footer class="legend"><div class="legend-items">{_legend_items()}</div>'
+            f'<div class="footnote">ops-web {e(__version__)} \u00b7 {FOOTNOTE}</div></footer>')
+
+
+VIEWS = (("fleet", "Fleet"), ("actions", "Actions"), ("models", "Models"), ("status", "Status"), ("keys", "Keys"),
+         ("deploy", "Deploy & Research"))
+
+
+def tabbar(v: dict[str, Any] | None = None) -> str:
+    """0.14.5: the view tabs, the computer page's back / breadcrumb / switch chips and the legend. Static: it sits
+    outside #ops-root (a refresh never rebuilds it) and ops.js marks the current view and computer."""
+    tabs = "".join(f'<a href="/?view={k}" data-view-set="{k}" role="tab">{e(n)}</a>' for k, n in VIEWS)
+    return (f'<nav class="tabbar" aria-label="Views"><div class="tabs" role="tablist">{tabs}</div>'
+            '<div class="cbar"><a class="back" href="/?view=fleet" data-view-set="fleet">\u2190 Back to Fleet</a>'
+            '<span class="crumb">Fleet overview \u203a <b class="crumb-name"></b></span>'
+            '<span class="cswitch"></span></div>'  # ops.js adds a chip per machine card
+            f'<div class="legend"><div class="legend-items">{_legend_items()}</div>'
+            f'<div class="footnote">ops-web {e(__version__)} \u00b7 {FOOTNOTE}</div></div></nav>')
 
 
 def _drag(v: dict[str, Any]) -> dict[str, str]:
@@ -431,12 +452,14 @@ def body(v: dict[str, Any], theme: str) -> str:
         status = (f'<div class="drag-pill" role="status">{e(drag["role"])} \u00b7 drag in progress \u2192 plan opened'
                   f' for {e(drag["target"])} (nothing moves until approved)</div>')
     # S19: the fleet card and the Models card go through compact() (same rendering, fewer /partial bytes)
+    # 0.14.5: the page is shown as views (tabs, ops.css); only the Models group gets a wrapper (/partial budget)
+    ll = launch_live(v.get("launch_live"))
     return (header(v, theme) + banner(v)
             + compact(f'<section class="fleet"><div class="fleet-main">{status}<div class="cards">{cards}</div>'
                       f'{link_strip(v)}</div>{actions_panel(v.get("actions"))}</section>', spans=True)
+            + ll + '<div data-p=models>'
             + compact(models_card.render(v["models"], theme), models=True) + models_live(v.get("models_live"))
-            + launch_live(v.get("launch_live"))
-            + relocation_card.render(v["relocation"], theme) + monitor(v, theme) + tiles(v)
+            + '</div>' + relocation_card.render(v["relocation"], theme) + monitor(v, theme) + tiles(v)
             + (keys_card.render(v["keys"], approval_card) if v.get("keys") else "")
             + (deploy_card.render(v["deploy"]) if v.get("deploy") else "")
             + (research_card.render(v["research"]) if v.get("research") else ""))
@@ -456,7 +479,7 @@ def page(v: dict[str, Any], theme: str = "huddy", csrf: str = "") -> str:
         f'<body>{ICONS}<div class="canvas">'
         '<div class="unreachable" role="status"><span class="tag">ops-web not answering</span>'
         '<span>Showing the last view. Retrying every 10 s.</span></div>'
-        f'<div class="frame"><div id="ops-root">{body(v, theme)}</div>{legend()}</div>'
+        f'<div class="frame"><div id="ops-root">{body(v, theme)}</div>{tabbar(v)}</div>'
         '</div></body></html>\n')
 
 
