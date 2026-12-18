@@ -1,4 +1,0 @@
-web-empty-huddy-desktop-1440x900-fleet status=200 theme=huddy scroll=1440x2100 vs 1440 text=306 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
-tiles-empty-huddy ["Drives@41,136 257x647","Drives@316,136 257x647","Libraryread-only@41,1542 331x75","Backupsread-only@384,1542 331x75","Dirlumeread-only@1069,1542 331x75"]
-web-empty-slate-desktop-1440x900-fleet status=200 theme=slate scroll=1440x2100 vs 1440 text=307 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 errs=0
-tiles-empty-slate ["Drives@41,136 257x647","Drives@316,136 257x647","Libraryread-only@41,1542 331x75","Backupsread-only@384,1542 331x75","Dirlumeread-only@1069,1542 331x75"]

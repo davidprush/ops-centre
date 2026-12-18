@@ -1,0 +1,5 @@
+{
+  "schema": "ops-library-tile/1",
+  "note": "Library tile folder (Stage F3). collector.toml library_dir overrides it; \"off\" = never.",
+  "library_dir": "~/SecondBrain"
+}

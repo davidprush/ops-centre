@@ -1,6 +1,0 @@
-actions-huddy-1024 dry=4 ico=0 dots=0 title="" names= 1:preview=1,forms=1,note=0 2:preview=1,forms=1,note=0 3:preview=1,forms=1,note=0 4:preview=1,forms=1,note=1 5:preview=1,forms=1,note=0 errs=0
-actions-huddy-1280 dry=4 ico=0 dots=0 title="" names= 1:preview=1,forms=1,note=0 2:preview=1,forms=1,note=0 3:preview=1,forms=1,note=0 4:preview=1,forms=1,note=1 5:preview=1,forms=1,note=0 errs=0
-actions-huddy-1440 dry=4 ico=0 dots=0 title="" names= 1:preview=1,forms=1,note=0 2:preview=1,forms=1,note=0 3:preview=1,forms=1,note=0 4:preview=1,forms=1,note=1 5:preview=1,forms=1,note=0 errs=0
-actions-slate-1024 dry=4 ico=0 dots=0 title="" names= 1:preview=1,forms=1,note=0 2:preview=1,forms=1,note=0 3:preview=1,forms=1,note=0 4:preview=1,forms=1,note=1 5:preview=1,forms=1,note=0 errs=0
-actions-slate-1280 dry=4 ico=0 dots=0 title="" names= 1:preview=1,forms=1,note=0 2:preview=1,forms=1,note=0 3:preview=1,forms=1,note=0 4:preview=1,forms=1,note=1 5:preview=1,forms=1,note=0 errs=0
-actions-slate-1440 dry=4 ico=0 dots=0 title="" names= 1:preview=1,forms=1,note=0 2:preview=1,forms=1,note=0 3:preview=1,forms=1,note=0 4:preview=1,forms=1,note=1 5:preview=1,forms=1,note=0 errs=0

@@ -1,6 +1,0 @@
-web-review-huddy-desktop-1440x900-fleet status=200 theme=huddy scroll=1440x2318 vs 1440 text=309 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 midword=2/457 h2sets=2 errs=0
-web-review-huddy-opsapp-1280x800-fleet status=200 theme=huddy scroll=1280x2366 vs 1280 text=309 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 midword=3/457 h2sets=2 errs=0
-web-review-huddy-narrow-1024x768-fleet status=200 theme=huddy scroll=1024x3374 vs 1024 text=305 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 midword=2/441 h2sets=2 errs=0
-web-review-slate-desktop-1440x900-fleet status=200 theme=slate scroll=1440x2318 vs 1440 text=310 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 midword=2/458 h2sets=2 errs=0
-web-review-slate-opsapp-1280x800-fleet status=200 theme=slate scroll=1280x2366 vs 1280 text=310 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 midword=3/458 h2sets=2 errs=0
-web-review-slate-narrow-1024x768-fleet status=200 theme=slate scroll=1024x3374 vs 1024 text=306 below4.5=0 below3=0 whites={} hscroll=false offR=0 clipped=0 spacing-inconsistent=0 misaligned=0 midword=2/442 h2sets=2 errs=0

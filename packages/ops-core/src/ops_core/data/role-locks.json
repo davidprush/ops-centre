@@ -1,0 +1,6 @@
+{
+  "schema": "ops-role-locks/1",
+  "note": "Built-in live-relocation role locks (Stage F2). A role file (ops-role/1) may override its entry with live_move and live_locked_until.",
+  "live_roles": ["ops-collector"],
+  "live_locked_roles": {"nuzehub-server": "S23"}
+}

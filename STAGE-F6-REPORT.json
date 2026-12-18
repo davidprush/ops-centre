@@ -1,0 +1,67 @@
+{
+ "stage": "F6",
+ "title": "Rename the Ops Centre LaunchAgents net.secondbrain.ops-* -> com.opscentre.agent/collector/web, with undo (fixture-only)",
+ "tree": "/Users/Shared/GrokProjects/modular-phase-f/ops-f6 (seeded from ops-f5)",
+ "changes": [
+  "launchd.py: AGENT/COLLECTOR/WEB_LABEL = com.opscentre.*; LEGACY_LABELS added; LABEL_RE accepts the new and the old names (old kept manageable for move-aside and undo); docstring label names",
+  "ops_agent/__init__.py, ops_collector/__init__.py, ops_web/cli.py LABEL constants",
+  "data plists renamed to com.opscentre.agent.plist / com.opscentre.collector.plist with the new Label (contents otherwise identical)",
+  "8 label assertions in 7 test files updated to the new names; new tests/test_labels_f6.py (9 tests)",
+  "paste-blocks/f5/block-ops-f5.zsh.in: picks com.opscentre.* labels when the F6 rename has run, else the old ones (COLL/WEBL); nothing else changed",
+  "new paste-blocks/f6/block-ops-f6-labels.zsh (rename) and block-ops-f6-undo.zsh"
+ ],
+ "design": {
+  "agent": "new label bootstrapped alongside the old, health check (launchctl print, 10 tries), then old booted out",
+  "collector_web": "old booted out first, then new bootstrapped and health-checked: running both at once would clash on ops-web's loopback port and double-write the collector mirror. This is a deliberate deviation from 'run alongside' for these two",
+  "move_aside": "old plists moved to ~/.local/share/ops-centre/labels-before-f6 (outside LaunchAgents) with a manifest old|new|was-loaded",
+  "rollback": "any load or health failure puts every plist and load state back as it was",
+  "unloaded_agents": "a plist that was not loaded is renamed but stays unloaded; undo keeps it unloaded",
+  "typed_phrases": [
+   "rename Ops LaunchAgents on <mac>",
+   "undo Ops LaunchAgent rename on <mac>"
+  ],
+  "untouched": "other net.secondbrain.* LaunchAgents (nuzehub, sync, ollama, backup...) and the app bundle ids net.secondbrain.ops-app / ops-web-helper, which are not LaunchAgents"
+ },
+ "tests": {
+  "unit_label_tests": "88 tests in the 8 label-related files: 86 passed; the 2 failures were test_versions_and_installed_wheel (needs the installed wheel, PYTHONPATH run only) and test_launchd_all_dry_run_names_three_labels, which was then updated to the new names. Full suite still to run under bm-gate (f6-harness/run-suite.zsh)",
+  "f6_fixture_harness": "29 passed, 0 failed (f6-harness/test-f6-blocks.zsh): airhub, alphapro and airclient fixture HOMEs from a2-real-mac-fixtures with all three ops plists; stateful launchctl stub",
+  "f5_block_regression_on_f6": "14 passed, 0 failed (f6-harness/test-f5-block-on-f6.zsh)"
+ },
+ "shas": {
+  "ops-f6/paste-blocks/f6/block-ops-f6-labels.zsh": "eae75b6473e79776678b4f766ed574b0c86fae9e918edc65b380a9dc8a073698",
+  "ops-f6/paste-blocks/f6/block-ops-f6-undo.zsh": "575937e2bf625ef6e62e819181cb4342d5f45079616644a1f22fb333ad3eacff",
+  "ops-f6/paste-blocks/f5/block-ops-f5.zsh.in": "f8bf585bb53371e5108059fd3e6c9855e5bcf89c9f26e81f69a35c2496d866ec",
+  "ops-f6/packages/ops-agent/src/ops_agent/launchd.py": "8241b6a671f10399556770a4a59011ab194975578ba3b593e6a660c418ac3135",
+  "ops-f6/packages/ops-agent/tests/test_labels_f6.py": "0ae43d4d56b57f1498ee1f45af7738a65de1f057ae54763224b97e211ce7d53d",
+  "f6-harness/test-f6-blocks.zsh": "3b1950be9dfb3bd4afd27d2b43ad4082df168e862651d68ed417ce588e1ca3de",
+  "f6-harness/launchctl-stub.zsh": "c4ebd56711f4a834dbecb7384e05e257a57ae56a8c9b6b5c72e51307708fb95f"
+ },
+ "not_done": [
+  "full suite for ops-f6 under bm-gate (f6-harness/run-suite.zsh), after the s32 chain finishes (one job at a time)",
+  "drift gate and browser click-through for ops-f6 (no page code changed; label strings are not shown on any page, grep-checked)",
+  "plan's 'Ops.app relaunch shows the same data' on a real launchd: only a stub launchctl was used, since nothing is loaded on BotMachine for these fixtures",
+  "tools/gen-blocks.py and the old paste-blocks/block-*.zsh still name the old labels: they are the superseded pre-0.14 blocks, not part of the combined F5+F6 install, and were left unchanged",
+  "STATUS.json phase_f.f6 entry after the suite passes"
+ ],
+ "status": "built; F6 harness 29/29, F5 regression 14/14; gated suite, drift and STATUS entry pending",
+ "written": "2026-12-16 17:55 ET",
+ "approval": "2026-12-16 18:13 ET: F5 and F6 accepted. Switching collector and web one at a time (old booted out, then new loaded and health-checked), not alongside, is approved because of the ops-web port clash and the collector double-write. The agent still runs alongside until healthy.",
+ "resume_note_1842": {
+  "at": "2026-12-16 18:42 ET",
+  "queue": "exclusive lock held by b16-desktop since 18:10 ET (run-desktop.zsh, 0% CPU for a long time; not ours, left alone). s32-diag2 (job j20261216-181347-d663b6) still queued with PRIORITY. Nothing gated has run this session.",
+  "done_this_session": [
+   "s32: instrumented ops-s32/visual-check/theme-url.mjs with S32DIAG logs (per target count, skip reason, URL/view); diag job queued",
+   "real peers.toml: allowed sources lack host names, users and ports for airhub/alphapro/airclient (only the 3 keys and their fingerprints); not generated, nothing guessed (see STAGE-F5-REPORT real_kit_sources_2026_12_16_1822)",
+   "F5 apply harness adapted from s36: f5-harness/apply/test-apply-f5.zsh, runner run-apply-f5.zsh; not run yet",
+   "F5 block in ops-f6: removed 4 ! chars and the F6 # comment to meet s36 paste rules; F5 fixture harness 14/14",
+   "F6 labels block: removed its one ! in rollback; F6 harness 29/29",
+   "f6 harness prepared: f6 venv rebuilt from ops-f6 after clearing stale packages/*/build (old plists had leaked into the wheel), run-suite/run-capture-gate/run-browser ready"
+  ],
+  "resume": [
+   "1 read s32-harness/diag2/diag2.out when j20261216-181347-d663b6 exits; fix theme-url.mjs only (keep >= 8); strip S32DIAG logs; run s32-harness/run-browser-s32.zsh; then run-capture-gate, run-suite, hashes after, compare",
+   "2 real peers.toml blocked on host/user/port",
+   "3 queue f5-harness/apply/run-apply-f5.zsh (one job at a time) and read apply-f5.out; wrapper/rollback sha pins in the s36 static checks will fail because F5 wrappers are not built",
+   "4 f6-harness run-suite, run-capture-gate, run-browser; then STATUS.json phase_f entries for s32, f5, f6 only where gates pass"
+  ]
+ }
+}

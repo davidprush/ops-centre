@@ -1,7 +1,0 @@
-actions-on huddy 1024x768 vh=768 maxscroll=2821 steps=284 buttons=5 asideTop=550 menuTop=717 crossing=0 
-actions-on huddy 1280x800 vh=800 maxscroll=1789 steps=180 buttons=5 asideTop=582 menuTop=749 crossing=0 
-actions-on huddy 1440x900 vh=900 maxscroll=1641 steps=166 buttons=5 asideTop=682 menuTop=849 crossing=0 
-actions-on slate 1024x768 vh=768 maxscroll=2821 steps=284 buttons=5 asideTop=550 menuTop=717 crossing=0 
-actions-on slate 1280x800 vh=800 maxscroll=1789 steps=180 buttons=5 asideTop=582 menuTop=749 crossing=0 
-actions-on slate 1440x900 vh=900 maxscroll=1641 steps=166 buttons=5 asideTop=682 menuTop=849 crossing=0 
-actions-on total crossing=0

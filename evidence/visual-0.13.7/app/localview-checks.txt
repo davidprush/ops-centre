@@ -1,6 +1,0 @@
-localview-huddy-1024x768 midword=0  white=0 hscroll=false h1font="IBM Plex Sans" memory="Memory10.9 / 16 GB"
-localview-huddy-1280x800 midword=0  white=0 hscroll=false h1font="IBM Plex Sans" memory="Memory10.9 / 16 GB"
-localview-huddy-1440x900 midword=0  white=0 hscroll=false h1font="IBM Plex Sans" memory="Memory10.9 / 16 GB"
-localview-slate-1024x768 midword=0  white=0 hscroll=false h1font="IBM Plex Sans" memory="Memory10.9 / 16 GB"
-localview-slate-1280x800 midword=0  white=0 hscroll=false h1font="IBM Plex Sans" memory="Memory10.9 / 16 GB"
-localview-slate-1440x900 midword=0  white=0 hscroll=false h1font="IBM Plex Sans" memory="Memory10.9 / 16 GB"

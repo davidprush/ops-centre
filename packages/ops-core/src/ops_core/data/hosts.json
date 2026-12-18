@@ -1,0 +1,11 @@
+{
+  "schema": "ops-hosts/1",
+  "note": "Built-in fleet hosts (Stage F1). Override with ~/.config/ops-centre/hosts.json or OPS_CENTRE_HOSTS; same schema.",
+  "hosts": [
+    {"name": "airhub", "display_name": "AirHub", "status": "active", "link": "thunderbolt"},
+    {"name": "alphapro", "display_name": "AlphaPro", "status": "active", "link": "thunderbolt"},
+    {"name": "airclient", "display_name": "AirClient", "status": "active", "link": "thunderbolt"},
+    {"name": "botmachine", "display_name": "BotMachine", "status": "active", "link": "ethernet"},
+    {"name": "mediaserver", "display_name": "MediaServer", "status": "observe-only", "link": "ethernet"}
+  ]
+}
