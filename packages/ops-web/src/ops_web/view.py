@@ -248,6 +248,10 @@ def app_rows(health: dict[str, Any], host_id: str) -> list[dict[str, str]]:
             out.append({"app": "health check " + ("timed out" if "timed out" in det else "reply not readable"),
                         "version": "", "status": "unknown", "summary": "", "fail": "1"})
             continue
+        if p.get("summary") == "na" and p.get("status") == "ok":  # Stage 1: optional app stopped or not installed
+            out.append({"app": str(p.get("app", "unknown"))[:40], "version": "n/a",
+                        "status": "na", "summary": "n/a"})
+            continue
         out.append({"app": str(p.get("app", "unknown"))[:40], "version": str(p.get("version") or "")[:20],
                     "status": str(status), "summary": str(p.get("summary") or "")[:60]})
     return out[:MAX_APPS]

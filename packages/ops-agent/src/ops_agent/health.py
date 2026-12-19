@@ -34,7 +34,16 @@ def app_health(app_id: str, argv: list[str], host: str, version: str = "0",
 def collect(cfg: AgentConfig, timeout: float = HEALTH_TIMEOUT_S) -> dict[str, Any]:
     apps: list[dict[str, Any]] = []
     for app_id, spec in sorted(cfg.apps.items()):
-        if spec.get("command"):
+        if spec.get("optional") is True:  # Stage 1: optional integration, see integrations.py
+            from .integrations import optional_health
+
+            try:
+                got = optional_health(app_id, spec, cfg.host)
+            except Exception:  # an optional integration never breaks health --json
+                got = None
+            if got is not None:
+                apps.append(got)
+        elif spec.get("command"):
             apps.append(app_health(app_id, list(spec["command"]), cfg.host, str(spec.get("version") or "0"), timeout))
     if cfg.health_fixtures and Path(cfg.health_fixtures).expanduser().is_dir():
         for p in sorted(Path(cfg.health_fixtures).expanduser().glob("*.json"))[:32]:

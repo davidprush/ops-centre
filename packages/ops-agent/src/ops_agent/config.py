@@ -74,6 +74,9 @@ def load_config(path: str | Path | None = None) -> AgentConfig:
         if cmd is not None and not (isinstance(cmd, list) and all(isinstance(c, str) for c in cmd)):
             raise ValueError(f"agent.toml: apps.{app_id}.command must be an argv list, never a shell string")
         apps[str(app_id)] = {"command": cmd, "version": spec.get("version")}
+        if spec.get("optional") is True:  # Stage 1: optional integration (absent/stopped/slow is never an error)
+            apps[str(app_id)].update(optional=True, hosts=spec.get("hosts"), service=spec.get("service"),
+                                     timeout_s=spec.get("timeout_s"))
     disks = data.get("disks", ["/"])
     return AgentConfig(host=host, lan_address=_opt(data.get("lan_address")),
                        thunderbolt_address=_opt(data.get("thunderbolt_address")), link=link,
