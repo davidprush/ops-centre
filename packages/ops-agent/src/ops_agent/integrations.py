@@ -20,17 +20,26 @@ States (Stage 1 decisions, Dec 19, 2026):
 - host not in hosts: the app is left out of the reply entirely.
 
 The probe never raises and never blocks longer than its limit plus the short launchctl checks.
+
+Stage 2 (SwarmHUD): an optional app table with a loopback url instead of a command is probed with an HTTP GET
+(see optional_http_health). SwarmHUD is probed directly, with no LaunchAgent gate unless
+service is set explicitly. Same states, same cache, same n/a rules; the SwarmHUD HMAC signature is not checked.
 """
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import shutil
+import socket
 import subprocess
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from ops_core.health import build_health, ensure_health
 
@@ -40,6 +49,7 @@ LAST_GOOD_MAX_AGE_S = 900.0
 NA_SUMMARY = "na"   # ops-health/1 summary forbids "/"; ops-web displays it as n/a
 CACHE_NAME = "optional-health.json"
 NUZEHUB_LABELS = ("com.nuzehub.server", "net.secondbrain.nuzehub")
+HTTP_MAX_BYTES = 65536
 
 
 def _cache_path() -> Path:
@@ -103,7 +113,9 @@ def _labels(app_id: str, spec: dict[str, Any]) -> list[str]:
         return list(svc)
     if isinstance(svc, str) and svc:
         return [svc]
-    return list(NUZEHUB_LABELS) if app_id == "nuzehub" else []
+    if app_id == "nuzehub":
+        return list(NUZEHUB_LABELS)
+    return []  # Stage 2: SwarmHUD is probed on loopback directly (LaunchAgent- or manually started)
 
 
 def _installed(exe: str) -> bool:
@@ -118,6 +130,8 @@ def optional_health(app_id: str, spec: dict[str, Any], host: str, now: float | N
     hosts = spec.get("hosts")
     if isinstance(hosts, list) and hosts and host not in hosts:
         return None
+    if spec.get("url") is not None:  # Stage 2: loopback HTTP probe
+        return optional_http_health(app_id, spec, host, now)
     version = str(spec.get("version") or "0")
     argv = list(spec.get("command") or [])
     try:
@@ -148,6 +162,11 @@ def optional_health(app_id: str, spec: dict[str, Any], host: str, now: float | N
     except OSError:
         return na_payload(app_id, version, host)
 
+    return _last_good_or_warn(key, t, app_id, version, host, reason)
+
+
+def _last_good_or_warn(key: str, t: float, app_id: str, version: str, host: str, reason: str) -> dict[str, Any]:
+    """The cached last good reply when it is at most LAST_GOOD_MAX_AGE_S old, otherwise a warn payload."""
     last = _read_cache().get(key)
     if isinstance(last, dict) and isinstance(last.get("payload"), dict):
         try:
@@ -159,3 +178,160 @@ def optional_health(app_id: str, spec: dict[str, Any], host: str, now: float | N
             if kept.get("summary") != "invalid-health":
                 return kept
     return _payload(app_id, version, host, "warn", reason)
+
+
+def _remember(key: str, t: float, payload: dict[str, Any]) -> None:
+    cache = _read_cache()
+    cache[key] = {"at": t, "payload": payload}
+    _write_cache(cache)
+
+
+# ---------------------------------------------------------------- Stage 2: loopback HTTP probes (SwarmHUD)
+
+_LOOPBACK_HOSTS = ("127.0.0.1", "::1")
+
+
+def loopback_url_ok(url: Any) -> bool:
+    """True only for http://127.0.0.1[:port]/... or http://[::1][:port]/... (no userinfo, no host names)."""
+    if not isinstance(url, str) or not url or len(url) > 200 or any(c.isspace() for c in url):
+        return False
+    try:
+        u = urlsplit(url)
+        port = u.port
+    except ValueError:
+        return False
+    if u.scheme != "http" or u.username is not None or u.password is not None or "@" in u.netloc:
+        return False
+    if (u.hostname or "") not in _LOOPBACK_HOSTS:
+        return False
+    return port is None or 1 <= port <= 65535
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args: Any, **kwargs: Any) -> None:  # never follow a redirect off loopback
+        return None
+
+
+def _http_get(url: str, limit: float) -> tuple[str, int, bytes]:
+    """("ok" | "refused" | "timeout" | "failed", status code, body). Loopback only; no proxies, no redirects."""
+    if not loopback_url_ok(url):
+        return "failed", 0, b""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+    req = urllib.request.Request(url, method="GET", headers={"Accept": "application/json", "Connection": "close"})
+    try:
+        with opener.open(req, timeout=limit) as resp:
+            body = resp.read(HTTP_MAX_BYTES + 1)
+            code = int(getattr(resp, "status", 200) or 200)
+        return "ok", code, body[:HTTP_MAX_BYTES]
+    except urllib.error.HTTPError as e:
+        return "ok", int(e.code), b""
+    except (socket.timeout, TimeoutError):
+        return "timeout", 0, b""
+    except urllib.error.URLError as e:
+        why = e.reason
+        if isinstance(why, (socket.timeout, TimeoutError)):
+            return "timeout", 0, b""
+        if isinstance(why, ConnectionRefusedError) or getattr(why, "errno", None) == errno.ECONNREFUSED:
+            return "refused", 0, b""
+        return "failed", 0, b""
+    except ConnectionRefusedError:
+        return "refused", 0, b""
+    except OSError as e:
+        return ("refused" if e.errno == errno.ECONNREFUSED else "failed"), 0, b""
+    except Exception:  # never raise out of an optional probe
+        return "failed", 0, b""
+
+
+def _swarm_inner(body: bytes) -> dict[str, Any] | None:
+    """Inner status of the signed Pass 21.1 body {"swarm_status": INNER, "sig": ...}; sig is not checked."""
+    try:
+        doc = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None
+    if not isinstance(doc, dict):
+        return None
+    inner = doc.get("swarm_status")
+    return inner if isinstance(inner, dict) else None
+
+
+def map_swarm_status(inner: dict[str, Any]) -> tuple[str, str]:
+    """(status, summary) from the Pass 21.1 inner status: mode, peers, node.engine, live.* ."""
+    node = inner.get("node") if isinstance(inner.get("node"), dict) else {}
+    live = inner.get("live") if isinstance(inner.get("live"), dict) else {}
+    mode = str(live.get("mode") or inner.get("mode") or "").lower()
+    engine = str(node.get("engine") or "").lower()
+    health = str(live.get("health") or "").upper()
+    missing = live.get("missing_roles") if isinstance(live.get("missing_roles"), list) else []
+    self_heal = str(live.get("self_heal") or "").lower()
+    try:
+        peers = int(inner.get("peers", 0))
+    except (TypeError, ValueError):
+        peers = 0
+    alive = live.get("peers_alive") if isinstance(live.get("peers_alive"), list) else None
+
+    if engine == "stopped" or health == "FAULT":
+        status = "down"
+    elif engine == "draining" or health == "PATCHING" or missing or self_heal == "held":
+        status = "warn"
+    elif engine == "running" or health in ("HEALTHY", "HEALED"):
+        status = "ok"
+    else:
+        status = "warn"
+
+    parts: list[str] = []
+    if mode in ("swarm", "local"):
+        parts.append(mode)
+    if engine == "stopped":
+        parts.append("engine stopped")
+    elif engine == "draining":
+        parts.append("engine draining")
+    elif health == "FAULT":
+        parts.append("engine fault")
+    elif health == "PATCHING":
+        parts.append("healing engine")
+    elif health == "HEALED":
+        parts.append("engine healed")
+    elif engine == "running":
+        parts.append("engine running")
+    if missing:
+        parts.append(f"{len(missing)} role{'s' if len(missing) != 1 else ''} missing")
+    elif self_heal == "held" and status == "warn":
+        parts.append("self-heal held")
+    if mode == "swarm" or peers:
+        if alive is not None and mode == "swarm":
+            parts.append(f"{len(alive)} of {peers} peers alive")
+        else:
+            parts.append(f"{peers} peer{'s' if peers != 1 else ''}")
+    summary = ", ".join(parts) or "status unreadable"
+    return status, summary[:60]
+
+
+def optional_http_health(app_id: str, spec: dict[str, Any], host: str, now: float | None = None) -> dict[str, Any]:
+    """Stage 2 loopback HTTP probe for an optional app (SwarmHUD). Never raises."""
+    t = time.time() if now is None else now
+    version = str(spec.get("version") or "0")
+    try:
+        limit = float(spec.get("timeout_s") or OPTIONAL_TIMEOUT_S)
+    except (TypeError, ValueError):
+        limit = OPTIONAL_TIMEOUT_S
+    limit = max(0.1, min(limit, OPTIONAL_TIMEOUT_S))
+    key = f"{host}:{app_id}"
+    url = spec.get("url")
+    if not loopback_url_ok(url):  # never probe a non-loopback address
+        return _payload(app_id, version, host, "warn", "health URL not loopback")
+    labels = _labels(app_id, spec)
+    if labels and not launchctl_loaded(labels):
+        return na_payload(app_id, version, host)
+    kind, code, body = _http_get(str(url), limit)
+    if kind == "refused":
+        return na_payload(app_id, version, host)
+    reason = "health check timed out" if kind == "timeout" else "health check failed"
+    if kind == "ok" and code == 200:
+        inner = _swarm_inner(body)
+        if inner is not None:
+            status, summary = map_swarm_status(inner)
+            got = _payload(app_id, version, host, status, summary)
+            if got.get("summary") != "invalid-health":
+                _remember(key, t, got)
+                return got
+    return _last_good_or_warn(key, t, app_id, version, host, reason)

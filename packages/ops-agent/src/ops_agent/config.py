@@ -77,6 +77,8 @@ def load_config(path: str | Path | None = None) -> AgentConfig:
         if spec.get("optional") is True:  # Stage 1: optional integration (absent/stopped/slow is never an error)
             apps[str(app_id)].update(optional=True, hosts=spec.get("hosts"), service=spec.get("service"),
                                      timeout_s=spec.get("timeout_s"))
+            if "url" in spec:  # Stage 2: optional loopback HTTP probe (SwarmHUD), validated in integrations.py
+                apps[str(app_id)]["url"] = spec.get("url")
     disks = data.get("disks", ["/"])
     return AgentConfig(host=host, lan_address=_opt(data.get("lan_address")),
                        thunderbolt_address=_opt(data.get("thunderbolt_address")), link=link,
