@@ -1,0 +1,32 @@
+# gitleaks allowlist for audited historical false positives (audited Dec 2026).
+# Every entry below was reviewed: none is a real credential. Each line is a
+# gitleaks fingerprint: <commit>:<file>:<rule>:<line>.
+# Do not add new entries without auditing them first.
+
+# Group 1: BotMachine public ED25519 SSH host-key fingerprints (SHA256:...) in
+# the 0.14.0-0.14.2 paste-block test scripts. Public host keys, not secrets;
+# these scripts were later deleted from the tree.
+f6b47a43ec365ade4195fc4f2296015b8988b302:paste-blocks/test-blocks-s31-0.14.0.zsh:generic-api-key:1143
+dfc6104537f7389ee310f659adacd6ceefc12102:paste-blocks/test-blocks-s32-0.14.1.zsh:generic-api-key:1146
+dfc6104537f7389ee310f659adacd6ceefc12102:paste-blocks/test-blocks-s32-0.14.1.zsh:generic-api-key:1230
+5ae00da1519f2dd88ad54caefe9d65e38e46d0fe:paste-blocks/test-blocks-s33-0.14.2.zsh:generic-api-key:1149
+5ae00da1519f2dd88ad54caefe9d65e38e46d0fe:paste-blocks/test-blocks-s33-0.14.2.zsh:generic-api-key:1233
+5ae00da1519f2dd88ad54caefe9d65e38e46d0fe:paste-blocks/test-blocks-s33-0.14.2.zsh:generic-api-key:1318
+
+# Group 2: deliberately non-existent test Keychain service names
+# (ops-s18-test-no-such-item, ops-s19-test-no-such-item, ops-s24-test-no-such-item).
+9c112844aa906a69e3c72d921be07d57156cd435:paste-blocks/test-blocks.zsh:generic-api-key:379
+3508515d095a2af67af990cfdd12cc7a6eca3841:paste-blocks/test-blocks.zsh:generic-api-key:379
+b10d47399a765835f3a432f343299168efa9dd9d:paste-blocks/test-blocks.zsh:generic-api-key:379
+
+# Group 3: SHA-256 content hash of a huddy-theme fixture file (integrity check,
+# not a credential).
+b10d47399a765835f3a432f343299168efa9dd9d:source/packages/huddy-theme/tests/test_slate_pack.py:generic-api-key:27
+
+# Group 4: synthetic fixtures used by the leak-prevention tests (fake markers
+# and made-up strings that the tests assert are never leaked).
+53486e798f738c6004b8a736f264ffcc3c431aae:source/packages/ops-core/tests/test_core_keys.py:generic-api-key:98
+53486e798f738c6004b8a736f264ffcc3c431aae:source/packages/ops-web/tests/test_keys_card.py:generic-api-key:32
+de4f9889d9a846360b77b260702dd0b5ad582e2f:source/packages/ops-core/tests/test_core_cite.py:generic-api-key:30
+de4f9889d9a846360b77b260702dd0b5ad582e2f:source/packages/ops-core/tests/test_core_cite.py:generic-api-key:38
+de4f9889d9a846360b77b260702dd0b5ad582e2f:source/packages/ops-web/tests/webhelpers.py:generic-api-key:53
